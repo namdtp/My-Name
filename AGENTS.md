@@ -30,7 +30,7 @@ My-Name/
 
 ## 3. Các nguyên tắc bất di bất dịch (Hard Constraints)
 
-1. **Một file duy nhất (`index.html`):** Giữ toàn bộ HTML, CSS, JS inline; không thêm bundler (Vite/Webpack), không framework UI, không file ảnh ngoài. Tài nguyên ngoài duy nhất là Google Font `Pixelify Sans` (có fallback `system-ui, sans-serif`).
+1. **Một file duy nhất (`index.html`):** Giữ toàn bộ HTML, CSS, JS inline; không thêm bundler (Vite/Webpack), không framework UI, không file ảnh ngoài. Tài nguyên ngoài duy nhất là Google Font `IBM Plex Mono` (có fallback `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`).
 2. **Ưu tiên Mobile dọc (Instagram In-App Browser):**
    - Khung nhìn mobile là `320×320` cuộn camera mượt + joystick ảo `128px` + nút `A` `84px` đa chạm + hỗ trợ `safe-area-inset`.
    - Mọi phần tử HUD và điều khiển phải nằm gọn trong màn hình rộng `390px` (và không vỡ ở `360px`/`375px`), không tràn ngang.

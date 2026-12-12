@@ -15,12 +15,13 @@
     - Pre-render sprite cache cây cổ thụ táo đỏ điểm nhấn (`oak`), rặng thông 16-bit (`pine`), bụi hoa (`bush`) và bờ đá cuội hữu cơ quanh Ao sen kèm cây sậy (`POND_RIM_CACHE`).
     - Nâng cấp 5 công trình (`home`, `shop`, `crops`, `board`, `mail`), nhân vật chibi, Mèo Mướp và 3 vật phẩm bí mật (`clover`, `star`, `key`) với viền tối `#23140b`, shading chuyển sắc, chậu hoa cửa sổ, bảng menu cà phê, bình tưới cây, đèn hiên/đèn cột.
     - Hệ thống ánh sáng theo giờ: vệt nắng xiên ấm + hạt phấn trôi ban ngày/hoàng hôn; quầng đèn vàng radial hắt từ cửa sổ/đèn hiên/đèn hộp thư + đom đóm có quầng sáng ban đêm; vignette nhẹ.
-    - HUD 16-bit gọn hơn: thêm chân dung nông dân SVG inline trong tiêu đề, thanh tiến độ 5 ô pixel `#hud-pips`, cải thiện độ sắc nét chữ tiếng Việt cỡ nhỏ trên pill, bỏ rối 5 dấu `!` cùng lúc (chỉ 1 beacon vàng cho chặng tiếp theo, điểm chưa ghé dùng chấm kim cương nhỏ) và viền góc vàng khi đứng gần.
+    - HUD 16-bit gọn hơn: dùng thống nhất Google Font **`IBM Plex Mono`** (`400–700`, hỗ trợ 100% tiếng Việt có dấu, đồng bộ cả tiêu đề, HUD, nút & hộp thoại chữ chạy `.tw`), thêm chân dung nông dân SVG inline trong tiêu đề, thanh tiến độ 5 ô pixel `#hud-pips`, bỏ rối 5 dấu `!` cùng lúc (chỉ 1 beacon vàng cho chặng tiếp theo, điểm chưa ghé dùng chấm kim cương nhỏ) và viền góc vàng khi đứng gần.
 
 ### Kết quả kiểm thử gần nhất
 - **Cú pháp JS (`node --check`):** PASS.
+- **Font `IBM Plex Mono` (`400/600/700`):** Đã kiểm chứng nạp thực tế (`document.fonts`), dấu tiếng Việt hiển thị đồng nhất trên HUD và hộp thoại.
 - **Desktop (`1280×800`, ban ngày `10:30` & ban đêm `21:30`):** PASS — 0 lỗi console, bầu trời & ánh sáng ngày/đêm, tương tác Ao sen, đi đủ 5 góc → 5/5 ô `#hud-pips` sáng xanh → pháo hoa & **Lá Thư Bí Mật**, âm thanh mặc định tắt (`aria-pressed="false"`).
-- **Mobile dọc (`390×844` hoàng hôn `17:45` & `360×740`, kèm `prefers-reduced-motion`):** PASS — 0 lỗi console, 0 tràn ngang, HUD 2 hàng rộng gọn không chồng lấn, canvas `320×320` + joystick + nút `A` rõ ràng.
+- **Mobile dọc (`390×844` & `360×740`, kèm `prefers-reduced-motion`):** PASS — 0 lỗi console, 0 tràn ngang, HUD 2 hàng rộng gọn không chồng lấn, canvas `320×320` + joystick + nút `A` rõ ràng.
 
 ### Việc kế tiếp (Phase 1 — v1.3)
 1. Thiết kế & triển khai **3 màn hình nội thất bổ sung** theo [`agents/visual-direction.md`](./visual-direction.md) (`room_home`, `room_shop`, `room_secret`) bằng kiến trúc `SCENES` chuyển cảnh mượt.

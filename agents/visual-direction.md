@@ -23,9 +23,9 @@
 3. **Hệ thống Ánh sáng (Lighting & Atmosphere):**
    - Ban ngày / bình minh / hoàng hôn: vệt nắng xiên ấm mờ (diagonal sunbeams) + bụi phấn nhẹ trôi chậm (tôn trọng `prefers-reduced-motion`).
    - Hoàng hôn / ban đêm: quầng sáng radial vàng ấm từ cửa sổ nhà, cửa quán cà phê, đèn hiên và đèn hộp thư + đom đóm có quầng sáng mềm.
-4. **HUD 16-bit gọn & rõ tiếng Việt:**
+4. **HUD 16-bit gọn & đồng nhất tiếng Việt (`IBM Plex Mono`):**
+   - Dùng thống nhất Google Font **`IBM Plex Mono`** (`400–700`, fallback `ui-monospace, ...`) cho toàn trang (tiêu đề, HUD, hộp thoại, nút) để 100% dấu tiếng Việt đồng đều, hiệu ứng chữ chạy `.tw` sắc nét và ăn khớp với 3 màn hình nội thất kiểu *Eastward*.
    - Giữ gọn 2 hàng trên mobile (`360px–390px`), không tràn ngang; chừa tối đa diện tích cho khung game.
-   - Chống dính dấu tiếng Việt ở chữ cỡ nhỏ trên các pill đồng hồ / tiến độ (`letter-spacing`, `line-height` và font fallback hợp lý).
    - Giảm rối dấu trên mái nhà: chỉ làm nổi bật 1 chỉ dấu vàng cho chặng gợi ý tiếp theo (`nextQuestId`), các góc chưa ghé còn lại chỉ đánh dấu tinh tế, góc đã ghé hiện huy hiệu xanh gọn.
 
 ---
