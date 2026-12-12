@@ -11,12 +11,20 @@
 - [x] Mini-Ending pháo hoa + Lá Thư Bí Mật khi đạt 5/5 góc (có mật thư thưởng khi đủ 3/3 bí mật).
 - [x] Bộ âm thanh 8-bit Web Audio API mặc định tắt (`🔇`).
 
-### Đề xuất tiếp theo cho Phase 1 (`v1.2` — Cải tiến sâu hơn hành trình game)
+### Đã hoàn thành (`v1.2` — Bước A: Lột xác đồ họa 16-bit ngoại cảnh & ánh sáng)
+Xem chi tiết quy chuẩn tại [`visual-direction.md`](./visual-direction.md):
+- [x] **Địa hình hữu cơ 16-bit:** Bỏ nền cỏ caro phẳng → cụm cỏ pixel nhiều sắc độ, lối đất bo cong viền sỏi/dithering, bờ ao sen xếp đá cong, viền vách đất đá & rừng thông 16-bit, cây cổ thụ điểm nhấn có bóng râm.
+- [x] **Sprite & công trình có chiều sâu:** Viền tối sắc nét, hue-shifting, mái ngói/gỗ có vân, thêm chi tiết hiên nhà/quán/vườn, nâng cấp nhân vật chibi & Mèo Mướp.
+- [x] **Ánh sáng & HUD gọn:** Tia nắng xiên ấm ban ngày, quầng đèn vàng khi hoàng hôn/đêm, giảm rối dấu `!`, HUD 16-bit gọn có khung chân dung mini và tối ưu chữ tiếng Việt cỡ nhỏ.
+
+### Giai đoạn kế tiếp (`v1.3` — Mở rộng thêm 3 màn hình nội thất & cá nhân hóa)
+- [ ] **Hệ thống chuyển cảnh đa màn hình (`SCENES`):** Thêm 3 màn hình nội thất cắt lát trên nền tối (cảm hứng Ảnh 1 & 2 trong [`visual-direction.md`](./visual-direction.md)):
+  1. `room_home` — Phòng Studio / Gác mái ấm cúng (từ cửa Nhà của Minh).
+  2. `room_shop` — Quán nhỏ / Góc yêu thích (từ cửa Góc yêu thích).
+  3. `room_secret` — Tầng hầm / Xưởng bí mật có cầu thang gỗ & kệ trưng bày Easter eggs / Lá Thư Bí Mật.
 - [ ] **Cá nhân hóa nội dung thật:** Thay toàn bộ nội dung mẫu của "Minh" trong `D`, `PET_LINES`, `SECRETS` và đường dẫn Instagram/TikTok/Email thật.
-- [ ] **Mùa & thời tiết theo ngày thật:** Tự đổi tông màu cây/hoa/hạt rơi (hoa đào xuân, nắng hè, lá vàng thu, tuyết nhẹ đông hoặc mưa phùn nhẹ).
-- [ ] **Cải thiện pathfinding khi chạm bản đồ:** Hiện nhân vật đi thẳng đến điểm chạm và dừng nếu vướng vật cản; có thể nâng cấp A* lưới `20×12` đơn giản để nhân vật tự vòng qua nhà/ao mượt hơn khi người chơi bấm nút `Đi tới...` hoặc chạm phía sau nhà.
-- [ ] **Tương tác thêm trong vườn:** Ví dụ tưới nước cho Vườn đam mê (`crops`) làm hoa nở to hơn, hoặc thêm một mini-game/câu đố ngắn trước khi mở Lá Thư Bí Mật.
-- [ ] **Kiểm thử trên thiết bị thật:** Mở trực tiếp trong trình duyệt tích hợp Instagram trên iOS & Android sau khi bật GitHub Pages / Cloudflare Pages.
+- [ ] **Cải thiện pathfinding (A\* lưới `20×12`):** Giúp nhân vật tự vòng qua công trình rắn mượt hơn khi chạm bản đồ hoặc tự đi tới điểm gợi ý.
+- [ ] **Mùa & thời tiết theo ngày thật + kiểm thử thiết bị thật:** Bật GitHub Pages để test trực tiếp trong trình duyệt tích hợp Instagram (iOS & Android).
 
 ---
 

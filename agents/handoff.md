@@ -2,25 +2,32 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-12
+## Trạng thái mới nhất — 2026-12-12 (v1.2 — Bước A: Đồ họa 16-bit & Tài liệu 3 màn hình phụ)
 
-- **Nhánh hiện tại:** `main` (đã commit và đồng bộ với `origin/main`).
-- **Nhánh phụ đã lưu:** `feat/firebase-analytics` (đã đẩy lên `origin/feat/firebase-analytics`, chứa toàn bộ backend Firebase Firestore cho Phase 2).
-- **Trạng thái file trên `main`:**
-  - `index.html` — Bản game **v1.1** hoàn chỉnh (đã test thực tế trên trình duyệt).
-  - `README.md` — Đã cập nhật mô tả bản v1.1 và ghi chú nhánh `feat/firebase-analytics`.
-  - `AGENTS.md` + `agents/*` — Bộ tài liệu phối hợp đa hệ thống.
+- **Nhánh hiện tại:** `main` (đã đồng bộ v1.2 Bước A với `origin/main`).
+- **Các nhánh khác trong repo:**
+  - `chore/env-setup` (PR #1 đang mở): Cấu hình `.agents/environment.json`.
+  - `feat/firebase-analytics` (`9e51f32`, trên remote): Backend Firebase Firestore cho Phase 2 (giữ tách riêng).
+- **Thay đổi chính vừa đẩy lên `main`:**
+  - Tạo [`agents/visual-direction.md`](./visual-direction.md) lưu đầy đủ phân tích 3 ảnh tham khảo (*Eastward* nội thất + *Secret of Mana* 16-bit ngoại cảnh), quy chuẩn pixel art/ánh sáng và kế hoạch mở rộng thêm **3 màn hình nội thất** (`room_home`, `room_shop`, `room_secret`) qua `SCENES`. Cập nhật đồng bộ [`agents/README.md`](./README.md) và [`agents/roadmap.md`](./roadmap.md).
+  - Nâng cấp toàn diện đồ họa 16-bit trong `index.html` (giữ nguyên 1 file duy nhất, zero-build, giữ nguyên tọa độ `BUILDINGS`, `doorX/doorY`, `SECRETS` và object `D`):
+    - Địa hình hữu cơ 2×2 pixel (cỏ nhiều sắc độ, cụm cỏ & hoa dại, vách đất đá + hàng rào có viền tối, lối mòn bo cong viền sỏi dither nối thẳng ra Ao sen & cửa Quán, đá lát bậc thềm, ghế gỗ ngắm ao).
+    - Pre-render sprite cache cây cổ thụ táo đỏ điểm nhấn (`oak`), rặng thông 16-bit (`pine`), bụi hoa (`bush`) và bờ đá cuội hữu cơ quanh Ao sen kèm cây sậy (`POND_RIM_CACHE`).
+    - Nâng cấp 5 công trình (`home`, `shop`, `crops`, `board`, `mail`), nhân vật chibi, Mèo Mướp và 3 vật phẩm bí mật (`clover`, `star`, `key`) với viền tối `#23140b`, shading chuyển sắc, chậu hoa cửa sổ, bảng menu cà phê, bình tưới cây, đèn hiên/đèn cột.
+    - Hệ thống ánh sáng theo giờ: vệt nắng xiên ấm + hạt phấn trôi ban ngày/hoàng hôn; quầng đèn vàng radial hắt từ cửa sổ/đèn hiên/đèn hộp thư + đom đóm có quầng sáng ban đêm; vignette nhẹ.
+    - HUD 16-bit gọn hơn: thêm chân dung nông dân SVG inline trong tiêu đề, thanh tiến độ 5 ô pixel `#hud-pips`, cải thiện độ sắc nét chữ tiếng Việt cỡ nhỏ trên pill, bỏ rối 5 dấu `!` cùng lúc (chỉ 1 beacon vàng cho chặng tiếp theo, điểm chưa ghé dùng chấm kim cương nhỏ) và viền góc vàng khi đứng gần.
 
 ### Kết quả kiểm thử gần nhất
-- **Desktop (`1280×800`):** PASS — Onboarding, bản đồ `640×384`, bầu trời thời gian thực, bật/tắt âm thanh 8-bit, mở 5 công trình, nút tự đi tới chặng tiếp theo, pháo hoa & Mini-Ending `5/5`, 0 lỗi console.
-- **Mobile dọc (`390×844`):** PASS — Onboarding vừa khung, HUD 2 hàng cân giữa nằm hoàn toàn trong `0..390px` (đã sửa lỗi tràn ngang ban đầu), canvas `320×320` + joystick + nút `A` gọn gàng, đã sửa lỗi màu đất hàng 3 trong Vườn đam mê, tương tác Ao sen hoạt động mượt, 0 lỗi console.
+- **Cú pháp JS (`node --check`):** PASS.
+- **Desktop (`1280×800`, ban ngày `10:30` & ban đêm `21:30`):** PASS — 0 lỗi console, bầu trời & ánh sáng ngày/đêm, tương tác Ao sen, đi đủ 5 góc → 5/5 ô `#hud-pips` sáng xanh → pháo hoa & **Lá Thư Bí Mật**, âm thanh mặc định tắt (`aria-pressed="false"`).
+- **Mobile dọc (`390×844` hoàng hôn `17:45` & `360×740`, kèm `prefers-reduced-motion`):** PASS — 0 lỗi console, 0 tràn ngang, HUD 2 hàng rộng gọn không chồng lấn, canvas `320×320` + joystick + nút `A` rõ ràng.
 
-### Hạn chế / Điểm có thể cải tiến tiếp
-1. **Pathfinding đơn giản:** Hiện `updateGame()` cho nhân vật đi thẳng tới `player.target`; nếu công trình mục tiêu nằm chếch sau một công trình rắn khác (ví dụ đi từ `crops` lên `home` hoặc qua `pond`), nhân vật có thể dừng giữa đường nếu vướng cạnh. Nâng cấp A* trên lưới `20×12` sẽ giúp tự động dẫn đường mượt 100% ở mọi vị trí.
-2. **Nội dung mẫu:** Toàn bộ chữ và liên kết trong `D` vẫn đang là nội dung mẫu của "Minh" (`instagram.com/`, `tiktok.com/`, `hello@example.com`) — chờ chủ dự án cung cấp nội dung thật để thay.
-3. **Bật GitHub Pages:** Có thể bật GitHub Pages cho nhánh `main` để kiểm thử trực tiếp trong trình duyệt tích hợp Instagram (iOS & Android).
+### Việc kế tiếp (Phase 1 — v1.3)
+1. Thiết kế & triển khai **3 màn hình nội thất bổ sung** theo [`agents/visual-direction.md`](./visual-direction.md) (`room_home`, `room_shop`, `room_secret`) bằng kiến trúc `SCENES` chuyển cảnh mượt.
+2. Thay nội dung cá nhân thật vào object `D` và nâng cấp pathfinding A\* trên lưới `20×12`.
+3. (Tùy chọn) Merge PR #1 (`chore/env-setup`) cho môi trường cloud và bật GitHub Pages để test trực tiếp trong Instagram In-App Browser.
 
 ### Hướng dẫn nhanh cho hệ thống tiếp nhận
-1. Đọc `AGENTS.md` và `agents/architecture.md`.
+1. Đọc `AGENTS.md`, `agents/architecture.md` và `agents/visual-direction.md`.
 2. Kiểm tra `git status` và `git branch -av` trước khi sửa.
-3. Nếu cải tiến gameplay trên `index.html`, nhớ test lại cả `1280×800` và `390×844` rồi cập nhật mục **Trạng thái mới nhất** ở đầu file này.
+3. Nếu cải tiến gameplay hoặc thêm màn hình trong `index.html`, nhớ test lại cả `1280×800` và `390×844` (cùng `360×740`) rồi cập nhật mục **Trạng thái mới nhất** ở đầu file này.

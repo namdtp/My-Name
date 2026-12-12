@@ -112,12 +112,15 @@
 
     .title-plate {
       margin: 0;
-      padding: 5px 14px;
-      background: var(--paper);
-      border: 3px solid var(--wood);
-      border-radius: 8px;
-      box-shadow: 0 3px 0 var(--wood), 0 6px 14px var(--shadow), inset 0 2px 0 var(--paper-light);
-      font-size: clamp(16px, 4.2vw, 21px);
+      padding: 4px 12px 4px 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(180deg, var(--paper-light) 0%, var(--paper) 100%);
+      border: 3px solid #2b180c;
+      border-radius: 9px;
+      box-shadow: 0 3px 0 #2b180c, 0 6px 14px var(--shadow), inset 0 2px 0 rgba(255, 252, 232, 0.8);
+      font-size: clamp(16px, 4.2vw, 20px);
       font-weight: 700;
       line-height: 1.1;
       letter-spacing: 0.02em;
@@ -126,34 +129,75 @@
       color: var(--ink);
     }
 
+    .hud-avatar {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: inline-grid;
+      place-items: center;
+      background: linear-gradient(180deg, #9ed9f7, #6ab8e6);
+      border: 2px solid #2b180c;
+      border-radius: 5px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      image-rendering: pixelated;
+    }
+
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       padding: 4px 9px;
-      background: rgba(246, 223, 164, 0.94);
-      border: 2.5px solid var(--wood);
+      background: linear-gradient(180deg, rgba(253, 240, 200, 0.96), rgba(240, 212, 148, 0.96));
+      border: 2.5px solid #2b180c;
       border-radius: 7px;
-      box-shadow: 0 2px 0 var(--wood), 0 3px 8px var(--shadow);
-      font-size: 13px;
-      font-weight: 600;
+      box-shadow: 0 2px 0 #2b180c, 0 3px 8px var(--shadow), inset 0 1px 0 rgba(255, 252, 235, 0.75);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
       color: var(--ink);
       white-space: nowrap;
+    }
+
+    .hud-pips {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .hud-pips i {
+      display: inline-block;
+      width: 7px;
+      height: 8px;
+      background: rgba(92, 51, 23, 0.22);
+      border: 1.5px solid #3c2110;
+      border-radius: 2px;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .hud-pips i.f {
+      background: #67d156;
+      border-color: #19471a;
+      box-shadow: inset 0 1px 0 #b8fa9e;
     }
 
     @media (max-width: 619px) {
       .hud-top {
         grid-template-columns: auto 1fr;
         grid-template-rows: auto auto;
-        row-gap: 5px;
+        row-gap: 4px;
         column-gap: 6px;
       }
       .title-plate {
         grid-column: 1 / -1;
         grid-row: 1;
         justify-self: center;
-        font-size: 17px;
-        padding: 4px 14px;
+        font-size: 16.5px;
+        padding: 3px 11px 3px 6px;
+      }
+      .hud-avatar {
+        width: 21px;
+        height: 21px;
       }
       .hud-left {
         grid-column: 1;
@@ -166,13 +210,16 @@
         justify-self: end;
       }
       .pill {
-        padding: 3px 8px;
+        padding: 3px 7px;
         font-size: 12px;
+      }
+      .hud-pips i {
+        width: 6px;
+        height: 7px;
       }
     }
 
     .pill-btn {
-      font-family: var(--font);
       cursor: pointer;
       transition: transform 0.1s ease, background-color 0.15s ease;
     }
@@ -180,9 +227,9 @@
     .pill-btn:active { transform: translateY(2px); }
 
     .pill-progress.complete {
-      background: #c7f0b8;
-      border-color: #295e28;
-      color: #193f19;
+      background: linear-gradient(180deg, #d7f7c8, #b3e89f);
+      border-color: #1e4d1e;
+      color: #143614;
       animation: softPulse 2s ease-in-out infinite;
     }
 
@@ -198,21 +245,23 @@
     .quest-bar {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       max-width: 100%;
       padding: 4px 11px;
-      background: rgba(43, 24, 12, 0.8);
-      border: 2px solid var(--wood-light);
+      background: rgba(35, 20, 11, 0.86);
+      border: 2px solid #c98d4c;
       border-radius: 999px;
       color: #fff6dc;
-      font-size: 13px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
       line-height: 1.2;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
       cursor: pointer;
       transition: transform 0.12s ease, background-color 0.15s ease;
     }
     .quest-bar:hover {
-      background: rgba(66, 37, 18, 0.9);
+      background: rgba(58, 33, 16, 0.94);
       transform: translateY(-1px);
     }
     .quest-bar .q-dot {
@@ -238,13 +287,13 @@
 
     .game-frame {
       position: relative;
-      border: 4px solid var(--wood);
+      border: 4px solid #2b180c;
       border-radius: 12px;
-      background: #4e8c45;
+      background: #448236;
       box-shadow:
-        0 0 0 2px var(--wood-light),
-        0 8px 0 var(--wood),
-        0 16px 32px rgba(0, 0, 0, 0.45);
+        0 0 0 2px #c28547,
+        0 7px 0 #2b180c,
+        0 16px 34px rgba(0, 0, 0, 0.5);
       overflow: hidden;
       line-height: 0;
     }
@@ -762,9 +811,25 @@
         <div class="hud-left">
           <span id="hud-clock" class="pill" title="Thời gian thực">☀️ --:--</span>
         </div>
-        <h1 class="title-plate">🌿 Nông Trại Của Minh</h1>
+        <h1 class="title-plate">
+          <span class="hud-avatar" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="18" height="18" shape-rendering="crispEdges">
+              <rect x="3" y="1" width="6" height="2" fill="#f5d37d"/>
+              <rect x="3" y="2" width="6" height="1" fill="#cf4234"/>
+              <rect x="1" y="3" width="10" height="2" fill="#e6b85c"/>
+              <rect x="3" y="5" width="6" height="4" fill="#f9cca4"/>
+              <rect x="3" y="5" width="6" height="1" fill="#6e3b1f"/>
+              <rect x="4" y="6" width="1" height="2" fill="#23140b"/>
+              <rect x="7" y="6" width="1" height="2" fill="#23140b"/>
+              <rect x="3" y="9" width="6" height="3" fill="#3c6cb0"/>
+              <rect x="4" y="9" width="4" height="1" fill="#fff1cc"/>
+            </svg>
+          </span>
+          <span>Nông Trại Của Minh</span>
+        </h1>
         <div class="hud-right">
           <button id="btn-progress" type="button" class="pill pill-btn pill-progress" title="Tiến độ khám phá">
+            <span id="hud-pips" class="hud-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
             <span id="hud-progress">0/5 góc</span>
           </button>
           <button id="btn-sound" type="button" class="pill pill-btn" aria-pressed="false" aria-label="Bật hoặc tắt âm thanh 8-bit" title="Âm thanh 8-bit">
@@ -979,9 +1044,27 @@
       ];
 
       const TREES = [
-        { x: 28, y: 44 }, { x: 604, y: 48 }, { x: 24, y: 214 },
-        { x: 606, y: 242 }, { x: 28, y: 344 }, { x: 604, y: 350 },
-        { x: 244, y: 58 }, { x: 444, y: 56 }
+        // Hero 16-bit apple oak centerpiece between home & shop
+        { x: 240, y: 102, kind: "oak" },
+        // Left & right woodland pine framing (inspired by 16-bit SNES borders)
+        { x: 24,  y: 62,  kind: "pine" },
+        { x: 22,  y: 138, kind: "pine" },
+        { x: 24,  y: 218, kind: "pine" },
+        { x: 24,  y: 304, kind: "pine" },
+        { x: 26,  y: 366, kind: "pine" },
+        { x: 612, y: 60,  kind: "pine" },
+        { x: 614, y: 124, kind: "pine" },
+        { x: 610, y: 228, kind: "pine" },
+        { x: 612, y: 306, kind: "pine" },
+        { x: 606, y: 366, kind: "pine" },
+        // Upper woodland accents between buildings
+        { x: 448, y: 84,  kind: "pine" },
+        { x: 576, y: 80,  kind: "pine" },
+        // Cozy pixel shrubs along margins (never blocking secrets or doors)
+        { x: 64,  y: 184, kind: "bush" },
+        { x: 146, y: 362, kind: "bush" },
+        { x: 344, y: 358, kind: "bush" },
+        { x: 564, y: 356, kind: "bush" }
       ];
 
       const STORAGE_DEFAULT = {
@@ -1400,90 +1483,474 @@
       }
 
       // =======================================================================
-      // 5. NỀN TĨNH BẢN ĐỒ NÔNG TRẠI (Offscreen bgCanvas 640x384)
+      // 5. NỀN TĨNH 16-BIT & SPRITE CACHE CÂY CỐI (Offscreen 640x384)
       // =======================================================================
-      const mapCache = document.createElement("canvas");
-      mapCache.width = WORLD_W;
-      mapCache.height = WORLD_H;
+      const INK_OUTLINE = "#23140b";
+
+      function hash2(x, y) {
+        let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
+        n = Math.imul(n ^ (n >>> 13), 1274126177);
+        return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+      }
+
+      function valueNoise(x, y) {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = x - ix;
+        const fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uy = fy * fy * (3 - 2 * fy);
+        const a = hash2(ix, iy);
+        const b = hash2(ix + 1, iy);
+        const c = hash2(ix, iy + 1);
+        const d = hash2(ix + 1, iy + 1);
+        return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
+      }
+
+      function fbmNoise(x, y) {
+        return valueNoise(x, y) * 0.65 + valueNoise(x * 2.1 + 17.3, y * 2.1 + 9.7) * 0.35;
+      }
+
+      function makeOffscreen(w, h) {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        return c;
+      }
+
+      // Build crisp 16-bit SNES-style tree & bush sprites once at boot
+      function buildOakSprite() {
+        const c = makeOffscreen(76, 80);
+        const g = c.getContext("2d");
+        const cx = 38;
+        const baseY = 70;
+
+        // Soft dappled shadow under hero apple tree
+        for (let py = 54; py < 78; py += 2) {
+          for (let px = 6; px < 70; px += 2) {
+            const dx = (px - cx) / 31;
+            const dy = (py - 67) / 10;
+            if (dx * dx + dy * dy <= 1) {
+              g.fillStyle = "rgba(18, 42, 22, 0.34)";
+              g.fillRect(px, py, 2, 2);
+            }
+          }
+        }
+
+        // Flared roots & gnarled trunk with dark outline
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(cx - 12, baseY - 22, 24, 22);
+        g.fillRect(cx - 16, baseY - 8, 32, 10);
+        g.fillRect(cx - 18, baseY - 4, 36, 6);
+
+        g.fillStyle = "#5c341d";
+        g.fillRect(cx - 10, baseY - 22, 20, 20);
+        g.fillRect(cx - 14, baseY - 6, 28, 7);
+        g.fillRect(cx - 16, baseY - 2, 8, 3);
+        g.fillRect(cx + 8, baseY - 2, 8, 3);
+
+        // Bark highlight ridges
+        g.fillStyle = "#87512e";
+        g.fillRect(cx - 8, baseY - 20, 4, 18);
+        g.fillRect(cx - 2, baseY - 18, 4, 16);
+        g.fillRect(cx + 4, baseY - 16, 3, 14);
+        g.fillStyle = "#a86d42";
+        g.fillRect(cx - 8, baseY - 18, 2, 12);
+        g.fillRect(cx - 2, baseY - 16, 2, 10);
+        g.fillStyle = "#3e2112";
+        g.fillRect(cx - 4, baseY - 16, 2, 14);
+        g.fillRect(cx + 2, baseY - 14, 2, 14);
+
+        // Multi-cluster leafy 16-bit canopy (inspired by Secret of Mana)
+        const clusters = [
+          { x: cx - 18, y: 40, r: 15 },
+          { x: cx + 18, y: 40, r: 15 },
+          { x: cx - 14, y: 26, r: 15 },
+          { x: cx + 14, y: 26, r: 15 },
+          { x: cx,      y: 20, r: 16 },
+          { x: cx,      y: 38, r: 17 },
+          { x: cx - 8,  y: 44, r: 13 },
+          { x: cx + 8,  y: 44, r: 13 }
+        ];
+        const mask = new Uint8Array(38 * 40);
+        for (let gy = 0; gy < 40; gy++) {
+          for (let gx = 0; gx < 38; gx++) {
+            const px = gx * 2 + 1;
+            const py = gy * 2 + 1;
+            for (const cl of clusters) {
+              const dx = px - cl.x;
+              const dy = (py - cl.y) * 1.08;
+              const jitter = (hash2(gx * 3, gy * 3) - 0.5) * 3.4;
+              if (Math.hypot(dx, dy) <= cl.r + jitter) {
+                mask[gy * 38 + gx] = 1;
+                break;
+              }
+            }
+          }
+        }
+
+        const greens = ["#194225", "#266230", "#3d8e36", "#66ba41", "#9cde52"];
+        for (let gy = 0; gy < 40; gy++) {
+          for (let gx = 0; gx < 38; gx++) {
+            const idx = gy * 38 + gx;
+            if (!mask[idx]) continue;
+            const px = gx * 2;
+            const py = gy * 2;
+            // Check border for crisp dark pixel outline
+            const edge =
+              gx === 0 || gx === 37 || gy === 0 || gy === 39 ||
+              !mask[idx - 1] || !mask[idx + 1] || !mask[idx - 38] || !mask[idx + 38];
+            if (edge) {
+              g.fillStyle = "#16351f";
+              g.fillRect(px, py, 2, 2);
+              continue;
+            }
+            // Sun from upper-left + organic leaf cluster stipple
+            const light =
+              (1 - (py - 4) / 52) * 0.58 +
+              (1 - (px - 6) / 64) * 0.28 +
+              (hash2(gx + 11, gy + 7) - 0.5) * 0.42;
+            const band = Math.max(0, Math.min(4, Math.floor(light * 5)));
+            g.fillStyle = greens[band];
+            g.fillRect(px, py, 2, 2);
+          }
+        }
+
+        // Bright red pixel apples tucked among leaves
+        const apples = [[22, 36], [34, 24], [46, 30], [28, 44], [50, 42], [39, 18]];
+        for (const [ax, ay] of apples) {
+          g.fillStyle = "#2b120e";
+          g.fillRect(ax - 1, ay - 1, 6, 6);
+          g.fillStyle = "#d93628";
+          g.fillRect(ax, ay, 4, 4);
+          g.fillStyle = "#ff8566";
+          g.fillRect(ax, ay, 2, 2);
+        }
+        return c;
+      }
+
+      function buildPineSprite() {
+        const c = makeOffscreen(42, 58);
+        const g = c.getContext("2d");
+        const cx = 21;
+
+        // Ground shadow
+        g.fillStyle = "rgba(18, 42, 22, 0.3)";
+        g.fillRect(cx - 13, 49, 26, 6);
+        g.fillRect(cx - 10, 47, 20, 10);
+
+        // Trunk with outline & bark
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(cx - 5, 38, 10, 15);
+        g.fillStyle = "#693c21";
+        g.fillRect(cx - 3, 40, 6, 12);
+        g.fillStyle = "#8f5832";
+        g.fillRect(cx - 3, 40, 2, 11);
+
+        // Conical layered 16-bit pine foliage
+        const mask = new Uint8Array(21 * 29);
+        for (let gy = 2; gy < 23; gy++) {
+          const py = gy * 2;
+          const t = (py - 4) / 38;
+          const tierWave = Math.sin(t * Math.PI * 5.2) * 1.8;
+          const halfW = Math.max(1.5, 2 + t * 14.5 + tierWave);
+          for (let gx = 0; gx < 21; gx++) {
+            const dx = Math.abs(gx * 2 + 1 - cx);
+            const jitter = (hash2(gx * 5, gy * 5) - 0.5) * 2.2;
+            if (dx <= halfW + jitter) mask[gy * 21 + gx] = 1;
+          }
+        }
+
+        const greens = ["#194228", "#246334", "#3d943c", "#6ec445", "#a2e056"];
+        for (let gy = 2; gy < 23; gy++) {
+          for (let gx = 0; gx < 21; gx++) {
+            const idx = gy * 21 + gx;
+            if (!mask[idx]) continue;
+            const edge =
+              gx === 0 || gx === 20 || gy === 2 || gy === 22 ||
+              !mask[idx - 1] || !mask[idx + 1] || !mask[idx - 21] || !mask[idx + 21];
+            if (edge) {
+              g.fillStyle = "#14301f";
+              g.fillRect(gx * 2, gy * 2, 2, 2);
+              continue;
+            }
+            const shade =
+              (1 - (gy - 2) / 22) * 0.52 +
+              (1 - gx / 21) * 0.34 +
+              (hash2(gx + 3, gy + 19) - 0.5) * 0.4;
+            const band = Math.max(0, Math.min(4, Math.floor(shade * 5)));
+            g.fillStyle = greens[band];
+            g.fillRect(gx * 2, gy * 2, 2, 2);
+          }
+        }
+        return c;
+      }
+
+      function buildBushSprite() {
+        const c = makeOffscreen(28, 22);
+        const g = c.getContext("2d");
+        g.fillStyle = "rgba(18, 42, 22, 0.28)";
+        g.fillRect(4, 16, 20, 4);
+        const mask = new Uint8Array(14 * 11);
+        const blobs = [[7, 6, 4.4], [4, 7, 3.2], [10, 7, 3.2]];
+        for (let gy = 1; gy < 10; gy++) {
+          for (let gx = 1; gx < 13; gx++) {
+            for (const [bx, by, br] of blobs) {
+              if (Math.hypot(gx - bx, (gy - by) * 1.15) <= br + (hash2(gx, gy) - 0.5) * 0.8) {
+                mask[gy * 14 + gx] = 1;
+                break;
+              }
+            }
+          }
+        }
+        const greens = ["#1f4f2b", "#317a36", "#54ad42", "#87d453"];
+        for (let gy = 1; gy < 10; gy++) {
+          for (let gx = 1; gx < 13; gx++) {
+            const idx = gy * 14 + gx;
+            if (!mask[idx]) continue;
+            const edge = !mask[idx - 1] || !mask[idx + 1] || !mask[idx - 14] || !mask[idx + 14];
+            if (edge) {
+              g.fillStyle = "#16351f";
+            } else {
+              const s = (1 - gy / 10) * 0.55 + (1 - gx / 13) * 0.3 + (hash2(gx + 5, gy) - 0.5) * 0.35;
+              g.fillStyle = greens[Math.max(0, Math.min(3, Math.floor(s * 4)))];
+            }
+            g.fillRect(gx * 2, gy * 2, 2, 2);
+          }
+        }
+        // Tiny pink blossoms on shrub
+        g.fillStyle = "#ff99b8";
+        g.fillRect(8, 8, 2, 2);
+        g.fillRect(16, 10, 2, 2);
+        g.fillStyle = "#fff199";
+        g.fillRect(12, 6, 2, 2);
+        return c;
+      }
+
+      const SPRITES = {
+        oak: buildOakSprite(),
+        pine: buildPineSprite(),
+        bush: buildBushSprite()
+      };
+
+      const mapCache = makeOffscreen(WORLD_W, WORLD_H);
       const mctx = mapCache.getContext("2d");
 
+      function distToSeg(px, py, x1, y1, x2, y2) {
+        const vx = x2 - x1;
+        const vy = y2 - y1;
+        const lenSq = vx * vx + vy * vy || 1;
+        const t = Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / lenSq));
+        return Math.hypot(px - (x1 + t * vx), py - (y1 + t * vy));
+      }
+
       function buildStaticMap() {
-        // Two-tone pixel grass tiles
-        for (let ty = 0; ty < 12; ty++) {
-          for (let tx = 0; tx < 20; tx++) {
-            mctx.fillStyle = (tx + ty) % 2 === 0 ? "#66ad4d" : "#5ea446";
-            mctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
+        // 1. Organic 16-bit meadow grass (2x2 pixel clusters, no rigid checkerboard)
+        const grassPalette = ["#448236", "#4e913d", "#5aa144", "#6cb34e", "#7ec457"];
+        const pathSegs = [
+          // Main upper avenue connecting home -> shop -> board
+          { x1: 118, y1: 158, x2: 526, y2: 158, r: 18 },
+          // Vertical spine from avenue through plaza down toward pond/mailbox
+          { x1: 298, y1: 158, x2: 298, y2: 304, r: 17 },
+          // Branch left to crops entrance
+          { x1: 168, y1: 206, x2: 298, y2: 206, r: 14 },
+          // Lower shore path from spine past pond to mailbox
+          { x1: 298, y1: 304, x2: 534, y2: 304, r: 15 },
+          // Little spurs up to home door, shop entrance, board, and pond overlook
+          { x1: 128, y1: 132, x2: 128, y2: 158, r: 13 },
+          { x1: 318, y1: 132, x2: 342, y2: 158, r: 15 },
+          { x1: 512, y1: 132, x2: 512, y2: 158, r: 12 },
+          { x1: 448, y1: 158, x2: 448, y2: 226, r: 11 }
+        ];
 
-            // Subtle grass blades
-            const seed = (tx * 31 + ty * 17) % 11;
-            mctx.fillStyle = "#4f903a";
-            mctx.fillRect(tx * TILE + 5 + seed, ty * TILE + 8, 2, 4);
-            mctx.fillRect(tx * TILE + 8 + seed, ty * TILE + 10, 2, 3);
-            if (seed % 3 === 0) {
-              mctx.fillStyle = "#7cc35f";
-              mctx.fillRect(tx * TILE + 20, ty * TILE + 22, 2, 3);
+        for (let py = 0; py < WORLD_H; py += 2) {
+          for (let px = 0; px < WORLD_W; px += 2) {
+            const gx = px >> 1;
+            const gy = py >> 1;
+
+            // Compute smooth organic distance to dirt trail network
+            let minNorm = 99;
+            for (const s of pathSegs) {
+              const d = distToSeg(px, py, s.x1, s.y1, s.x2, s.y2) / s.r;
+              if (d < minNorm) minNorm = d;
             }
+            // Central welcome plaza rounding around spawn (298, 192)
+            const plazaD = Math.hypot((px - 298) / 34, (py - 192) / 24);
+            if (plazaD < minNorm) minNorm = plazaD;
+
+            // Organic hand-worn wobble along path borders
+            const wobble = (fbmNoise(px * 0.045, py * 0.045) - 0.5) * 0.32;
+            const pd = minNorm + wobble;
+
+            // Base grass noise
+            const n = fbmNoise(px * 0.022, py * 0.022);
+            const grain = (hash2(gx, gy) - 0.5) * 0.24;
+            const gIdx = Math.max(0, Math.min(4, Math.floor((n + grain) * 4.5)));
+
+            if (pd < 0.72) {
+              // Warm sandy dirt interior with subtle pebbles
+              const dn = hash2(gx * 3 + 7, gy * 3 + 13);
+              if (pd < 0.42 && dn > 0.72) {
+                mctx.fillStyle = "#e3bc82";
+              } else if (dn < 0.14) {
+                mctx.fillStyle = "#b8874c";
+              } else {
+                mctx.fillStyle = "#d1a367";
+              }
+            } else if (pd < 0.92) {
+              // Packed dirt edge
+              mctx.fillStyle = hash2(gx + 19, gy + 5) > 0.35 ? "#b48249" : "#9c6d39";
+            } else if (pd < 1.06) {
+              // 16-bit SNES dithered dirt-to-grass blend
+              const dither = ((gx + gy) & 1) === 0;
+              mctx.fillStyle = dither ? "#7e6536" : grassPalette[Math.max(0, gIdx - 1)];
+            } else {
+              // Lush organic meadow grass
+              mctx.fillStyle = grassPalette[gIdx];
+            }
+            mctx.fillRect(px, py, 2, 2);
           }
         }
 
-        // Top wooden fence along row 0
-        mctx.fillStyle = "#6c3f1d";
-        mctx.fillRect(0, 14, WORLD_W, 4);
-        mctx.fillRect(0, 22, WORLD_W, 4);
-        for (let x = 8; x < WORLD_W; x += 24) {
-          mctx.fillStyle = "#8a5328";
-          mctx.fillRect(x, 8, 6, 22);
-          mctx.fillStyle = "#a96d3b";
-          mctx.fillRect(x + 1, 8, 3, 4);
+        // 2. Subtle pixel grass tufts & clover clusters across meadow
+        for (let i = 0; i < 150; i++) {
+          const tx = 14 + Math.floor(hash2(i, 101) * (WORLD_W - 28));
+          const ty = 34 + Math.floor(hash2(i, 202) * (WORLD_H - 44));
+          // Avoid painting blades over main dirt avenue or pond interior
+          if (ty > 138 && ty < 178 && tx > 102 && tx < 544) continue;
+          if (tx > 276 && tx < 322 && ty > 138 && ty < 320) continue;
+          if (tx > 382 && tx < 514 && ty > 222 && ty < 322) continue;
+          if (tx > 94 && tx < 258 && ty > 222 && ty < 322) continue;
+          mctx.fillStyle = "#31682a";
+          mctx.fillRect(tx, ty + 2, 2, 4);
+          mctx.fillRect(tx + 4, ty + 3, 2, 3);
+          mctx.fillStyle = "#8cd158";
+          mctx.fillRect(tx - 1, ty, 2, 2);
+          mctx.fillRect(tx + 4, ty + 1, 2, 2);
         }
 
-        // Cozy dirt paths connecting every building cleanly
-        function dirtRect(x, y, w, h) {
-          mctx.fillStyle = "#b98a52";
-          mctx.fillRect(x - 2, y - 2, w + 4, h + 4);
-          mctx.fillStyle = "#d9ae72";
-          mctx.fillRect(x, y, w, h);
-          // Pebbles
-          mctx.fillStyle = "#c5975c";
-          for (let px = x + 6; px < x + w - 6; px += 18) {
-            for (let py = y + 5; py < y + h - 5; py += 14) {
-              mctx.fillRect(px + ((py * 3) % 7), py, 3, 2);
-            }
+        // 3. Top rocky earthen bluff (inspired by 16-bit SNES top border) + mossy lip
+        for (let x = 0; x < WORLD_W; x += 24) {
+          const hJitter = Math.floor(hash2(x, 7) * 4);
+          const bh = 22 + hJitter;
+          // Cast grass shadow under bluff
+          mctx.fillStyle = "rgba(22, 46, 22, 0.35)";
+          mctx.fillRect(x, bh, 24, 5);
+          // Cliff body & crevices
+          mctx.fillStyle = "#4d2c1b";
+          mctx.fillRect(x, 0, 24, bh);
+          mctx.fillStyle = "#8a5735";
+          mctx.fillRect(x + 2, 4, 20, bh - 6);
+          mctx.fillStyle = "#b0784a";
+          mctx.fillRect(x + 4, 6, 14, Math.max(6, bh - 12));
+          mctx.fillStyle = "#d49f6a";
+          mctx.fillRect(x + 6, 6, 8, 4);
+          // Overhanging grass crown
+          mctx.fillStyle = "#2b632d";
+          mctx.fillRect(x, 0, 24, 7);
+          mctx.fillStyle = "#4fa03f";
+          mctx.fillRect(x + 2, 0, 20, 5);
+          mctx.fillStyle = "#7ecc52";
+          mctx.fillRect(x + 4, 0, 12, 2);
+        }
+
+        // Rustic low farm fence sitting neatly in front of bluff
+        mctx.fillStyle = INK_OUTLINE;
+        mctx.fillRect(0, 21, WORLD_W, 5);
+        mctx.fillRect(0, 27, WORLD_W, 4);
+        mctx.fillStyle = "#7d4b26";
+        mctx.fillRect(0, 22, WORLD_W, 3);
+        mctx.fillRect(0, 28, WORLD_W, 2);
+        mctx.fillStyle = "#a66c3b";
+        mctx.fillRect(0, 22, WORLD_W, 1);
+        for (let x = 10; x < WORLD_W; x += 28) {
+          mctx.fillStyle = "rgba(18, 40, 20, 0.32)";
+          mctx.fillRect(x - 1, 31, 8, 3);
+          mctx.fillStyle = INK_OUTLINE;
+          mctx.fillRect(x - 1, 15, 8, 18);
+          mctx.fillStyle = "#8f572b";
+          mctx.fillRect(x, 16, 6, 16);
+          mctx.fillStyle = "#c2864e";
+          mctx.fillRect(x + 1, 16, 3, 4);
+        }
+
+        // 4. Flat river stepping stones at doors & spawn plaza
+        const stones = [
+          [122, 134, 12, 6], [126, 143, 10, 5],
+          [312, 134, 12, 6], [326, 143, 11, 5], [346, 138, 10, 5],
+          [506, 134, 12, 6], [292, 188, 12, 7],
+          [306, 198, 9, 5],  [442, 212, 12, 6],
+          [522, 294, 12, 6]
+        ];
+        for (const [sx, sy, sw, sh] of stones) {
+          mctx.fillStyle = "#7a6345";
+          mctx.fillRect(sx, sy + 1, sw, sh);
+          mctx.fillStyle = "#b8b4a4";
+          mctx.fillRect(sx + 1, sy, sw - 2, sh - 1);
+          mctx.fillStyle = "#ddd8c8";
+          mctx.fillRect(sx + 2, sy, Math.max(2, sw - 6), 2);
+        }
+
+        // 5. Clustered 16-bit wildflowers (groups of blossoms like Secret of Mana)
+        const flowerPalettes = [
+          ["#ff7fa8", "#ffd4e5"],
+          ["#ffd94a", "#fff6b8"],
+          ["#78d5ff", "#d4f4ff"],
+          ["#f5f2e6", "#ffe380"]
+        ];
+        const flowerSpots = [
+          [54, 146], [76, 196], [56, 266], [88, 356], [202, 344],
+          [258, 342], [268, 256], [344, 242], [356, 336], [492, 346],
+          [564, 206], [566, 264], [574, 118], [464, 106], [210, 122],
+          [268, 118], [418, 126], [346, 194], [116, 186]
+        ];
+        flowerSpots.forEach(([fx, fy], idx) => {
+          const [petal, center] = flowerPalettes[idx % flowerPalettes.length];
+          for (let k = 0; k < 3; k++) {
+            const ox = (k - 1) * 6 + ((idx + k) % 2) * 2;
+            const oy = (k % 2) * 4 - 2;
+            mctx.fillStyle = "#2b632a";
+            mctx.fillRect(fx + ox, fy + oy + 2, 2, 4);
+            mctx.fillRect(fx + ox - 2, fy + oy + 4, 2, 2);
+            mctx.fillStyle = petal;
+            mctx.fillRect(fx + ox - 2, fy + oy, 6, 4);
+            mctx.fillRect(fx + ox, fy + oy - 2, 2, 6);
+            mctx.fillStyle = center;
+            mctx.fillRect(fx + ox, fy + oy, 2, 2);
           }
-        }
+        });
 
-        // Main horizontal avenue
-        dirtRect(112, 142, 424, 34);
-        // Vertical spine from avenue down toward crops, pond & mailbox
-        dirtRect(280, 142, 36, 174);
-        // Branch to crops
-        dirtRect(160, 194, 140, 26);
-        // Branch to pond shore & mailbox
-        dirtRect(300, 290, 240, 30);
-        // Little welcome plaza at center spawn
-        dirtRect(268, 174, 60, 44);
-
-        // Decorative wildflowers scattered naturally
-        const flowerColors = ["#fff3a1", "#ff8fab", "#a2e2ff", "#ffffff"];
-        for (let i = 0; i < 34; i++) {
-          const fx = 22 + ((i * 89) % (WORLD_W - 44));
-          const fy = 40 + ((i * 53) % (WORLD_H - 58));
-          // Keep off main paths & buildings
-          if (fy > 134 && fy < 182 && fx > 106 && fx < 544) continue;
-          if (fx > 380 && fx < 516 && fy > 220 && fy < 324) continue;
-          mctx.fillStyle = "#448534";
-          mctx.fillRect(fx, fy + 2, 2, 3);
-          mctx.fillStyle = flowerColors[i % flowerColors.length];
-          mctx.fillRect(fx - 1, fy, 4, 3);
-        }
-
-        // Little directional signpost near spawn plaza
-        mctx.fillStyle = "#5c3317";
-        mctx.fillRect(326, 176, 4, 16);
-        mctx.fillStyle = "#c98b4b";
-        mctx.fillRect(318, 176, 20, 7);
+        // 6. Outlined wooden signpost near spawn plaza
+        mctx.fillStyle = "rgba(18, 40, 20, 0.3)";
+        mctx.fillRect(322, 191, 14, 4);
+        mctx.fillStyle = INK_OUTLINE;
+        mctx.fillRect(326, 173, 6, 20);
+        mctx.fillRect(317, 174, 24, 11);
+        mctx.fillStyle = "#7a4722";
+        mctx.fillRect(328, 175, 2, 16);
+        mctx.fillStyle = "#d99f5b";
+        mctx.fillRect(319, 176, 20, 7);
+        mctx.fillStyle = "#f2c683";
+        mctx.fillRect(319, 176, 20, 2);
         mctx.fillStyle = "#5c3317";
         mctx.fillRect(321, 179, 14, 2);
+
+        // 7. Cozy little wooden bench overlooking pond (decorative, non-blocking)
+        const bx = 342;
+        const by = 266;
+        mctx.fillStyle = "rgba(18, 40, 20, 0.3)";
+        mctx.fillRect(bx - 1, by + 11, 26, 4);
+        mctx.fillStyle = INK_OUTLINE;
+        mctx.fillRect(bx, by, 24, 12);
+        mctx.fillStyle = "#8c542b";
+        mctx.fillRect(bx + 2, by + 2, 20, 4);
+        mctx.fillStyle = "#bf8049";
+        mctx.fillRect(bx + 2, by + 2, 20, 2);
+        mctx.fillStyle = "#6e3e1e";
+        mctx.fillRect(bx + 2, by + 7, 20, 3);
+        mctx.fillStyle = "#4d2a14";
+        mctx.fillRect(bx + 3, by + 10, 3, 3);
+        mctx.fillRect(bx + 18, by + 10, 3, 3);
       }
 
       buildStaticMap();
@@ -1494,6 +1961,83 @@
       const gameCanvas = document.getElementById("game");
       const ctx = gameCanvas.getContext("2d");
 
+      // Pre-rendered organic stone-rimmed pond frame (transparent water basin interior)
+      function buildPondRimCache() {
+        const w = 128;
+        const h = 96;
+        const c = makeOffscreen(w, h);
+        const g = c.getContext("2d");
+        const cx = 64;
+        const cy = 48;
+
+        // Helper for organic pond contour radius
+        function pondNorm(px, py) {
+          const dx = (px - cx) / 53;
+          const dy = (py - cy) / 36;
+          const ang = Math.atan2(dy, dx);
+          const wob = Math.sin(ang * 3 + 0.7) * 0.055 + Math.cos(ang * 5 - 0.4) * 0.035;
+          return Math.hypot(dx, dy) + wob;
+        }
+
+        // Subtle dark water-edge shadow inside north & west rim
+        for (let py = 0; py < h; py += 2) {
+          for (let px = 0; px < w; px += 2) {
+            const d = pondNorm(px + 1, py + 1);
+            if (d <= 0.96 && d > 0.8 && py < cy + 8) {
+              g.fillStyle = "rgba(14, 42, 56, 0.34)";
+              g.fillRect(px, py, 2, 2);
+            } else if (d > 0.95 && d <= 1.15) {
+              // Outer mossy earth bank around stone rim
+              const edge = d > 1.09;
+              g.fillStyle = edge ? "rgba(22, 48, 22, 0.35)" : "#386b30";
+              g.fillRect(px, py, 2, 2);
+            }
+          }
+        }
+
+        // Hand-placed 16-bit river stones around perimeter
+        const stoneCount = 26;
+        for (let i = 0; i < stoneCount; i++) {
+          const ang = (i / stoneCount) * Math.PI * 2;
+          const wob = Math.sin(ang * 3 + 0.7) * 0.055 + Math.cos(ang * 5 - 0.4) * 0.035;
+          const rMul = 1.01 - wob;
+          const sx = Math.round(cx + Math.cos(ang) * 53 * rMul);
+          const sy = Math.round(cy + Math.sin(ang) * 36 * rMul);
+          const rw = 10 + (i % 3) * 3;
+          const rh = 7 + ((i + 1) % 2) * 3;
+          const x0 = sx - (rw >> 1);
+          const y0 = sy - (rh >> 1);
+          g.fillStyle = INK_OUTLINE;
+          g.fillRect(x0 - 1, y0 - 1, rw + 2, rh + 2);
+          g.fillStyle = i % 2 === 0 ? "#6e7874" : "#7e867c";
+          g.fillRect(x0, y0, rw, rh);
+          g.fillStyle = "#adb5aa";
+          g.fillRect(x0 + 1, y0, rw - 2, Math.max(2, rh - 3));
+          g.fillStyle = "#d9dfd4";
+          g.fillRect(x0 + 2, y0 + 1, Math.max(2, rw - 5), 2);
+          g.fillStyle = "#4b5452";
+          g.fillRect(x0, y0 + rh - 2, rw, 2);
+        }
+
+        // Cattail reeds on top-left and bottom-right banks
+        const reeds = [[14, 24], [19, 20], [108, 72], [113, 68]];
+        for (const [rx, ry] of reeds) {
+          g.fillStyle = INK_OUTLINE;
+          g.fillRect(rx - 1, ry - 11, 4, 15);
+          g.fillStyle = "#3b8236";
+          g.fillRect(rx, ry - 6, 2, 10);
+          g.fillRect(rx - 3, ry - 2, 3, 2);
+          g.fillRect(rx + 2, ry - 4, 3, 2);
+          g.fillStyle = "#7a4424";
+          g.fillRect(rx - 1, ry - 11, 4, 5);
+          g.fillStyle = "#a86438";
+          g.fillRect(rx, ry - 10, 2, 3);
+        }
+        return c;
+      }
+
+      const POND_RIM_CACHE = buildPondRimCache();
+
       function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
         const x = b.tx * TILE;
         const y = b.ty * TILE;
@@ -1502,264 +2046,599 @@
         const night = ts.nightFactor;
 
         if (b.id === "home") {
-          // Shadow
-          ctx.fillStyle = "rgba(0,0,0,0.22)";
-          ctx.fillRect(x + 4, y + h - 8, w - 4, 12);
-          // Timber walls
-          ctx.fillStyle = "#e8c48d";
-          ctx.fillRect(x + 8, y + 36, w - 16, h - 36);
-          ctx.fillStyle = "#c89b62";
-          ctx.fillRect(x + 8, y + h - 10, w - 16, 10);
-          // Chimney + gentle pixel smoke
-          ctx.fillStyle = "#8a4838";
-          ctx.fillRect(x + w - 28, y + 4, 14, 26);
+          // Soft ground contact shadow
+          ctx.fillStyle = "rgba(18, 38, 18, 0.34)";
+          ctx.fillRect(x + 2, y + h - 6, w - 2, 11);
+          ctx.fillRect(x + 6, y + h + 3, w - 10, 4);
+
+          // Brick chimney with dark outline + layered pixel smoke
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + w - 31, y + 1, 18, 28);
+          ctx.fillStyle = "#8a4232";
+          ctx.fillRect(x + w - 29, y + 3, 14, 24);
+          ctx.fillStyle = "#b35b44";
+          ctx.fillRect(x + w - 29, y + 3, 14, 4);
+          ctx.fillRect(x + w - 27, y + 9, 5, 3);
+          ctx.fillRect(x + w - 21, y + 14, 5, 3);
+          ctx.fillRect(x + w - 27, y + 19, 6, 3);
+          ctx.fillStyle = "#5c291e";
+          ctx.fillRect(x + w - 30, y + 1, 16, 2);
           if (!REDUCED_MOTION) {
             for (let s = 0; s < 3; s++) {
-              const p = ((timeSec * 0.55 + s * 0.33) % 1);
-              ctx.fillStyle = `rgba(255,255,255,${((1 - p) * 0.55).toFixed(2)})`;
-              ctx.fillRect(Math.floor(x + w - 23 + Math.sin(p * 5) * 4), Math.floor(y - 2 - p * 18), 6, 5);
+              const p = ((timeSec * 0.48 + s * 0.33) % 1);
+              const sx = Math.floor(x + w - 24 + Math.sin(p * 5 + s) * 4);
+              const sy = Math.floor(y - 3 - p * 20);
+              const sz = 4 + Math.floor(p * 4);
+              ctx.fillStyle = `rgba(255, 250, 238, ${((1 - p) * 0.58).toFixed(2)})`;
+              ctx.fillRect(sx, sy, sz, sz - 1);
             }
           }
-          // Terracotta roof
-          ctx.fillStyle = "#a63d2f";
-          ctx.fillRect(x + 2, y + 18, w - 4, 22);
-          ctx.fillStyle = "#c95341";
-          ctx.fillRect(x + 6, y + 10, w - 12, 14);
-          ctx.fillStyle = "#e06d55";
+
+          // Cottage body outline + cream plaster walls + stone foundation
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 6, y + 34, w - 12, h - 32);
+          ctx.fillStyle = "#efd6a6";
+          ctx.fillRect(x + 8, y + 36, w - 16, h - 36);
+          // Warm eave overhang shadow cast on upper wall
+          ctx.fillStyle = "#c99f67";
+          ctx.fillRect(x + 8, y + 36, w - 16, 6);
+          // Corner timber beams
+          ctx.fillStyle = "#7a4724";
+          ctx.fillRect(x + 8, y + 36, 5, h - 46);
+          ctx.fillRect(x + w - 13, y + 36, 5, h - 46);
+          ctx.fillStyle = "#a36738";
+          ctx.fillRect(x + 9, y + 36, 2, h - 46);
+          ctx.fillRect(x + w - 12, y + 36, 2, h - 46);
+          // Cobblestone foundation
+          ctx.fillStyle = "#77746d";
+          ctx.fillRect(x + 8, y + h - 11, w - 16, 11);
+          ctx.fillStyle = "#9c988e";
+          for (let sx = x + 10; sx < x + w - 14; sx += 12) {
+            ctx.fillRect(sx, y + h - 9, 9, 4);
+            ctx.fillRect(sx + 4, y + h - 4, 7, 3);
+          }
+
+          // Layered 16-bit scalloped terracotta shingle roof
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 1, y + 17, w - 2, 23);
+          ctx.fillRect(x + 5, y + 9, w - 10, 12);
+          ctx.fillRect(x + 12, y + 4, w - 24, 8);
+
+          ctx.fillStyle = "#8a2d24";
+          ctx.fillRect(x + 3, y + 19, w - 6, 19);
+          ctx.fillStyle = "#b84334";
+          ctx.fillRect(x + 5, y + 15, w - 10, 18);
+          ctx.fillStyle = "#d45a44";
+          ctx.fillRect(x + 8, y + 10, w - 16, 12);
+          ctx.fillStyle = "#eb7e5d";
           ctx.fillRect(x + 14, y + 6, w - 28, 6);
-          // Door
-          ctx.fillStyle = isNearby ? "#a66430" : "#78441e";
-          ctx.fillRect(x + w / 2 - 11, y + h - 30, 22, 30);
-          ctx.fillStyle = "#f2c94c";
-          ctx.fillRect(x + w / 2 + 5, y + h - 16, 3, 3);
-          // Windows (glow warm at night!)
-          const winCol = night > 0.3 ? "#ffd86b" : "#86c8e8";
-          for (const wx of [x + 18, x + w - 38]) {
-            ctx.fillStyle = "#5c3317";
-            ctx.fillRect(wx - 2, y + 48, 22, 18);
-            ctx.fillStyle = winCol;
-            ctx.fillRect(wx, y + 50, 18, 14);
-            ctx.fillStyle = "#5c3317";
-            ctx.fillRect(wx + 8, y + 50, 2, 14);
-            ctx.fillRect(wx, y + 56, 18, 2);
-            if (night > 0.3) {
-              ctx.fillStyle = `rgba(255, 214, 98, ${(night * 0.28).toFixed(2)})`;
-              ctx.fillRect(wx - 6, y + 44, 30, 26);
+          ctx.fillStyle = "#f7a57c";
+          ctx.fillRect(x + 18, y + 6, w - 36, 2);
+
+          // Scalloped shingle rows for 16-bit texture
+          for (let row = 0; row < 3; row++) {
+            const ry = y + 13 + row * 8;
+            const pad = 10 - row * 3;
+            for (let rx = x + pad; rx < x + w - pad - 6; rx += 10) {
+              ctx.fillStyle = row === 2 ? "#73231b" : "#963327";
+              ctx.fillRect(rx, ry + 5, 8, 2);
+              ctx.fillStyle = row === 0 ? "#f08d6c" : "#de694f";
+              ctx.fillRect(rx + 2, ry + 1, 5, 2);
             }
+          }
+
+          // Recessed timber door + stone doorstep
+          ctx.fillStyle = "#b8b3a4";
+          ctx.fillRect(x + w / 2 - 14, y + h - 3, 28, 5);
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + w / 2 - 13, y + h - 33, 26, 33);
+          ctx.fillStyle = isNearby ? "#b36f36" : "#804921";
+          ctx.fillRect(x + w / 2 - 11, y + h - 31, 22, 31);
+          ctx.fillStyle = isNearby ? "#cc8445" : "#9c5c2c";
+          ctx.fillRect(x + w / 2 - 9, y + h - 29, 8, 27);
+          ctx.fillRect(x + w / 2 + 1, y + h - 29, 8, 27);
+          ctx.fillStyle = "#5c3014";
+          ctx.fillRect(x + w / 2 - 1, y + h - 31, 2, 31);
+          ctx.fillStyle = "#ffd65c";
+          ctx.fillRect(x + w / 2 + 5, y + h - 17, 3, 3);
+
+          // Porch lantern beside door
+          const lx = x + w / 2 + 16;
+          const ly = y + h - 27;
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(lx - 1, ly - 1, 7, 9);
+          ctx.fillStyle = night > 0.25 ? "#ffe37a" : "#c7d4d9";
+          ctx.fillRect(lx, ly + 1, 5, 5);
+
+          // Framed multipane windows + cute blooming flower boxes
+          const winCol = night > 0.28 ? "#ffd769" : "#7ec4e6";
+          const winHi = night > 0.28 ? "#fff3b0" : "#bfe8fa";
+          for (const wx of [x + 17, x + w - 37]) {
+            ctx.fillStyle = INK_OUTLINE;
+            ctx.fillRect(wx - 2, y + 46, 22, 19);
+            ctx.fillStyle = "#6e3d1d";
+            ctx.fillRect(wx - 1, y + 47, 20, 17);
+            ctx.fillStyle = winCol;
+            ctx.fillRect(wx + 1, y + 49, 16, 13);
+            ctx.fillStyle = winHi;
+            ctx.fillRect(wx + 2, y + 50, 5, 4);
+            ctx.fillStyle = "#593016";
+            ctx.fillRect(wx + 8, y + 49, 2, 13);
+            ctx.fillRect(wx + 1, y + 55, 16, 2);
+            // Wooden window flower box
+            ctx.fillStyle = INK_OUTLINE;
+            ctx.fillRect(wx - 3, y + 63, 24, 8);
+            ctx.fillStyle = "#8a4f28";
+            ctx.fillRect(wx - 2, y + 65, 22, 5);
+            ctx.fillStyle = "#3d8c37";
+            ctx.fillRect(wx - 1, y + 61, 20, 4);
+            ctx.fillStyle = "#ff6b8a";
+            ctx.fillRect(wx + 1, y + 60, 4, 3);
+            ctx.fillRect(wx + 13, y + 60, 4, 3);
+            ctx.fillStyle = "#ffe066";
+            ctx.fillRect(wx + 7, y + 59, 4, 3);
           }
         } else if (b.id === "shop") {
-          ctx.fillStyle = "rgba(0,0,0,0.22)";
-          ctx.fillRect(x + 4, y + h - 8, w - 4, 12);
-          // Cream café walls
-          ctx.fillStyle = "#f3dfb4";
+          // Soft ground shadow
+          ctx.fillStyle = "rgba(18, 38, 18, 0.34)";
+          ctx.fillRect(x + 2, y + h - 6, w - 2, 11);
+          ctx.fillRect(x + 6, y + h + 3, w - 10, 4);
+
+          // Cream café walls + stone trim + outline
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 6, y + 32, w - 12, h - 30);
+          ctx.fillStyle = "#f5e3ba";
           ctx.fillRect(x + 8, y + 34, w - 16, h - 34);
-          // Roof
-          ctx.fillStyle = "#5c3a24";
-          ctx.fillRect(x + 4, y + 14, w - 8, 22);
-          ctx.fillStyle = "#7a4f32";
-          ctx.fillRect(x + 10, y + 8, w - 20, 10);
-          // Striped awning
+          // Side wood trim
+          ctx.fillStyle = "#6e4225";
+          ctx.fillRect(x + 8, y + 34, 4, h - 43);
+          ctx.fillRect(x + w - 12, y + 34, 4, h - 43);
+          // Warm brick base
+          ctx.fillStyle = "#8c573c";
+          ctx.fillRect(x + 8, y + h - 10, w - 16, 10);
+          ctx.fillStyle = "#ab6f4e";
+          for (let bx = x + 10; bx < x + w - 14; bx += 14) {
+            ctx.fillRect(bx, y + h - 8, 10, 3);
+            ctx.fillRect(bx + 5, y + h - 4, 8, 3);
+          }
+
+          // Espresso wood shingled roof with outline
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 2, y + 12, w - 4, 24);
+          ctx.fillRect(x + 8, y + 6, w - 16, 10);
+          ctx.fillStyle = "#543320";
+          ctx.fillRect(x + 4, y + 14, w - 8, 20);
+          ctx.fillStyle = "#73472c";
+          ctx.fillRect(x + 8, y + 10, w - 16, 12);
+          ctx.fillStyle = "#915d3b";
+          ctx.fillRect(x + 12, y + 8, w - 24, 5);
+
+          // Striped scalloped café awning + shadow cast on wall
+          ctx.fillStyle = "rgba(40, 20, 10, 0.25)";
+          ctx.fillRect(x + 8, y + 46, w - 16, 5);
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 5, y + 32, w - 10, 16);
           for (let i = 0; i < 8; i++) {
-            ctx.fillStyle = i % 2 === 0 ? "#d95b43" : "#fff4dc";
-            ctx.fillRect(x + 8 + i * 14, y + 34, 14, 12);
+            const ax = x + 7 + i * 14;
+            const red = i % 2 === 0;
+            ctx.fillStyle = red ? "#d6523b" : "#fff5de";
+            ctx.fillRect(ax, y + 34, 14, 10);
+            ctx.fillStyle = red ? "#a63826" : "#e3d1ab";
+            ctx.fillRect(ax + 1, y + 44, 12, 3);
           }
-          // Café door & large window
-          ctx.fillStyle = isNearby ? "#965a2b" : "#6b3e1d";
-          ctx.fillRect(x + 20, y + h - 30, 22, 30);
-          const winCol = night > 0.3 ? "#ffd86b" : "#9bd4ef";
-          ctx.fillStyle = "#5c3317";
-          ctx.fillRect(x + 54, y + 52, 54, 24);
+
+          // Café door with glass pane
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 18, y + h - 33, 24, 33);
+          ctx.fillStyle = isNearby ? "#9e6130" : "#6e401f";
+          ctx.fillRect(x + 20, y + h - 31, 20, 31);
+          ctx.fillStyle = night > 0.28 ? "#ffda73" : "#95d0eb";
+          ctx.fillRect(x + 24, y + h - 27, 12, 11);
+          ctx.fillStyle = "#ffd65c";
+          ctx.fillRect(x + 35, y + h - 14, 3, 3);
+
+          // Large café display window with cozy interior shelf silhouettes
+          const winCol = night > 0.28 ? "#ffd769" : "#92cde8";
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 50, y + 51, 60, 27);
+          ctx.fillStyle = "#693b1c";
+          ctx.fillRect(x + 52, y + 53, 56, 23);
           ctx.fillStyle = winCol;
-          ctx.fillRect(x + 57, y + 55, 48, 18);
-          if (night > 0.3) {
-            ctx.fillStyle = `rgba(255, 214, 98, ${(night * 0.3).toFixed(2)})`;
-            ctx.fillRect(x + 48, y + 48, 66, 32);
+          ctx.fillRect(x + 55, y + 56, 50, 17);
+          // Interior bottles/cups silhouettes + diagonal glass sheen
+          ctx.fillStyle = night > 0.28 ? "#c77a28" : "#5e9eb8";
+          ctx.fillRect(x + 55, y + 66, 50, 2);
+          ctx.fillRect(x + 60, y + 61, 4, 5);
+          ctx.fillRect(x + 67, y + 62, 5, 4);
+          ctx.fillRect(x + 84, y + 60, 4, 6);
+          ctx.fillRect(x + 92, y + 62, 6, 4);
+          ctx.fillStyle = night > 0.28 ? "rgba(255,250,210,0.55)" : "rgba(255,255,255,0.45)";
+          ctx.fillRect(x + 58, y + 57, 10, 3);
+          ctx.fillRect(x + 74, y + 57, 6, 2);
+
+          // Roof wooden emblem with steaming coffee cup
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + w / 2 - 12, y + 12, 24, 15);
+          ctx.fillStyle = "#d9a966";
+          ctx.fillRect(x + w / 2 - 10, y + 14, 20, 11);
+          ctx.fillStyle = "#fff8e8";
+          ctx.fillRect(x + w / 2 - 6, y + 17, 10, 7);
+          ctx.fillRect(x + w / 2 + 4, y + 18, 3, 4);
+          ctx.fillStyle = "#5c3317";
+          ctx.fillRect(x + w / 2 - 4, y + 18, 6, 2);
+          if (!REDUCED_MOTION) {
+            const st = Math.round(Math.sin(timeSec * 3.5) * 1);
+            ctx.fillStyle = "rgba(255,255,255,0.75)";
+            ctx.fillRect(x + w / 2 - 3 + st, y + 14, 2, 2);
+            ctx.fillRect(x + w / 2 + 1 - st, y + 13, 2, 2);
           }
-          // Little coffee cup roof emblem
-          ctx.fillStyle = "#fff5dc";
-          ctx.fillRect(x + w / 2 - 6, y + 14, 12, 9);
-          ctx.fillStyle = "#5c3317";
-          ctx.fillRect(x + w / 2 - 4, y + 16, 8, 3);
+
+          // Little chalkboard menu A-frame & potted plant beside café entrance
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 2, y + h - 15, 13, 15);
+          ctx.fillStyle = "#8a5229";
+          ctx.fillRect(x + 3, y + h - 14, 11, 13);
+          ctx.fillStyle = "#2b3833";
+          ctx.fillRect(x + 5, y + h - 12, 7, 8);
+          ctx.fillStyle = "#f7e9c6";
+          ctx.fillRect(x + 6, y + h - 10, 5, 1);
+          ctx.fillRect(x + 6, y + h - 7, 4, 1);
+
+          // Potted plant on right corner
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + w - 16, y + h - 13, 12, 13);
+          ctx.fillStyle = "#b85535";
+          ctx.fillRect(x + w - 14, y + h - 7, 8, 6);
+          ctx.fillStyle = "#3f9c3d";
+          ctx.fillRect(x + w - 15, y + h - 12, 10, 5);
+          ctx.fillStyle = "#76d156";
+          ctx.fillRect(x + w - 13, y + h - 13, 6, 3);
         } else if (b.id === "board") {
-          ctx.fillStyle = "rgba(0,0,0,0.22)";
-          ctx.fillRect(x + 8, y + h - 6, w - 16, 8);
-          // Posts
-          ctx.fillStyle = "#5c3317";
-          ctx.fillRect(x + 12, y + 20, 6, h - 20);
-          ctx.fillRect(x + w - 18, y + 20, 6, h - 20);
-          // Shingled roof
-          ctx.fillStyle = "#8a482b";
-          ctx.fillRect(x + 4, y + 6, w - 8, 12);
-          ctx.fillStyle = "#ad5e39";
-          ctx.fillRect(x + 8, y + 2, w - 16, 6);
-          // Board & pinned notes
-          ctx.fillStyle = "#9c6232";
-          ctx.fillRect(x + 10, y + 18, w - 20, 28);
-          ctx.fillStyle = "#fff7d6";
-          ctx.fillRect(x + 15, y + 22, 13, 14);
-          ctx.fillStyle = "#d9f2b4";
-          ctx.fillRect(x + 32, y + 24, 16, 11);
-          ctx.fillStyle = "#e05348";
-          ctx.fillRect(x + 20, y + 21, 3, 3);
-          ctx.fillRect(x + 39, y + 23, 3, 3);
+          // Ground shadow
+          ctx.fillStyle = "rgba(18, 38, 18, 0.34)";
+          ctx.fillRect(x + 6, y + h - 6, w - 12, 9);
+          // Outlined timber posts
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 10, y + 16, 10, h - 16);
+          ctx.fillRect(x + w - 20, y + 16, 10, h - 16);
+          ctx.fillStyle = "#6e3f1f";
+          ctx.fillRect(x + 12, y + 18, 6, h - 18);
+          ctx.fillRect(x + w - 18, y + 18, 6, h - 18);
+          ctx.fillStyle = "#965b30";
+          ctx.fillRect(x + 12, y + 18, 2, h - 20);
+          ctx.fillRect(x + w - 18, y + 18, 2, h - 20);
+
+          // Corkboard frame & parchment notes
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 7, y + 16, w - 14, 32);
+          ctx.fillStyle = "#7a4722";
+          ctx.fillRect(x + 9, y + 18, w - 18, 28);
+          ctx.fillStyle = "#b87c44";
+          ctx.fillRect(x + 12, y + 21, w - 24, 22);
+          // Pinned notes with text lines & pins
+          ctx.fillStyle = "#fff8dc";
+          ctx.fillRect(x + 15, y + 24, 14, 15);
+          ctx.fillStyle = "#d4c392";
+          ctx.fillRect(x + 17, y + 28, 10, 2);
+          ctx.fillRect(x + 17, y + 32, 8, 2);
+          ctx.fillStyle = "#d9f4ba";
+          ctx.fillRect(x + 33, y + 26, 15, 12);
+          ctx.fillStyle = "#9fc47a";
+          ctx.fillRect(x + 35, y + 30, 10, 2);
+          ctx.fillRect(x + 35, y + 34, 7, 2);
+          ctx.fillStyle = "#e0483d";
+          ctx.fillRect(x + 21, y + 23, 3, 3);
+          ctx.fillStyle = "#4b89d9";
+          ctx.fillRect(x + 39, y + 25, 3, 3);
+
+          // Outlined shingled little roof
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 2, y + 5, w - 4, 14);
+          ctx.fillRect(x + 6, y + 1, w - 12, 6);
+          ctx.fillStyle = "#8a4229";
+          ctx.fillRect(x + 4, y + 7, w - 8, 10);
+          ctx.fillStyle = "#b55d3b";
+          ctx.fillRect(x + 8, y + 3, w - 16, 7);
+          ctx.fillStyle = "#d97a52";
+          ctx.fillRect(x + 12, y + 3, w - 24, 2);
+
+          // Small hanging side lantern
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + w - 9, y + 18, 6, 8);
+          ctx.fillStyle = night > 0.25 ? "#ffe275" : "#ccd8db";
+          ctx.fillRect(x + w - 8, y + 20, 4, 4);
         } else if (b.id === "crops") {
-          // Walkable garden patch (tilled rows + vibrant pixel crops)
-          ctx.fillStyle = "#7a4e2a";
+          // Ground shadow + outlined rustic timber raised-bed garden
+          ctx.fillStyle = "rgba(18, 38, 18, 0.3)";
+          ctx.fillRect(x + 2, y + 10, w - 4, h - 10);
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 2, y + 4, w - 4, h - 8);
+          ctx.fillStyle = "#8a5229";
           ctx.fillRect(x + 4, y + 6, w - 8, h - 12);
+          ctx.fillStyle = "#b3733e";
+          ctx.fillRect(x + 4, y + 6, w - 8, 3);
+          // Rich dark-loam interior bed
+          ctx.fillStyle = "#5c371c";
+          ctx.fillRect(x + 9, y + 11, w - 18, h - 22);
+
+          // Corner fence posts on bed frame
+          for (const [cxp, cyp] of [[x + 2, y + 3], [x + w - 9, y + 3], [x + 2, y + h - 11], [x + w - 9, y + h - 11]]) {
+            ctx.fillStyle = INK_OUTLINE;
+            ctx.fillRect(cxp, cyp, 7, 8);
+            ctx.fillStyle = "#c7894c";
+            ctx.fillRect(cxp + 1, cyp + 1, 5, 5);
+          }
+
           for (let r = 0; r < 3; r++) {
-            const ry = y + 14 + r * 26;
-            ctx.fillStyle = "#926038";
-            ctx.fillRect(x + 12, ry, w - 24, 16);
+            const ry = y + 16 + r * 24;
+            ctx.fillStyle = "#7a4a26";
+            ctx.fillRect(x + 13, ry, w - 26, 16);
+            ctx.fillStyle = "#945f36";
+            ctx.fillRect(x + 15, ry + 2, w - 30, 10);
             for (let c = 0; c < 6; c++) {
-              const cx = x + 20 + c * 22;
+              const cxp = x + 21 + c * 21;
               const sway = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 2 + c + r) * 1);
               if (r === 0) {
-                // Sunflowers
-                ctx.fillStyle = "#3f8c39";
-                ctx.fillRect(cx + 3, ry + 4, 3, 9);
-                ctx.fillStyle = "#ffcf33";
-                ctx.fillRect(cx + sway, ry - 2, 9, 8);
-                ctx.fillStyle = "#6e3c19";
-                ctx.fillRect(cx + 3 + sway, ry + 1, 3, 3);
+                // Detailed 16-bit sunflowers
+                ctx.fillStyle = "#265924";
+                ctx.fillRect(cxp + 3, ry + 5, 4, 9);
+                ctx.fillStyle = "#48a63f";
+                ctx.fillRect(cxp + 4, ry + 6, 2, 7);
+                ctx.fillRect(cxp + 1, ry + 8, 3, 2);
+                ctx.fillStyle = INK_OUTLINE;
+                ctx.fillRect(cxp - 1 + sway, ry - 4, 12, 11);
+                ctx.fillStyle = "#ffca2b";
+                ctx.fillRect(cxp + sway, ry - 3, 10, 9);
+                ctx.fillStyle = "#ffe875";
+                ctx.fillRect(cxp + 1 + sway, ry - 3, 8, 3);
+                ctx.fillStyle = "#5c2e14";
+                ctx.fillRect(cxp + 3 + sway, ry, 4, 4);
               } else if (r === 1) {
-                // Strawberries
-                ctx.fillStyle = "#48a142";
-                ctx.fillRect(cx, ry + 2, 10, 8);
-                ctx.fillStyle = "#ef4758";
-                ctx.fillRect(cx + 2, ry + 7, 3, 4);
-                ctx.fillRect(cx + 6, ry + 6, 3, 4);
+                // Lush strawberry bushes with blossoms & ruby berries
+                ctx.fillStyle = "#1d4f22";
+                ctx.fillRect(cxp - 1, ry + 2, 13, 10);
+                ctx.fillStyle = "#3f9c3d";
+                ctx.fillRect(cxp, ry + 2, 11, 8);
+                ctx.fillStyle = "#74cc54";
+                ctx.fillRect(cxp + 1, ry + 2, 7, 3);
+                ctx.fillStyle = "#e6394c";
+                ctx.fillRect(cxp + 2, ry + 7, 4, 4);
+                ctx.fillRect(cxp + 7, ry + 6, 4, 4);
+                ctx.fillStyle = "#ff9ea8";
+                ctx.fillRect(cxp + 2, ry + 7, 2, 2);
+                ctx.fillStyle = "#fff8dc";
+                ctx.fillRect(cxp + 5, ry + 3, 2, 2);
               } else {
-                // Carrots / leafy sprouts
-                ctx.fillStyle = "#52b349";
-                ctx.fillRect(cx + 2 + sway, ry, 6, 6);
-                ctx.fillStyle = "#f28430";
-                ctx.fillRect(cx + 3, ry + 6, 4, 6);
+                // Carrots peeking from soil with feathery tops
+                ctx.fillStyle = "#1f5425";
+                ctx.fillRect(cxp + 1 + sway, ry - 2, 9, 7);
+                ctx.fillStyle = "#52ba45";
+                ctx.fillRect(cxp + 2 + sway, ry - 1, 7, 5);
+                ctx.fillStyle = "#8ee060";
+                ctx.fillRect(cxp + 3 + sway, ry - 1, 3, 2);
+                ctx.fillStyle = INK_OUTLINE;
+                ctx.fillRect(cxp + 2, ry + 5, 7, 8);
+                ctx.fillStyle = "#f27d24";
+                ctx.fillRect(cxp + 3, ry + 5, 5, 7);
+                ctx.fillStyle = "#ffad52";
+                ctx.fillRect(cxp + 3, ry + 5, 2, 5);
               }
             }
           }
+
           // Cute wooden garden sign at top entrance
-          ctx.fillStyle = "#5c3317";
-          ctx.fillRect(x + 76, y - 6, 4, 14);
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 75, y - 5, 6, 13);
+          ctx.fillRect(x + 66, y - 12, 24, 12);
+          ctx.fillStyle = "#7d4924";
+          ctx.fillRect(x + 77, y - 3, 2, 10);
           ctx.fillStyle = "#f3d595";
-          ctx.fillRect(x + 68, y - 10, 20, 10);
+          ctx.fillRect(x + 68, y - 10, 20, 8);
+          ctx.fillStyle = "#48a142";
+          ctx.fillRect(x + 76, y - 8, 4, 4);
+          ctx.fillStyle = "#ffd23f";
+          ctx.fillRect(x + 77, y - 9, 2, 2);
+
+          // Tiny metallic watering can sitting on bottom-right corner
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + w - 22, y + h - 14, 12, 9);
+          ctx.fillStyle = "#5c94b8";
+          ctx.fillRect(x + w - 20, y + h - 12, 8, 6);
+          ctx.fillStyle = "#91c9eb";
+          ctx.fillRect(x + w - 20, y + h - 12, 8, 2);
+          ctx.fillRect(x + w - 12, y + h - 11, 3, 2);
         } else if (b.id === "mail") {
-          ctx.fillStyle = "rgba(0,0,0,0.22)";
-          ctx.fillRect(x + 8, y + h - 4, 16, 6);
-          // Wooden post + blue/red mailbox
-          ctx.fillStyle = "#5c3317";
-          ctx.fillRect(x + 13, y + 14, 6, 18);
-          ctx.fillStyle = "#4b79b5";
-          ctx.fillRect(x + 6, y + 4, 20, 13);
-          ctx.fillStyle = "#6b9bd9";
-          ctx.fillRect(x + 8, y + 2, 16, 4);
-          // Red mail flag (raised when quest target!)
-          ctx.fillStyle = "#e84a43";
+          ctx.fillStyle = "rgba(18, 38, 18, 0.34)";
+          ctx.fillRect(x + 6, y + h - 5, 20, 7);
+          // Outlined post + rounded classic blue mailbox
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 12, y + 14, 8, 18);
+          ctx.fillStyle = "#7a4722";
+          ctx.fillRect(x + 14, y + 15, 4, 16);
+          ctx.fillStyle = "#a36738";
+          ctx.fillRect(x + 14, y + 15, 2, 15);
+
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 4, y + 2, 24, 16);
+          ctx.fillRect(x + 7, y, 18, 4);
+          ctx.fillStyle = "#3c6ba8";
+          ctx.fillRect(x + 6, y + 4, 20, 12);
+          ctx.fillStyle = "#5c92d4";
+          ctx.fillRect(x + 8, y + 2, 16, 6);
+          ctx.fillStyle = "#94c3f5";
+          ctx.fillRect(x + 9, y + 3, 12, 2);
+          ctx.fillStyle = "#264673";
+          ctx.fillRect(x + 7, y + 8, 10, 2);
+
+          // Red mail flag (raised when quest target)
+          ctx.fillStyle = INK_OUTLINE;
           if (isQuestTarget) {
-            ctx.fillRect(x + 24, y - 2, 3, 10);
-            ctx.fillRect(x + 24, y - 2, 7, 4);
+            ctx.fillRect(x + 23, y - 5, 9, 13);
+            ctx.fillStyle = "#eb463f";
+            ctx.fillRect(x + 24, y - 4, 3, 11);
+            ctx.fillRect(x + 24, y - 4, 7, 4);
           } else {
+            ctx.fillRect(x + 23, y + 7, 8, 5);
+            ctx.fillStyle = "#eb463f";
             ctx.fillRect(x + 24, y + 8, 6, 3);
           }
-          // Warm lantern glow at night
-          if (night > 0.3) {
-            ctx.fillStyle = "#ffdf75";
-            ctx.fillRect(x + 2, y + 10, 4, 5);
-            ctx.fillStyle = `rgba(255, 220, 110, ${(night * 0.35).toFixed(2)})`;
-            ctx.fillRect(x - 8, y, 24, 24);
-          }
+
+          // Miniature iron post lantern on left side
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x + 1, y + 10, 7, 9);
+          ctx.fillStyle = night > 0.25 ? "#ffe37a" : "#c7d4d9";
+          ctx.fillRect(x + 2, y + 12, 5, 5);
         } else if (b.id === "pond") {
-          // Stone border
-          ctx.fillStyle = "#8a9186";
-          ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
-          // Water color synchronized with real-time sky!
-          const waterCol = lerpRgb([66, 158, 198], ts.top, 0.35 + night * 0.45);
-          ctx.fillStyle = rgbStr(waterCol);
-          ctx.fillRect(x + 9, y + 9, w - 18, h - 18);
-          // Water shimmer waves
-          ctx.fillStyle = "rgba(255,255,255,0.24)";
-          for (let i = 0; i < 4; i++) {
-            const wx = x + 18 + i * 24 + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.8 + i) * 3);
-            const wy = y + 20 + (i % 2) * 34;
-            ctx.fillRect(Math.floor(wx), wy, 12, 2);
+          // Organic curved water basin synchronized with real-time sky
+          const waterDeep = lerpRgb([36, 108, 148], ts.top, 0.32 + night * 0.48);
+          const waterMid = lerpRgb([58, 152, 194], ts.top, 0.34 + night * 0.45);
+          const waterLit = lerpRgb([96, 188, 222], ts.mid, 0.28 + night * 0.45);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(x + 64, y + 48, 55, 37, 0, 0, Math.PI * 2);
+          ctx.clip();
+
+          ctx.fillStyle = rgbStr(waterDeep);
+          ctx.fillRect(x + 6, y + 8, w - 12, h - 16);
+          ctx.fillStyle = rgbStr(waterMid);
+          ctx.beginPath();
+          ctx.ellipse(x + 66, y + 51, 49, 31, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = rgbStr(waterLit);
+          ctx.beginPath();
+          ctx.ellipse(x + 68, y + 53, 32, 19, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Gentle animated pixel shimmer waves
+          ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+          for (let i = 0; i < 5; i++) {
+            const wx = x + 22 + i * 20 + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.7 + i * 1.3) * 3);
+            const wy = y + 24 + (i % 3) * 20;
+            ctx.fillRect(Math.floor(wx), wy, 10, 2);
           }
-          // Night star reflections in pond
-          if (night > 0.35) {
-            ctx.fillStyle = `rgba(255, 248, 200, ${(night * 0.65).toFixed(2)})`;
-            ctx.fillRect(x + 26, y + 24, 2, 2);
-            ctx.fillRect(x + 84, y + 52, 2, 2);
-            ctx.fillRect(x + 56, y + 66, 2, 2);
+
+          // Twinkling night star reflections in water
+          if (night > 0.32) {
+            for (let i = 0; i < 5; i++) {
+              const tw = REDUCED_MOTION ? 0.7 : 0.45 + 0.55 * Math.sin(timeSec * 3 + i * 1.7);
+              ctx.fillStyle = `rgba(255, 248, 196, ${(night * tw * 0.75).toFixed(2)})`;
+              ctx.fillRect(x + 28 + i * 17, y + 26 + ((i * 23) % 44), 2, 2);
+            }
           }
-          // Swimming koi fish beneath surface
+
+          // Swimming koi fish with dark underwater shadow & wiggling tail
           for (let k = 0; k < 2; k++) {
-            const ang = (REDUCED_MOTION ? 0.5 : timeSec * (0.7 + k * 0.25)) + k * 3.1;
-            const kx = Math.floor(x + w * 0.5 + Math.cos(ang) * 28);
-            const ky = Math.floor(y + h * 0.5 + Math.sin(ang * 1.4) * 18);
-            ctx.fillStyle = k === 0 ? "#ff8844" : "#fff2e0";
-            ctx.fillRect(kx, ky, 6, 3);
-            ctx.fillStyle = "#ff5a36";
-            ctx.fillRect(kx + 2, ky, 2, 2);
+            const ang = (REDUCED_MOTION ? 0.5 : timeSec * (0.65 + k * 0.22)) + k * 3.1;
+            const kx = Math.floor(x + w * 0.5 + Math.cos(ang) * 26);
+            const ky = Math.floor(y + h * 0.5 + Math.sin(ang * 1.35) * 16);
+            const tail = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 8 + k * 2) * 1.5);
+            ctx.fillStyle = "rgba(12, 34, 48, 0.28)";
+            ctx.fillRect(kx - 1, ky + 3, 9, 3);
+            ctx.fillStyle = k === 0 ? "#ff8438" : "#fff5e6";
+            ctx.fillRect(kx, ky, 7, 4);
+            ctx.fillRect(kx - 3, ky + 1 + tail, 3, 2);
+            ctx.fillStyle = k === 0 ? "#fff2d6" : "#e84a38";
+            ctx.fillRect(kx + 2, ky, 3, 2);
           }
-          // Lotus pads & pink lotus blossoms
+
+          // Detailed notched lotus pads & layered pink lotus flowers
           const pads = [
-            { px: x + 22, py: y + 56, flower: true },
-            { px: x + 88, py: y + 22, flower: true },
-            { px: x + 68, py: y + 66, flower: false }
+            { px: x + 24, py: y + 54, flower: true },
+            { px: x + 84, py: y + 24, flower: true },
+            { px: x + 66, py: y + 64, flower: false }
           ];
           for (const pad of pads) {
             const dy = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 1.6 + pad.px) * 1);
-            ctx.fillStyle = "#3f9c4e";
+            // Underside water shadow
+            ctx.fillStyle = "rgba(14, 46, 54, 0.35)";
+            ctx.fillRect(pad.px, pad.py + 3 + dy, 16, 10);
+            // Pad outline + leaf tones
+            ctx.fillStyle = "#184724";
+            ctx.fillRect(pad.px - 1, pad.py - 1 + dy, 16, 12);
+            ctx.fillStyle = "#359446";
             ctx.fillRect(pad.px, pad.py + dy, 14, 10);
-            ctx.fillStyle = rgbStr(waterCol);
-            ctx.fillRect(pad.px + 10, pad.py + 4 + dy, 4, 2);
+            ctx.fillStyle = "#5bc45c";
+            ctx.fillRect(pad.px + 2, pad.py + 1 + dy, 8, 4);
+            // Characteristic lily pad notch
+            ctx.fillStyle = rgbStr(waterMid);
+            ctx.fillRect(pad.px + 10, pad.py + 4 + dy, 5, 2);
             if (pad.flower) {
-              ctx.fillStyle = "#ff99b8";
-              ctx.fillRect(pad.px + 3, pad.py - 2 + dy, 7, 6);
-              ctx.fillStyle = "#ffe570";
-              ctx.fillRect(pad.px + 5, pad.py + dy, 3, 2);
+              ctx.fillStyle = "#8a2949";
+              ctx.fillRect(pad.px + 2, pad.py - 4 + dy, 10, 8);
+              ctx.fillStyle = "#ff85ad";
+              ctx.fillRect(pad.px + 3, pad.py - 3 + dy, 8, 6);
+              ctx.fillStyle = "#ffc4da";
+              ctx.fillRect(pad.px + 4, pad.py - 3 + dy, 6, 3);
+              ctx.fillStyle = "#ffe566";
+              ctx.fillRect(pad.px + 5, pad.py - 1 + dy, 4, 2);
             }
+          }
+          ctx.restore();
+
+          // Stamp pre-rendered organic stone border & cattails on top
+          ctx.drawImage(POND_RIM_CACHE, x, y);
+        }
+
+        // Crisp 16-bit golden pixel corner brackets when player is in interaction range
+        if (isNearby) {
+          const pulse = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 6) * 1);
+          const bx0 = x - 1 - pulse;
+          const by0 = y - 1 - pulse;
+          const bx1 = x + w + 1 + pulse;
+          const by1 = y + h + 1 + pulse;
+          const arm = 10;
+          const corners = [
+            [bx0, by0, 1, 1],
+            [bx1, by0, -1, 1],
+            [bx0, by1, 1, -1],
+            [bx1, by1, -1, -1]
+          ];
+          for (const [cxp, cyp, sx, sy] of corners) {
+            ctx.fillStyle = INK_OUTLINE;
+            ctx.fillRect(sx > 0 ? cxp - 1 : cxp - arm - 1, cyp - 1, arm + 2, 4);
+            ctx.fillRect(cxp - 1, sy > 0 ? cyp - 1 : cyp - arm - 1, 4, arm + 2);
+            ctx.fillStyle = "#ffe46b";
+            ctx.fillRect(sx > 0 ? cxp : cxp - arm, cyp, arm, 2);
+            ctx.fillRect(cxp, sy > 0 ? cyp : cyp - arm, 2, arm);
           }
         }
 
-        // Subtle golden highlight glow if player is standing in interaction range
-        if (isNearby) {
-          ctx.strokeStyle = "rgba(255, 240, 140, 0.85)";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-        }
-
-        // Floating quest/visited marker above the 5 story buildings
+        // Decluttered floating quest / visited indicators above the 5 story buildings
         if (!b.isPond) {
           const visited = progress.visited.includes(b.id);
-          const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 4.5 + b.tx) * 2.5);
+          const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 4.2 + b.tx) * 2.5);
           const mx = Math.floor(x + w / 2);
-          const my = y - 10 + bob;
+          const my = (b.id === "crops" ? y - 20 : y - 9) + bob;
 
           if (isQuestTarget) {
-            // Golden pulsing beacon for current suggested stop
-            ctx.fillStyle = "rgba(255, 214, 70, 0.35)";
+            // Single primary pulsing golden beacon for the suggested next stop
+            ctx.fillStyle = "rgba(255, 214, 70, 0.32)";
             ctx.fillRect(mx - 10, my - 10, 20, 20);
-            ctx.fillStyle = "#5c3317";
+            ctx.fillStyle = INK_OUTLINE;
             ctx.fillRect(mx - 8, my - 8, 16, 15);
+            ctx.fillRect(mx - 3, my + 7, 6, 3);
             ctx.fillStyle = "#ffd247";
             ctx.fillRect(mx - 6, my - 6, 12, 11);
-            ctx.fillStyle = "#5c3317";
+            ctx.fillStyle = "#fff1a8";
+            ctx.fillRect(mx - 6, my - 6, 12, 3);
+            ctx.fillStyle = INK_OUTLINE;
             ctx.fillRect(mx - 1, my - 5, 2, 5);
             ctx.fillRect(mx - 1, my + 2, 2, 2);
           } else if (!visited) {
-            ctx.fillStyle = "#5c3317";
-            ctx.fillRect(mx - 6, my - 7, 12, 13);
+            // Subtle cream-gold sparkle diamond (no loud duplicate '!' clutter)
+            ctx.fillStyle = INK_OUTLINE;
+            ctx.fillRect(mx - 4, my - 2, 8, 4);
+            ctx.fillRect(mx - 2, my - 4, 4, 8);
             ctx.fillStyle = "#fff0a8";
-            ctx.fillRect(mx - 4, my - 5, 8, 9);
-            ctx.fillStyle = "#8a4212";
-            ctx.fillRect(mx - 1, my - 4, 2, 4);
-            ctx.fillRect(mx - 1, my + 1, 2, 2);
+            ctx.fillRect(mx - 2, my - 2, 4, 4);
           } else {
-            // Subtle calm green checkmark badge
-            ctx.fillStyle = "#214e20";
+            // Calm emerald checkmark seal
+            ctx.fillStyle = "#193f19";
             ctx.fillRect(mx - 6, my - 6, 12, 12);
-            ctx.fillStyle = "#76d668";
+            ctx.fillStyle = "#6cd45d";
             ctx.fillRect(mx - 4, my - 4, 8, 8);
-            ctx.fillStyle = "#163b16";
+            ctx.fillStyle = "#133313";
             ctx.fillRect(mx - 2, my, 2, 2);
             ctx.fillRect(mx, my + 1, 2, 2);
             ctx.fillRect(mx + 1, my - 2, 2, 3);
@@ -1768,16 +2647,13 @@
       }
 
       function drawTree(t) {
-        ctx.fillStyle = "rgba(0,0,0,0.2)";
-        ctx.fillRect(t.x - 10, t.y + 4, 20, 6);
-        ctx.fillStyle = "#6e4222";
-        ctx.fillRect(t.x - 4, t.y - 6, 8, 14);
-        ctx.fillStyle = "#2f7337";
-        ctx.fillRect(t.x - 14, t.y - 26, 28, 22);
-        ctx.fillStyle = "#469648";
-        ctx.fillRect(t.x - 11, t.y - 31, 22, 18);
-        ctx.fillStyle = "#65b85c";
-        ctx.fillRect(t.x - 7, t.y - 29, 10, 8);
+        if (t.kind === "oak") {
+          ctx.drawImage(SPRITES.oak, Math.round(t.x - 38), Math.round(t.y - 68));
+        } else if (t.kind === "bush") {
+          ctx.drawImage(SPRITES.bush, Math.round(t.x - 14), Math.round(t.y - 16));
+        } else {
+          ctx.drawImage(SPRITES.pine, Math.round(t.x - 21), Math.round(t.y - 49));
+        }
       }
 
       // =======================================================================
@@ -1885,46 +2761,95 @@
       function drawPlayer(timeSec) {
         const x = Math.round(player.x);
         const y = Math.round(player.y);
-        const bob = player.moving && !REDUCED_MOTION ? Math.abs(Math.sin(player.walkPhase * 10)) * 2 : 0;
+        const bob = player.moving && !REDUCED_MOTION ? Math.round(Math.abs(Math.sin(player.walkPhase * 10)) * 2) : 0;
         const legSwing = player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 2) : 0;
+        const armSwing = player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 1.5) : 0;
 
-        // Ground shadow
-        ctx.fillStyle = "rgba(0,0,0,0.28)";
-        ctx.fillRect(x - 7, y + 3, 14, 5);
+        // Soft elliptical ground shadow
+        ctx.fillStyle = "rgba(18, 36, 18, 0.36)";
+        ctx.fillRect(x - 8, y + 3, 16, 4);
+        ctx.fillRect(x - 6, y + 2, 12, 6);
+
+        // Dark 16-bit silhouette outline around boots & body
+        ctx.fillStyle = INK_OUTLINE;
+        ctx.fillRect(x - 7, y + legSwing, 6, 6);
+        ctx.fillRect(x + 1, y - legSwing, 6, 6);
+        ctx.fillRect(x - 9, y - 11 - bob, 18, 12);
+        ctx.fillRect(x - 8, y - 22 - bob, 16, 12);
+        // Straw sunhat outline
+        ctx.fillRect(x - 11, y - 25 - bob, 22, 6);
+        ctx.fillRect(x - 8, y - 29 - bob, 16, 6);
 
         // Boots
-        ctx.fillStyle = "#4d2b16";
-        ctx.fillRect(x - 5, y + 1 + legSwing, 4, 4);
-        ctx.fillRect(x + 1, y + 1 - legSwing, 4, 4);
+        ctx.fillStyle = "#5c3318";
+        ctx.fillRect(x - 6, y + 1 + legSwing, 4, 4);
+        ctx.fillRect(x + 2, y + 1 - legSwing, 4, 4);
+        ctx.fillStyle = "#8c542b";
+        ctx.fillRect(x - 6, y + 1 + legSwing, 2, 2);
+        ctx.fillRect(x + 2, y + 1 - legSwing, 2, 2);
 
-        // Denim overalls & cream shirt
-        ctx.fillStyle = "#3c6cb0";
-        ctx.fillRect(x - 6, y - 8 - bob, 12, 10);
+        // Swinging cream sleeves & little hands
+        ctx.fillStyle = "#ffeec2";
+        ctx.fillRect(x - 8, y - 9 - bob + armSwing, 3, 5);
+        ctx.fillRect(x + 5, y - 9 - bob - armSwing, 3, 5);
+        ctx.fillStyle = "#f9cca4";
+        ctx.fillRect(x - 8, y - 4 - bob + armSwing, 3, 2);
+        ctx.fillRect(x + 5, y - 4 - bob - armSwing, 3, 2);
+
+        // Denim overalls & cream shirt with brass buttons
+        ctx.fillStyle = "#315b99";
+        ctx.fillRect(x - 6, y - 7 - bob, 12, 8);
+        ctx.fillStyle = "#4d7ec4";
+        ctx.fillRect(x - 5, y - 7 - bob, 10, 4);
         ctx.fillStyle = "#fff1cc";
         ctx.fillRect(x - 6, y - 10 - bob, 12, 4);
         ctx.fillStyle = "#3c6cb0";
         ctx.fillRect(x - 4, y - 10 - bob, 2, 4);
         ctx.fillRect(x + 2, y - 10 - bob, 2, 4);
+        ctx.fillStyle = "#ffd65c";
+        ctx.fillRect(x - 4, y - 7 - bob, 2, 2);
+        ctx.fillRect(x + 2, y - 7 - bob, 2, 2);
 
-        // Head
+        // Face & warm brown hair bangs
         ctx.fillStyle = "#f9cca4";
-        ctx.fillRect(x - 6, y - 20 - bob, 12, 10);
-
-        // Straw sunhat (Stardew farmer vibe!)
-        ctx.fillStyle = "#e6b85c";
-        ctx.fillRect(x - 9, y - 23 - bob, 18, 4);
-        ctx.fillStyle = "#f4cd78";
-        ctx.fillRect(x - 6, y - 27 - bob, 12, 5);
-        ctx.fillStyle = "#c94b3c";
-        ctx.fillRect(x - 6, y - 24 - bob, 12, 2);
-
-        // Eyes according to facing direction
-        if (player.dir !== "up") {
-          ctx.fillStyle = "#2b180c";
+        ctx.fillRect(x - 6, y - 20 - bob, 12, 9);
+        ctx.fillStyle = "#e8af84";
+        ctx.fillRect(x - 6, y - 13 - bob, 12, 2);
+        ctx.fillStyle = "#6e3b1f";
+        ctx.fillRect(x - 6, y - 21 - bob, 12, 3);
+        if (player.dir === "up") {
+          ctx.fillRect(x - 6, y - 20 - bob, 12, 8);
+          ctx.fillStyle = "#8c502b";
+          ctx.fillRect(x - 4, y - 19 - bob, 8, 3);
+        } else {
           const eyeOff = player.dir === "left" ? -2 : player.dir === "right" ? 2 : 0;
-          ctx.fillRect(x - 3 + eyeOff, y - 16 - bob, 2, 2);
-          ctx.fillRect(x + 1 + eyeOff, y - 16 - bob, 2, 2);
+          // Hair side locks
+          ctx.fillStyle = "#6e3b1f";
+          ctx.fillRect(x - 6, y - 19 - bob, 2, 4);
+          ctx.fillRect(x + 4, y - 19 - bob, 2, 4);
+          // Expressive eyes & rosy chibi cheeks
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x - 4 + eyeOff, y - 17 - bob, 2, 3);
+          ctx.fillRect(x + 2 + eyeOff, y - 17 - bob, 2, 3);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(x - 4 + eyeOff, y - 17 - bob, 1, 1);
+          ctx.fillRect(x + 2 + eyeOff, y - 17 - bob, 1, 1);
+          ctx.fillStyle = "rgba(240, 120, 120, 0.55)";
+          ctx.fillRect(x - 5 + eyeOff, y - 14 - bob, 2, 1);
+          ctx.fillRect(x + 3 + eyeOff, y - 14 - bob, 2, 1);
         }
+
+        // Detailed 16-bit straw sunhat with red ribbon & golden highlight
+        ctx.fillStyle = "#d9a448";
+        ctx.fillRect(x - 10, y - 24 - bob, 20, 4);
+        ctx.fillStyle = "#f2c86b";
+        ctx.fillRect(x - 9, y - 24 - bob, 18, 2);
+        ctx.fillStyle = "#f5d37d";
+        ctx.fillRect(x - 6, y - 28 - bob, 12, 5);
+        ctx.fillStyle = "#fff0b3";
+        ctx.fillRect(x - 5, y - 28 - bob, 8, 2);
+        ctx.fillStyle = "#cf4234";
+        ctx.fillRect(x - 6, y - 25 - bob, 12, 2);
       }
 
       function drawPet(timeSec, nearPet) {
@@ -1932,45 +2857,69 @@
         const y = Math.round(pet.y);
         const step = pet.state === "walk" && !REDUCED_MOTION ? Math.round(Math.sin(pet.walkPhase * 12) * 1.5) : 0;
         const tailWag = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 6) * 2);
+        const hx = x + pet.dir * 5;
 
-        // Shadow
-        ctx.fillStyle = "rgba(0,0,0,0.22)";
-        ctx.fillRect(x - 6, y + 2, 12, 4);
+        // Ground shadow
+        ctx.fillStyle = "rgba(18, 36, 18, 0.3)";
+        ctx.fillRect(x - 7, y + 2, 14, 4);
 
-        // Tail
+        // Curled outlined tail
+        ctx.fillStyle = INK_OUTLINE;
+        ctx.fillRect(x - pet.dir * 9, y - 7 + tailWag, 6, 5);
+        ctx.fillRect(x - pet.dir * 10, y - 10 + tailWag, 4, 4);
         ctx.fillStyle = "#d97a2b";
-        ctx.fillRect(x - pet.dir * 7, y - 5 + tailWag, 4, 3);
+        ctx.fillRect(x - pet.dir * 8, y - 6 + tailWag, 4, 3);
+        ctx.fillRect(x - pet.dir * 9, y - 9 + tailWag, 2, 3);
 
-        // Ginger cat body
-        ctx.fillStyle = "#ef983e";
-        ctx.fillRect(x - 6, y - 6, 12, 7);
-        ctx.fillStyle = "#cc6f24";
-        ctx.fillRect(x - 2, y - 6, 2, 4);
-        ctx.fillRect(x + 2, y - 6, 2, 4);
+        // Body & head dark pixel outlines
+        ctx.fillStyle = INK_OUTLINE;
+        ctx.fillRect(x - 7, y - 8, 14, 9);
+        ctx.fillRect(hx - 6, y - 14, 12, 9);
+        ctx.fillRect(hx - 6, y - 16, 4, 3);
+        ctx.fillRect(hx + 2, y - 16, 4, 3);
 
-        // Paws
-        ctx.fillStyle = "#fff1d6";
+        // Ginger tabby body & warm stripes
+        ctx.fillStyle = "#f29c3f";
+        ctx.fillRect(x - 6, y - 7, 12, 7);
+        ctx.fillStyle = "#ffbd69";
+        ctx.fillRect(x - 5, y - 7, 10, 2);
+        ctx.fillStyle = "#c4621d";
+        ctx.fillRect(x - 3, y - 7, 2, 4);
+        ctx.fillRect(x + 1, y - 7, 2, 4);
+
+        // White paws
+        ctx.fillStyle = INK_OUTLINE;
+        ctx.fillRect(x - 6, y + step, 5, 3);
+        ctx.fillRect(x + 1, y - step, 5, 3);
+        ctx.fillStyle = "#fff4db";
         ctx.fillRect(x - 5, y + step, 3, 2);
         ctx.fillRect(x + 2, y - step, 3, 2);
 
-        // Head & pointy ears
-        const hx = x + pet.dir * 4;
-        ctx.fillStyle = "#f2a64b";
-        ctx.fillRect(hx - 4, y - 12, 9, 7);
-        ctx.fillRect(hx - 4, y - 14, 3, 2);
-        ctx.fillRect(hx + 2, y - 14, 3, 2);
-        // Eyes
-        ctx.fillStyle = "#2b180c";
-        ctx.fillRect(hx - 2, y - 10, 2, 2);
-        ctx.fillRect(hx + 2, y - 10, 2, 2);
+        // Head, pointy ears with pink inner ear & expressive face
+        ctx.fillStyle = "#f7ab4f";
+        ctx.fillRect(hx - 5, y - 13, 10, 7);
+        ctx.fillRect(hx - 5, y - 15, 3, 2);
+        ctx.fillRect(hx + 2, y - 15, 3, 2);
+        ctx.fillStyle = "#ffb5c2";
+        ctx.fillRect(hx - 4, y - 14, 1, 1);
+        ctx.fillRect(hx + 3, y - 14, 1, 1);
+        ctx.fillStyle = "#fff4db";
+        ctx.fillRect(hx - 2, y - 8, 4, 2);
+        ctx.fillStyle = INK_OUTLINE;
+        ctx.fillRect(hx - 3, y - 11, 2, 2);
+        ctx.fillRect(hx + 1, y - 11, 2, 2);
+        ctx.fillStyle = "#e8788a";
+        ctx.fillRect(hx - 1, y - 9, 2, 1);
 
         if (nearPet) {
           const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 5) * 2);
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x - 5, y - 24 + bob, 10, 8);
           ctx.fillStyle = "#ff5c7a";
-          ctx.fillRect(x - 3, y - 22 + bob, 2, 2);
-          ctx.fillRect(x + 1, y - 22 + bob, 2, 2);
-          ctx.fillRect(x - 4, y - 20 + bob, 8, 3);
-          ctx.fillRect(x - 2, y - 17 + bob, 4, 2);
+          ctx.fillRect(x - 3, y - 23 + bob, 2, 2);
+          ctx.fillRect(x + 1, y - 23 + bob, 2, 2);
+          ctx.fillRect(x - 4, y - 21 + bob, 8, 3);
+          ctx.fillRect(x - 2, y - 18 + bob, 4, 2);
         }
       }
 
@@ -1978,13 +2927,70 @@
         if (progress.secrets.includes(s.id)) return;
         const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 3.8 + s.x) * 2);
         const pulse = 0.55 + 0.45 * Math.sin(timeSec * 5 + s.y);
-        ctx.fillStyle = `rgba(255, 244, 150, ${(pulse * 0.45).toFixed(2)})`;
-        ctx.fillRect(s.x - 7, s.y - 7 + bob, 14, 14);
-        ctx.fillStyle = s.color;
-        ctx.fillRect(s.x - 4, s.y - 4 + bob, 8, 8);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(s.x - 1, s.y - 6 + bob, 2, 12);
-        ctx.fillRect(s.x - 6, s.y - 1 + bob, 12, 2);
+        const sx = Math.round(s.x);
+        const sy = Math.round(s.y + bob);
+
+        // Soft warm aura
+        ctx.fillStyle = `rgba(255, 244, 150, ${(pulse * 0.38).toFixed(2)})`;
+        ctx.fillRect(sx - 8, sy - 8, 16, 16);
+
+        if (s.id === "clover") {
+          // 16-bit four-leaf clover with rounded organic pixel silhouette
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(sx - 5, sy - 6, 10, 12);
+          ctx.fillRect(sx - 6, sy - 5, 12, 10);
+          ctx.fillRect(sx - 1, sy + 5, 3, 4);
+          ctx.fillStyle = "#34b84a";
+          ctx.fillRect(sx - 5, sy - 4, 4, 3);
+          ctx.fillRect(sx - 4, sy - 5, 3, 4);
+          ctx.fillRect(sx + 1, sy - 4, 4, 3);
+          ctx.fillRect(sx + 1, sy - 5, 3, 4);
+          ctx.fillRect(sx - 5, sy + 1, 4, 3);
+          ctx.fillRect(sx - 4, sy + 1, 3, 4);
+          ctx.fillRect(sx + 1, sy + 1, 4, 3);
+          ctx.fillRect(sx + 1, sy + 1, 3, 4);
+          ctx.fillStyle = "#98ff82";
+          ctx.fillRect(sx - 4, sy - 4, 2, 2);
+          ctx.fillRect(sx + 2, sy - 4, 2, 2);
+          ctx.fillRect(sx - 4, sy + 2, 2, 1);
+          ctx.fillRect(sx + 2, sy + 2, 2, 1);
+          ctx.fillStyle = "#1f6e2b";
+          ctx.fillRect(sx - 1, sy - 1, 2, 2);
+          ctx.fillStyle = "#4cd459";
+          ctx.fillRect(sx, sy + 5, 1, 3);
+        } else if (s.id === "star") {
+          // Glowing golden star fragment
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(sx - 2, sy - 7, 4, 14);
+          ctx.fillRect(sx - 7, sy - 2, 14, 4);
+          ctx.fillRect(sx - 5, sy - 5, 10, 10);
+          ctx.fillStyle = "#ffcb38";
+          ctx.fillRect(sx - 1, sy - 6, 2, 12);
+          ctx.fillRect(sx - 6, sy - 1, 12, 2);
+          ctx.fillRect(sx - 4, sy - 4, 8, 8);
+          ctx.fillStyle = "#fff9cc";
+          ctx.fillRect(sx - 2, sy - 2, 4, 4);
+        } else {
+          // Antique bronze pixel key
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(sx - 6, sy - 6, 8, 8);
+          ctx.fillRect(sx + 1, sy - 3, 7, 4);
+          ctx.fillRect(sx + 4, sy + 1, 4, 3);
+          ctx.fillStyle = "#e8a245";
+          ctx.fillRect(sx - 5, sy - 5, 6, 6);
+          ctx.fillRect(sx + 1, sy - 2, 6, 2);
+          ctx.fillRect(sx + 5, sy, 2, 3);
+          ctx.fillStyle = "#ffe099";
+          ctx.fillRect(sx - 4, sy - 4, 2, 2);
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(sx - 3, sy - 3, 2, 2);
+        }
+
+        // Twinkling sparkle dot
+        if (pulse > 0.72) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(sx + 5, sy - 7, 2, 2);
+        }
       }
 
       // =======================================================================
@@ -2086,6 +3092,12 @@
         const count = progress.visited.length;
         const complete = count >= QUEST_ORDER.length;
         hudProgress.textContent = complete ? "5/5 💌" : `${count}/5 góc`;
+        const hudPips = document.getElementById("hud-pips");
+        if (hudPips) {
+          Array.from(hudPips.children).forEach((pip, idx) => {
+            pip.classList.toggle("f", idx < count);
+          });
+        }
         btnProgress.classList.toggle("complete", complete);
         btnProgress.title = complete ? "Bấm để xem lại Lá Thư Bí Mật" : `Đã ghé ${count}/5 góc`;
 
@@ -2805,7 +3817,8 @@
           });
         }
         for (const t of TREES) {
-          drawables.push({ y: t.y + 8, draw: () => drawTree(t) });
+          const yOff = t.kind === "oak" ? 4 : t.kind === "bush" ? 2 : 3;
+          drawables.push({ y: t.y + yOff, draw: () => drawTree(t) });
         }
         for (const s of SECRETS) {
           drawables.push({ y: s.y, draw: () => drawSecretItem(s, timeSec) });
@@ -2826,7 +3839,9 @@
         for (const pb of pebbles) {
           const px = lerp(pb.sx, pb.tx, pb.t);
           const py = lerp(pb.sy, pb.ty, pb.t) - Math.sin(pb.t * Math.PI) * 28;
-          ctx.fillStyle = "#d9d6cc";
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(Math.round(px - 3), Math.round(py - 3), 6, 6);
+          ctx.fillStyle = "#e3dfd2";
           ctx.fillRect(Math.round(px - 2), Math.round(py - 2), 4, 4);
         }
 
@@ -2853,20 +3868,101 @@
           ctx.fillRect(0, 0, WORLD_W, WORLD_H);
         }
 
-        // 7. Farm fireflies around pond & garden at night
+        // 6b. Diagonal warm sunbeams & sunlit drifting pollen (morning / day / golden sunset)
+        if (ts.nightFactor < 0.72) {
+          const beamStrength = (1 - ts.nightFactor) * (ts.period === "sunset" || ts.period === "morning" ? 0.14 : 0.085);
+          const beamRGB = ts.period === "sunset" ? "255, 198, 112" : ts.period === "morning" ? "255, 224, 152" : "255, 248, 200";
+          const drift = REDUCED_MOTION ? 0 : Math.sin(timeSec * 0.25) * 6;
+          ctx.save();
+          const beams = [
+            { x: 96 + drift,  w: 62 },
+            { x: 288 + drift * 0.7, w: 78 },
+            { x: 474 + drift * 1.1, w: 58 }
+          ];
+          for (const bm of beams) {
+            const grad = ctx.createLinearGradient(bm.x, 0, bm.x + 110, WORLD_H);
+            grad.addColorStop(0, `rgba(${beamRGB}, ${beamStrength.toFixed(3)})`);
+            grad.addColorStop(0.7, `rgba(${beamRGB}, ${(beamStrength * 0.38).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${beamRGB}, 0)`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(bm.x, 0);
+            ctx.lineTo(bm.x + bm.w, 0);
+            ctx.lineTo(bm.x + bm.w + 118, WORLD_H);
+            ctx.lineTo(bm.x + 118, WORLD_H);
+            ctx.closePath();
+            ctx.fill();
+          }
+          // Subtle sunlit pollen motes floating slowly
+          if (!REDUCED_MOTION) {
+            for (let i = 0; i < 14; i++) {
+              const mx = ((i * 97 + timeSec * (5 + (i % 3) * 2)) % (WORLD_W - 24)) + 12;
+              const my = 32 + ((i * 53 + Math.sin(timeSec * 0.9 + i) * 14 + WORLD_H) % (WORLD_H - 56));
+              const ma = (0.28 + 0.35 * Math.sin(timeSec * 2 + i * 1.3)) * (1 - ts.nightFactor);
+              ctx.fillStyle = `rgba(255, 250, 206, ${Math.max(0, ma).toFixed(2)})`;
+              ctx.fillRect(Math.round(mx), Math.round(my), 2, 2);
+            }
+          }
+          ctx.restore();
+        }
+
+        // 6c. Warm golden radial light pools from windows & lanterns (Eastward mood at dusk/night)
+        if (ts.nightFactor > 0.22) {
+          const glowPower = Math.min(1, (ts.nightFactor - 0.18) / 0.65);
+          const lamps = [
+            { x: 89,  y: 88,  r: 38, a: 0.40 }, // Home left window
+            { x: 163, y: 88,  r: 38, a: 0.40 }, // Home right window
+            { x: 146, y: 105, r: 34, a: 0.46 }, // Home porch lantern
+            { x: 128, y: 132, r: 36, a: 0.24 }, // Home doorstep warm spill
+            { x: 368, y: 96,  r: 54, a: 0.46 }, // Café showcase window
+            { x: 368, y: 132, r: 44, a: 0.26 }, // Café window ground spill
+            { x: 318, y: 106, r: 30, a: 0.34 }, // Café glass door
+            { x: 538, y: 86,  r: 26, a: 0.36 }, // Notice board lantern
+            { x: 516, y: 270, r: 30, a: 0.42 }  // Mailbox lantern
+          ];
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          for (const lp of lamps) {
+            const flicker = REDUCED_MOTION ? 1 : 0.93 + 0.07 * Math.sin(timeSec * 4.5 + lp.x);
+            const alpha = lp.a * glowPower * flicker;
+            const g = ctx.createRadialGradient(lp.x, lp.y, 2, lp.x, lp.y, lp.r);
+            g.addColorStop(0, `rgba(255, 224, 128, ${alpha.toFixed(3)})`);
+            g.addColorStop(0.45, `rgba(255, 174, 72, ${(alpha * 0.42).toFixed(3)})`);
+            g.addColorStop(1, "rgba(255, 140, 40, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(lp.x, lp.y, lp.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 7. Farm fireflies with soft halos around pond & garden at night
         if (ts.nightFactor > 0.35) {
-          for (let i = 0; i < 12; i++) {
-            const baseX = i < 6 ? 410 + (i * 22) % 100 : 100 + (i * 29) % 150;
-            const baseY = i < 6 ? 226 + (i * 19) % 90 : 228 + (i * 17) % 86;
-            const fx = baseX + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.4 + i) * 10);
-            const fy = baseY + (REDUCED_MOTION ? 0 : Math.cos(timeSec * 1.8 + i) * 7);
+          for (let i = 0; i < 14; i++) {
+            const baseX = i < 7 ? 402 + (i * 22) % 108 : 96 + (i * 29) % 162;
+            const baseY = i < 7 ? 222 + (i * 19) % 94 : 226 + (i * 17) % 92;
+            const fx = Math.round(baseX + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.4 + i) * 10));
+            const fy = Math.round(baseY + (REDUCED_MOTION ? 0 : Math.cos(timeSec * 1.8 + i) * 7));
             const glow = REDUCED_MOTION ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 2.5 + i));
-            ctx.fillStyle = `rgba(255, 240, 122, ${(ts.nightFactor * glow).toFixed(2)})`;
-            ctx.fillRect(Math.round(fx), Math.round(fy), 3, 3);
+            ctx.fillStyle = `rgba(255, 224, 96, ${(ts.nightFactor * glow * 0.28).toFixed(2)})`;
+            ctx.fillRect(fx - 3, fy - 3, 8, 8);
+            ctx.fillStyle = `rgba(255, 248, 160, ${(ts.nightFactor * glow).toFixed(2)})`;
+            ctx.fillRect(fx, fy, 2, 2);
           }
         }
 
         ctx.restore();
+
+        // 7b. Subtle cinematic edge vignette inside the game viewport
+        const vig = ctx.createRadialGradient(
+          camera.w / 2, camera.h / 2, Math.min(camera.w, camera.h) * 0.38,
+          camera.w / 2, camera.h / 2, Math.max(camera.w, camera.h) * 0.72
+        );
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, "rgba(18, 12, 8, 0.22)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, camera.w, camera.h);
 
         // 8. Off-screen compass indicator on mobile 320x320 viewport when next quest is outside view
         if (isMobileView && nextQuestId) {
