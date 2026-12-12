@@ -1,0 +1,62 @@
+# AGENTS.md — Nông Trại Của Minh (`My-Name`)
+
+> Tài liệu chuẩn hóa cho mọi hệ thống AI coding agent (Antigravity, Codex, Claude Code, Cursor, GitHub Copilot, Windsurf, Gemini CLI...) và cộng tác viên khi làm việc trên repo này.
+
+## 1. Tổng quan nhanh
+
+- **Dự án:** **Nông Trại Của Minh** — trang giới thiệu cá nhân (link-in-bio) tương tác phong cách pixel art *Stardew Valley*, tối ưu cho trình duyệt tích hợp trong **Instagram (mobile dọc)** và tương thích đầy đủ máy tính.
+- **Giai đoạn hiện tại (Phase 1 — trên nhánh `main`):** Hoàn thiện & tối ưu **hành trình trải nghiệm game (v1.1)** trong một file duy nhất `index.html`. **Chưa tích hợp Firebase ở phase này.**
+- **Giai đoạn sau (Phase 2 — trên nhánh `feat/firebase-analytics`):** Đã chuẩn bị sẵn backend Firebase Cloud Firestore (gói Spark) đo IP & phễu 5 stage. Không merge vào `main` trừ khi chủ dự án yêu cầu.
+
+## 2. Cấu trúc thư mục & tài liệu `agents/`
+
+```text
+My-Name/
+├── AGENTS.md                 # Điểm vào chuẩn cho mọi AI agent (file này)
+├── README.md                 # Giới thiệu dự án cho người đọc trên GitHub
+├── index.html                # Toàn bộ game v1.1 (HTML + CSS + JS inline, zero build)
+└── agents/                   # Bộ tài liệu ngữ cảnh chia nhỏ để đa hệ thống phối hợp
+    ├── README.md             # Bản đồ & cách dùng thư mục agents/
+    ├── architecture.md       # Kiến trúc kỹ thuật, tọa độ bản đồ, state machine & object D
+    ├── conventions.md        # Ràng buộc thiết kế, mobile-first, QA checklist & quy ước Git
+    ├── roadmap.md            # Lộ trình v1.1 -> v1.3 và kế hoạch nối Phase 2 (Firebase)
+    └── handoff.md            # Nhật ký bàn giao hiện trạng để hệ thống khác tiếp nối ngay
+```
+
+**Trước khi sửa code**, hãy đọc nhanh:
+1. `agents/architecture.md` — hiểu cấu trúc `index.html`, bản đồ `640×384`, 5 công trình + Ao sen + Mèo Mướp + 3 bí mật.
+2. `agents/conventions.md` — nắm các quy tắc bất di bất dịch (1 file HTML, không tràn mobile `390×844`, Web Audio mặc định tắt, trợ năng).
+3. `agents/handoff.md` — xem chính xác trạng thái gần nhất và các việc đang chờ làm tiếp.
+
+## 3. Các nguyên tắc bất di bất dịch (Hard Constraints)
+
+1. **Một file duy nhất (`index.html`):** Giữ toàn bộ HTML, CSS, JS inline; không thêm bundler (Vite/Webpack), không framework UI, không file ảnh ngoài. Tài nguyên ngoài duy nhất là Google Font `Pixelify Sans` (có fallback `system-ui, sans-serif`).
+2. **Ưu tiên Mobile dọc (Instagram In-App Browser):**
+   - Khung nhìn mobile là `320×320` cuộn camera mượt + joystick ảo `128px` + nút `A` `84px` đa chạm + hỗ trợ `safe-area-inset`.
+   - Mọi phần tử HUD và điều khiển phải nằm gọn trong màn hình rộng `390px` (và không vỡ ở `360px`/`375px`), không tràn ngang.
+3. **Desktop / màn hình ngang:** Hiển thị toàn bộ bản đồ `640×384`, điều khiển bằng `WASD` / mũi tên, `E`/`Enter`/`Space`, phím nhanh `1–5`.
+4. **Dễ cá nhân hóa:** Mọi nội dung chữ/liên kết cá nhân giữ gọn trong `D`, `PET_LINES`, `POND_QUOTES`, `SECRETS` ở đầu thẻ `<script>` trong `index.html`.
+5. **Trải nghiệm & Trợ năng:**
+   - Âm thanh Web Audio API (`SFX`) **mặc định TẮT** (`muted`), chỉ bật khi người dùng bấm nút loa.
+   - Tôn trọng `prefers-reduced-motion` và bọc `localStorage` / `navigator.vibrate` trong `try/catch`.
+   - Hộp thoại có `role="dialog"`, `aria-modal="true"`, đóng bằng `Esc`/nền tối, trả focus về đúng phần tử cũ.
+6. **Không động vào Firebase trên `main`:** Giữ nhánh `main` sạch phần backend cho đến khi chuyển sang Phase 2.
+
+## 4. Lệnh chạy thử & kiểm thử
+
+Không cần bước build hay cài dependency cho nhánh `main`:
+
+```bash
+# Chạy server tĩnh kiểm thử local
+python3 -m http.server 8765
+# Mở http://localhost:8765/
+```
+
+Sau mọi thay đổi giao diện hoặc gameplay trong `index.html`, **bắt buộc** kiểm tra:
+- Không có lỗi JS trên browser console.
+- Viewport Desktop (`1280×800`) và Mobile dọc (`390×844`): không tràn ngang HUD, joystick & nút A không bị che.
+- Luồng hành trình: Onboarding → di chuyển → mở lần lượt 5 góc → Mini-Ending (5/5) + tương tác Mèo Mướp, Ao sen, 3 bí mật.
+
+## 5. Quy ước bàn giao giữa các hệ thống
+
+Khi hoàn thành một đợt chỉnh sửa, hãy cập nhật ngắn gọn mục **Trạng thái mới nhất** trong `agents/handoff.md` (ngày, hệ thống/người thực hiện, thay đổi chính, kết quả QA, bước tiếp theo) để agent hoặc cộng tác viên sau tiếp nối mượt mà.
