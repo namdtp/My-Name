@@ -17,8 +17,27 @@ export const player = {
 export const roomState = {
   tvChannel: 0,
   aquariumFeedCount: 0,
-  aquariumFeedAt: 0
+  aquariumFeedAt: 0,
+  aquariumPellets: []
 };
+
+export const namNpc = {
+  x: 218,
+  y: 186,
+  dir: "right",
+  walkPhase: 0,
+  moving: false,
+  trail: []
+};
+
+export function resetNamFollower(x = 218, y = 186, dir = "right") {
+  namNpc.x = x;
+  namNpc.y = y;
+  namNpc.dir = dir;
+  namNpc.walkPhase = 0;
+  namNpc.moving = false;
+  namNpc.trail.length = 0;
+}
 
 export const pet = {
   x: 230,

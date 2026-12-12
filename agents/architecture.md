@@ -16,10 +16,10 @@
    - Khi ở `room_home`: tự chuyển sang nền tối ấm kiểu *Eastward* (`#0b0912` → `#181120`) kèm quầng sáng trung tâm và hạt bụi ấm.
 4. **Lớp thế giới game (`#game`) — 2 cảnh chuyển mượt (`transitionToScene`)**
    - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao sen bờ đá cong (`POND_RIM_CACHE`), 5 công trình, Mèo Mướp, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
-   - **`room_home` (`320 × 320 px` cutaway gọn gàng, ấm cúng):** Offscreen cache `roomHomeCache` (mái gỗ xiên, tường kem sạch + lam gỗ, đèn tường ấm, sàn gỗ mật ong, thảm xanh bạc hà & thảm đàn, bàn làm việc gọn, cửa sổ có rèm, tủ sách, bể cá, đàn piano gỗ, sofa 2 chỗ, màn hình tivi trên kệ gỗ, cửa gạch nắng phía dưới).
+   - **`room_home` (`320 × 320 px` cutaway phòng khách top-down):** Offscreen cache `roomHomeCache` (tường sau xanh lá sage, sàn gỗ mật ong sọc dọc, hốc lối vào bên phải có thảm chevron & móc treo áo vàng, tủ sách đứng góc trái, cửa sổ có rèm, sofa 3 chỗ + đèn cây đứng + cụm tranh & Todolist, bể cá góc trên phải, thảm kem sọc tua rua, bàn làm việc + đàn piano trang trí dọc tường trái, Tivi quay mặt về phía Sofa ở cạnh dưới kẹp giữa 2 chậu cây sứ trắng).
      - Mobile (`320×320`): khóa camera `(0, 0)` hiển thị trọn căn phòng 1:1.
-     - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#0b0912`.
-     - **Hoạt ảnh & ánh sáng động:** Cửa sổ đổi cảnh trời theo giờ thật + lá vườn đung đưa (ngày) ↔ trời sao/trăng khuyết (đêm); kính thiên văn đặt ngay sát cửa sổ; bể cá 3 chú cá bơi + bọt khí; tivi chuyển 3 kênh pixel động; nhân vật và Nam cùng ngồi trên sofa khi chơi cờ.
+     - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#08070d`.
+     - **Hoạt ảnh & ánh sáng động:** Tên người chơi (`getVisitorName()`) hiển thị trên đầu nhân vật ở cả 2 cảnh; NPC Nam (`namNpc`) tự đi theo người chơi trong phòng và sang ngồi cạnh trên sofa khi chơi cờ; bể cá 3 chú cá bơi + hạt thức ăn vàng rơi xuống nước khi cho ăn; TV hắt ánh sáng động lên thảm theo 3 kênh; cửa sổ đổi trời ngày/đêm.
 
 ## 2. Tọa độ công trình & thực thể
 
@@ -38,15 +38,15 @@
 
 | Thực thể | Tọa độ `(x, y)` | Tương tác |
 |---|---|---|
-| **NPC Nam & Bàn làm việc** (`nam`) | `(86, 138)` | Ngồi bàn làm việc, tự quay mặt khi lại gần; trò chuyện chào bằng tên người chơi, đánh dấu góc `home` (`1/5`). Khi người chơi ngồi sofa, Nam sang ngồi cạnh chơi cờ |
-| **Bảng Todolist của Nam** (`todolist`) | `(57, 118)` | Bảng ghim treo trên tường cạnh bàn làm việc; mở danh sách việc (`NAM_TODOS`) kèm thanh tiến độ và nút `💪 Cổ vũ Nam!` |
-| **Cửa sổ & Kính thiên văn** (`telescope`) | `(142, 128)` | Đặt ngay sát khung cửa sổ trung tâm; mở khung ngắm bầu trời đêm `#telescope-overlay` (`#sky-canvas` `320×240`) với dải ngân hà, pha trăng thật, 88 ngôi sao và gọi sao băng |
-| **Tủ sách châm ngôn** (`bookshelf`) | `(197, 128)` | Kệ sách gỗ gọn gàng; mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn trong `BOOK_QUOTES` kèm nút `📖 Mở trang khác` |
-| **Bể cá thủy sinh** (`aquarium`) | `(251, 128)` | Bể cá phát sáng có 3 chú cá bơi & bọt khí; chạm để ngắm và rắc thức ăn làm cá bơi ùa lên |
-| **Đàn Piano gỗ** (`piano`) | `(68, 210)` | Đàn đứng có phím trắng/đen và ghế đàn; mở đàn mini 8 phím (`Đô–Đô'`) để bấm chơi nhạc hoặc nghe khúc dạo |
-| **Sofa & Bàn cờ mini** (`sofa`) | `(171, 196)` | Ngồi xuống sofa cùng Nam (`seatedOnSofa = true`) và mở `#boardgame-overlay` chơi **♟️ Cờ Vua** (`src/game/chess.js`) hoặc **⭕ Cờ Caro** (`src/game/caro.js`) |
-| **Màn hình Tivi** (`tv`) | `(250, 204)` | TV màn rộng trên kệ gỗ; chạm để chuyển 3 kênh pixel động (`TV_CHANNELS`) |
-| **Cửa gỗ lát gạch** (`exit`) | `(160, 274)` | Đi thẳng xuống hoặc bấm nút `← Ra vườn` (`#scene-exit-btn`) để quay lại `outdoor_farm` tại `(128, 154)` |
+| **NPC Nam** (`namNpc`) | Động (khởi điểm `218, 186`) | Chủ động đi theo người chơi khắp phòng bằng breadcrumb (`36px`); trò chuyện chào bằng tên người chơi, đánh dấu góc `home` (`1/5`), sang ngồi cạnh trên Sofa khi chơi cờ |
+| **Tủ sách châm ngôn** (`bookshelf`) | `(36, 112)` | Kệ sách đứng sát góc trái; mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn trong `BOOK_QUOTES` kèm nút `📖 Mở trang khác` |
+| **Cửa sổ & Kính thiên văn** (`telescope`) | `(78, 112)` | Đặt ngay sát khung cửa sổ; chia 2 chế độ theo thời gian thực qua `#telescope-overlay`: **ban ngày ngắm mặt trời lặn + gọi đàn chim chiều**, **ban đêm ngắm bầu trời sao + gọi sao băng** |
+| **Bảng Todolist của Nam** (`todolist`) | `(157, 110)` | Treo gọn trên tường xanh sage phía trên Sofa; mở danh sách việc (`NAM_TODOS`) kèm thanh tiến độ và nút `💪 Cổ vũ Nam!` |
+| **Sofa & Bàn trà cờ mini** (`sofa`) | `(152, 114)` | Ngồi xuống sofa cùng Nam (`seatedOnSofa = true`) và mở `#boardgame-overlay` chơi **♟️ Cờ Vua** (`src/game/chess.js`) hoặc **⭕ Cờ Caro** (`src/game/caro.js`) |
+| **Bể cá thủy sinh** (`aquarium`) | `(233, 112)` | Chạm để **cho cá ăn**: thả hạt thức ăn vàng rơi trong bể, 3 chú cá bơi ùa lên mặt nước đớp mồi + bọt khí |
+| **Màn hình Tivi** (`tv`) | `(153, 244)` | Đặt ở cạnh dưới quay mặt về Sofa (kẹp giữa 2 chậu cây); chạm để chuyển 3 kênh (`TV_CHANNELS`: T1 sắp thua CKTG, We Bare Bears, Vlog 1 triệu gói mè) & đổi màu ánh sáng hắt lên thảm |
+| **Hốc cửa bên phải** (`exit`) | `(288, 192)` | Đi sang phải qua thảm chùi chân hoặc bấm `← Ra vườn` (`#scene-exit-btn`) để quay lại `outdoor_farm` tại `(128, 154)` |
+| **Bàn làm việc & Đàn Piano** | Tường trái (tĩnh) | Đồ nội thất trang trí tạo không gian sống (có va chạm solid, không kích hoạt tương tác) |
 
 ### Thực thể phụ & Easter Eggs (`outdoor_farm`)
 - **Mèo Mướp (`pet`):** NPC đi dạo dọc đường đất, vuốt ve (bán kính `32px`) → tim bay, âm thanh meo (nếu bật), xoay vòng `PET_LINES` và đi theo người chơi `10s`.

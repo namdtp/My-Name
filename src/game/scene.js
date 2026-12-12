@@ -1,5 +1,5 @@
 import { setCurrentScene, currentScene, sceneFade } from "./scene-state.js";
-import { player, particles, pebbles, ripples } from "./entities.js";
+import { player, particles, pebbles, ripples, roomState, resetNamFollower } from "./entities.js";
 import { gameFrame, sceneExitBtn, refreshHud, vibrate, showToast } from "../ui/hud.js";
 import { camera, isMobileView } from "../core/layout.js";
 import { WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
@@ -19,8 +19,12 @@ export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
   particles.length = 0;
   pebbles.length = 0;
   ripples.length = 0;
+  roomState.aquariumPellets.length = 0;
 
   const inRoom = currentScene === "room_home";
+  if (inRoom) {
+    resetNamFollower(222, 188, "right");
+  }
   if (gameFrame) gameFrame.classList.toggle("in-room", inRoom);
   if (sceneExitBtn) sceneExitBtn.classList.toggle("visible", inRoom);
 
@@ -60,11 +64,11 @@ function transitionToScene(targetScene, spawnX, spawnY, spawnDir = "down", after
 }
 
 export function enterNamHouse(afterEnter = null) {
-  transitionToScene("room_home", 160, 243, "up", () => {
+  transitionToScene("room_home", 268, 192, "left", () => {
     if (afterEnter) {
       afterEnter();
     } else {
-      showToast("🏡 Đã vào phòng Nam! Gặp Nam hoặc ngồi sofa chơi cờ nha 🛋️", 2800);
+      showToast("🏡 Vào phòng khách nhà Nam rồi! Nam đang đi cùng bạn nè 👋", 2800);
     }
   });
 }

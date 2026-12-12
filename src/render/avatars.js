@@ -2,7 +2,7 @@ import { player } from "../game/entities.js";
 import { REDUCED_MOTION } from "../data/world.js";
 import { drawCharacterSprite, getAppearancePalette } from "./character.js";
 import { ctx } from "../core/canvas.js";
-import { progress } from "../core/profile.js";
+import { progress, getVisitorName } from "../core/profile.js";
 import { currentScene } from "../game/scene-state.js";
 import { INK_OUTLINE } from "./terrain.js";
 
@@ -22,6 +22,25 @@ export function drawPlayer(timeSec) {
     seated,
     shadowColor: seated ? null : (currentScene === "room_home" ? "rgba(18, 10, 22, 0.36)" : "rgba(18, 36, 18, 0.36)")
   });
+
+  // Crisp pixel nameplate pill showing the player's configured name
+  const rawName = getVisitorName();
+  const label = rawName.length > 12 ? rawName.slice(0, 11) + "…" : rawName;
+  ctx.font = "bold 8px 'IBM Plex Mono', monospace";
+  const tw = Math.ceil(ctx.measureText(label).width);
+  const pw = tw + 8;
+  const px = Math.round(x - pw / 2);
+  const py = y - 42 - bob;
+  ctx.fillStyle = "rgba(22, 14, 24, 0.85)";
+  ctx.fillRect(px - 1, py - 1, pw + 2, 12);
+  ctx.fillStyle = "#e6f6ff";
+  ctx.fillRect(px, py, pw, 10);
+  ctx.fillStyle = "#1d354d";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, x, py + 5.5);
+  ctx.textAlign = "start";
+  ctx.textBaseline = "alphabetic";
 }
 
 const hudAvatarCanvas = document.getElementById("hud-avatar-canvas");

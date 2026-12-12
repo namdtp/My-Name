@@ -18,7 +18,7 @@ export const D = {
       </div>
       <div class="item">
         <h3>🧭 Trong phòng &amp; ngoài vườn có gì?</h3>
-        <small>Phòng mới dọn gọn rồi đó! Có <strong>sofa chơi Cờ Vua / Cờ Caro cùng Nam 🛋️</strong>, <strong>chiếc đàn piano 🎹</strong>, <strong>bể cá 🐠</strong>, <strong>tivi 📺</strong>, <strong>tủ sách 📚</strong>, <strong>bảng Todolist 📋</strong> và <strong>kính thiên văn ngay cửa sổ 🔭</strong>. Muốn đổi nhân vật thì bấm ảnh đại diện ở góc trên nhé!</small>
+        <small>Phòng khách mới bày biện gọn gàng rồi đó! Ngồi <strong>sofa chơi Cờ Vua / Cờ Caro cùng Nam 🛋️</strong>, <strong>cho cá ăn 🐠</strong>, <strong>chuyển kênh Tivi 📺</strong>, đọc <strong>tủ sách 📚</strong>, xem <strong>Todolist 📋</strong> và ngắm hoàng hôn / trời sao qua <strong>kính thiên văn ngay cửa sổ 🔭</strong>!</small>
       </div>
     `
   },
@@ -124,12 +124,12 @@ export const POND_QUOTES = {
   night: "🌙 Mặt ao in bóng trăng và sao lấp lánh, vài chú đom đóm bay khẽ qua cánh sen..."
 };
 
-// Câu ngắm trời khi soi kính thiên văn trong nhà Nam
+// Câu ngắm trời khi soi kính thiên văn trong nhà Nam (ban ngày ngắm mặt trời lặn, ban đêm ngắm sao)
 export const TELESCOPE_QUOTES = {
-  morning: "🔭 Qua ô cửa sổ nhà Nam: nắng sớm nghiêng trên tán cây xanh, mấy đám mây trắng trôi thật chậm.",
-  day: "🔭 Qua kính thiên văn: bầu trời trong veo, nhưng đóng rèm lại vẫn thấy cả dải ngân hà nhỏ xíu trong ký ức.",
-  sunset: "🔭 Hoàng hôn nhuộm cam cả mái nhà! Vài ngôi sao đầu tiên đã bắt đầu lấp lánh trên nền trời tím.",
-  night: "🔭 Ngắm bầu trời đêm từ phòng Nam: trăng sáng cùng hàng chục ngôi sao nhấp nháy rõ mồn một ✨"
+  morning: "🌇 Qua kính thiên văn ngay cửa sổ: mặt trời vàng cam đang dần buông xuống sau dãy núi xa, mây nhuộm hồng dịu mắt.",
+  day:     "🌇 Qua kính thiên văn ngay cửa sổ: ánh hoàng hôn ấm áp phủ khắp thung lũng, từng đàn chim nhỏ bay ngang vầng mặt trời lặn.",
+  sunset:  "🌇 Khoảnh khắc đẹp nhất trong ngày — mặt trời đỏ cam chạm đường chân trời, phản chiếu lấp lánh dưới chân núi!",
+  night:   "🔭 Ngắm bầu trời đêm qua kính thiên văn: trăng sáng cùng hàng chục ngôi sao nhấp nháy rõ mồn một ✨"
 };
 
 // Tủ sách của Nam — mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn
@@ -149,37 +149,40 @@ export const BOOK_QUOTES = [
 // Tấm bảng Todolist của Nam treo tường trong phòng
 export const NAM_TODOS = [
   { done: true,  text: "Dựng Khu Vườn Của Nam phiên bản pixel 16-bit 🌿" },
-  { done: true,  text: "Dọn gọn căn phòng, đặt đàn piano, bể cá, tivi & sofa chơi cờ 🛋️" },
-  { done: true,  text: "Đặt kính thiên văn ngay cửa sổ để tối ngắm sao 🔭" },
+  { done: true,  text: "Bày biện lại phòng khách gọn gàng, đặt sofa đối diện TV & bể cá 🛋️" },
+  { done: true,  text: "Đặt kính thiên văn ngay cửa sổ ngắm hoàng hôn & trời sao 🔭" },
   { done: false, text: "Học pha thêm một bình pour-over hạt Ethiopia thật thơm ☕" },
   { done: false, text: "Chụp xong cuộn ảnh phim hoàng hôn cuối tuần này 📸" },
   { done: false, text: "Thắng thêm một ván Cờ Vua hoặc Cờ Caro trên sofa cùng khách ghé thăm ♟️" }
 ];
 
-// Kênh TV chill trong phòng Nam
+// 3 kênh TV trong phòng khách của Nam
 export const TV_CHANNELS = [
-  { id: "lofi",   name: "Kênh 1 · Lofi Hoàng Hôn",       desc: "Ánh nắng chiều cam dịu trôi qua thành phố pixel cùng giai điệu chill nhẹ nhàng." },
-  { id: "garden", name: "Kênh 2 · Thời Tiết Khu Vườn",   desc: "Dự báo hôm nay trời trong, gió mát, thích hợp dạo vườn và uống cà phê sữa đá." },
-  { id: "cat",    name: "Kênh 3 · Hoạt Hình Mèo Mướp",   desc: "Tập đặc biệt: Cuộc phiêu lưu truy tìm hộp pate cá ngừ quanh Ao sen 🐱" }
+  {
+    id: "t1",
+    name: "Kênh 1 · T1 sắp thua Chung Kết Thế Giới",
+    desc: "Khán đài đang nín thở ở ván quyết định — T1 bị ép góc rồi, liệu có pha lật kèo kinh điển không đây?! 😱🏆",
+    glowRgb: "235, 92, 108"
+  },
+  {
+    id: "bears",
+    name: "Kênh 2 · We Bare Bears",
+    desc: "Ba anh em Grizz, Panda và Ice Bear đang xếp chồng lên nhau đi săn trà sữa trân châu quanh phố 🐻🐼🐻‍❄️",
+    glowRgb: "126, 212, 245"
+  },
+  {
+    id: "sesame",
+    name: "Kênh 3 · Vlog: Bao giờ bán được 1 triệu gói mè",
+    desc: "Tập hôm nay: Vừa rang mè thơm lừng vừa đếm đơn — hành trình chạm mốc 1.000.000 gói mè còn bao xa nữa đây?! 🎬🌾",
+    glowRgb: "255, 206, 102"
+  }
 ];
 
-// Câu tương tác bể cá thủy sinh
+// Câu tương tác cho cá ăn ở bể cá thủy sinh
 export const AQUARIUM_LINES = [
-  "🐠 Bạn rắc một nhúm thức ăn nhỏ — ba chú cá bơi ùa lên tạo bọt nước lấp lánh!",
-  "🫧 Nhìn đàn cá nhỏ lượn quanh rặng rêu xanh trong bể, tự nhiên thấy tâm trí dịu hẳn lại.",
-  "🐟 Chú cá cam nhỏ ngoi lên sát mặt kính như đang chào khách mới ghé phòng Nam!"
-];
-
-// 8 phím đàn Piano mini (Đô -> Đô cao)
-export const PIANO_KEYS = [
-  { note: "C4", label: "Đô",  key: "1", freq: 261.63 },
-  { note: "D4", label: "Rê",  key: "2", freq: 293.66 },
-  { note: "E4", label: "Mi",  key: "3", freq: 329.63 },
-  { note: "F4", label: "Fa",  key: "4", freq: 349.23 },
-  { note: "G4", label: "Sol", key: "5", freq: 392.00 },
-  { note: "A4", label: "La",  key: "6", freq: 440.00 },
-  { note: "B4", label: "Si",  key: "7", freq: 493.88 },
-  { note: "C5", label: "Đô'", key: "8", freq: 523.25 }
+  "🐠 Bạn rắc một nhúm thức ăn xuống bể — ba chú cá bơi ùa lên mặt nước đớp mồi lấp lánh!",
+  "🫧 Đã cho cá ăn thêm một ít hạt cám! Chú cá cam vẫy đuôi tít mù tạo cả chùm bọt khí vui mắt.",
+  "🐟 Ba chú cá ăn no căng bụng rồi bơi lượn vòng quanh rặng rêu xanh như đang cảm ơn bạn!"
 ];
 
 // 3 vật phẩm bí mật (Easter eggs) rải quanh bản đồ

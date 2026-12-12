@@ -15,12 +15,11 @@ import {
   openBuildingDialog,
   openTodolistDialog,
   openBookshelfDialog,
-  openPianoDialog,
   openEndingDialog,
   dlgBody
 } from "../ui/dialogs.js";
 import { keys, bindJoystick } from "./controls.js";
-import { player, pet } from "./entities.js";
+import { player, pet, namNpc } from "./entities.js";
 import { interactNearby, collectSecret, interactAquarium, interactTv } from "./interactions.js";
 import { QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import {
@@ -143,10 +142,10 @@ export function bindInput() {
       const { ox, oy } = getRoomDrawOffset();
       const rx = sx - ox;
       const ry = sy - oy;
-      if (rx < 28 || rx > 292 || ry < 8 || ry > 314) return;
+      if (rx < 16 || rx > 306 || ry < 22 || ry > 298) return;
 
       function walkInRoomTo(tx, ty, onArrive, pulseX = tx, pulseY = ty) {
-        if (Math.hypot(player.x - tx, player.y - ty) <= 16) {
+        if (Math.hypot(player.x - tx, player.y - ty) <= 18) {
           if (onArrive) onArrive();
           return;
         }
@@ -155,54 +154,49 @@ export function bindInput() {
         player.tapPulse = { x: pulseX, y: pulseY, life: 0.45 };
       }
 
-      // 1. Tap on Nam's Todolist Corkboard (wall above left side of desk)
-      if (rx >= 44 && rx <= 69 && ry >= 66 && ry <= 104) {
-        walkInRoomTo(ROOM_ACTORS.todolist.standX, ROOM_ACTORS.todolist.standY, () => openTodolistDialog(), 57, 84);
-        return;
-      }
-      // 2. Tap on NPC Nam / work desk
-      if (Math.hypot(rx - ROOM_ACTORS.nam.x, ry - (ROOM_ACTORS.nam.y - 12)) <= 24 || (rx >= 44 && rx <= 108 && ry >= 92 && ry <= 146)) {
+      // 1. Tap directly on following NPC Nam
+      if (Math.hypot(rx - namNpc.x, ry - (namNpc.y - 12)) <= 18) {
         walkToNamInside();
         return;
       }
-      // 3. Tap on Window or Telescope placed right at the window
-      if (rx >= 114 && rx <= 168 && ry >= 65 && ry <= 138) {
+      // 2. Tap on Tall Left Bookshelf (random wisdom quote)
+      if (rx >= 24 && rx <= 49 && ry >= 52 && ry <= 118) {
+        walkInRoomTo(ROOM_ACTORS.bookshelf.standX, ROOM_ACTORS.bookshelf.standY, () => openBookshelfDialog(), 36, 86);
+        return;
+      }
+      // 3. Tap on Window or Telescope placed right at window
+      if (rx >= 52 && rx <= 104 && ry >= 40 && ry <= 118) {
         walkInRoomTo(ROOM_ACTORS.telescope.standX, ROOM_ACTORS.telescope.standY, () => openTelescopeViewer(), ROOM_ACTORS.telescope.x, ROOM_ACTORS.telescope.y - 10);
         return;
       }
-      // 4. Tap on Tidy Bookshelf (random wisdom quote)
-      if (rx >= 174 && rx <= 220 && ry >= 64 && ry <= 138) {
-        walkInRoomTo(ROOM_ACTORS.bookshelf.standX, ROOM_ACTORS.bookshelf.standY, () => openBookshelfDialog(), 197, 106);
+      // 4. Tap on Nam's Todolist Board on sage wall above Sofa
+      if (rx >= 143 && rx <= 172 && ry >= 37 && ry <= 77) {
+        walkInRoomTo(ROOM_ACTORS.todolist.standX, ROOM_ACTORS.todolist.standY, () => openTodolistDialog(), 157, 56);
         return;
       }
-      // 5. Tap on Illuminated Aquarium (watch & feed fish)
-      if (rx >= 224 && rx <= 278 && ry >= 82 && ry <= 140) {
-        walkInRoomTo(ROOM_ACTORS.aquarium.standX, ROOM_ACTORS.aquarium.standY, () => interactAquarium(), 251, 104);
+      // 5. Tap on Back-Wall Sofa or Center Chess Coffee Table -> sit on sofa & play Chess/Caro with Nam!
+      if ((rx >= 110 && rx <= 194 && ry >= 82 && ry <= 124) || (rx >= 122 && rx <= 184 && ry >= 156 && ry <= 190)) {
+        walkInRoomTo(ROOM_ACTORS.sofa.standX, ROOM_ACTORS.sofa.standY, () => openSofaBoardGame(), 152, 108);
         return;
       }
-      // 6. Tap on Upright Piano (mini playable piano)
-      if (rx >= 42 && rx <= 94 && ry >= 182 && ry <= 234) {
-        walkInRoomTo(ROOM_ACTORS.piano.standX, ROOM_ACTORS.piano.standY, () => openPianoDialog(), 68, 204);
+      // 6. Tap on Illuminated Aquarium (feed the fish!)
+      if (rx >= 212 && rx <= 254 && ry >= 60 && ry <= 120) {
+        walkInRoomTo(ROOM_ACTORS.aquarium.standX, ROOM_ACTORS.aquarium.standY, () => interactAquarium(), 233, 82);
         return;
       }
-      // 7. Tap on Sofa / Chess Coffee Table -> sit on sofa & play Chess or Caro with Nam!
-      if (rx >= 140 && rx <= 202 && ry >= 170 && ry <= 220) {
-        walkInRoomTo(ROOM_ACTORS.sofa.standX, ROOM_ACTORS.sofa.standY, () => openSofaBoardGame(), 171, 194);
+      // 7. Tap on Bottom Back-Facing TV -> switch between 3 channels
+      if (rx >= 120 && rx <= 186 && ry >= 218 && ry <= 276) {
+        walkInRoomTo(ROOM_ACTORS.tv.standX, ROOM_ACTORS.tv.standY, () => interactTv(), 153, 236);
         return;
       }
-      // 8. Tap on TV Console -> switch cozy pixel TV channel
-      if (rx >= 224 && rx <= 276 && ry >= 172 && ry <= 216) {
-        walkInRoomTo(ROOM_ACTORS.tv.standX, ROOM_ACTORS.tv.standY, () => interactTv(), 250, 188);
+      // 8. Tap on Right Entryway Vestibule welcome mat -> return to garden
+      if (rx >= 260 && rx <= 304 && ry >= 166 && ry <= 214) {
+        walkInRoomTo(ROOM_ACTORS.exit.standX, ROOM_ACTORS.exit.standY, () => exitHouseToGarden(), 286, 192);
         return;
       }
-      // 9. Tap on Bottom Sunlit Brick Exit Doorway
-      if (rx >= 130 && rx <= 190 && ry >= 250 && ry <= 312) {
-        walkInRoomTo(ROOM_ACTORS.exit.standX, ROOM_ACTORS.exit.standY, () => exitHouseToGarden());
-        return;
-      }
-      // 10. Tap open floor inside room -> walk there smartly
-      const tx = Math.max(52, Math.min(266, rx));
-      const ty = Math.max(146, Math.min(246, ry));
+      // 9. Tap open floor inside living room (piano & desk are decorative solids)
+      const tx = Math.max(30, Math.min(286, rx));
+      const ty = Math.max(122, Math.min(282, ry));
       const pts = buildRoomWaypoints(player.x, player.y, tx, ty);
       setTargetWaypoints(pts, null);
       player.tapPulse = { x: tx, y: ty, life: 0.45 };
@@ -277,7 +271,7 @@ export function bindInput() {
     if (currentScene === "room_home" && !progress.visited.includes("home")) {
       vibrate(10);
       walkToNamInside();
-      showToast("👋 Đang lại bàn làm việc gặp Nam...", 1800);
+      showToast("👋 Đang trò chuyện với Nam...", 1800);
       return;
     }
     const nextId = getNextQuestId();

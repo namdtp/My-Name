@@ -1,566 +1,584 @@
 import { makeOffscreen, hash2, INK_OUTLINE } from "./terrain.js";
 import { ROOM_W, ROOM_H } from "../data/world.js";
 
+function drawPottedPlant(g, cx, cy, style = "palm") {
+  // Soft oval floor shadow
+  g.fillStyle = "rgba(38, 22, 12, 0.28)";
+  g.fillRect(cx - 10, cy + 7, 20, 4);
+  g.fillRect(cx - 8, cy + 5, 16, 7);
+
+  // White ribbed ceramic planter pot
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(cx - 8, cy - 3, 16, 12);
+  g.fillRect(cx - 7, cy + 9, 14, 2);
+  g.fillStyle = "#e8ecf2";
+  g.fillRect(cx - 7, cy - 2, 14, 10);
+  g.fillStyle = "#c2cad6";
+  g.fillRect(cx - 7, cy + 4, 14, 4);
+  g.fillRect(cx + 3, cy - 2, 4, 10);
+  g.fillStyle = "#ffffff";
+  g.fillRect(cx - 5, cy - 1, 3, 7);
+  // Rich potting soil rim
+  g.fillStyle = "#54331d";
+  g.fillRect(cx - 6, cy - 2, 12, 3);
+
+  if (style === "palm") {
+    // Trunk stem
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(cx - 3, cy - 12, 6, 11);
+    g.fillStyle = "#966138";
+    g.fillRect(cx - 2, cy - 11, 4, 10);
+    g.fillStyle = "#ba7e4c";
+    g.fillRect(cx - 1, cy - 11, 2, 9);
+    // Fanning lush green palm fronds
+    const fronds = [
+      [-13, -18, 9, 3], [-10, -22, 8, 3], [-3, -25, 6, 4],
+      [4, -22, 8, 3],   [5, -18, 9, 3],   [-11, -13, 8, 3], [4, -13, 8, 3]
+    ];
+    for (const [dx, dy, w, h] of fronds) {
+      g.fillStyle = INK_OUTLINE;
+      g.fillRect(cx + dx - 1, cy + dy - 1, w + 2, h + 2);
+    }
+    for (const [dx, dy, w, h] of fronds) {
+      g.fillStyle = "#3f8f3f";
+      g.fillRect(cx + dx, cy + dy, w, h);
+      g.fillStyle = "#7ed65c";
+      g.fillRect(cx + dx + 1, cy + dy, Math.max(2, w - 3), 1);
+    }
+  } else {
+    // Broad tropical leaves (reference bottom-right plant)
+    const leaves = [
+      [-11, -19, 8, 6], [-5, -26, 7, 10], [3, -24, 8, 9],
+      [6, -15, 8, 6],   [-9, -11, 7, 6]
+    ];
+    for (const [dx, dy, w, h] of leaves) {
+      g.fillStyle = INK_OUTLINE;
+      g.fillRect(cx + dx - 1, cy + dy - 1, w + 2, h + 2);
+    }
+    for (const [dx, dy, w, h] of leaves) {
+      g.fillStyle = "#489941";
+      g.fillRect(cx + dx, cy + dy, w, h);
+      g.fillStyle = "#95e665";
+      g.fillRect(cx + dx + 1, cy + dy + 1, Math.max(2, w - 3), Math.max(1, h - 3));
+    }
+    // Center stems
+    g.fillStyle = "#2b6b30";
+    g.fillRect(cx - 1, cy - 16, 2, 15);
+  }
+}
+
 function buildRoomHomeCache() {
   const c = makeOffscreen(ROOM_W, ROOM_H);
   const g = c.getContext("2d");
 
-  // Deep cozy cutaway void
-  g.fillStyle = "#0b0912";
+  // Clean pitch-black cutaway void outside living room (matching reference image)
+  g.fillStyle = "#08070d";
   g.fillRect(0, 0, ROOM_W, ROOM_H);
 
-  // 1. Cutaway gabled attic roof (y: 10..54, x: 30..290)
-  for (let row = 0; row <= 44; row++) {
-    const y = 10 + row;
-    const half = Math.round(10 + (row / 44) * 120);
-    const lx = 160 - half;
-    const rx = 160 + half;
-    g.fillStyle = "#160f1c";
-    g.fillRect(lx - 2, y, (rx - lx) + 4, 1);
-    g.fillStyle = row < 5 ? "#754a35" : "#4d2f22";
-    g.fillRect(lx, y, rx - lx, 1);
-    if (row >= 7) {
-      const innerHalf = Math.max(0, half - 9);
-      g.fillStyle = row < 20 ? "#7a6150" : "#8c725e";
-      g.fillRect(160 - innerHalf, y, innerHalf * 2, 1);
+  // 1. Cutaway Wooden Outer Wall Frame (Main Room: x 18..258, y 26..294 + Right Entryway Vestibule: x 254..304, y 112..216)
+  // Outer dark silhouette
+  g.fillStyle = "#140e12";
+  g.fillRect(17, 25, 242, 270);
+  g.fillRect(253, 111, 52, 106);
+
+  // Crisp mid-tone warm wood wall rim (cutaway cross-section)
+  g.fillStyle = "#8c5734";
+  g.fillRect(18, 26, 240, 268);
+  g.fillRect(254, 112, 50, 104);
+  g.fillStyle = "#b57a4c";
+  g.fillRect(19, 27, 238, 2);
+  g.fillRect(19, 27, 2, 266);
+  g.fillRect(255, 113, 48, 2);
+
+  // Inner cutaway recess dark edge
+  g.fillStyle = "#26160e";
+  g.fillRect(21, 29, 234, 262);
+  g.fillRect(254, 115, 47, 98);
+
+  // 2. Botanical Sage-Green Back Wall (Main: x 22..254, y 30..98; Vestibule: x 254..300, y 116..168)
+  g.fillStyle = "#4d7d60";
+  g.fillRect(22, 30, 232, 68);
+  g.fillRect(254, 116, 46, 52);
+
+  // Subtle corner shading & plaster dither near ceiling rim (reference wall patina!)
+  g.fillStyle = "#3e694f";
+  g.fillRect(22, 30, 232, 4);
+  g.fillRect(22, 30, 5, 68);
+  g.fillRect(249, 30, 5, 68);
+  g.fillRect(254, 116, 46, 4);
+  g.fillRect(296, 116, 4, 52);
+  for (let x = 26; x < 250; x += 6) {
+    if (hash2(x, 33) > 0.45) {
+      g.fillStyle = "#447055";
+      g.fillRect(x, 34, 3, 2);
     }
   }
-  // Clean symmetrical attic timber ribs
-  g.fillStyle = "#5c4133";
-  g.fillRect(108, 36, 3, 18);
-  g.fillRect(209, 36, 3, 18);
-  g.fillStyle = "#6e4e3d";
-  g.fillRect(157, 20, 6, 34);
-
-  // Outer cutaway dark frame & room trim
-  g.fillStyle = "#160f1c";
-  g.fillRect(30, 52, 260, 260);
-  g.fillStyle = "#4d2f22";
-  g.fillRect(32, 52, 256, 204);
-  g.fillStyle = "#754a35";
-  g.fillRect(34, 52, 252, 2);
-  g.fillRect(34, 252, 252, 3);
-
-  // Neat exposed timber rafters along upper ceiling rim (y: 54..63)
-  g.fillStyle = "#5c341d";
-  g.fillRect(38, 54, 244, 10);
-  for (let x = 42; x < 276; x += 14) {
-    g.fillStyle = "#965d34";
-    g.fillRect(x, 55, 8, 7);
-    g.fillStyle = "#bd7c48";
-    g.fillRect(x + 1, 55, 5, 3);
-  }
-  g.fillStyle = "#2b160c";
-  g.fillRect(38, 62, 244, 2);
-
-  // 2. Clean warm cream-beige plaster back wall & neat wainscoting (x: 38..282, y: 64..118)
-  g.fillStyle = "#d9ccb4";
-  g.fillRect(38, 64, 244, 38);
-  // Gentle vertical wallpaper stripe texture (very tidy & cozy)
-  for (let x = 42; x < 280; x += 8) {
-    g.fillStyle = "rgba(180, 158, 128, 0.22)";
-    g.fillRect(x, 64, 2, 37);
-  }
-  // Soft cornice shadow under ceiling
-  g.fillStyle = "rgba(74, 46, 28, 0.16)";
-  g.fillRect(38, 64, 244, 3);
-
-  // Clean oak wainscoting paneling (y: 102..118)
-  g.fillStyle = "#7a4d2f";
-  g.fillRect(38, 102, 244, 16);
-  g.fillStyle = "#a36d43";
-  g.fillRect(38, 102, 244, 3);
-  g.fillStyle = "#422515";
-  g.fillRect(38, 101, 244, 1);
-  g.fillRect(38, 117, 244, 2);
-  for (let x = 46; x < 280; x += 14) {
-    g.fillStyle = "#59341d";
-    g.fillRect(x, 105, 1, 12);
-    g.fillStyle = "rgba(255, 224, 180, 0.12)";
-    g.fillRect(x + 1, 105, 1, 12);
+  for (let x = 258; x < 296; x += 5) {
+    if (hash2(x, 120) > 0.45) {
+      g.fillStyle = "#447055";
+      g.fillRect(x, 120, 3, 2);
+    }
   }
 
-  // Two tidy warm wall sconce lamps (left & right upper corners)
-  for (const sx of [39, 275]) {
-    g.fillStyle = INK_OUTLINE;
-    g.fillRect(sx, 71, 6, 10);
-    g.fillStyle = "#8f6132";
-    g.fillRect(sx + 1, 72, 4, 2);
-    g.fillStyle = "#ffe082";
-    g.fillRect(sx + 1, 74, 4, 6);
-    g.fillStyle = "#fffbe0";
-    g.fillRect(sx + 2, 75, 2, 3);
-  }
+  // Crisp baseboard molding trim between sage wall & oak floor
+  g.fillStyle = "#2b190f";
+  g.fillRect(22, 95, 232, 3);
+  g.fillStyle = "#e3d6b8";
+  g.fillRect(22, 96, 232, 2);
+  g.fillStyle = "#2b190f";
+  g.fillRect(254, 165, 46, 3);
+  g.fillStyle = "#e3d6b8";
+  g.fillRect(254, 166, 46, 2);
 
-  // Nam's Todolist Corkboard neatly mounted above left side of desk (x: 46..68, y: 68..99)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(46, 68, 22, 31);
-  g.fillStyle = "#8a5229";
-  g.fillRect(47, 69, 20, 29);
-  g.fillStyle = "#c78b4e";
-  g.fillRect(49, 71, 16, 25);
-  // Pinned cream checklist paper
-  g.fillStyle = "#fff8df";
-  g.fillRect(50, 72, 14, 22);
-  // Red pin
-  g.fillStyle = "#d94338";
-  g.fillRect(56, 71, 2, 2);
-  // Header bar + check rows
-  g.fillStyle = "#b07136";
-  g.fillRect(52, 74, 10, 2);
-  for (let r = 0; r < 3; r++) {
-    const ry = 78 + r * 4;
-    g.fillStyle = "#3ea847";
-    g.fillRect(52, ry, 2, 2);
-    g.fillStyle = "#7a6855";
-    g.fillRect(55, ry + 1, 7 - (r % 2), 1);
-  }
-  for (let r = 0; r < 2; r++) {
-    const ry = 89 + r * 3;
-    g.fillStyle = "#e09b2d";
-    g.fillRect(52, ry, 2, 2);
-    g.fillStyle = "#523d2d";
-    g.fillRect(55, ry + 1, 7, 1);
-  }
-
-  // Wide Sunlit Window Frame (x: 114..168, y: 66..104 — dynamic sky & leaves drawn live)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(114, 66, 54, 38);
-  g.fillStyle = "#c98542";
-  g.fillRect(115, 67, 52, 36);
-  g.fillStyle = "#f0be73";
-  g.fillRect(115, 100, 52, 3); // Window sill highlight
-  // Curtains rod above window
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(111, 64, 60, 3);
-  g.fillStyle = "#d9a252";
-  g.fillRect(112, 65, 58, 1);
-
-  // 3. Clean Warm Honey-Oak Hardwood Floorboards (x: 38..282, y: 118..252)
-  const plankCols = ["#c4834d", "#b87643", "#cf8f57", "#bd7c48", "#b2703e"];
-  for (let row = 0; row < 17; row++) {
-    const py = 118 + row * 8;
-    const ph = Math.min(8, 252 - py);
-    const stagger = (row % 2) * 16 + (row % 3) * 6;
-    let x = 38 - stagger;
+  // 3. Vertical Honey-Oak Hardwood Floorboards (Main: x 22..254, y 98..290; Vestibule: x 254..300, y 168..212)
+  const plankCols = ["#c78b52", "#be8148", "#d1955c", "#c2854c", "#b87b44"];
+  for (let col = 0; col < 35; col++) {
+    const px = 22 + col * 8;
+    const pw = Math.min(8, 300 - px);
+    if (pw <= 0) break;
+    const isVestibule = px >= 254;
+    const yStart = isVestibule ? 168 : 98;
+    const yEnd = isVestibule ? 212 : 290;
+    const stagger = (col % 2) * 18 + (col % 3) * 9;
+    let y = yStart - stagger;
     let idx = 0;
-    while (x < 282) {
-      const pw = 26 + Math.floor(hash2(idx, row) * 14);
-      const sx = Math.max(38, x);
-      const ex = Math.min(282, x + pw);
-      if (ex > sx) {
-        const isLight = hash2(idx * 3 + 11, row * 5) > 0.84;
-        g.fillStyle = isLight ? "#deb07c" : plankCols[Math.floor(hash2(idx, row + 17) * plankCols.length)];
-        g.fillRect(sx, py, ex - sx, ph);
-        g.fillStyle = isLight ? "#edd0a6" : "rgba(255, 232, 194, 0.16)";
-        g.fillRect(sx, py + 1, ex - sx, 1);
-        g.fillStyle = "#6e4226";
-        g.fillRect(sx, py, ex - sx, 1);
-        if (x >= 38) g.fillRect(sx, py, 1, ph);
+    while (y < yEnd) {
+      const ph = 28 + Math.floor(hash2(col, idx) * 16);
+      const sy = Math.max(yStart, y);
+      const ey = Math.min(yEnd, y + ph);
+      if (ey > sy) {
+        g.fillStyle = plankCols[Math.floor(hash2(col * 3 + 7, idx + 11) * plankCols.length)];
+        g.fillRect(px, sy, pw, ey - sy);
+        // Subtle sunlit vertical grain highlight
+        g.fillStyle = "rgba(255, 235, 198, 0.14)";
+        g.fillRect(px + 1, sy, 1, ey - sy);
+        // Clean plank seams
+        g.fillStyle = "#7a4a26";
+        g.fillRect(px, sy, 1, ey - sy);
+        if (y >= yStart) g.fillRect(px, sy, pw, 1);
       }
-      x += pw;
+      y += ph;
       idx++;
     }
   }
-  // Soft ambient occlusion along interior walls
-  g.fillStyle = "rgba(32, 18, 14, 0.22)";
-  g.fillRect(38, 118, 244, 4);
-  g.fillRect(38, 118, 3, 134);
-  g.fillRect(279, 118, 3, 134);
+  // Soft wall ambient occlusion on floor edges
+  g.fillStyle = "rgba(32, 18, 10, 0.22)";
+  g.fillRect(22, 98, 232, 4);
+  g.fillRect(22, 98, 3, 192);
+  g.fillRect(254, 168, 46, 3);
 
-  // 4. Cozy Woven Rugs (Lounge rug under sofa & coffee table + tidy mat under piano)
-  // Piano warm terracotta runner mat (x: 45..91, y: 214..240)
-  g.fillStyle = "#6e3832";
-  g.fillRect(45, 214, 46, 26);
-  g.fillStyle = "#b85c4e";
-  g.fillRect(46, 215, 44, 24);
-  g.fillStyle = "#e8c49b";
-  g.fillRect(49, 218, 38, 18);
-  g.fillStyle = "#c96e5d";
-  g.fillRect(51, 220, 34, 14);
-
-  // Center-right sage & cream woven lounge rug (x: 132..212, y: 168..232)
-  // Tiny cream fringes on left & right edges
-  g.fillStyle = "#f2e7cc";
-  for (let fy = 171; fy <= 228; fy += 4) {
-    g.fillRect(130, fy, 2, 2);
-    g.fillRect(212, fy, 2, 2);
-  }
-  g.fillStyle = "#3f5e54";
-  g.fillRect(132, 168, 80, 64);
-  g.fillStyle = "#679484";
-  g.fillRect(133, 169, 78, 62);
-  g.fillStyle = "#efe4c8";
-  g.fillRect(137, 173, 70, 54);
-  g.fillStyle = "#7aa896";
-  g.fillRect(140, 176, 64, 48);
-  g.fillStyle = "#8cbda9";
-  g.fillRect(144, 180, 56, 40);
-
-  // 5. Top-Left: Nam's Tidy Work Desk (x: 44..106, y: 106..136)
-  g.fillStyle = "rgba(24, 14, 12, 0.28)";
-  g.fillRect(45, 134, 62, 6);
-  // Desk legs & neat left drawer unit
+  // 4. Right Entryway Vestibule Props (matching reference image: hooks, yellow raincoat, satchel, welcome mat)
+  // Dark button hook & brass coat hook with yellow jacket/hoodie hanging on sage wall
   g.fillStyle = INK_OUTLINE;
-  g.fillRect(45, 120, 18, 18);
-  g.fillRect(99, 120, 6, 18);
-  g.fillStyle = "#8c562c";
-  g.fillRect(46, 121, 16, 16);
-  g.fillRect(100, 121, 4, 16);
-  // Two tidy drawer faces + brass knobs
-  g.fillStyle = "#a86b3a";
-  g.fillRect(48, 123, 12, 5);
-  g.fillRect(48, 130, 12, 5);
-  g.fillStyle = "#f5d06e";
-  g.fillRect(53, 125, 2, 1);
-  g.fillRect(53, 132, 2, 1);
-  // Clean oak tabletop
+  g.fillRect(267, 140, 5, 5);
+  g.fillStyle = "#525866";
+  g.fillRect(268, 141, 3, 3);
   g.fillStyle = INK_OUTLINE;
-  g.fillRect(44, 106, 63, 16);
-  g.fillStyle = "#d19654";
-  g.fillRect(45, 107, 61, 12);
-  g.fillStyle = "#e8b474";
-  g.fillRect(45, 107, 61, 3);
-  g.fillStyle = "#9c6530";
-  g.fillRect(45, 118, 61, 3);
-
-  // Cute tiny potted succulent on left corner of desk
+  g.fillRect(281, 138, 6, 5);
+  g.fillRect(277, 143, 14, 17);
+  g.fillStyle = "#e8b931";
+  g.fillRect(278, 144, 12, 15);
+  g.fillStyle = "#ffe066";
+  g.fillRect(280, 144, 4, 13);
+  g.fillStyle = "#b8821d";
+  g.fillRect(285, 147, 2, 12);
+  // Warm tan satchel / bag resting near vestibule entrance
   g.fillStyle = INK_OUTLINE;
-  g.fillRect(48, 104, 10, 9);
-  g.fillStyle = "#d4794a";
-  g.fillRect(49, 107, 8, 5);
-  g.fillStyle = "#4fa84c";
-  g.fillRect(49, 102, 8, 5);
-  g.fillStyle = "#8ce072";
-  g.fillRect(51, 101, 4, 3);
-
-  // Tidy flat monitor on Nam's desk (x: 68..96, y: 92..114 — screen animated live)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(79, 112, 6, 5); // Monitor stand
-  g.fillRect(68, 92, 28, 21);
-  g.fillStyle = "#4e5363";
-  g.fillRect(69, 93, 26, 19);
-  g.fillStyle = "#6c7285";
-  g.fillRect(70, 94, 24, 2);
-  g.fillStyle = "#1d3138";
-  g.fillRect(71, 96, 22, 13);
-  // Clean compact keyboard in front of monitor
-  g.fillStyle = "#f0eadc";
-  g.fillRect(71, 116, 20, 4);
-  g.fillStyle = "#999184";
-  g.fillRect(72, 117, 18, 2);
-
-  // Warm brass desk lamp on right end of desk (x: 96..105, y: 97..116)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(96, 98, 9, 9);
-  g.fillRect(99, 107, 4, 9);
-  g.fillStyle = "#e3a642";
-  g.fillRect(97, 99, 7, 6);
-  g.fillStyle = "#fff1a8";
-  g.fillRect(98, 103, 5, 3);
-  g.fillStyle = "#8c6129";
-  g.fillRect(100, 107, 2, 8);
-
-  // Wooden round stool for Nam (x: 80..92, y: 133..143)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(81, 134, 10, 10);
-  g.fillStyle = "#784624";
-  g.fillRect(82, 138, 2, 5);
-  g.fillRect(88, 138, 2, 5);
-  g.fillStyle = "#cc925a";
-  g.fillRect(81, 134, 10, 4);
-
-  // 6. Top-Center-Right: Tidy Walnut Bookshelf (x: 176..218, y: 72..136)
-  g.fillStyle = "rgba(24, 14, 12, 0.28)";
-  g.fillRect(177, 134, 41, 6);
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(176, 73, 42, 63);
-  g.fillStyle = "#70472c";
-  g.fillRect(177, 74, 40, 61);
-  g.fillStyle = "#96633e";
-  g.fillRect(177, 74, 40, 4);
-  // 3 clean book cubbies
-  for (const sy of [83, 99, 115]) {
-    g.fillStyle = "#362218";
-    g.fillRect(180, sy, 34, 13);
-    g.fillStyle = "#8f5e39";
-    g.fillRect(180, sy + 13, 34, 3);
-  }
-  // Tiny trailing green plant pot centered neatly on top of bookcase
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(191, 65, 12, 10);
-  g.fillStyle = "#d9824f";
-  g.fillRect(192, 69, 10, 5);
-  g.fillStyle = "#469e48";
-  g.fillRect(190, 64, 14, 5);
-  g.fillStyle = "#80d968";
-  g.fillRect(193, 64, 8, 3);
-  g.fillRect(189, 69, 3, 4);
-  // Shelf 1: tidy rainbow-muted books
-  const row1 = [
-    [182, 4, 11, "#c94f4f"], [187, 4, 10, "#4e83b5"], [192, 4, 11, "#dea640"],
-    [197, 4, 9,  "#499962"], [202, 4, 11, "#895da6"], [207, 4, 10, "#d47c4a"]
-  ];
-  for (const [bx, bw, bh, bc] of row1) {
-    g.fillStyle = bc;
-    g.fillRect(bx, 96 - bh, bw, bh);
-    g.fillStyle = "rgba(255,255,255,0.28)";
-    g.fillRect(bx, 96 - bh + 2, bw, 1);
-  }
-  // Shelf 2: neat books + tiny ceramic owl/bookend
-  const row2 = [
-    [182, 4, 10, "#3b7d78"], [187, 4, 11, "#d97043"], [192, 4, 10, "#5e7ab5"],
-    [197, 4, 11, "#d6b949"], [202, 4, 9,  "#a8465b"]
-  ];
-  for (const [bx, bw, bh, bc] of row2) {
-    g.fillStyle = bc;
-    g.fillRect(bx, 112 - bh, bw, bh);
-    g.fillStyle = "rgba(255,255,255,0.28)";
-    g.fillRect(bx, 112 - bh + 2, bw, 1);
-  }
-  g.fillStyle = "#f2ead5";
-  g.fillRect(208, 104, 5, 8);
-  g.fillStyle = "#5c4a3c";
-  g.fillRect(209, 106, 1, 1);
-  g.fillRect(211, 106, 1, 1);
-  // Shelf 3: tidy horizontal stack + woven basket
-  g.fillStyle = "#b54a4a";
-  g.fillRect(182, 124, 14, 4);
-  g.fillStyle = "#f0dfb0";
-  g.fillRect(183, 120, 12, 4);
-  g.fillStyle = "#4876a8";
-  g.fillRect(184, 117, 10, 3);
-  g.fillStyle = "#c9b57d";
-  g.fillRect(199, 119, 13, 9);
-  g.fillStyle = "#e3d298";
-  g.fillRect(200, 120, 11, 3);
-
-  // 7. Top-Right: Illuminated Glass Aquarium on Cabinet (x: 226..276, y: 84..138)
-  g.fillStyle = "rgba(24, 14, 12, 0.28)";
-  g.fillRect(227, 135, 49, 6);
-  // Lower walnut aquarium stand cabinet (y: 114..138)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(226, 113, 50, 25);
-  g.fillStyle = "#6e462b";
-  g.fillRect(227, 114, 48, 23);
-  g.fillStyle = "#915f3b";
-  g.fillRect(227, 114, 48, 3);
-  // Double doors with subtle seam & brass handles
-  g.fillStyle = "#54331d";
-  g.fillRect(250, 117, 2, 19);
-  g.fillStyle = "#7d5133";
-  g.fillRect(230, 119, 18, 15);
-  g.fillRect(254, 119, 18, 15);
-  g.fillStyle = "#f5d06e";
-  g.fillRect(245, 125, 2, 3);
-  g.fillRect(255, 125, 2, 3);
-  // Upper glass tank frame & black LED hood (y: 84..114 — fish/water/bubbles animated live)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(226, 84, 50, 31);
-  g.fillStyle = "#2d3442";
-  g.fillRect(227, 85, 48, 4); // Hood lid
-  g.fillStyle = "#9ef5ff";
-  g.fillRect(231, 88, 40, 1); // Overhead LED tube
-  g.fillStyle = "#195a73";
-  g.fillRect(228, 89, 46, 24); // Deep glass backing
-
-  // 8. Lower-Left: Upright Mahogany Piano (x: 44..92, y: 184..222) + Bench (x: 56..80, y: 224..232)
-  g.fillStyle = "rgba(24, 14, 12, 0.30)";
-  g.fillRect(45, 219, 47, 6);
-  // Upright piano cabinet body
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(44, 184, 48, 38);
-  g.fillStyle = "#592b24";
-  g.fillRect(45, 185, 46, 36);
-  // Top lid highlight
-  g.fillStyle = "#87483b";
-  g.fillRect(45, 185, 46, 4);
-  g.fillStyle = "#a35e4f";
-  g.fillRect(46, 186, 44, 1);
-  // Recessed upper wooden panel + sheet music resting on music desk
-  g.fillStyle = "#421e19";
-  g.fillRect(48, 191, 40, 11);
-  g.fillStyle = "#6e372e";
-  g.fillRect(50, 192, 36, 9);
-  // White sheet music pages
-  g.fillStyle = "#fff7e0";
-  g.fillRect(59, 189, 18, 11);
-  g.fillStyle = "#cfc3a7";
-  g.fillRect(68, 189, 1, 11); // Center crease
-  g.fillStyle = "#4a382c";
-  g.fillRect(61, 192, 5, 1);
-  g.fillRect(61, 195, 6, 1);
-  g.fillRect(70, 192, 5, 1);
-  g.fillRect(70, 195, 5, 1);
-  // Prominent Keyboard Deck (y: 202..212) — crisp white & black pixel piano keys!
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(45, 202, 46, 11);
-  g.fillStyle = "#fffcf2";
-  g.fillRect(47, 204, 42, 7);
-  // Subtle key divider ticks
-  g.fillStyle = "#cfc6b4";
-  for (let kx = 50; kx < 89; kx += 3) {
-    g.fillRect(kx, 204, 1, 7);
-  }
-  // Black sharp/flat keys in classic 2-3 piano grouping!
-  g.fillStyle = "#1d1821";
-  const blackKeys = [49, 52, 58, 61, 64, 70, 73, 79, 82, 85];
-  for (const bx of blackKeys) {
-    g.fillRect(bx, 204, 2, 4);
-  }
-  // Lower cabinet front & 2 brass pedals
-  g.fillStyle = "#4a221c";
-  g.fillRect(48, 214, 40, 6);
-  g.fillStyle = "#f2c85b";
-  g.fillRect(64, 218, 3, 2);
-  g.fillRect(69, 218, 3, 2);
-
-  // Cute cushioned wooden piano bench right in front (x: 56..80, y: 224..232)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(56, 224, 24, 8);
-  g.fillStyle = "#7a442d";
-  g.fillRect(57, 228, 22, 3);
-  g.fillStyle = "#c96659";
-  g.fillRect(57, 225, 22, 3);
-  g.fillStyle = "#e38476";
-  g.fillRect(58, 225, 20, 1);
-
-  // 9. Center-Right: Plush Cozy 2-Seater Sofa (x: 142..200, y: 174..198)
-  // (Coffee table with mini chessboard is drawn Y-sorted in interior.js so seated characters sit behind it!)
-  g.fillStyle = "rgba(24, 14, 12, 0.28)";
-  g.fillRect(143, 195, 56, 6);
-  // Sofa wooden feet
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(145, 195, 5, 4);
-  g.fillRect(192, 195, 5, 4);
-  g.fillStyle = "#6e4226";
-  g.fillRect(146, 196, 3, 2);
-  g.fillRect(193, 196, 3, 2);
-  // Main sofa silhouette
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(142, 174, 58, 23);
-  // Backrest (warm oatmeal-linen / cozy cream-sage)
-  g.fillStyle = "#b59d78";
-  g.fillRect(144, 175, 54, 11);
-  g.fillStyle = "#e0cfa9";
-  g.fillRect(146, 176, 50, 7);
-  g.fillStyle = "#f2e5c6";
-  g.fillRect(147, 176, 48, 2);
-  // Center seam between two plush backrest cushions
-  g.fillStyle = "#9e8662";
-  g.fillRect(171, 177, 1, 9);
-  // Seat cushions (two generous cushions at x: 148..170 & 172..194)
-  g.fillStyle = "#d4be94";
-  g.fillRect(148, 185, 46, 10);
-  g.fillStyle = "#ebe0c3";
-  g.fillRect(149, 186, 21, 6);
-  g.fillRect(172, 186, 21, 6);
-  g.fillStyle = "#9c825e";
-  g.fillRect(171, 186, 1, 8);
-  // Rolled armrests (left & right)
-  g.fillStyle = "#b59d78";
-  g.fillRect(143, 180, 6, 16);
-  g.fillRect(193, 180, 6, 16);
-  g.fillStyle = "#ebe0c3";
-  g.fillRect(144, 181, 4, 4);
-  g.fillRect(194, 181, 4, 4);
-  // Two cozy accent throw pillows (terracotta & sage-teal)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(147, 178, 8, 8);
-  g.fillRect(187, 178, 8, 8);
-  g.fillStyle = "#d46552";
-  g.fillRect(148, 179, 6, 6);
-  g.fillStyle = "#ee8c78";
-  g.fillRect(149, 180, 3, 2);
-  g.fillStyle = "#529489";
-  g.fillRect(188, 179, 6, 6);
-  g.fillStyle = "#7cc2b5";
-  g.fillRect(189, 180, 3, 2);
-
-  // 10. Right: Sleek Pixel TV on Walnut Media Console (x: 226..274, y: 174..213)
-  g.fillStyle = "rgba(24, 14, 12, 0.28)";
-  g.fillRect(227, 210, 47, 6);
-  // Walnut media cabinet (y: 198..213)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(226, 198, 48, 15);
-  g.fillStyle = "#7a4c2e";
-  g.fillRect(227, 199, 46, 13);
-  g.fillStyle = "#a36d43";
-  g.fillRect(227, 199, 46, 3);
-  // Open media shelf bay with neat tiny console & green LED
-  g.fillStyle = "#362014";
-  g.fillRect(231, 204, 38, 6);
-  g.fillStyle = "#5c6578";
-  g.fillRect(234, 206, 14, 3);
-  g.fillStyle = "#69e083";
-  g.fillRect(245, 207, 2, 1);
-  g.fillStyle = "#d9c89e";
-  g.fillRect(254, 206, 12, 3);
-  // TV Stand & Widescreen Display (x: 230..270, y: 174..198 — animated channel drawn live)
-  g.fillStyle = INK_OUTLINE;
-  g.fillRect(245, 195, 10, 4); // Pedestal neck
-  g.fillRect(241, 197, 18, 2); // Stand base
-  g.fillRect(230, 174, 40, 23);
-  g.fillStyle = "#343947";
-  g.fillRect(231, 175, 38, 21);
-  g.fillStyle = "#525a6e";
-  g.fillRect(231, 175, 38, 1);
-  g.fillStyle = "#161d2b";
-  g.fillRect(233, 177, 34, 16);
-  // Tiny power LED on TV bezel
-  g.fillStyle = "#5ce68a";
-  g.fillRect(265, 194, 2, 1);
-
-  // 11. Bottom Cutaway Front Wall & Sunlit Brick Exit Doorway (y: 254..310)
-  g.fillStyle = "#191321";
-  g.fillRect(32, 255, 102, 55);
-  g.fillRect(186, 255, 102, 55);
-  for (let px = 38; px < 124; px += 10) {
-    g.fillStyle = px > 98 ? "#3a241b" : "#221a2b";
-    g.fillRect(px, 257, 6, 51);
-  }
-  for (let px = 196; px < 280; px += 10) {
-    g.fillStyle = px < 222 ? "#3a241b" : "#221a2b";
-    g.fillRect(px, 257, 6, 51);
-  }
-  // Warm wooden doorway jambs
-  g.fillStyle = "#6e4226";
-  g.fillRect(114, 255, 20, 53);
-  g.fillRect(186, 255, 20, 53);
-  g.fillStyle = "#8f5834";
-  g.fillRect(122, 256, 11, 51);
-  g.fillRect(187, 256, 11, 51);
-  g.fillStyle = "#472716";
-  g.fillRect(132, 255, 2, 53);
-  g.fillRect(186, 255, 2, 53);
-
-  // Sunlit staggered brick doorway floor (x: 134..186, y: 256..302)
-  g.fillStyle = "#91582e";
-  g.fillRect(134, 256, 52, 46);
-  for (let row = 0; row < 8; row++) {
-    const by = 257 + row * 6;
-    const off = (row % 2) * 7;
-    for (let bx = 134 - off; bx < 186; bx += 14) {
-      const sx = Math.max(135, bx);
-      const ex = Math.min(185, bx + 12);
-      if (ex > sx) {
-        g.fillStyle = row >= 5 ? "#f2c683" : (hash2(bx, row) > 0.5 ? "#e3ab64" : "#d49650");
-        g.fillRect(sx, by, ex - sx, 5);
-        g.fillStyle = "rgba(255, 246, 204, 0.35)";
-        g.fillRect(sx, by, ex - sx, 1);
-      }
+  g.fillRect(257, 169, 18, 10);
+  g.fillStyle = "#bd743c";
+  g.fillRect(258, 170, 16, 8);
+  g.fillStyle = "#de9557";
+  g.fillRect(259, 170, 14, 3);
+  g.fillStyle = "#ffd966";
+  g.fillRect(265, 174, 2, 2);
+  // Cream chevron woven welcome mat (x: 258..296, y: 184..206)
+  g.fillStyle = "#a38258";
+  g.fillRect(257, 183, 40, 24);
+  g.fillStyle = "#f2ebd7";
+  g.fillRect(258, 184, 38, 22);
+  g.fillStyle = "#d4c39e";
+  for (let rx = 260; rx < 294; rx += 4) {
+    for (let ry = 186; ry < 204; ry += 4) {
+      g.fillRect(rx, ry, 2, 2);
+      g.fillRect(rx + 2, ry + 2, 2, 2);
     }
   }
-  // Bright pastel garden grass threshold at bottom edge
-  g.fillStyle = "#d9f095";
-  g.fillRect(130, 300, 60, 9);
-  g.fillStyle = "#b3e072";
-  g.fillRect(136, 306, 48, 4);
-  // Cute leaf sprout by exit door
-  g.fillStyle = "#2b6e35";
-  g.fillRect(177, 294, 6, 6);
-  g.fillStyle = "#6ad459";
-  g.fillRect(178, 293, 4, 4);
+  // Open bright threshold strip along far right doorway edge (x: 299..304, y: 168..212)
+  g.fillStyle = "#c8eb88";
+  g.fillRect(299, 168, 5, 44);
+  g.fillStyle = "#eef7ba";
+  g.fillRect(300, 170, 3, 40);
+
+  // 5. Wall Gallery Art + Nam's Todolist Board on Sage Back Wall (above Sofa)
+  // Left small framed botanical print (x: 112..126, y: 46..64)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(112, 46, 14, 18);
+  g.fillStyle = "#f5f0e1";
+  g.fillRect(113, 47, 12, 16);
+  g.fillStyle = "#4d8759";
+  g.fillRect(115, 49, 8, 12);
+  g.fillStyle = "#a3e089";
+  g.fillRect(117, 51, 4, 6);
+  // Tall minimalist sunrise print (x: 129..142, y: 38..62)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(129, 38, 13, 24);
+  g.fillStyle = "#f5f0e1";
+  g.fillRect(130, 39, 11, 22);
+  g.fillStyle = "#d99252";
+  g.fillRect(132, 41, 7, 10);
+  g.fillStyle = "#a3b5c4";
+  g.fillRect(132, 51, 7, 8);
+  // Nam's Interactive Todolist Board framed neatly right above center of Sofa (x: 145..170, y: 39..75)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(145, 39, 25, 36);
+  g.fillStyle = "#8c562c";
+  g.fillRect(146, 40, 23, 34);
+  g.fillStyle = "#c78b4e";
+  g.fillRect(148, 42, 19, 30);
+  g.fillStyle = "#fff9e6";
+  g.fillRect(149, 43, 17, 28);
+  // Red thumbtack & green/amber checklist rows
+  g.fillStyle = "#d94338";
+  g.fillRect(156, 42, 3, 2);
+  g.fillStyle = "#b07136";
+  g.fillRect(151, 46, 13, 2);
+  for (let r = 0; r < 3; r++) {
+    const ry = 50 + r * 4;
+    g.fillStyle = "#3ea847";
+    g.fillRect(151, ry, 2, 2);
+    g.fillStyle = "#7a6855";
+    g.fillRect(155, ry + 1, 9 - (r % 2), 1);
+  }
+  for (let r = 0; r < 2; r++) {
+    const ry = 62 + r * 4;
+    g.fillStyle = "#e09b2d";
+    g.fillRect(151, ry, 2, 2);
+    g.fillStyle = "#523d2d";
+    g.fillRect(155, ry + 1, 8, 1);
+  }
+  // Right small framed mountain/sunset print (x: 173..191, y: 47..71)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(173, 47, 18, 24);
+  g.fillStyle = "#f5f0e1";
+  g.fillRect(174, 48, 16, 22);
+  g.fillStyle = "#e88a54";
+  g.fillRect(179, 52, 6, 6);
+  g.fillStyle = "#91a2b5";
+  g.fillRect(176, 60, 12, 8);
+  g.fillStyle = "#6c7c91";
+  g.fillRect(178, 58, 8, 4);
+
+  // 6. Back-Left: Tall Narrow Wooden Bookshelf (x: 25..47, y: 54..116 — matching reference left shelf!)
+  g.fillStyle = "rgba(32, 18, 10, 0.28)";
+  g.fillRect(26, 114, 21, 5);
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(25, 54, 22, 62);
+  g.fillStyle = "#8a562d";
+  g.fillRect(26, 55, 20, 60);
+  g.fillStyle = "#b87c49";
+  g.fillRect(26, 55, 20, 6);
+  // 4 neat colorful book cubbies
+  const shelfRows = [64, 77, 90, 103];
+  const bookPalette = ["#c94f4f", "#4e83b5", "#e0a943", "#499962", "#895da6", "#d97043", "#3b7d78", "#f0dfb0"];
+  shelfRows.forEach((sy, rIdx) => {
+    g.fillStyle = "#362015";
+    g.fillRect(28, sy, 16, 10);
+    g.fillStyle = "#a3693a";
+    g.fillRect(28, sy + 10, 16, 2);
+    for (let b = 0; b < 5; b++) {
+      const bx = 29 + b * 3;
+      const bh = 7 + ((b + rIdx) % 3);
+      g.fillStyle = bookPalette[(b + rIdx * 3) % bookPalette.length];
+      g.fillRect(bx, sy + 10 - bh, 2, bh);
+    }
+  });
+
+  // 7. Back-Center-Left: Wide Window Frame (x: 54..102, y: 42..80 — dynamic sky & leaves drawn live)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(51, 39, 54, 3);
+  g.fillStyle = "#d9a252";
+  g.fillRect(52, 40, 52, 1); // Curtain rod
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(54, 42, 48, 38);
+  g.fillStyle = "#c98542";
+  g.fillRect(55, 43, 46, 36);
+  g.fillStyle = "#f0be73";
+  g.fillRect(55, 76, 46, 3); // Window sill
+
+  // 8. Back-Center: Plush 3-Seater Charcoal/Slate Sofa (x: 112..192, y: 84..122 — direct nod to reference sofa!)
+  g.fillStyle = "rgba(28, 16, 10, 0.30)";
+  g.fillRect(113, 119, 79, 5);
+  // Short dark wood feet
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(114, 119, 5, 4);
+  g.fillRect(185, 119, 5, 4);
+  // Main silhouette
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(112, 84, 80, 37);
+  // 3 tufted backrest cushions
+  g.fillStyle = "#4c5163";
+  g.fillRect(114, 85, 76, 17);
+  g.fillStyle = "#697087";
+  g.fillRect(118, 86, 21, 13);
+  g.fillRect(141, 86, 22, 13);
+  g.fillRect(165, 86, 21, 13);
+  g.fillStyle = "#858da6";
+  g.fillRect(119, 87, 19, 3);
+  g.fillRect(142, 87, 20, 3);
+  g.fillRect(166, 87, 19, 3);
+  // Cushion divider seams
+  g.fillStyle = "#323645";
+  g.fillRect(139, 86, 2, 15);
+  g.fillRect(163, 86, 2, 15);
+  // 3 deep seat cushions
+  g.fillStyle = "#5c6278";
+  g.fillRect(118, 102, 68, 14);
+  g.fillStyle = "#767e96";
+  g.fillRect(119, 103, 20, 9);
+  g.fillRect(141, 103, 22, 9);
+  g.fillRect(165, 103, 20, 9);
+  g.fillStyle = "#323645";
+  g.fillRect(139, 103, 2, 13);
+  g.fillRect(163, 103, 2, 13);
+  // Front skirt
+  g.fillStyle = "#3d4252";
+  g.fillRect(114, 116, 76, 4);
+  // Rolled side armrests
+  g.fillStyle = "#5a6075";
+  g.fillRect(113, 91, 6, 26);
+  g.fillRect(185, 91, 6, 26);
+  g.fillStyle = "#858da6";
+  g.fillRect(114, 92, 4, 8);
+  g.fillRect(186, 92, 4, 8);
+  // Two cozy botanical throw pillows on right side (exact reference touch!)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(167, 94, 10, 10);
+  g.fillRect(176, 97, 9, 9);
+  g.fillStyle = "#4f9464";
+  g.fillRect(168, 95, 8, 8);
+  g.fillStyle = "#75bd8b";
+  g.fillRect(169, 96, 4, 3);
+  g.fillStyle = "#eef2e6";
+  g.fillRect(177, 98, 7, 7);
+  g.fillStyle = "#487a58";
+  g.fillRect(177, 100, 7, 1);
+  g.fillRect(177, 103, 7, 1);
+
+  // Standing Floor Lamp right next to sofa (x: 195..211, y: 68..119 — reference floor lamp!)
+  g.fillStyle = "rgba(28, 16, 10, 0.28)";
+  g.fillRect(197, 116, 12, 4);
+  // Lamp base & pole
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(197, 111, 12, 7);
+  g.fillRect(201, 86, 4, 26);
+  g.fillStyle = "#5a6075";
+  g.fillRect(198, 112, 10, 5);
+  g.fillStyle = "#7d849c";
+  g.fillRect(199, 112, 5, 2);
+  g.fillStyle = "#494e61";
+  g.fillRect(202, 86, 2, 26);
+  // White pleated cylinder lampshade with glowing warm bulb visible inside top
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(195, 69, 16, 18);
+  g.fillStyle = "#dce3ed";
+  g.fillRect(196, 70, 14, 16);
+  g.fillStyle = "#ffffff";
+  g.fillRect(198, 70, 4, 15);
+  g.fillStyle = "#b8c2d1";
+  g.fillRect(206, 70, 4, 15);
+  g.fillStyle = "#fff5ba";
+  g.fillRect(200, 72, 6, 4);
+  g.fillStyle = "#ffd647";
+  g.fillRect(202, 73, 2, 2);
+
+  // 9. Back-Right: Illuminated Aquarium on Walnut Stand (x: 214..252, y: 64..118)
+  g.fillStyle = "rgba(28, 16, 10, 0.28)";
+  g.fillRect(215, 116, 37, 5);
+  // Lower walnut aquarium stand cabinet
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(214, 92, 38, 26);
+  g.fillStyle = "#6e462b";
+  g.fillRect(215, 93, 36, 24);
+  g.fillStyle = "#915f3b";
+  g.fillRect(215, 93, 36, 3);
+  g.fillStyle = "#54331d";
+  g.fillRect(232, 96, 2, 20);
+  g.fillStyle = "#7d5133";
+  g.fillRect(218, 98, 12, 16);
+  g.fillRect(236, 98, 12, 16);
+  g.fillStyle = "#f5d06e";
+  g.fillRect(228, 105, 1, 3);
+  g.fillRect(237, 105, 1, 3);
+  // Upper glass tank frame & LED hood (fish/water/food animated live in interior.js)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(214, 63, 38, 30);
+  g.fillStyle = "#2d3442";
+  g.fillRect(215, 64, 36, 4);
+  g.fillStyle = "#9ef5ff";
+  g.fillRect(218, 67, 30, 1);
+  g.fillStyle = "#195a73";
+  g.fillRect(216, 68, 34, 23);
+
+  // 10. Center Cream Striped Woven Rug with Fringes (x: 108..198, y: 140..208 — reference rug!)
+  g.fillStyle = "#efe6ce";
+  for (let fy = 142; fy <= 205; fy += 3) {
+    g.fillRect(105, fy, 3, 2);
+    g.fillRect(198, fy, 3, 2);
+  }
+  g.fillStyle = "#bda986";
+  g.fillRect(108, 140, 90, 68);
+  g.fillStyle = "#f5efe0";
+  g.fillRect(109, 141, 88, 66);
+  for (let rx = 111; rx < 195; rx += 4) {
+    g.fillStyle = "#e6dbc3";
+    g.fillRect(rx, 142, 2, 64);
+  }
+  for (let ry = 144; ry < 204; ry += 6) {
+    g.fillStyle = "rgba(176, 152, 114, 0.24)";
+    g.fillRect(110, ry, 86, 1);
+  }
+
+  // 11. Left Wall Mid: Nam's Tidy Work Desk (x: 25..64, y: 138..184) + Stool (x: 64..73)
+  g.fillStyle = "rgba(28, 16, 10, 0.28)";
+  g.fillRect(26, 181, 44, 5);
+  // Desk legs & oak slab facing left wall
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(25, 138, 38, 45);
+  g.fillStyle = "#b87a42";
+  g.fillRect(26, 139, 36, 43);
+  g.fillStyle = "#d99d60";
+  g.fillRect(27, 140, 34, 38);
+  g.fillStyle = "#8a5429";
+  g.fillRect(26, 178, 36, 4);
+  // Sleek side-angled monitor on left side of desk (live code glint in interior.js)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(28, 147, 13, 26);
+  g.fillStyle = "#3f4657";
+  g.fillRect(29, 148, 11, 24);
+  g.fillStyle = "#1b333b";
+  g.fillRect(34, 150, 5, 20);
+  // Mini mechanical keyboard & mouse
+  g.fillStyle = "#f2ece0";
+  g.fillRect(45, 150, 8, 18);
+  g.fillStyle = "#9e9688";
+  g.fillRect(47, 152, 4, 14);
+  g.fillStyle = "#e6e0d4";
+  g.fillRect(47, 171, 5, 4);
+  // Warm amber desk lamp at top corner of desk
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(46, 140, 10, 8);
+  g.fillStyle = "#e3a642";
+  g.fillRect(47, 141, 8, 6);
+  g.fillStyle = "#fff1a8";
+  g.fillRect(49, 142, 4, 4);
+  // Tidy wooden desk stool beside desk
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(64, 155, 10, 14);
+  g.fillStyle = "#784624";
+  g.fillRect(65, 164, 8, 4);
+  g.fillStyle = "#cc925a";
+  g.fillRect(65, 156, 8, 9);
+
+  // 12. Left Wall Lower: Decorative Upright Wooden Piano (x: 25..64, y: 210..268 — purely decorative, no interaction)
+  g.fillStyle = "rgba(28, 16, 10, 0.30)";
+  g.fillRect(26, 264, 46, 5);
+  // Rich dark mahogany upright body facing right into room
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(25, 210, 39, 57);
+  g.fillStyle = "#592b24";
+  g.fillRect(26, 211, 37, 55);
+  // Top lid shine & music sheet
+  g.fillStyle = "#87483b";
+  g.fillRect(26, 211, 18, 55);
+  g.fillStyle = "#a35e4f";
+  g.fillRect(27, 212, 4, 53);
+  // Sheet music page resting on piano top
+  g.fillStyle = "#fff7e0";
+  g.fillRect(36, 228, 9, 20);
+  g.fillStyle = "#4a382c";
+  g.fillRect(38, 232, 1, 12);
+  g.fillRect(41, 232, 1, 12);
+  // Crisp vertical white & black piano keyboard facing right (x: 47..62, y: 214..263)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(47, 213, 16, 51);
+  g.fillStyle = "#fffcf2";
+  g.fillRect(48, 214, 14, 49);
+  g.fillStyle = "#cfc6b4";
+  for (let ky = 217; ky < 263; ky += 3) {
+    g.fillRect(48, ky, 14, 1);
+  }
+  // Classic 2-3 black sharp/flat keys
+  g.fillStyle = "#1d1821";
+  const pianoBlackYs = [216, 219, 225, 228, 231, 237, 240, 246, 249, 252, 258];
+  for (const by of pianoBlackYs) {
+    g.fillRect(48, by, 8, 2);
+  }
+  // Cozy cushioned wooden piano bench beside keyboard (x: 65..74, y: 226..252)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(65, 226, 9, 26);
+  g.fillStyle = "#c96659";
+  g.fillRect(66, 227, 7, 24);
+  g.fillStyle = "#e38476";
+  g.fillRect(67, 228, 3, 22);
+
+  // 13. Bottom Center Facing Sofa: Back-Facing Flat-Screen TV on Oak Console + 2 Lush Potted Plants!
+  // Flanking white-pot plants (exact reference symmetry!)
+  drawPottedPlant(g, 102, 260, "palm");
+  drawPottedPlant(g, 204, 260, "tropical");
+
+  // Cute power strip & TV cable behind TV console (exact signature detail from reference image!)
+  g.fillStyle = "#26232e";
+  g.fillRect(131, 254, 1, 26);
+  g.fillRect(131, 279, 13, 1);
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(143, 276, 17, 7);
+  g.fillStyle = "#f2efe6";
+  g.fillRect(144, 277, 15, 5);
+  g.fillStyle = "#d94b4b";
+  g.fillRect(146, 279, 2, 2);
+  g.fillStyle = "#6e6a73";
+  g.fillRect(150, 279, 2, 2);
+  g.fillRect(154, 279, 2, 2);
+
+  // Oak TV media console (x: 128..178, y: 250..274)
+  g.fillStyle = "rgba(28, 16, 10, 0.30)";
+  g.fillRect(129, 271, 48, 5);
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(128, 250, 50, 24);
+  g.fillStyle = "#b57a44";
+  g.fillRect(129, 251, 48, 22);
+  g.fillStyle = "#d99d60";
+  g.fillRect(129, 251, 48, 6);
+  g.fillStyle = "#8a552a";
+  g.fillRect(129, 266, 48, 7);
+
+  // Flat-Screen TV Back Casing Facing UP toward the Sofa (x: 123..183, y: 221..255)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(147, 247, 12, 8); // Central neck stand
+  g.fillRect(140, 253, 26, 4); // Pedestal foot on console
+  g.fillStyle = "#4d5263";
+  g.fillRect(148, 248, 10, 6);
+  g.fillStyle = "#686e82";
+  g.fillRect(141, 254, 24, 2);
+
+  // Main TV back shell (sleek dark slate matching reference TV!)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(123, 221, 60, 28);
+  g.fillStyle = "#52586b";
+  g.fillRect(124, 222, 58, 26);
+  g.fillStyle = "#6e768c";
+  g.fillRect(125, 223, 56, 3); // Top bezel highlight
+  g.fillStyle = "#3f4454";
+  g.fillRect(129, 228, 48, 16); // Recessed rear vent/VESA panel
+  g.fillStyle = "#5a6175";
+  g.fillRect(131, 230, 44, 12);
+  // Tiny side input jack port panel on left back edge (reference detail!)
+  g.fillStyle = "#2b2f3b";
+  g.fillRect(126, 231, 3, 12);
+  g.fillStyle = "#8c94ab";
+  g.fillRect(127, 233, 1, 2);
+  g.fillRect(127, 237, 1, 2);
+  g.fillRect(127, 240, 1, 2);
 
   return c;
 }

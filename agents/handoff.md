@@ -2,7 +2,23 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-12 (Antigravity, nhánh `work` — Dọn gọn phòng Nam + Sofa chơi Cờ Vua & Cờ Caro)
+## Trạng thái mới nhất — 2026-12-12 (Antigravity, nhánh `work` — Bày biện phòng khách theo ảnh mẫu, Nam đi theo & Kính thiên văn Ngày/Đêm)
+
+- **Bày biện phòng khách `room_home` theo phong cách ảnh tham khảo:**
+  - Tường sau **xanh lá sage dịu** + **sàn gỗ mật ong sọc dọc** + **hốc lối vào bên phải** (thảm dệt chevron, móc treo áo vàng & túi xách, mũi tên ra vườn).
+  - Trục giữa phòng khách chuẩn tự nhiên: **Sofa 3 chỗ xanh than** sát tường sau (trên tường treo cụm tranh tối giản + **Bảng Todolist**; cạnh bên có **đèn cây đứng**) → **Thảm kem sọc tua rua + Bàn trà gỗ** (khay trà, remote, bàn cờ mini) → **Tivi quay mặt về phía Sofa** (mặt lưng TV + ổ cắm điện + ánh sáng màn hình hắt lên thảm theo màu kênh) kẹp giữa **2 chậu cây sứ trắng**.
+  - Hai cánh phòng: **Tủ sách đứng** góc trái trên, **Cửa sổ lớn + Kính thiên văn ngay sát cửa sổ**, **Bể cá thủy sinh** góc trên phải, **Bàn làm việc** và **Đàn Piano gỗ trang trí** dọc tường trái (**đã xóa tương tác với Piano** theo yêu cầu).
+- **Tính năng & tương tác mới:**
+  - **Nam đi theo người chơi (`namNpc`):** Khi vào phòng, Nam tự bước đi theo sau người chơi bằng hệ thống breadcrumb (`src/game/update.js`) tránh va chạm đồ đạc, dừng cách `36px` quay mặt về bạn và tự sang ngồi cạnh trên Sofa khi chơi Cờ Vua / Cờ Caro.
+  - **Tên trên đầu nhân vật (`drawPlayer` trong `src/render/avatars.js`):** Hiển thị đúng tên khách đã cài đặt (`getVisitorName()`) ngay trên đầu nhân vật cả ngoài vườn lẫn trong phòng.
+  - **3 kênh TV mới (`TV_CHANNELS`):** *Kênh 1 · T1 sắp thua Chung Kết Thế Giới*, *Kênh 2 · We Bare Bears*, *Kênh 3 · Vlog: Bao giờ bán được 1 triệu gói mè* (đổi màu ánh sáng hắt lên thảm theo từng kênh).
+  - **Bể cá cho cá ăn (`interactAquarium`):** Rắc 6 hạt thức ăn vàng rơi trong bể, cá bơi ùa lên mặt nước đớp mồi + bọt khí.
+  - **Kính thiên văn chia 2 chế độ theo thời gian (`src/ui/telescope.js`):** Ban ngày (`nightFactor <= 0.55`) mở khung **ngắm mặt trời lặn chiều tà** (mặt trời vàng cam lặn sau núi, sóng phản chiếu, mây hồng, chạm trời gọi đàn chim chiều); Ban đêm (`nightFactor > 0.55`) mở khung **ngắm bầu trời sao & gọi sao băng**.
+- **Kết quả kiểm thử:**
+  - `node --check` trên toàn bộ ES modules trong `src/`: PASS.
+  - Playwright trên 5 viewport (`1280×800`, `390×844`, Instagram IAB `390×680`, `375×667`, `360×740`): PASS (0 lỗi console/pageerror, 0 tràn ngang; xác minh đủ Nam đi theo, bảng tên, 3 kênh TV, cho cá ăn, piano không mở hộp thoại, kính thiên văn hoàng hôn ban ngày & sao ban đêm, sofa Cờ Vua/Caro).
+
+## Bản trước — 2026-12-12 (Antigravity, nhánh `work` — Dọn gọn phòng Nam + Sofa chơi Cờ Vua & Cờ Caro)
 
 - **Thiết kế lại phòng `room_home` gọn gàng (`320×320`):** Loại bỏ toàn bộ đồ lộn xộn cũ (bảng điện, lon nước đổ, hộp đồ nghề, thùng carton, ống công nghiệp); sắp xếp lại sạch sẽ, ấm cúng với đủ 8 hạng mục theo yêu cầu:
   - **Bàn làm việc + NPC Nam** (`nam`) & **Bảng Todolist** (`todolist`) góc trên-trái.

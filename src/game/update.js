@@ -2,16 +2,91 @@ import { sceneFade, currentScene } from "./scene-state.js";
 import { applySceneSwitch, exitHouseToGarden } from "./scene.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { keys, joy } from "./controls.js";
-import { player, spawnDust, pet, particles, pebbles, ripples, spawnBurst } from "./entities.js";
+import { player, spawnDust, pet, namNpc, roomState, particles, pebbles, ripples, spawnBurst } from "./entities.js";
 import { isBlocked } from "./collision.js";
+import { isSegmentClear } from "./navigation.js";
 import { SFX } from "../core/audio.js";
 import { SECRETS } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { collectSecret } from "./interactions.js";
 import { camera, isMobileView } from "../core/layout.js";
-import { WORLD_W, WORLD_H } from "../data/world.js";
+import { WORLD_W, WORLD_H, ROOM_ACTORS } from "../data/world.js";
 
 let dustCooldown = 0;
+
+function updateNamFollower(dt) {
+  if (player.seatedOnSofa) {
+    namNpc.x = ROOM_ACTORS.sofa.seatNamX;
+    namNpc.y = ROOM_ACTORS.sofa.seatY;
+    namNpc.dir = "down";
+    namNpc.moving = false;
+    namNpc.trail.length = 0;
+    return;
+  }
+
+  // Record breadcrumb trail behind the player so Nam smoothly navigates around furniture
+  const last = namNpc.trail[namNpc.trail.length - 1];
+  if (!last || Math.hypot(player.x - last.x, player.y - last.y) >= 6) {
+    namNpc.trail.push({ x: player.x, y: player.y });
+    if (namNpc.trail.length > 64) namNpc.trail.shift();
+  }
+
+  const distToPlayer = Math.hypot(player.x - namNpc.x, player.y - namNpc.y);
+  if (distToPlayer > 36) {
+    // Drop oldest crumbs already reached
+    while (namNpc.trail.length > 1 && Math.hypot(namNpc.trail[0].x - namNpc.x, namNpc.trail[0].y - namNpc.y) <= 8) {
+      namNpc.trail.shift();
+    }
+    // Prefer direct line of sight when clear; otherwise follow recorded player trail
+    let goal = { x: player.x, y: player.y };
+    if (!isSegmentClear(namNpc.x, namNpc.y, player.x, player.y) && namNpc.trail.length > 0) {
+      goal = namNpc.trail[0];
+    }
+
+    const dx = goal.x - namNpc.x;
+    const dy = goal.y - namNpc.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 1) {
+      const spd = Math.min(104, Math.max(76, distToPlayer * 2.2));
+      const stepX = (dx / d) * spd * dt;
+      const stepY = (dy / d) * spd * dt;
+      let moved = false;
+      if (!isBlocked(namNpc.x + stepX, namNpc.y)) {
+        namNpc.x += stepX;
+        moved = true;
+      }
+      if (!isBlocked(namNpc.x, namNpc.y + stepY)) {
+        namNpc.y += stepY;
+        moved = true;
+      }
+      // Fallback: gently advance toward breadcrumb center if brushing a corner
+      if (!moved && namNpc.trail.length > 0) {
+        const nextCrumb = namNpc.trail.shift();
+        namNpc.x += (nextCrumb.x - namNpc.x) * Math.min(1, dt * 6);
+        namNpc.y += (nextCrumb.y - namNpc.y) * Math.min(1, dt * 6);
+        moved = true;
+      }
+      if (Math.abs(dx) > Math.abs(dy)) {
+        namNpc.dir = dx < 0 ? "left" : "right";
+      } else {
+        namNpc.dir = dy < 0 ? "up" : "down";
+      }
+      namNpc.moving = moved;
+      if (moved) namNpc.walkPhase += dt;
+    } else {
+      namNpc.moving = false;
+    }
+  } else {
+    namNpc.moving = false;
+    const dx = player.x - namNpc.x;
+    const dy = player.y - namNpc.y;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      namNpc.dir = dx < 0 ? "left" : "right";
+    } else {
+      namNpc.dir = dy < 0 ? "up" : "down";
+    }
+  }
+}
 
 export function updateGame(dt) {
   // Scene fade transition state machine
@@ -107,8 +182,8 @@ export function updateGame(dt) {
     }
 
     if (currentScene === "room_home") {
-      // Walk straight down through sunlit brick doorway to return outside
-      if (player.y >= 264 && player.x >= 140 && player.x <= 180 && player.dir === "down") {
+      // Walk right through the entryway vestibule welcome mat to return outside
+      if (player.x >= 290 && player.y >= 166 && player.y <= 212 && player.dir === "right") {
         exitHouseToGarden();
       }
     } else {
@@ -121,6 +196,19 @@ export function updateGame(dt) {
     }
   } else {
     player.moving = false;
+  }
+
+  // Update Nam follower & sinking aquarium fish pellets inside room_home
+  if (currentScene === "room_home") {
+    updateNamFollower(dt);
+    for (let i = roomState.aquariumPellets.length - 1; i >= 0; i--) {
+      const pel = roomState.aquariumPellets[i];
+      pel.y += dt * pel.vy;
+      pel.life -= dt;
+      if (pel.life <= 0 || pel.y >= 87) {
+        roomState.aquariumPellets.splice(i, 1);
+      }
+    }
   }
 
   // Pet Mướp AI (outdoor garden only)

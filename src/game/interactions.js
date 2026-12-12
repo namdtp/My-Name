@@ -7,7 +7,7 @@ import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
 import { D, PET_LINES, POND_QUOTES, TV_CHANNELS, AQUARIUM_LINES } from "../data/content.js";
 import { ROOM_ACTORS } from "../data/world.js";
-import { openBuildingDialog, openTodolistDialog, openBookshelfDialog, openPianoDialog } from "../ui/dialogs.js";
+import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
 import { openSofaBoardGame } from "../ui/board-games.js";
 import { exitHouseToGarden, enterNamHouse } from "./scene.js";
@@ -17,19 +17,28 @@ export function interactAquarium() {
   const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
   roomState.aquariumFeedCount += 1;
   roomState.aquariumFeedAt = performance.now();
+  // Drop visible golden fish food pellets inside the aquarium tank (x: 218..246, y: 69)
+  for (let i = 0; i < 6; i++) {
+    roomState.aquariumPellets.push({
+      x: 220 + Math.random() * 24,
+      y: 69 + Math.random() * 3,
+      vy: 6 + Math.random() * 5,
+      life: 2.2 + Math.random() * 0.8
+    });
+  }
   SFX.plop();
   vibrate(10);
-  spawnBurst(ROOM_ACTORS.aquarium.x, ROOM_ACTORS.aquarium.y - 26, ["#7ce8ff", "#ffffff", "#ffe159", "#ff8c42"], 12);
+  spawnBurst(ROOM_ACTORS.aquarium.x, ROOM_ACTORS.aquarium.y - 34, ["#7ce8ff", "#ffffff", "#ffe159", "#ff8c42"], 12);
   showToast(line, 3600);
 }
 
 export function interactTv() {
+  const ch = TV_CHANNELS[roomState.tvChannel % TV_CHANNELS.length];
   roomState.tvChannel = (roomState.tvChannel + 1) % TV_CHANNELS.length;
-  const ch = TV_CHANNELS[roomState.tvChannel];
   SFX.pick();
   vibrate(8);
-  spawnBurst(ROOM_ACTORS.tv.x, ROOM_ACTORS.tv.y - 18, ["#99d2ff", "#ffe26a", "#ffffff"], 8);
-  showToast(`📺 ${ch.name} — ${ch.desc}`, 3800);
+  spawnBurst(ROOM_ACTORS.tv.x, ROOM_ACTORS.tv.y - 24, ["#99d2ff", "#ffe26a", "#ff8fa3"], 8);
+  showToast(`📺 ${ch.name} — ${ch.desc}`, 4400);
 }
 
 export function collectSecret(secret) {
@@ -48,7 +57,7 @@ export function interactNearby() {
   const target = findNearestInteractive();
   if (!target) {
     if (currentScene === "room_home") {
-      showToast("🧭 Lại gần Sofa chơi cờ 🛋️, Đàn piano 🎹, Bể cá 🐠, Tivi 📺, Kính thiên văn 🔭 hay Nam nhé!", 3000);
+      showToast("🧭 Lại gần Sofa chơi cờ 🛋️, Cho cá ăn 🐠, Tivi 📺, Tủ sách 📚, Todolist 📋 hay Kính thiên văn 🔭 nhé!", 3000);
     } else {
       const nextId = getNextQuestId();
       if (nextId) {
@@ -67,8 +76,6 @@ export function interactNearby() {
     openTelescopeViewer();
   } else if (target.kind === "aquarium") {
     interactAquarium();
-  } else if (target.kind === "piano") {
-    openPianoDialog();
   } else if (target.kind === "sofa") {
     openSofaBoardGame();
   } else if (target.kind === "tv") {

@@ -1,6 +1,6 @@
 import { isBlocked } from "./collision.js";
-import { player } from "./entities.js";
-import { ROOM_ACTORS, BUILDINGS } from "../data/world.js";
+import { player, namNpc } from "./entities.js";
+import { BUILDINGS } from "../data/world.js";
 import { openBuildingDialog } from "../ui/dialogs.js";
 import { currentScene } from "./scene-state.js";
 import { enterNamHouse, exitHouseToGarden } from "./scene.js";
@@ -54,15 +54,26 @@ export function buildRoomWaypoints(fromX, fromY, toX, toY) {
   if (isSegmentClear(fromX, fromY, toX, toY)) {
     return [{ x: toX, y: toY }];
   }
+  // Key open living-room aisle intersections around coffee table, sofa, TV, and entryway
+  const hubs = {
+    ul: { x: 96,  y: 136 }, // Upper-left aisle (near window/telescope/bookshelf/desk)
+    ur: { x: 224, y: 136 }, // Upper-right aisle (near sofa right / aquarium)
+    ll: { x: 96,  y: 206 }, // Lower-left aisle (between coffee table & piano/TV)
+    lr: { x: 226, y: 202 }, // Lower-right aisle (right in front of entryway & TV right)
+    en: { x: 242, y: 192 }  // Entryway vestibule mouth
+  };
+
   const hubCandidates = [
-    [{ x: 118, y: 156 }],
-    [{ x: 118, y: 232 }],
-    [{ x: 212, y: 156 }],
-    [{ x: 212, y: 232 }],
-    [{ x: 118, y: fromY > 195 ? 232 : 156 }, { x: 118, y: toY > 195 ? 232 : 156 }],
-    [{ x: 212, y: fromY > 195 ? 232 : 156 }, { x: 212, y: toY > 195 ? 232 : 156 }],
-    [{ x: 118, y: 232 }, { x: 118, y: 156 }, { x: 212, y: 156 }],
-    [{ x: 212, y: 232 }, { x: 212, y: 156 }, { x: 118, y: 156 }]
+    [hubs.ul], [hubs.ur], [hubs.ll], [hubs.lr], [hubs.en],
+    [hubs.en, hubs.ur], [hubs.en, hubs.lr],
+    [hubs.lr, hubs.ur], [hubs.ur, hubs.lr],
+    [hubs.lr, hubs.ll], [hubs.ll, hubs.lr],
+    [hubs.ur, hubs.ul], [hubs.ul, hubs.ur],
+    [hubs.ll, hubs.ul], [hubs.ul, hubs.ll],
+    [hubs.en, hubs.ur, hubs.ul],
+    [hubs.en, hubs.lr, hubs.ll],
+    [hubs.ul, hubs.ur, hubs.en],
+    [hubs.ll, hubs.lr, hubs.en]
   ];
 
   let bestPath = null;
@@ -88,17 +99,15 @@ export function buildRoomWaypoints(fromX, fromY, toX, toY) {
       bestPath = full;
     }
   }
-  return bestPath || [{ x: 118, y: 156 }, { x: toX, y: toY }];
+  return bestPath || [hubs.ur, { x: toX, y: toY }];
 }
 
 export function walkToNamInside() {
-  if (Math.hypot(player.x - ROOM_ACTORS.nam.x, player.y - ROOM_ACTORS.nam.y) <= 44) {
+  if (Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 44) {
     openBuildingDialog("home");
     return;
   }
-  const tx = ROOM_ACTORS.nam.talkX;
-  const ty = ROOM_ACTORS.nam.talkY;
-  const pts = buildRoomWaypoints(player.x, player.y, tx, ty);
+  const pts = buildRoomWaypoints(player.x, player.y, namNpc.x, namNpc.y);
   setTargetWaypoints(pts, () => openBuildingDialog("home"));
 }
 

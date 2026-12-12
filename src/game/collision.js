@@ -2,13 +2,14 @@ import { ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS } from "../
 import { currentScene } from "./scene-state.js";
 import { QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
-import { player, pet } from "./entities.js";
+import { player, pet, namNpc } from "./entities.js";
+import { getTimeState } from "../render/sky.js";
 
 function isBlockedRoom(nx, ny) {
-  // Exit doorway corridor at bottom center
-  if (nx >= 142 && nx <= 178 && ny >= 244 && ny <= 286) return false;
-  // Main interior floor boundaries
-  if (nx < 50 || nx > 268 || ny < 130 || ny > 248) return true;
+  // Right entryway vestibule corridor (matching living room reference)
+  if (nx >= 244 && nx <= 298 && ny >= 170 && ny <= 208) return false;
+  // Main living room walkable floor boundaries
+  if (nx < 28 || nx > 249 || ny < 104 || ny > 284) return true;
   for (const o of ROOM_SOLIDS) {
     if (nx + 5 > o.x0 && nx - 5 < o.x1 && ny + 3 > o.y0 && ny - 3 < o.y1) return true;
   }
@@ -35,23 +36,25 @@ export function getNextQuestId() {
 
 export function findNearestInteractive() {
   if (currentScene === "room_home") {
+    const isNight = getTimeState().nightFactor > 0.55;
     const candidates = [
-      { kind: "nam",       pt: ROOM_ACTORS.nam,       maxR: 38, label: "Nói chuyện với Nam 👋",        btnSub: "Chào" },
-      { kind: "todolist",  pt: ROOM_ACTORS.todolist,  maxR: 40, label: "Xem bảng Todolist của Nam 📋", btnSub: "Xem"  },
-      { kind: "telescope", pt: ROOM_ACTORS.telescope, maxR: 34, label: "Ngắm trời qua kính thiên văn 🔭", btnSub: "Ngắm" },
-      { kind: "bookshelf", pt: ROOM_ACTORS.bookshelf, maxR: 34, label: "Đọc châm ngôn từ tủ sách 📚",  btnSub: "Đọc"  },
-      { kind: "aquarium",  pt: ROOM_ACTORS.aquarium,  maxR: 36, label: "Ngắm & cho cá ăn 🐠",          btnSub: "Ngắm" },
-      { kind: "piano",     pt: ROOM_ACTORS.piano,     maxR: 38, label: "Chơi đàn Piano mini 🎹",       btnSub: "Đàn"  },
-      { kind: "sofa",      pt: ROOM_ACTORS.sofa,      maxR: 42, label: "Ngồi sofa chơi Cờ Vua / Caro với Nam 🛋️", btnSub: "Chơi" },
-      { kind: "tv",        pt: ROOM_ACTORS.tv,        maxR: 36, label: "Chuyển kênh Tivi 📺",          btnSub: "Xem"  },
-      { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 30, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   }
+      { kind: "sofa",      pt: ROOM_ACTORS.sofa,      maxR: 34, label: "Ngồi sofa chơi Cờ Vua / Caro với Nam 🛋️", btnSub: "Chơi" },
+      { kind: "todolist",  pt: ROOM_ACTORS.todolist,  maxR: 28, label: "Xem bảng Todolist của Nam 📋", btnSub: "Xem"  },
+      { kind: "telescope", pt: ROOM_ACTORS.telescope, maxR: 30, label: isNight ? "Ngắm bầu trời sao 🔭" : "Ngắm mặt trời lặn 🌇", btnSub: "Ngắm" },
+      { kind: "bookshelf", pt: ROOM_ACTORS.bookshelf, maxR: 32, label: "Đọc châm ngôn từ tủ sách 📚",  btnSub: "Đọc"  },
+      { kind: "aquarium",  pt: ROOM_ACTORS.aquarium,  maxR: 32, label: "Cho cá ăn 🐠",                 btnSub: "Cho ăn" },
+      { kind: "tv",        pt: ROOM_ACTORS.tv,        maxR: 40, label: "Chuyển kênh Tivi 📺",          btnSub: "Kênh" },
+      { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 28, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   },
+      { kind: "nam",       pt: namNpc,                maxR: 44, label: "Nói chuyện với Nam 👋",        btnSub: "Chào" }
     ];
     let best = null;
     let bestDist = Infinity;
     for (const c of candidates) {
       const d = Math.hypot(player.x - c.pt.x, player.y - c.pt.y);
-      if (d <= c.maxR && d < bestDist) {
-        bestDist = d;
+      // Slightly prefer nearby furniture props over following Nam unless user is not next to any prop
+      const score = c.kind === "nam" ? d + 10 : d;
+      if (d <= c.maxR && score < bestDist) {
+        bestDist = score;
         best = c;
       }
     }

@@ -41,23 +41,23 @@ export const TREES = [
 ];
 
 export const ROOM_ACTORS = {
-  nam:       { x: 86,  y: 138, talkX: 88,  talkY: 158 },
-  todolist:  { x: 57,  y: 118, standX: 58, standY: 156 },
-  telescope: { x: 142, y: 128, standX: 142, standY: 152 },
-  bookshelf: { x: 197, y: 128, standX: 197, standY: 152 },
-  aquarium:  { x: 251, y: 128, standX: 250, standY: 154 },
-  piano:     { x: 68,  y: 210, standX: 68, standY: 234 },
-  sofa:      { x: 171, y: 196, standX: 171, standY: 230, seatPlayerX: 158, seatNamX: 184, seatY: 191 },
-  tv:        { x: 250, y: 204, standX: 250, standY: 228 },
-  exit:      { x: 160, y: 274, standX: 160, standY: 268 }
+  nam:       { x: 218, y: 186, talkX: 218, talkY: 186 },
+  bookshelf: { x: 36,  y: 112, standX: 56,  standY: 126 },
+  telescope: { x: 78,  y: 112, standX: 78,  standY: 130 },
+  todolist:  { x: 157, y: 110, standX: 156, standY: 132 },
+  sofa:      { x: 152, y: 114, standX: 152, standY: 136, seatPlayerX: 138, seatNamX: 166, seatY: 114 },
+  aquarium:  { x: 233, y: 112, standX: 232, standY: 134 },
+  tv:        { x: 153, y: 244, standX: 153, standY: 214 },
+  exit:      { x: 288, y: 192, standX: 286, standY: 192 }
 };
 
 export const ROOM_SOLIDS = [
-  { x0: 42,  y0: 100, x1: 108, y1: 144 }, // Nam's tidy desk & stool
-  { x0: 132, y0: 116, x1: 154, y1: 136 }, // Telescope right at the window
-  { x0: 174, y0: 100, x1: 220, y1: 138 }, // Tidy walnut bookshelf
-  { x0: 224, y0: 100, x1: 278, y1: 140 }, // Illuminated aquarium cabinet
-  { x0: 42,  y0: 184, x1: 94,  y1: 224 }, // Upright piano
-  { x0: 142, y0: 174, x1: 200, y1: 218 }, // Cozy sofa & chess coffee table
-  { x0: 224, y0: 176, x1: 276, y1: 214 }  // Sleek TV media stand
+  { x0: 24,  y0: 94,  x1: 48,  y1: 118 }, // Tall left bookshelf
+  { x0: 68,  y0: 98,  x1: 88,  y1: 118 }, // Telescope right in front of window
+  { x0: 110, y0: 92,  x1: 210, y1: 122 }, // Back-wall plush sofa & standing floor lamp
+  { x0: 213, y0: 92,  x1: 253, y1: 120 }, // Top-right illuminated aquarium cabinet
+  { x0: 24,  y0: 138, x1: 72,  y1: 184 }, // Left tidy work desk & stool
+  { x0: 24,  y0: 210, x1: 74,  y1: 268 }, // Lower-left decorative upright piano & bench
+  { x0: 124, y0: 158, x1: 182, y1: 188 }, // Center oak coffee table with mini chessboard
+  { x0: 92,  y0: 236, x1: 214, y1: 278 }  // Bottom back-facing TV stand & two potted plants
 ];

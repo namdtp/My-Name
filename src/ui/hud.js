@@ -51,7 +51,7 @@ export function refreshHud() {
   const nextId = getNextQuestId();
   if (currentScene === "room_home") {
     if (!progress.visited.includes("home")) {
-      questText.textContent = "Gợi ý 1/5: Lại gần bàn làm việc chào Nam 👋";
+      questText.textContent = "Gợi ý 1/5: Chào Nam hoặc ngồi sofa chơi cờ 🛋️";
     } else if (nextId) {
       const stepNum = count + 1;
       questText.textContent = `Ra vườn · Gợi ý ${stepNum}/5: Ghé ${D[nextId].name} ${D[nextId].por}`;

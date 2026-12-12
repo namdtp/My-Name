@@ -19,7 +19,7 @@ import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
 import { getVisitorName } from "../core/profile.js";
 import { ROOM_ACTORS } from "../data/world.js";
-import { player, spawnBurst } from "../game/entities.js";
+import { player, spawnBurst, resetNamFollower } from "../game/entities.js";
 
 const overlay = document.getElementById("boardgame-overlay");
 const boardStage = document.getElementById("bg-stage");
@@ -445,13 +445,14 @@ export function closeSofaBoardGame() {
   overlay.setAttribute("aria-hidden", "true");
   SFX.close();
 
-  // Stand player gently back up onto the rug in front of the coffee table
+  // Stand player & Nam gently back up beside the sofa so Nam smoothly resumes following
   player.seatedOnSofa = false;
   player.x = ROOM_ACTORS.sofa.standX;
   player.y = ROOM_ACTORS.sofa.standY;
-  player.dir = "up";
+  player.dir = "down";
   player.moving = false;
   player.target = null;
+  resetNamFollower(ROOM_ACTORS.sofa.standX + 26, ROOM_ACTORS.sofa.standY, "left");
 
   if (focusBeforeOpen && typeof focusBeforeOpen.focus === "function") {
     try { focusBeforeOpen.focus({ preventScroll: true }); } catch (_) {}
