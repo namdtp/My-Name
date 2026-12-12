@@ -188,7 +188,6 @@
 /* Compact controls for shorter Instagram IAB (390x680) & iPhone SE (375x667) */
 @media (max-height: 700px) and (max-width: 619px) {
   .app { gap: 4px; padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
-  .quest-bar { min-height: 32px; padding: 4px 10px; }
   .m-nav-btn { min-height: 34px; font-size: 15.5px; }
   .mobile-secrets { min-height: 34px; padding: 0 7px; }
   .joystick { width: 110px; height: 110px; }
@@ -271,9 +270,7 @@
 
 /* Responsive layout switch: Desktop / Landscape vs Mobile Portrait */
 @media (min-width: 720px) and (min-height: 520px), (orientation: landscape) and (min-width: 680px) {
-  .quest-wrap { order: 2; max-width: 680px; }
-  .quest-bar { width: auto; min-height: 30px; padding: 4px 12px; }
-  .stage-wrap { order: 3; }
+  .stage-wrap { order: 2; }
   .mobile-quicknav, .mobile-controls { display: none; }
   .desktop-bar { display: flex; }
 }

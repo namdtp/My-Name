@@ -37,7 +37,6 @@ import {
   sceneExitBtn,
   btnProgress,
   showToast,
-  questBar,
   vibrate
 } from "../ui/hud.js";
 import { gameCanvas } from "../core/canvas.js";
@@ -263,24 +262,6 @@ export function bindInput() {
     } else {
       const nextId = getNextQuestId();
       showToast(`Đã ghé ${progress.visited.length}/5 góc · Tiếp theo: ${D[nextId].name} ${D[nextId].por}`, 2600);
-    }
-  });
-
-  questBar.addEventListener("click", () => {
-    if (isUiBlocking()) return;
-    if (currentScene === "room_home" && !progress.visited.includes("home")) {
-      vibrate(10);
-      walkToNamInside();
-      showToast("👋 Đang trò chuyện với Nam...", 1800);
-      return;
-    }
-    const nextId = getNextQuestId();
-    if (nextId) {
-      vibrate(10);
-      walkToBuilding(nextId);
-      showToast(`🧭 Đang đi tới ${D[nextId].name}...`, 1800);
-    } else {
-      openEndingDialog();
     }
   });
 

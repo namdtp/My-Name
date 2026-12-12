@@ -1,15 +1,12 @@
 import { progress } from "../core/profile.js";
-import { QUEST_ORDER, D } from "../data/content.js";
+import { QUEST_ORDER } from "../data/content.js";
 import { getNextQuestId } from "../game/collision.js";
-import { currentScene } from "../game/scene-state.js";
 
 const hudClock = document.getElementById("hud-clock");
 const hudProgress = document.getElementById("hud-progress");
 export const btnProgress = document.getElementById("btn-progress");
 
 export const btnAvatar = document.getElementById("btn-avatar");
-export const questBar = document.getElementById("quest-bar");
-const questText = document.getElementById("quest-text");
 const toastEl = document.getElementById("toast");
 export const hintLine = document.getElementById("hint-line");
 export const btnAction = document.getElementById("btn-action");
@@ -49,21 +46,6 @@ export function refreshHud() {
   btnProgress.title = complete ? "Bấm để xem lại Lá Thư Bí Mật" : `Đã ghé ${count}/5 góc`;
 
   const nextId = getNextQuestId();
-  if (currentScene === "room_home") {
-    if (!progress.visited.includes("home")) {
-      questText.textContent = "Gợi ý 1/5: Chào Nam hoặc ngồi sofa chơi cờ 🛋️";
-    } else if (nextId) {
-      const stepNum = count + 1;
-      questText.textContent = `Ra vườn · Gợi ý ${stepNum}/5: Ghé ${D[nextId].name} ${D[nextId].por}`;
-    } else {
-      questText.textContent = `✨ Đủ 5/5 góc! Mở Lá Thư Bí Mật 💌 (${progress.secrets.length}/3 bí mật)`;
-    }
-  } else if (nextId) {
-    const stepNum = count + 1;
-    questText.textContent = `Gợi ý ${stepNum}/5: Ghé ${D[nextId].name} ${D[nextId].por}`;
-  } else {
-    questText.textContent = `✨ Đủ 5/5 góc! Mở Lá Thư Bí Mật 💌 (${progress.secrets.length}/3 bí mật)`;
-  }
 
   desktopSecrets.textContent = `✨ ${progress.secrets.length}/3 bí mật`;
   if (mobileSecrets) mobileSecrets.textContent = `✨ ${progress.secrets.length}/3`;

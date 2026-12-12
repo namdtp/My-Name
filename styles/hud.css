@@ -161,58 +161,6 @@
   animation: softPulse 2s ease-in-out infinite;
 }
 
-/* Quest guidance pill: Thumb-Zone (order 3) on Mobile, under HUD (order 2) on Desktop */
-.quest-wrap {
-  order: 3;
-  width: 100%;
-  max-width: 420px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.quest-bar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  max-width: 100%;
-  min-height: 36px;
-  padding: 6px 12px;
-  background: rgba(35, 20, 11, 0.88);
-  border: 2px solid #c98d4c;
-  border-radius: 999px;
-  color: #fff6dc;
-  font-family: var(--font);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 0.12s ease, background-color 0.15s ease;
-}
-.quest-bar:hover {
-  background: rgba(58, 33, 16, 0.94);
-  transform: translateY(-1px);
-}
-.quest-bar:active {
-  transform: translateY(1px) scale(0.98);
-}
-.quest-bar .q-dot {
-  color: var(--gold);
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.quest-bar .q-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Game viewport frame (dynamically measured in JS) */
 .stage-wrap {
   order: 2;

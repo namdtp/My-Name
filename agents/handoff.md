@@ -14,6 +14,7 @@
   - **3 kênh TV mới (`TV_CHANNELS`):** *Kênh 1 · T1 sắp thua Chung Kết Thế Giới*, *Kênh 2 · We Bare Bears*, *Kênh 3 · Vlog: Bao giờ bán được 1 triệu gói mè* (đổi màu ánh sáng hắt lên thảm theo từng kênh).
   - **Bể cá cho cá ăn (`interactAquarium`):** Rắc 6 hạt thức ăn vàng rơi trong bể, cá bơi ùa lên mặt nước đớp mồi + bọt khí.
   - **Kính thiên văn chia 2 chế độ theo thời gian (`src/ui/telescope.js`):** Ban ngày (`nightFactor <= 0.55`) mở khung **ngắm mặt trời lặn chiều tà** (mặt trời vàng cam lặn sau núi, sóng phản chiếu, mây hồng, chạm trời gọi đàn chim chiều); Ban đêm (`nightFactor > 0.55`) mở khung **ngắm bầu trời sao & gọi sao băng**.
+  - **Tự do khám phá:** Đã xóa thanh gợi ý `.quest-wrap` (`#quest-bar`) trên cả Desktop và Mobile để khung game rộng thoáng hơn và người chơi tự do khám phá.
 - **Kết quả kiểm thử:**
   - `node --check` trên toàn bộ ES modules trong `src/`: PASS.
   - Playwright trên 5 viewport (`1280×800`, `390×844`, Instagram IAB `390×680`, `375×667`, `360×740`): PASS (0 lỗi console/pageerror, 0 tràn ngang; xác minh đủ Nam đi theo, bảng tên, 3 kênh TV, cho cá ăn, piano không mở hộp thoại, kính thiên văn hoàng hôn ban ngày & sao ban đêm, sofa Cờ Vua/Caro).
