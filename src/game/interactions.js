@@ -1,16 +1,36 @@
 import { progress, saveProgress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
 import { vibrate, showToast, refreshHud } from "../ui/hud.js";
-import { spawnBurst, pet, spawnHearts, tossPebbleToPond } from "./entities.js";
+import { spawnBurst, pet, spawnHearts, tossPebbleToPond, roomState } from "./entities.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
-import { D, PET_LINES, POND_QUOTES } from "../data/content.js";
-import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
+import { D, PET_LINES, POND_QUOTES, TV_CHANNELS, AQUARIUM_LINES } from "../data/content.js";
+import { ROOM_ACTORS } from "../data/world.js";
+import { openBuildingDialog, openTodolistDialog, openBookshelfDialog, openPianoDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
-import { openSetupScreen } from "../ui/customizer.js";
+import { openSofaBoardGame } from "../ui/board-games.js";
 import { exitHouseToGarden, enterNamHouse } from "./scene.js";
 import { getTimeState } from "../render/sky.js";
+
+export function interactAquarium() {
+  const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
+  roomState.aquariumFeedCount += 1;
+  roomState.aquariumFeedAt = performance.now();
+  SFX.plop();
+  vibrate(10);
+  spawnBurst(ROOM_ACTORS.aquarium.x, ROOM_ACTORS.aquarium.y - 26, ["#7ce8ff", "#ffffff", "#ffe159", "#ff8c42"], 12);
+  showToast(line, 3600);
+}
+
+export function interactTv() {
+  roomState.tvChannel = (roomState.tvChannel + 1) % TV_CHANNELS.length;
+  const ch = TV_CHANNELS[roomState.tvChannel];
+  SFX.pick();
+  vibrate(8);
+  spawnBurst(ROOM_ACTORS.tv.x, ROOM_ACTORS.tv.y - 18, ["#99d2ff", "#ffe26a", "#ffffff"], 8);
+  showToast(`📺 ${ch.name} — ${ch.desc}`, 3800);
+}
 
 export function collectSecret(secret) {
   if (progress.secrets.includes(secret.id)) return;
@@ -28,7 +48,7 @@ export function interactNearby() {
   const target = findNearestInteractive();
   if (!target) {
     if (currentScene === "room_home") {
-      showToast("🧭 Lại gần Nam, bảng Todolist 📋, tủ sách 📚, kính thiên văn 🔭 hay gương 🪞 nhé!", 2800);
+      showToast("🧭 Lại gần Sofa chơi cờ 🛋️, Đàn piano 🎹, Bể cá 🐠, Tivi 📺, Kính thiên văn 🔭 hay Nam nhé!", 3000);
     } else {
       const nextId = getNextQuestId();
       if (nextId) {
@@ -45,10 +65,14 @@ export function interactNearby() {
     openBookshelfDialog();
   } else if (target.kind === "telescope") {
     openTelescopeViewer();
-  } else if (target.kind === "mirror") {
-    SFX.pick();
-    vibrate(12);
-    openSetupScreen(true);
+  } else if (target.kind === "aquarium") {
+    interactAquarium();
+  } else if (target.kind === "piano") {
+    openPianoDialog();
+  } else if (target.kind === "sofa") {
+    openSofaBoardGame();
+  } else if (target.kind === "tv") {
+    interactTv();
   } else if (target.kind === "exit") {
     exitHouseToGarden();
   } else if (target.kind === "secret") {

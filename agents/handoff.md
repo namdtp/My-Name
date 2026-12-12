@@ -2,7 +2,27 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-12 (Codex, nhánh work)
+## Trạng thái mới nhất — 2026-12-12 (Antigravity, nhánh `work` — Dọn gọn phòng Nam + Sofa chơi Cờ Vua & Cờ Caro)
+
+- **Thiết kế lại phòng `room_home` gọn gàng (`320×320`):** Loại bỏ toàn bộ đồ lộn xộn cũ (bảng điện, lon nước đổ, hộp đồ nghề, thùng carton, ống công nghiệp); sắp xếp lại sạch sẽ, ấm cúng với đủ 8 hạng mục theo yêu cầu:
+  - **Bàn làm việc + NPC Nam** (`nam`) & **Bảng Todolist** (`todolist`) góc trên-trái.
+  - **Cửa sổ lớn có rèm** (bầu trời thật theo giờ + lá vườn) + **Kính thiên văn đặt ngay trước cửa sổ** (`telescope` → `#telescope-overlay`).
+  - **Tủ sách gọn gàng** (`bookshelf` → rút câu châm ngôn ngẫu nhiên `BOOK_QUOTES`).
+  - **Bể cá thủy sinh phát sáng** (`aquarium` → 3 chú cá bơi động + bong bóng + tương tác cho cá ăn).
+  - **Chiếc đàn Piano gỗ** (`piano` → mở đàn mini 8 phím Đô–Đô' có thể bấm chơi nhạc & phát khúc dạo).
+  - **Sofa 2 chỗ + bàn trà bàn cờ mini** (`sofa` → nhân vật ngồi lên sofa, Nam sang ngồi cạnh và mở modal **Chơi cờ cùng Nam** `#boardgame-overlay`).
+  - **Màn hình Tivi trên kệ gỗ** (`tv` → chuyển 3 kênh pixel động: Lofi Hoàng Hôn, Thời Tiết Khu Vườn, Hoạt Hình Mèo Mướp).
+- **Mini-game Cờ Vua & Cờ Caro cùng Nam (ES modules thuần, zero-dependency):**
+  - `src/game/chess.js`: Đầy đủ luật cờ vua chuẩn (lọc nước tự chiếu, nhập thành, bắt tốt qua đường, phong hậu, chiếu/chiếu bí/hòa) + AI Minimax Alpha-Beta kết hợp Piece-Square Tables.
+  - `src/game/caro.js`: Bàn `11×11` luật 5 quân liên tiếp, tô sáng hàng thắng + AI tấn công/phòng thủ chặn nước 3–4 mở.
+  - `src/ui/board-games.js` & `styles/board-games.css`: Modal `#boardgame-overlay` chuyển mượt giữa **♟️ Cờ Vua** (quân SVG pixel 16×16) và **⭕ Cờ Caro**, có lời thoại Nam theo nước đi, **↩ Đi lại**, **🔄 Ván mới**, **Đứng dậy** + phím `Esc`, tối ưu 1 hàng header gọn trên Instagram IAB `390×680`.
+- **Định tuyến phòng thông minh:** Nâng cấp `buildRoomWaypoints()` trong `src/game/navigation.js` chọn tuyến hành lang ngắn nhất tránh đồ đạc.
+- **Kết quả kiểm thử:**
+  - `node --check` trên toàn bộ file `.js` trong `src/`: PASS.
+  - Unit test logic `chess.js` (20 nước mở màn, en passant, chiếu bí Scholar's Mate, AI phản hồi, Undo) & `caro.js` (chặn 4 mở, phát hiện thắng 5 quân, Undo): PASS.
+  - Playwright 5 viewport (`1280×800`, `390×844`, Instagram IAB `390×680`, `375×667`, `360×740`): PASS (0 lỗi console/pageerror, 0 tràn ngang, tất cả đồ vật & Chess/Caro hoạt động mượt).
+
+## Bản trước — 2026-12-12 (Codex, nhánh `work`)
 
 - Tách bản `2e11e19` thành ES modules và CSS theo chức năng. Xem [bảng tra cứu](../README.md#chỉnh-sửa-theo-chức-năng). Chạy bằng server HTTP tại thư mục gốc.
 - Chromium desktop 1280×800 đã kiểm tra tạo nhân vật, 5 góc, thư kết thúc, tủ sách, bảng công việc, kính thiên văn và lưu tiến trình. Đã gọi logic tương tác với mèo, ao và 3 bí mật từ các vị trí đặt sẵn.

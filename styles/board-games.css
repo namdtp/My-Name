@@ -1,0 +1,369 @@
+/* Sofa Board Games Modal (#boardgame-overlay) — Chess & Caro with Nam */
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  background: rgba(14, 10, 8, 0.72);
+  backdrop-filter: blur(3px);
+  overscroll-behavior: contain;
+}
+.bg-overlay.open {
+  display: flex;
+  animation: fadeIn 0.18s ease;
+}
+.bg-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 94dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 3.5px solid var(--wood);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 2px var(--paper-light),
+    0 6px 0 #3a1f0d,
+    0 22px 54px rgba(0, 0, 0, 0.62);
+  color: var(--ink);
+  overflow: hidden;
+  animation: popIn 0.2s ease;
+}
+
+.bg-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 12px 8px;
+  background: linear-gradient(180deg, #fae7b6, #efd08d);
+  border-bottom: 2.5px solid var(--wood-mid);
+}
+.bg-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.bg-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bg-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.bg-tabs {
+  flex-shrink: 0;
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  background: rgba(92, 51, 23, 0.14);
+  border: 2px solid var(--wood-mid);
+  border-radius: 10px;
+}
+.bg-tab {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  min-height: 32px;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background 0.12s ease, transform 0.1s ease;
+}
+.bg-tab.active {
+  background: linear-gradient(180deg, #fff5d6, #f5cf7a);
+  border-color: var(--wood);
+  box-shadow: 0 2px 0 rgba(58, 31, 13, 0.35);
+}
+
+.bg-body {
+  padding: 9px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.bg-meta-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bg-nam-box {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--paper-light);
+  border: 2px solid var(--wood-mid);
+  border-radius: 10px;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: var(--ink);
+}
+.bg-nam-badge {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  background: #459641;
+  color: #fffbe6;
+  border: 1.5px solid #2b180c;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.bg-nam-speech {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bg-status-pill {
+  flex-shrink: 0;
+  width: 100%;
+  text-align: center;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 2px solid var(--wood-mid);
+  background: #fff7dc;
+  color: var(--ink);
+}
+.bg-status-pill.tone-win {
+  background: #d8f5c4;
+  border-color: #367d39;
+  color: #1f4f22;
+}
+.bg-status-pill.tone-lose {
+  background: #fae0d4;
+  border-color: #a84438;
+  color: #6b221a;
+}
+.bg-status-pill.tone-warn {
+  background: #ffe9b8;
+  border-color: #c2781d;
+  color: #6e3c06;
+}
+.bg-status-pill.tone-wait {
+  background: #e9eef7;
+  border-color: #5b7299;
+  color: #293c5c;
+}
+
+.bg-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* ---- 8x8 Pixel Wooden Chessboard ---- */
+.chess-board {
+  width: min(100%, 336px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border: 3.5px solid #3d210f;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 0 rgba(58, 31, 13, 0.45);
+  touch-action: manipulation;
+}
+.chess-sq {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.chess-sq.sq-light {
+  background: #f5e2b5;
+}
+.chess-sq.sq-dark {
+  background: #b57b47;
+}
+.chess-sq.is-last.sq-light {
+  background: #f5df7f;
+}
+.chess-sq.is-last.sq-dark {
+  background: #cfa14a;
+}
+.chess-sq.is-selected {
+  box-shadow: inset 0 0 0 3px #2e8a47;
+  background: #d6ed95 !important;
+}
+.chess-sq.is-check {
+  background: #e86b66 !important;
+  box-shadow: inset 0 0 0 3px #8c1b1b;
+}
+.chess-svg {
+  width: 82%;
+  height: 82%;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(26, 17, 24, 0.85)) drop-shadow(0 -1px 0 rgba(26, 17, 24, 0.55));
+}
+.chess-svg.is-b {
+  filter: drop-shadow(0 1px 0 rgba(12, 8, 16, 0.9)) drop-shadow(0 0 1px rgba(255, 244, 214, 0.4));
+}
+.chess-dot {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(39, 117, 56, 0.72);
+  border: 1.5px solid rgba(255, 250, 224, 0.85);
+  pointer-events: none;
+}
+.chess-sq.is-capture .chess-dot {
+  width: 82%;
+  height: 82%;
+  background: transparent;
+  border: 3px solid rgba(196, 49, 49, 0.85);
+}
+
+/* ---- 11x11 Cozy Wooden Caro (Gomoku) Board ---- */
+.caro-board {
+  width: min(100%, 336px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(var(--caro-n, 11), 1fr);
+  grid-template-rows: repeat(var(--caro-n, 11), 1fr);
+  background: #b5824a;
+  gap: 1px;
+  padding: 2px;
+  border: 3.5px solid #3d210f;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 rgba(58, 31, 13, 0.45);
+  touch-action: manipulation;
+}
+.caro-cell {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #f7e6bd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: var(--font);
+  font-weight: 700;
+  line-height: 1;
+  touch-action: manipulation;
+}
+.caro-cell:hover:not(.is-x):not(.is-o) {
+  background: #fff2cc;
+}
+.caro-cell.is-last {
+  background: #fae298;
+  box-shadow: inset 0 0 0 2px #c98628;
+}
+.caro-cell.is-win {
+  background: #ffe26a !important;
+  box-shadow: inset 0 0 0 2px #3b8c3b;
+}
+.caro-mark-x {
+  color: #c9343e;
+  font-size: clamp(13px, 4.2vw, 18px);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+.caro-mark-o {
+  color: #1f6e85;
+  font-size: clamp(13px, 4.2vw, 18px);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+
+.bg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #efd08d, #e4be73);
+  border-top: 2.5px solid var(--wood-mid);
+}
+.bg-foot-left {
+  display: flex;
+  gap: 6px;
+}
+.bg-foot .btn {
+  min-height: 38px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+.bg-foot .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Compact height tuning for Instagram In-App Browser (390x680) & iPhone SE (375x667) */
+@media (max-height: 700px) {
+  .bg-head {
+    padding: 7px 10px 6px;
+  }
+  .bg-title {
+    font-size: 13px;
+  }
+  .bg-body {
+    padding: 7px 10px 6px;
+    gap: 6px;
+  }
+  .bg-nam-box {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  .bg-status-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .chess-board,
+  .caro-board {
+    width: min(100%, 284px);
+  }
+  .bg-foot {
+    padding: 7px 10px max(8px, env(safe-area-inset-bottom));
+  }
+  .bg-foot .btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+}

@@ -16,10 +16,10 @@
    - Khi ở `room_home`: tự chuyển sang nền tối ấm kiểu *Eastward* (`#0b0912` → `#181120`) kèm quầng sáng trung tâm và hạt bụi ấm.
 4. **Lớp thế giới game (`#game`) — 2 cảnh chuyển mượt (`transitionToScene`)**
    - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao sen bờ đá cong (`POND_RIM_CACHE`), 5 công trình, Mèo Mướp, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
-   - **`room_home` (`320 × 320 px` cutaway kiểu *Eastward*):** Offscreen cache `roomHomeCache` (mái gỗ xiên, đường ống đồng/ngọc, 6 bóng Edison hai bên tường, sàn gỗ, thảm xanh & hồng viền kem, kệ sách, TV/radio/hộp đồ nghề đỏ, cửa gạch nắng phía dưới).
+   - **`room_home` (`320 × 320 px` cutaway gọn gàng, ấm cúng):** Offscreen cache `roomHomeCache` (mái gỗ xiên, tường kem sạch + lam gỗ, đèn tường ấm, sàn gỗ mật ong, thảm xanh bạc hà & thảm đàn, bàn làm việc gọn, cửa sổ có rèm, tủ sách, bể cá, đàn piano gỗ, sofa 2 chỗ, màn hình tivi trên kệ gỗ, cửa gạch nắng phía dưới).
      - Mobile (`320×320`): khóa camera `(0, 0)` hiển thị trọn căn phòng 1:1.
      - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#0b0912`.
-     - **Ánh sáng động:** Cửa sổ sau bàn Nam đổi cảnh vườn nắng/lá đung đưa (ngày) ↔ trời sao/trăng khuyết (đêm); màn hình CRT nhấp nháy; tia nắng rơi lên thảm (ngày) và quầng đèn Edison + đèn bàn (đêm).
+     - **Hoạt ảnh & ánh sáng động:** Cửa sổ đổi cảnh trời theo giờ thật + lá vườn đung đưa (ngày) ↔ trời sao/trăng khuyết (đêm); kính thiên văn đặt ngay sát cửa sổ; bể cá 3 chú cá bơi + bọt khí; tivi chuyển 3 kênh pixel động; nhân vật và Nam cùng ngồi trên sofa khi chơi cờ.
 
 ## 2. Tọa độ công trình & thực thể
 
@@ -38,11 +38,14 @@
 
 | Thực thể | Tọa độ `(x, y)` | Tương tác |
 |---|---|---|
-| **NPC Nam** (`nam`) | `(88, 138)` | Ngồi bàn làm việc, tự quay mặt khi người chơi lại gần (`<= 60px`); trò chuyện chào bằng tên người chơi, đánh dấu góc `home` (`1/5`) và mở gợi ý đi tiếp |
-| **Bảng Todolist của Nam** (`todolist`) | `(151, 124)` | Bảng ghim khung gỗ treo tường; mở danh sách việc đã làm / đang làm (`NAM_TODOS`) kèm thanh tiến độ và nút `💪 Cổ vũ Nam!` |
-| **Tủ sách châm ngôn** (`bookshelf`) | `(190, 128)` | Kệ sách nhiều màu; mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn trong `BOOK_QUOTES` kèm nút `📖 Mở trang khác` |
-| **Kính thiên văn** (`telescope`) | `(174, 178)` | Mở khung ngắm bầu trời đêm `#telescope-overlay` (`#sky-canvas` `320×240`) với dải ngân hà, pha trăng thật, 88 ngôi sao lấp lánh và chạm trời gọi sao băng |
-| **Gương đứng** (`mirror`) | `(54, 184)` | Mở lại `#setup-screen` (có nút `Hủy`) để đổi nhân vật & tên |
+| **NPC Nam & Bàn làm việc** (`nam`) | `(86, 138)` | Ngồi bàn làm việc, tự quay mặt khi lại gần; trò chuyện chào bằng tên người chơi, đánh dấu góc `home` (`1/5`). Khi người chơi ngồi sofa, Nam sang ngồi cạnh chơi cờ |
+| **Bảng Todolist của Nam** (`todolist`) | `(57, 118)` | Bảng ghim treo trên tường cạnh bàn làm việc; mở danh sách việc (`NAM_TODOS`) kèm thanh tiến độ và nút `💪 Cổ vũ Nam!` |
+| **Cửa sổ & Kính thiên văn** (`telescope`) | `(142, 128)` | Đặt ngay sát khung cửa sổ trung tâm; mở khung ngắm bầu trời đêm `#telescope-overlay` (`#sky-canvas` `320×240`) với dải ngân hà, pha trăng thật, 88 ngôi sao và gọi sao băng |
+| **Tủ sách châm ngôn** (`bookshelf`) | `(197, 128)` | Kệ sách gỗ gọn gàng; mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn trong `BOOK_QUOTES` kèm nút `📖 Mở trang khác` |
+| **Bể cá thủy sinh** (`aquarium`) | `(251, 128)` | Bể cá phát sáng có 3 chú cá bơi & bọt khí; chạm để ngắm và rắc thức ăn làm cá bơi ùa lên |
+| **Đàn Piano gỗ** (`piano`) | `(68, 210)` | Đàn đứng có phím trắng/đen và ghế đàn; mở đàn mini 8 phím (`Đô–Đô'`) để bấm chơi nhạc hoặc nghe khúc dạo |
+| **Sofa & Bàn cờ mini** (`sofa`) | `(171, 196)` | Ngồi xuống sofa cùng Nam (`seatedOnSofa = true`) và mở `#boardgame-overlay` chơi **♟️ Cờ Vua** (`src/game/chess.js`) hoặc **⭕ Cờ Caro** (`src/game/caro.js`) |
+| **Màn hình Tivi** (`tv`) | `(250, 204)` | TV màn rộng trên kệ gỗ; chạm để chuyển 3 kênh pixel động (`TV_CHANNELS`) |
 | **Cửa gỗ lát gạch** (`exit`) | `(160, 274)` | Đi thẳng xuống hoặc bấm nút `← Ra vườn` (`#scene-exit-btn`) để quay lại `outdoor_farm` tại `(128, 154)` |
 
 ### Thực thể phụ & Easter Eggs (`outdoor_farm`)

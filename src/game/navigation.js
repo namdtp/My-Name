@@ -50,6 +50,47 @@ export function buildOutdoorWaypoints(fromX, fromY, toX, toY, targetId) {
   return pts;
 }
 
+export function buildRoomWaypoints(fromX, fromY, toX, toY) {
+  if (isSegmentClear(fromX, fromY, toX, toY)) {
+    return [{ x: toX, y: toY }];
+  }
+  const hubCandidates = [
+    [{ x: 118, y: 156 }],
+    [{ x: 118, y: 232 }],
+    [{ x: 212, y: 156 }],
+    [{ x: 212, y: 232 }],
+    [{ x: 118, y: fromY > 195 ? 232 : 156 }, { x: 118, y: toY > 195 ? 232 : 156 }],
+    [{ x: 212, y: fromY > 195 ? 232 : 156 }, { x: 212, y: toY > 195 ? 232 : 156 }],
+    [{ x: 118, y: 232 }, { x: 118, y: 156 }, { x: 212, y: 156 }],
+    [{ x: 212, y: 232 }, { x: 212, y: 156 }, { x: 118, y: 156 }]
+  ];
+
+  let bestPath = null;
+  let bestLen = Infinity;
+
+  for (const mids of hubCandidates) {
+    const full = [...mids, { x: toX, y: toY }];
+    let prevX = fromX;
+    let prevY = fromY;
+    let totalLen = 0;
+    let ok = true;
+    for (const pt of full) {
+      if (!isSegmentClear(prevX, prevY, pt.x, pt.y)) {
+        ok = false;
+        break;
+      }
+      totalLen += Math.hypot(pt.x - prevX, pt.y - prevY);
+      prevX = pt.x;
+      prevY = pt.y;
+    }
+    if (ok && totalLen < bestLen) {
+      bestLen = totalLen;
+      bestPath = full;
+    }
+  }
+  return bestPath || [{ x: 118, y: 156 }, { x: toX, y: toY }];
+}
+
 export function walkToNamInside() {
   if (Math.hypot(player.x - ROOM_ACTORS.nam.x, player.y - ROOM_ACTORS.nam.y) <= 44) {
     openBuildingDialog("home");
@@ -57,9 +98,7 @@ export function walkToNamInside() {
   }
   const tx = ROOM_ACTORS.nam.talkX;
   const ty = ROOM_ACTORS.nam.talkY;
-  const pts = isSegmentClear(player.x, player.y, tx, ty)
-    ? [{ x: tx, y: ty }]
-    : [{ x: 138, y: 206 }, { x: tx, y: ty }];
+  const pts = buildRoomWaypoints(player.x, player.y, tx, ty);
   setTargetWaypoints(pts, () => openBuildingDialog("home"));
 }
 

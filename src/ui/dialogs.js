@@ -1,10 +1,11 @@
 import { REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { SFX } from "../core/audio.js";
-import { D, QUEST_ORDER, BOOK_QUOTES, NAM_TODOS, SECRETS, CONTACT } from "../data/content.js";
+import { D, QUEST_ORDER, BOOK_QUOTES, NAM_TODOS, SECRETS, CONTACT, PIANO_KEYS } from "../data/content.js";
 import { vibrate, refreshHud, showToast } from "./hud.js";
+import { syncAudioUi } from "./sound-controls.js";
 import { progress, saveProgress, getVisitorName, escapeHtml } from "../core/profile.js";
 import { getNextQuestId } from "../game/collision.js";
-import { spawnBurst, spawnHearts, launchCelebrationFireworks } from "../game/entities.js";
+import { spawnBurst, spawnHearts, spawnNotes, launchCelebrationFireworks } from "../game/entities.js";
 import { currentScene } from "../game/scene-state.js";
 
 const overlay = document.getElementById("overlay");
@@ -279,6 +280,88 @@ export function openTodolistDialog() {
       spawnHearts(ROOM_ACTORS.nam.x, ROOM_ACTORS.nam.y - 16);
       showToast(`💛 Nam đã nhận được lời cổ vũ từ ${getVisitorName()}! Cảm ơn nha!`, 3200);
       btnCheer.textContent = "💛 Đã gửi cổ vũ!";
+    });
+  }
+}
+
+// ---- Chiếc đàn Piano gỗ trong phòng Nam ----
+export function openPianoDialog() {
+  SFX.open();
+  vibrate(12);
+  spawnNotes(ROOM_ACTORS.piano.x, ROOM_ACTORS.piano.y - 10, 4);
+
+  const keysHtml = PIANO_KEYS.map((k, idx) => `
+    <button type="button" class="piano-key" data-pidx="${idx}" aria-label="Phím ${escapeHtml(k.label)}">
+      <span>${escapeHtml(k.label)}</span>
+    </button>
+  `).join("");
+
+  const muteBtnHtml = SFX.enabled
+    ? ""
+    : `<button type="button" class="btn" id="btn-piano-unmute">🔊 Bật tiếng đàn</button>`;
+
+  openModal({
+    por: "🎹",
+    kicker: "Góc âm nhạc · Nhà của Nam",
+    title: "Chiếc đàn Piano gỗ của Nam",
+    meta: "Chạm từng phím để dạo một khúc nhạc nhỏ ♪",
+    html: `
+      <p class="tw">Góc này Nam hay ngồi dạo vài hợp âm nhẹ mỗi chiều rảnh. Bạn thử bấm mấy phím dưới đây xem nhé!</p>
+      <div class="piano-wrap">
+        <div class="piano-strip">${keysHtml}</div>
+        <div id="piano-ribbon" class="piano-ribbon">♪ Chạm phím Đô – Rê – Mi để chơi nhạc</div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="btn-piano-demo">🎵 Nghe khúc dạo</button>
+        ${muteBtnHtml}
+      </div>
+    `
+  });
+
+  const played = [];
+  const ribbon = dlgBody.querySelector("#piano-ribbon");
+  const unmuteBtn = dlgBody.querySelector("#btn-piano-unmute");
+
+  if (unmuteBtn) {
+    unmuteBtn.addEventListener("click", () => {
+      SFX.setEnabled(true);
+      syncAudioUi();
+      SFX.pianoNote(523.25);
+      unmuteBtn.remove();
+      if (ribbon) ribbon.textContent = "🔊 Đã bật âm thanh! Bấm phím đàn để nghe nhé ♪";
+    });
+  }
+
+  dlgBody.querySelectorAll(".piano-key").forEach((btn) => {
+    btn.addEventListener("pointerdown", () => {
+      const k = PIANO_KEYS[Number(btn.dataset.pidx)];
+      if (!k) return;
+      btn.classList.add("pressed");
+      setTimeout(() => btn.classList.remove("pressed"), 140);
+      SFX.pianoNote(k.freq);
+      vibrate(8);
+      spawnNotes(ROOM_ACTORS.piano.x, ROOM_ACTORS.piano.y - 12, 2);
+      played.push(k.label);
+      if (played.length > 10) played.shift();
+      if (ribbon) {
+        ribbon.textContent = SFX.enabled
+          ? `♪ ${played.join(" · ")}`
+          : `♪ ${played.join(" · ")} (bấm 🔊 để nghe tiếng)`;
+      }
+    });
+  });
+
+  const btnDemo = dlgBody.querySelector("#btn-piano-demo");
+  if (btnDemo) {
+    btnDemo.addEventListener("click", () => {
+      SFX.pianoArpeggio();
+      vibrate(12);
+      spawnNotes(ROOM_ACTORS.piano.x, ROOM_ACTORS.piano.y - 12, 6);
+      if (ribbon) {
+        ribbon.textContent = SFX.enabled
+          ? "🎵 Đô · Mi · Sol · Đô' · Mi' — giai điệu chiều êm dịu ♪"
+          : "🎵 Đã đánh khúc dạo! Bấm '🔊 Bật tiếng đàn' để nghe nhé";
+      }
     });
   }
 }

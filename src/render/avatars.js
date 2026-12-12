@@ -9,16 +9,18 @@ import { INK_OUTLINE } from "./terrain.js";
 export function drawPlayer(timeSec) {
   const x = Math.round(player.x);
   const y = Math.round(player.y);
-  const bob = player.moving && !REDUCED_MOTION ? Math.round(Math.abs(Math.sin(player.walkPhase * 10)) * 2) : 0;
-  const legSwing = player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 2) : 0;
-  const armSwing = player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 1.5) : 0;
+  const seated = Boolean(player.seatedOnSofa);
+  const bob = !seated && player.moving && !REDUCED_MOTION ? Math.round(Math.abs(Math.sin(player.walkPhase * 10)) * 2) : 0;
+  const legSwing = !seated && player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 2) : 0;
+  const armSwing = !seated && player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 1.5) : 0;
   drawCharacterSprite(ctx, x, y, {
-    dir: player.dir,
+    dir: seated ? "down" : player.dir,
     bob,
     legSwing,
     armSwing,
     appearance: progress.appearance,
-    shadowColor: currentScene === "room_home" ? "rgba(18, 10, 22, 0.36)" : "rgba(18, 36, 18, 0.36)"
+    seated,
+    shadowColor: seated ? null : (currentScene === "room_home" ? "rgba(18, 10, 22, 0.36)" : "rgba(18, 36, 18, 0.36)")
   });
 }
 

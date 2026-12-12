@@ -41,18 +41,23 @@ export const TREES = [
 ];
 
 export const ROOM_ACTORS = {
-  nam:       { x: 88,  y: 138, talkX: 96,  talkY: 158 },
-  todolist:  { x: 151, y: 124, standX: 151, standY: 144 },
-  bookshelf: { x: 190, y: 128, standX: 190, standY: 148 },
-  telescope: { x: 174, y: 178, standX: 156, standY: 190 },
-  mirror:    { x: 54,  y: 184, standX: 76,  standY: 186 },
+  nam:       { x: 86,  y: 138, talkX: 88,  talkY: 158 },
+  todolist:  { x: 57,  y: 118, standX: 58, standY: 156 },
+  telescope: { x: 142, y: 128, standX: 142, standY: 152 },
+  bookshelf: { x: 197, y: 128, standX: 197, standY: 152 },
+  aquarium:  { x: 251, y: 128, standX: 250, standY: 154 },
+  piano:     { x: 68,  y: 210, standX: 68, standY: 234 },
+  sofa:      { x: 171, y: 196, standX: 171, standY: 230, seatPlayerX: 158, seatNamX: 184, seatY: 191 },
+  tv:        { x: 250, y: 204, standX: 250, standY: 228 },
   exit:      { x: 160, y: 274, standX: 160, standY: 268 }
 };
 
 export const ROOM_SOLIDS = [
-  { x0: 42,  y0: 100, x1: 138, y1: 146 }, // Electrical box + Nam's desk + stool
-  { x0: 164, y0: 100, x1: 212, y1: 138 }, // Center bookshelf
-  { x0: 222, y0: 100, x1: 278, y1: 252 }, // Right TV / toolbox / radio / clutter
-  { x0: 42,  y0: 154, x1: 68,  y1: 252 }, // Left wardrobe mirror & book stack
-  { x0: 165, y0: 168, x1: 185, y1: 186 }  // Telescope tripod base
+  { x0: 42,  y0: 100, x1: 108, y1: 144 }, // Nam's tidy desk & stool
+  { x0: 132, y0: 116, x1: 154, y1: 136 }, // Telescope right at the window
+  { x0: 174, y0: 100, x1: 220, y1: 138 }, // Tidy walnut bookshelf
+  { x0: 224, y0: 100, x1: 278, y1: 140 }, // Illuminated aquarium cabinet
+  { x0: 42,  y0: 184, x1: 94,  y1: 224 }, // Upright piano
+  { x0: 142, y0: 174, x1: 200, y1: 218 }, // Cozy sofa & chess coffee table
+  { x0: 224, y0: 176, x1: 276, y1: 214 }  // Sleek TV media stand
 ];

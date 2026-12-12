@@ -36,11 +36,14 @@ export function getNextQuestId() {
 export function findNearestInteractive() {
   if (currentScene === "room_home") {
     const candidates = [
-      { kind: "nam",       pt: ROOM_ACTORS.nam,       maxR: 42, label: "Nói chuyện với Nam 👋",        btnSub: "Chào" },
-      { kind: "todolist",  pt: ROOM_ACTORS.todolist,  maxR: 28, label: "Xem bảng Todolist của Nam 📋", btnSub: "Xem"  },
-      { kind: "bookshelf", pt: ROOM_ACTORS.bookshelf, maxR: 30, label: "Đọc châm ngôn từ tủ sách 📚",  btnSub: "Đọc"  },
-      { kind: "telescope", pt: ROOM_ACTORS.telescope, maxR: 30, label: "Ngắm bầu trời sao 🔭",         btnSub: "Ngắm" },
-      { kind: "mirror",    pt: ROOM_ACTORS.mirror,    maxR: 34, label: "Soi gương & đổi nhân vật 🪞",  btnSub: "Đổi"  },
+      { kind: "nam",       pt: ROOM_ACTORS.nam,       maxR: 38, label: "Nói chuyện với Nam 👋",        btnSub: "Chào" },
+      { kind: "todolist",  pt: ROOM_ACTORS.todolist,  maxR: 40, label: "Xem bảng Todolist của Nam 📋", btnSub: "Xem"  },
+      { kind: "telescope", pt: ROOM_ACTORS.telescope, maxR: 34, label: "Ngắm trời qua kính thiên văn 🔭", btnSub: "Ngắm" },
+      { kind: "bookshelf", pt: ROOM_ACTORS.bookshelf, maxR: 34, label: "Đọc châm ngôn từ tủ sách 📚",  btnSub: "Đọc"  },
+      { kind: "aquarium",  pt: ROOM_ACTORS.aquarium,  maxR: 36, label: "Ngắm & cho cá ăn 🐠",          btnSub: "Ngắm" },
+      { kind: "piano",     pt: ROOM_ACTORS.piano,     maxR: 38, label: "Chơi đàn Piano mini 🎹",       btnSub: "Đàn"  },
+      { kind: "sofa",      pt: ROOM_ACTORS.sofa,      maxR: 42, label: "Ngồi sofa chơi Cờ Vua / Caro với Nam 🛋️", btnSub: "Chơi" },
+      { kind: "tv",        pt: ROOM_ACTORS.tv,        maxR: 36, label: "Chuyển kênh Tivi 📺",          btnSub: "Xem"  },
       { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 30, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   }
     ];
     let best = null;

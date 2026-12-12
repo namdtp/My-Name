@@ -18,7 +18,7 @@ export const D = {
       </div>
       <div class="item">
         <h3>🧭 Trong phòng &amp; ngoài vườn có gì?</h3>
-        <small>Trong phòng có <strong>tủ sách châm ngôn 📚</strong>, <strong>bảng Todolist 📋</strong>, <strong>kính thiên văn ngắm sao 🔭</strong> và <strong>gương đổi nhân vật 🪞</strong>. Ra ngoài vườn nhớ đi đủ <strong>5 góc</strong> để mở <strong>Lá Thư Bí Mật</strong> nhé!</small>
+        <small>Phòng mới dọn gọn rồi đó! Có <strong>sofa chơi Cờ Vua / Cờ Caro cùng Nam 🛋️</strong>, <strong>chiếc đàn piano 🎹</strong>, <strong>bể cá 🐠</strong>, <strong>tivi 📺</strong>, <strong>tủ sách 📚</strong>, <strong>bảng Todolist 📋</strong> và <strong>kính thiên văn ngay cửa sổ 🔭</strong>. Muốn đổi nhân vật thì bấm ảnh đại diện ở góc trên nhé!</small>
       </div>
     `
   },
@@ -149,11 +149,37 @@ export const BOOK_QUOTES = [
 // Tấm bảng Todolist của Nam treo tường trong phòng
 export const NAM_TODOS = [
   { done: true,  text: "Dựng Khu Vườn Của Nam phiên bản pixel 16-bit 🌿" },
-  { done: true,  text: "Trang trí gác mái nhỏ & đặt kính thiên văn ngắm sao 🔭" },
-  { done: true,  text: "Cho mèo Mướp ăn pate cá ngừ & dắt ra Ao sen 🐱" },
+  { done: true,  text: "Dọn gọn căn phòng, đặt đàn piano, bể cá, tivi & sofa chơi cờ 🛋️" },
+  { done: true,  text: "Đặt kính thiên văn ngay cửa sổ để tối ngắm sao 🔭" },
   { done: false, text: "Học pha thêm một bình pour-over hạt Ethiopia thật thơm ☕" },
   { done: false, text: "Chụp xong cuộn ảnh phim hoàng hôn cuối tuần này 📸" },
-  { done: false, text: "Mở thêm Quán cà phê nhỏ & Tầng hầm bí mật trong vườn ✨" }
+  { done: false, text: "Thắng thêm một ván Cờ Vua hoặc Cờ Caro trên sofa cùng khách ghé thăm ♟️" }
+];
+
+// Kênh TV chill trong phòng Nam
+export const TV_CHANNELS = [
+  { id: "lofi",   name: "Kênh 1 · Lofi Hoàng Hôn",       desc: "Ánh nắng chiều cam dịu trôi qua thành phố pixel cùng giai điệu chill nhẹ nhàng." },
+  { id: "garden", name: "Kênh 2 · Thời Tiết Khu Vườn",   desc: "Dự báo hôm nay trời trong, gió mát, thích hợp dạo vườn và uống cà phê sữa đá." },
+  { id: "cat",    name: "Kênh 3 · Hoạt Hình Mèo Mướp",   desc: "Tập đặc biệt: Cuộc phiêu lưu truy tìm hộp pate cá ngừ quanh Ao sen 🐱" }
+];
+
+// Câu tương tác bể cá thủy sinh
+export const AQUARIUM_LINES = [
+  "🐠 Bạn rắc một nhúm thức ăn nhỏ — ba chú cá bơi ùa lên tạo bọt nước lấp lánh!",
+  "🫧 Nhìn đàn cá nhỏ lượn quanh rặng rêu xanh trong bể, tự nhiên thấy tâm trí dịu hẳn lại.",
+  "🐟 Chú cá cam nhỏ ngoi lên sát mặt kính như đang chào khách mới ghé phòng Nam!"
+];
+
+// 8 phím đàn Piano mini (Đô -> Đô cao)
+export const PIANO_KEYS = [
+  { note: "C4", label: "Đô",  key: "1", freq: 261.63 },
+  { note: "D4", label: "Rê",  key: "2", freq: 293.66 },
+  { note: "E4", label: "Mi",  key: "3", freq: 329.63 },
+  { note: "F4", label: "Fa",  key: "4", freq: 349.23 },
+  { note: "G4", label: "Sol", key: "5", freq: 392.00 },
+  { note: "A4", label: "La",  key: "6", freq: 440.00 },
+  { note: "B4", label: "Si",  key: "7", freq: 493.88 },
+  { note: "C5", label: "Đô'", key: "8", freq: 523.25 }
 ];
 
 // 3 vật phẩm bí mật (Easter eggs) rải quanh bản đồ

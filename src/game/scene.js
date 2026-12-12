@@ -15,6 +15,7 @@ export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
   player.target = null;
   player.tapPulse = null;
   player.moving = false;
+  player.seatedOnSofa = false;
   particles.length = 0;
   pebbles.length = 0;
   ripples.length = 0;
@@ -59,11 +60,11 @@ function transitionToScene(targetScene, spawnX, spawnY, spawnDir = "down", after
 }
 
 export function enterNamHouse(afterEnter = null) {
-  transitionToScene("room_home", 160, 238, "up", () => {
+  transitionToScene("room_home", 160, 243, "up", () => {
     if (afterEnter) {
       afterEnter();
     } else {
-      showToast("🏡 Đã vào Nhà của Nam! Lại gần bàn làm việc chào Nam nha 👋", 3200);
+      showToast("🏡 Đã vào phòng Nam! Gặp Nam hoặc ngồi sofa chơi cờ nha 🛋️", 2800);
     }
   });
 }

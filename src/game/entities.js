@@ -9,8 +9,15 @@ export const player = {
   dir: "down",
   walkPhase: 0,
   moving: false,
+  seatedOnSofa: false,
   target: null,      // { x, y, onArrive }
   tapPulse: null     // { x, y, life }
+};
+
+export const roomState = {
+  tvChannel: 0,
+  aquariumFeedCount: 0,
+  aquariumFeedAt: 0
 };
 
 export const pet = {
@@ -55,6 +62,22 @@ export function spawnHearts(x, y) {
       color: "#ff5c7a",
       life: 0.95,
       maxLife: 0.95
+    });
+  }
+}
+
+export function spawnNotes(x, y, count = 4) {
+  const cols = ["#ffe26a", "#ff8fa3", "#7ce8ff", "#a7f28a"];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: x + (Math.random() - 0.5) * 26,
+      y: y - 14,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -20 - Math.random() * 14,
+      kind: "note",
+      color: cols[i % cols.length],
+      life: 1.05,
+      maxLife: 1.05
     });
   }
 }

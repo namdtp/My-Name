@@ -109,6 +109,23 @@ export const SFX = (() => {
         [1046, 0.24, 0.34], [784, 0.11, 0.6], [1046, 0.34, 0.72]
       ];
       notes.forEach(([f, d, t]) => tone(f, d, "triangle", 0.07, t));
+    },
+    pianoNote(freq = 523.25) {
+      tone(freq, 0.34, "triangle", 0.065, 0);
+      tone(freq * 2, 0.18, "sine", 0.022, 0);
+    },
+    pianoArpeggio() {
+      [261.63, 329.63, 392.0, 523.25, 659.25].forEach((f, i) => {
+        tone(f, 0.26, "triangle", 0.048, i * 0.09);
+      });
+    },
+    pieceMove(capture = false) {
+      if (capture) {
+        tone(280, 0.055, "triangle", 0.06, 0, 170);
+        tone(520, 0.05, "sine", 0.032, 0.03, 410);
+      } else {
+        tone(340, 0.045, "triangle", 0.05, 0, 240);
+      }
     }
   };
 })();
