@@ -1,0 +1,10 @@
+{
+  "name": "my-name-firebase-analytics",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Firebase Firestore visitor, IP, and funnel stage tracking backend for Nong Trai Cua Minh",
+  "scripts": {
+    "test": "node --test tests/tracker.test.mjs",
+    "deploy:firestore": "firebase deploy --only firestore:rules,firestore:indexes"
+  }
+}

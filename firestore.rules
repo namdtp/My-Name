@@ -1,0 +1,353 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper functions
+    // =========================================================================
+
+    function isValidDateKey(val) {
+      return val is string && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidStageName(val) {
+      return val in [
+        '0_page_open',
+        '1_first_move',
+        '2_exploring',
+        '3_completed_all',
+        '4_outbound_click'
+      ];
+    }
+
+    function isValidEventType(val) {
+      return val in [
+        'page_open',
+        'first_move',
+        'location_open',
+        'location_close',
+        'completed_all',
+        'outbound_click',
+        'session_end'
+      ];
+    }
+
+    function isValidSeedCounter(data, field) {
+      return !(field in data) || (data[field] is int && (data[field] == 0 || data[field] == 1));
+    }
+
+    function isValidIncrementCounter(newData, oldData, field) {
+      return !(field in newData) || (
+        newData[field] is int && (
+          newData[field] == oldData.get(field, 0) ||
+          newData[field] == oldData.get(field, 0) + 1
+        )
+      );
+    }
+
+    function allDailyCountersSeeded(data) {
+      return isValidSeedCounter(data, 'totalSessions')
+        && isValidSeedCounter(data, 'returningSessions')
+        && isValidSeedCounter(data, 'stage_0_page_open')
+        && isValidSeedCounter(data, 'stage_1_first_move')
+        && isValidSeedCounter(data, 'stage_2_exploring')
+        && isValidSeedCounter(data, 'stage_3_completed_all')
+        && isValidSeedCounter(data, 'stage_4_outbound_click')
+        && isValidSeedCounter(data, 'loc_home')
+        && isValidSeedCounter(data, 'loc_shop')
+        && isValidSeedCounter(data, 'loc_board')
+        && isValidSeedCounter(data, 'loc_crops')
+        && isValidSeedCounter(data, 'loc_mail')
+        && isValidSeedCounter(data, 'device_mobile')
+        && isValidSeedCounter(data, 'device_tablet')
+        && isValidSeedCounter(data, 'device_desktop')
+        && isValidSeedCounter(data, 'source_instagram')
+        && isValidSeedCounter(data, 'source_tiktok')
+        && isValidSeedCounter(data, 'source_direct')
+        && isValidSeedCounter(data, 'source_other');
+    }
+
+    function allDailyCountersIncremented(newData, oldData) {
+      return isValidIncrementCounter(newData, oldData, 'totalSessions')
+        && isValidIncrementCounter(newData, oldData, 'returningSessions')
+        && isValidIncrementCounter(newData, oldData, 'stage_0_page_open')
+        && isValidIncrementCounter(newData, oldData, 'stage_1_first_move')
+        && isValidIncrementCounter(newData, oldData, 'stage_2_exploring')
+        && isValidIncrementCounter(newData, oldData, 'stage_3_completed_all')
+        && isValidIncrementCounter(newData, oldData, 'stage_4_outbound_click')
+        && isValidIncrementCounter(newData, oldData, 'loc_home')
+        && isValidIncrementCounter(newData, oldData, 'loc_shop')
+        && isValidIncrementCounter(newData, oldData, 'loc_board')
+        && isValidIncrementCounter(newData, oldData, 'loc_crops')
+        && isValidIncrementCounter(newData, oldData, 'loc_mail')
+        && isValidIncrementCounter(newData, oldData, 'device_mobile')
+        && isValidIncrementCounter(newData, oldData, 'device_tablet')
+        && isValidIncrementCounter(newData, oldData, 'device_desktop')
+        && isValidIncrementCounter(newData, oldData, 'source_instagram')
+        && isValidIncrementCounter(newData, oldData, 'source_tiktok')
+        && isValidIncrementCounter(newData, oldData, 'source_direct')
+        && isValidIncrementCounter(newData, oldData, 'source_other');
+    }
+
+    // =========================================================================
+    // 1. Visitor sessions (1 document per visit)
+    //    Write-only from browser; owner inspects directly in Firebase Console.
+    // =========================================================================
+    match /sessions/{sessionId} {
+      allow read, delete: if false;
+
+      allow create: if sessionId.size() >= 12
+        && sessionId.size() <= 64
+        && request.resource.data.keys().hasAll([
+          'sessionId',
+          'visitorId',
+          'isReturning',
+          'visitNumber',
+          'dateKey',
+          'maxStageLevel',
+          'maxStage',
+          'stagesReached',
+          'stageTimestamps',
+          'visitedLocations',
+          'visitedCount',
+          'completedAll',
+          'locationStats',
+          'controlMethodsUsed',
+          'outboundClicks',
+          'outboundClickCount',
+          'ip',
+          'ipProvider',
+          'geo',
+          'device',
+          'traffic',
+          'startedAt',
+          'startedAtIso',
+          'lastActiveAt',
+          'durationSec'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'sessionId',
+          'visitorId',
+          'isReturning',
+          'visitNumber',
+          'dateKey',
+          'maxStageLevel',
+          'maxStage',
+          'stagesReached',
+          'stageTimestamps',
+          'visitedLocations',
+          'visitedCount',
+          'completedAll',
+          'locationStats',
+          'controlMethodsUsed',
+          'outboundClicks',
+          'outboundClickCount',
+          'ip',
+          'ipProvider',
+          'geo',
+          'device',
+          'traffic',
+          'startedAt',
+          'startedAtIso',
+          'lastActiveAt',
+          'durationSec',
+          'endedReason'
+        ])
+        && request.resource.data.sessionId == sessionId
+        && request.resource.data.visitorId is string
+        && request.resource.data.visitorId.size() >= 8
+        && request.resource.data.visitorId.size() <= 64
+        && request.resource.data.isReturning is bool
+        && request.resource.data.visitNumber is int
+        && request.resource.data.visitNumber >= 1
+        && request.resource.data.visitNumber <= 100000
+        && isValidDateKey(request.resource.data.dateKey)
+        && request.resource.data.maxStageLevel == 0
+        && request.resource.data.maxStage == '0_page_open'
+        && request.resource.data.stagesReached is list
+        && request.resource.data.stagesReached.size() == 1
+        && request.resource.data.visitedLocations is list
+        && request.resource.data.visitedLocations.size() == 0
+        && request.resource.data.visitedCount == 0
+        && request.resource.data.completedAll == false
+        && request.resource.data.outboundClicks is list
+        && request.resource.data.outboundClicks.size() == 0
+        && request.resource.data.outboundClickCount == 0
+        && request.resource.data.ip is string
+        && request.resource.data.ip.size() <= 64
+        && request.resource.data.ipProvider is string
+        && request.resource.data.ipProvider.size() <= 32
+        && request.resource.data.geo is map
+        && request.resource.data.device is map
+        && request.resource.data.traffic is map
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.startedAtIso is string
+        && request.resource.data.startedAtIso.size() <= 40
+        && request.resource.data.lastActiveAt == request.time
+        && request.resource.data.durationSec == 0;
+
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'maxStageLevel',
+          'maxStage',
+          'stagesReached',
+          'stageTimestamps',
+          'visitedLocations',
+          'visitedCount',
+          'completedAll',
+          'locationStats',
+          'controlMethodsUsed',
+          'outboundClicks',
+          'outboundClickCount',
+          'ip',
+          'ipProvider',
+          'geo',
+          'lastActiveAt',
+          'durationSec',
+          'endedReason'
+        ])
+        && request.resource.data.maxStageLevel is int
+        && request.resource.data.maxStageLevel >= resource.data.maxStageLevel
+        && request.resource.data.maxStageLevel <= 4
+        && isValidStageName(request.resource.data.maxStage)
+        && request.resource.data.stagesReached is list
+        && request.resource.data.stagesReached.size() <= 5
+        && request.resource.data.visitedLocations is list
+        && request.resource.data.visitedLocations.size() <= 5
+        && request.resource.data.visitedCount is int
+        && request.resource.data.visitedCount >= resource.data.visitedCount
+        && request.resource.data.visitedCount <= 5
+        && request.resource.data.completedAll is bool
+        && request.resource.data.controlMethodsUsed is list
+        && request.resource.data.controlMethodsUsed.size() <= 10
+        && request.resource.data.outboundClicks is list
+        && request.resource.data.outboundClicks.size() <= 50
+        && request.resource.data.outboundClickCount is int
+        && request.resource.data.outboundClickCount >= resource.data.outboundClickCount
+        && request.resource.data.outboundClickCount <= 50
+        && (
+          request.resource.data.ip == resource.data.ip ||
+          (
+            resource.data.ip in ['pending', 'unknown'] &&
+            request.resource.data.ip is string &&
+            request.resource.data.ip.size() <= 64
+          )
+        )
+        && request.resource.data.ipProvider is string
+        && request.resource.data.ipProvider.size() <= 32
+        && request.resource.data.durationSec is int
+        && request.resource.data.durationSec >= resource.data.durationSec
+        && request.resource.data.durationSec <= 86400
+        && (
+          !('endedReason' in request.resource.data) ||
+          (request.resource.data.endedReason is string && request.resource.data.endedReason.size() <= 32)
+        )
+        && request.resource.data.lastActiveAt == request.time;
+
+      // =======================================================================
+      // 1b. Per-session chronological event log (append-only)
+      // =======================================================================
+      match /events/{eventId} {
+        allow read, update, delete: if false;
+
+        allow create: if eventId.size() >= 6
+          && eventId.size() <= 64
+          && existsAfter(/databases/$(database)/documents/sessions/$(sessionId))
+          && request.resource.data.keys().hasAll([
+            'type',
+            'stage',
+            'stageLevel',
+            'elapsedMs',
+            'createdAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'type',
+            'stage',
+            'stageLevel',
+            'locationId',
+            'elapsedMs',
+            'meta',
+            'createdAt'
+          ])
+          && isValidEventType(request.resource.data.type)
+          && isValidStageName(request.resource.data.stage)
+          && request.resource.data.stageLevel is int
+          && request.resource.data.stageLevel >= 0
+          && request.resource.data.stageLevel <= 4
+          && request.resource.data.elapsedMs is int
+          && request.resource.data.elapsedMs >= 0
+          && request.resource.data.elapsedMs <= 86400000
+          && request.resource.data.createdAt == request.time;
+      }
+    }
+
+    // =========================================================================
+    // 2. Aggregated daily funnel counters (1 doc per day: YYYY-MM-DD)
+    //    Lets you read stage drop-off immediately in Firebase Console.
+    // =========================================================================
+    match /daily_funnel/{dateKey} {
+      allow read, delete: if false;
+
+      allow create: if isValidDateKey(dateKey)
+        && request.resource.data.keys().hasOnly([
+          'date',
+          'updatedAt',
+          'totalSessions',
+          'returningSessions',
+          'stage_0_page_open',
+          'stage_1_first_move',
+          'stage_2_exploring',
+          'stage_3_completed_all',
+          'stage_4_outbound_click',
+          'loc_home',
+          'loc_shop',
+          'loc_board',
+          'loc_crops',
+          'loc_mail',
+          'device_mobile',
+          'device_tablet',
+          'device_desktop',
+          'source_instagram',
+          'source_tiktok',
+          'source_direct',
+          'source_other'
+        ])
+        && request.resource.data.date == dateKey
+        && request.resource.data.updatedAt == request.time
+        && allDailyCountersSeeded(request.resource.data);
+
+      allow update: if isValidDateKey(dateKey)
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'date',
+          'updatedAt',
+          'totalSessions',
+          'returningSessions',
+          'stage_0_page_open',
+          'stage_1_first_move',
+          'stage_2_exploring',
+          'stage_3_completed_all',
+          'stage_4_outbound_click',
+          'loc_home',
+          'loc_shop',
+          'loc_board',
+          'loc_crops',
+          'loc_mail',
+          'device_mobile',
+          'device_tablet',
+          'device_desktop',
+          'source_instagram',
+          'source_tiktok',
+          'source_direct',
+          'source_other'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && allDailyCountersIncremented(request.resource.data, resource.data);
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

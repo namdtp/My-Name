@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Test Tracker Firebase — Nông Trại Của Minh</title>
+  <style>
+    :root {
+      --bg: #1e2a24;
+      --paper: #f6dfa4;
+      --wood: #6b3f1d;
+      --accent: #3c8d40;
+      --ink: #2b1d12;
+      --muted: #6c5742;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--paper);
+      border: 4px solid var(--wood);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.28);
+    }
+    h1, h2 { margin: 0 0 8px; }
+    h1 { font-size: 20px; }
+    h2 { font-size: 16px; }
+    p { margin: 4px 0 12px; color: var(--muted); font-size: 14px; }
+    .stages {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #e5ca87;
+      border: 2px solid var(--wood);
+      opacity: 0.6;
+    }
+    .badge.reached {
+      background: var(--accent);
+      color: #fff;
+      opacity: 1;
+    }
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, a.btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border: 3px solid var(--wood);
+      border-radius: 8px;
+      background: #fff3cf;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover, a.btn:hover { background: #ffe59e; }
+    button.visited { background: #c8ebc2; }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+      font-size: 13px;
+    }
+    .meta div {
+      background: rgba(255, 255, 255, 0.55);
+      border: 2px solid rgba(107, 63, 29, 0.25);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .meta strong { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #1a1f1c;
+      color: #d6f5d6;
+      border-radius: 8px;
+      font-size: 12px;
+      max-height: 280px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .warn {
+      background: #fff1c2;
+      border: 2px dashed #b45309;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>🌿 Kiểm Thử Firebase Tracker (Spark Plan)</h1>
+      <p>Trang mô phỏng 5 giai đoạn của <strong>Nông Trại Của Minh</strong> để bạn xác minh dữ liệu IP &amp; Stage ghi lên Firestore trước khi ghép vào <code>index.html</code>.</p>
+      <div id="config-warn" class="warn" style="display:none;">
+        ⚠️ Bạn chưa điền <code>projectId</code> và <code>apiKey</code> trong <code>firebase/firebase-config.js</code> — tracker đang chạy chế độ <strong>dry-run</strong> (chỉ in log, chưa gửi lên Firebase).
+      </div>
+      <div class="stages" id="stage-badges">
+        <span class="badge" data-stage="0_page_open">0. Vào trang</span>
+        <span class="badge" data-stage="1_first_move">1. Di chuyển</span>
+        <span class="badge" data-stage="2_exploring">2. Khám phá góc</span>
+        <span class="badge" data-stage="3_completed_all">3. Đủ 5/5 góc</span>
+        <span class="badge" data-stage="4_outbound_click">4. Bấm link ngoài</span>
+      </div>
+      <div class="meta" id="session-meta"></div>
+    </div>
+
+    <div class="card">
+      <h2>1. Giả lập tương tác trong game</h2>
+      <p>Bấm theo thứ tự để kiểm tra từng Stage tăng dần và tự ghi lên Firestore.</p>
+      <div class="grid" style="margin-bottom:10px;">
+        <button id="btn-move">🕹️ Di chuyển nhân vật (Stage 1)</button>
+        <button id="btn-close">✖️ Đóng hộp thoại đang mở</button>
+        <button id="btn-flush">💾 Lưu thời lượng ngay (Flush)</button>
+      </div>
+      <div class="grid" style="margin-bottom:10px;">
+        <button data-loc="home">🏡 Nhà của Minh (home)</button>
+        <button data-loc="shop">☕ Góc yêu thích (shop)</button>
+        <button data-loc="board">📋 Bảng thông báo (board)</button>
+        <button data-loc="crops">🪷 Vườn đam mê (crops)</button>
+        <button data-loc="mail">📮 Hộp thư (mail)</button>
+      </div>
+      <div class="grid">
+        <a class="btn" href="https://instagram.com/" target="_blank" rel="noopener" data-track-label="Instagram">📸 Mở Instagram (Stage 4)</a>
+        <a class="btn" href="https://www.tiktok.com/" target="_blank" rel="noopener" data-track-label="TikTok">🎵 Mở TikTok (Stage 4)</a>
+        <a class="btn" href="mailto:example@example.com" data-track-label="Email">✉️ Gửi Email (Stage 4)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Trạng thái phiên &amp; Nhật ký gửi Firestore</h2>
+      <pre id="log-output">Đang khởi tạo FarmTracker...</pre>
+    </div>
+  </div>
+
+  <script src="./firebase-config.js"></script>
+  <script src="./tracker.js"></script>
+  <script>
+    (function () {
+      var logs = [];
+      var logEl = document.getElementById("log-output");
+      var metaEl = document.getElementById("session-meta");
+      var warnEl = document.getElementById("config-warn");
+      var openLoc = null;
+
+      var cfg = Object.assign({}, window.FIREBASE_TRACKER_CONFIG || {}, { debug: true });
+      if (!cfg.projectId || cfg.projectId.indexOf("YOUR_") === 0 || !cfg.apiKey || cfg.apiKey.indexOf("YOUR_") === 0) {
+        warnEl.style.display = "block";
+      }
+
+      function render() {
+        var st = FarmTracker.getState();
+        if (!st) return;
+
+        document.querySelectorAll("#stage-badges .badge").forEach(function (el) {
+          var name = el.getAttribute("data-stage");
+          el.classList.toggle("reached", st.stagesReached.indexOf(name) !== -1);
+        });
+
+        document.querySelectorAll("button[data-loc]").forEach(function (btn) {
+          var loc = btn.getAttribute("data-loc");
+          btn.classList.toggle("visited", st.visitedLocations.indexOf(loc) !== -1);
+        });
+
+        metaEl.innerHTML = [
+          ["Session ID", st.sessionId],
+          ["Visitor ID", st.visitorId + (st.isReturning ? " (quay lại #" + st.visitNumber + ")" : " (mới)")],
+          ["IP & Khu vực", st.ip + (st.geo && st.geo.city ? " — " + st.geo.city + ", " + st.geo.countryCode : "") + " (" + st.ipProvider + ")"],
+          ["Thiết bị / Nguồn", st.device.type + " · " + st.device.os + " · " + st.device.browser + " · " + st.traffic.sourceBucket],
+          ["Stage cao nhất", st.maxStage + " (" + st.visitedCount + "/5 góc)"],
+          ["Ngày (dateKey)", st.dateKey + " · " + st.durationSec + "s"]
+        ].map(function (row) {
+          return "<div><strong>" + row[0] + "</strong>" + row[1] + "</div>";
+        }).join("");
+
+        logEl.textContent = logs.slice(-25).join("\n");
+      }
+
+      FarmTracker.onDebug(function (entry) {
+        var line = "[" + entry.time.slice(11, 19) + "] [" + entry.level.toUpperCase() + "] " + entry.msg;
+        if (entry.data) {
+          try { line += " " + JSON.stringify(entry.data); } catch (_) {}
+        }
+        logs.push(line);
+        render();
+      });
+
+      FarmTracker.init(cfg).then(render);
+      setInterval(render, 1000);
+
+      document.getElementById("btn-move").addEventListener("click", function () {
+        FarmTracker.trackMove("joystick").then(render);
+      });
+
+      document.querySelectorAll("button[data-loc]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var loc = btn.getAttribute("data-loc");
+          if (openLoc) FarmTracker.trackLocationClose(openLoc);
+          openLoc = loc;
+          FarmTracker.trackLocationOpen(loc, "tap").then(render);
+        });
+      });
+
+      document.getElementById("btn-close").addEventListener("click", function () {
+        if (!openLoc) return;
+        FarmTracker.trackLocationClose(openLoc).then(render);
+        openLoc = null;
+      });
+
+      document.getElementById("btn-flush").addEventListener("click", function () {
+        FarmTracker.flush("manual_test").then(render);
+      });
+    })();
+  </script>
+</body>
+</html>
