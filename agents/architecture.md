@@ -1,54 +1,66 @@
-# Kiến Trúc Kỹ Thuật — Nông Trại Của Minh (v1.1)
+# Kiến Trúc Kỹ Thuật — Khu Vườn Của Nam (v1.3)
 
-Toàn bộ ứng dụng nằm trong một file duy nhất: [`index.html`](../index.html) (HTML + CSS + JS inline, zero build, không ảnh ngoài).
+Toàn bộ ứng dụng nằm trong một file duy nhất: [`index.html`](../index.html) (HTML + CSS + JS inline, zero build, không ảnh ngoài, dùng Google Font `IBM Plex Mono`).
 
-## 1. Cấu trúc các lớp hiển thị
+## 1. Cấu trúc các lớp hiển thị & Đa màn hình (`currentScene`)
 
-1. **Lớp nền bầu trời & thiên nhiên (`#bg-canvas`)**
-   - Đọc thời gian thực `new Date()` qua `getTimeState()`.
-   - Vẽ gradient pixel 14 dải màu nội suy qua 11 mốc giờ trong `SKY_STOPS`.
-   - Mặt trời (`05:30–18:30`), mặt trăng (`18:00–06:00`) tính pha trăng gần đúng qua `getLunarPhase()`, sao lấp lánh, sao băng, mây trôi, chim ban ngày, núi, đồi, hàng thông, cối xay gió xoay, nhà xa tự bật đèn khi tối, hàng rào tiền cảnh và đom đóm đêm.
-2. **Lớp bản đồ nông trại (`#game`)**
-   - Thế giới logic: `640 × 384 px` (lưới `20 × 12` ô, mỗi ô `32 × 32 px`).
-   - Nền tĩnh (cỏ hai sắc, bụi cỏ, hoa dại, đường đất, hàng rào trên, biển chỉ đường) được cache 1 lần vào offscreen canvas `mapCache` (`buildStaticMap()`).
-   - Ánh sáng bản đồ (`ts.ambient`), phản chiếu mặt ao sen, cửa sổ sáng vàng và đom đóm quanh ao/vườn đồng bộ theo thời gian thực.
-   - Thứ tự vẽ theo trục `y` (Y-sorting) cho công trình rắn, cây cối, 3 vật phẩm bí mật, Mèo Mướp và nhân vật người chơi.
+1. **Màn hình 0 — Loading Splash (`#loading-screen`)**
+   - Chạy thanh tải pixel mượt (~0.9s, rút gọn còn ~0.14s khi `prefers-reduced-motion`).
+   - Khách ghé lần đầu (`!progress.profileSaved`) chuyển sang **Màn hình 1 (Tạo nhân vật)**; khách quay lại vào thẳng khu vườn kèm lời chào bằng tên đã lưu.
+2. **Màn hình 1 — Tùy chỉnh nhân vật & Để lại tên (`#setup-screen`)**
+   - Tiêu đề `"Chào bạn đã đến với khu vườn của Nam"`, khung xem trước sống động `#preview-canvas` (`48×48` phóng 2×), nút xoay 4 hướng (`↻ Xoay`) & phối ngẫu nhiên (`🎲`).
+   - Tùy chọn 4 nhóm trong `APPEARANCE_OPTIONS`: Mũ/Phụ kiện (`straw`, `beanie`, `headband`, `none`), 6 màu tóc, 4 tông da, 6 bộ trang phục.
+   - Ô nhập tên `"Bạn muốn để lại tên gì?"` (`#visitor-name-input`, `font-size: 16px` chống zoom iOS/Instagram IAB) + nút `OK ▶`. Có thể mở lại bất cứ lúc nào từ ảnh đại diện trên HUD (`#btn-avatar`) hoặc gương đứng trong nhà Nam.
+3. **Lớp nền bầu trời / phòng tối (`#bg-canvas`)**
+   - Khi ở `outdoor_farm`: đọc `new Date()` qua `getTimeState()`, vẽ bầu trời 14 dải màu, mặt trời/pha trăng (`getLunarPhase()`), sao băng, mây trôi mượt, chim, núi đồi, cối xay gió, nhà xa và đom đóm đêm.
+   - Khi ở `room_home`: tự chuyển sang nền tối ấm kiểu *Eastward* (`#0b0912` → `#181120`) kèm quầng sáng trung tâm và hạt bụi ấm.
+4. **Lớp thế giới game (`#game`) — 2 cảnh chuyển mượt (`transitionToScene`)**
+   - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao sen bờ đá cong (`POND_RIM_CACHE`), 5 công trình, Mèo Mướp, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
+   - **`room_home` (`320 × 320 px` cutaway kiểu *Eastward*):** Offscreen cache `roomHomeCache` (mái gỗ xiên, đường ống đồng/ngọc, 6 bóng Edison hai bên tường, sàn gỗ, thảm xanh & hồng viền kem, kệ sách, TV/radio/hộp đồ nghề đỏ, cửa gạch nắng phía dưới).
+     - Mobile (`320×320`): khóa camera `(0, 0)` hiển thị trọn căn phòng 1:1.
+     - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#0b0912`.
+     - **Ánh sáng động:** Cửa sổ sau bàn Nam đổi cảnh vườn nắng/lá đung đưa (ngày) ↔ trời sao/trăng khuyết (đêm); màn hình CRT nhấp nháy; tia nắng rơi lên thảm (ngày) và quầng đèn Edison + đèn bàn (đêm).
 
-## 2. Tọa độ công trình & thực thể trên bản đồ
+## 2. Tọa độ công trình & thực thể
+
+### Ngoại cảnh (`outdoor_farm`)
 
 | ID | Tên hiển thị | Ô `(tx, ty, tw, th)` | Va chạm | Điểm tương tác `(doorX, doorY)` | Vai trò |
 |---|---|---|---:|---|---|
-| `home` | Nhà của Minh | `2, 1, 4, 3` | Có | `128, 144` | Chặng 1: Giới thiệu bản thân |
+| `home` | Nhà của Nam | `2, 1, 4, 3` | Có | `128, 144` | Chặng 1: Cổng vào `room_home` gặp NPC Nam |
 | `shop` | Góc yêu thích | `9, 1, 4, 3` | Có | `352, 144` | Chặng 2: Đang nghe, chơi, món ăn |
 | `crops` | Vườn đam mê | `3, 7, 5, 3` | Không | `176, 206` | Chặng 3: Sở thích + thang mức độ 5 ô |
 | `board` | Bảng thông báo | `15, 2, 2, 2` | Có | `512, 144` | Chặng 4: Cột mốc cuộc sống |
 | `mail` | Hộp thư | `16, 8, 1, 1` | Có | `528, 306` | Chặng 5: Link Instagram, TikTok, Email |
 | `pond` | Ao sen | `12, 7, 4, 3` | Có | `448, 214` | Tương tác ném sỏi tạo sóng + quote theo khung giờ |
 
-### Thực thể phụ & Easter Eggs
+### Trong phòng `room_home` (`ROOM_ACTORS`, tọa độ `320×320`)
+
+| Thực thể | Tọa độ `(x, y)` | Tương tác |
+|---|---|---|
+| **NPC Nam** (`nam`) | `(88, 138)` | Ngồi bàn làm việc, tự quay mặt khi người chơi lại gần (`<= 60px`); trò chuyện chào bằng tên người chơi, đánh dấu góc `home` (`1/5`) và mở gợi ý đi tiếp |
+| **Kính thiên văn** (`telescope`) | `(174, 178)` | Ngắm trời qua cửa sổ theo khung giờ thực (`TELESCOPE_QUOTES`) + hiệu ứng sao |
+| **Gương đứng** (`mirror`) | `(54, 184)` | Mở lại `#setup-screen` (có nút `Hủy`) để đổi nhân vật & tên |
+| **Cửa gỗ lát gạch** (`exit`) | `(160, 274)` | Đi thẳng xuống hoặc bấm nút `← Ra vườn` (`#scene-exit-btn`) để quay lại `outdoor_farm` tại `(128, 154)` |
+
+### Thực thể phụ & Easter Eggs (`outdoor_farm`)
 - **Mèo Mướp (`pet`):** NPC đi dạo dọc đường đất, vuốt ve (bán kính `32px`) → tim bay, âm thanh meo (nếu bật), xoay vòng `PET_LINES` và đi theo người chơi `10s`.
-- **3 Vật phẩm bí mật (`SECRETS`):**
-  - `clover` (🍀 Cỏ bốn lá) tại `(76, 332)`
-  - `star` (⭐ Hạt sao rơi) tại `(438, 344)`
-  - `key` (🔑 Chìa khóa đồng) tại `(588, 162)`
-  - Tự động nhặt khi đi ngang qua (bán kính `18px`) hoặc chạm trực tiếp / bấm `A` (bán kính `26px`).
+- **3 Vật phẩm bí mật (`SECRETS`):** `clover` `(76, 332)`, `star` `(438, 344)`, `key` `(588, 162)` — tự nhặt khi đi ngang (`18px`) hoặc chạm/bấm `A` (`26px`).
 
-## 3. Luồng hành trình & Trạng thái (Game Journey)
+## 3. Luồng hành trình, Điều hướng & Mini-Ending
 
-1. **Onboarding:** Lần đầu mở trang (`!progress.seenWelcome`) hiện `openWelcomeDialog()` chào theo khung giờ thật + hướng dẫn 3 bước.
-2. **Quest Flow (`QUEST_ORDER`):** `["home", "shop", "crops", "board", "mail"]`.
-   - Không khóa cứng thứ tự; `getNextQuestId()` luôn trả về góc đầu tiên chưa ghé trong `QUEST_ORDER`.
-   - Công trình mục tiêu hiện dấu `!` vàng nổi bật; mobile `320×320` vẽ thêm mũi tên la bàn ở rìa canvas nếu mục tiêu nằm ngoài khung nhìn.
-   - Cuối mỗi hộp thoại công trình có hộp `Chặng tiếp theo` + nút tự dẫn nhân vật đi (`walkToBuilding()`).
-3. **Mini-Ending:** Ngay khi đóng hộp thoại của góc thứ `5/5` lần đầu (`!progress.seenEnding`), `triggerMiniEnding()` bắn pháo hoa pixel (`launchCelebrationFireworks()`), phát nhạc fanfare 8-bit (nếu bật) và mở `openEndingDialog()` (**Lá Thư Bí Mật Của Minh**). Nếu tìm đủ `3/3` bí mật, mở thêm đoạn mật thư thưởng.
+1. **Quest Flow (`QUEST_ORDER`):** `["home", "shop", "crops", "board", "mail"]`.
+   - `buildOutdoorWaypoints()` tự định tuyến qua các trục đường trống `(292, 160)`, `(566, 160)`, `(566, 306)` giúp bấm lối tắt mobile / chạm công trình không bị vướng ao sen hay hộp thư.
+   - Bấm chặng tiếp theo hoặc lối tắt công trình ngoài trời khi đang trong `room_home` sẽ tự fade ra vườn rồi đi thẳng tới mục tiêu.
+2. **Mini-Ending:** Đóng hộp thoại góc thứ `5/5` lần đầu → pháo hoa pixel + nhạc fanfare (nếu bật) + **Lá Thư Bí Mật Của Nam** chào đúng tên người chơi (kèm mật thư thưởng nếu đủ `3/3` bí mật).
 
-## 4. Hợp đồng dữ liệu nội dung & Lưu trữ
+## 4. Hợp đồng dữ liệu nội dung, Lưu trữ & Hook Firebase tương lai
 
-- **Nội dung dễ chỉnh sửa** ở đầu thẻ `<script>` trong `index.html`:
-  - `D`: `{ home, shop, crops, board, mail }` với các thuộc tính `{ name, por, title, clue, html }`.
-  - Các class CSS hỗ trợ trong `D.*.html`: `.tw` (typewriter), `.item`, `h3`, `small`, `.tag`, `.pips > i.f`, `.row`, `.btn`, `.btn-primary`.
-  - `PET_LINES`, `POND_QUOTES`, `SECRETS`.
+- **Nội dung dễ cá nhân hóa** ở đầu `<script>` trong `index.html`: `D`, `PET_LINES`, `POND_QUOTES`, `TELESCOPE_QUOTES`, `SECRETS`, `APPEARANCE_OPTIONS`, `NAM_APPEARANCE`.
 - **Lưu trạng thái `localStorage`:**
-  - Key: `minh_farm_v1_1_state` (luôn bọc `try/catch`).
-  - Schema: `{ visited: string[], secrets: string[], seenWelcome: boolean, seenEnding: boolean, petCount: number, pondCount: number }`.
-- **Âm thanh (`SFX`):** Web Audio API tổng hợp 8-bit (`step`, `type`, `open`, `close`, `meow`, `plop`, `secret`, `fanfare`), **mặc định tắt** (`enabled = false`).
+  - Key: `nam_garden_v2_state` (tự động migrate đọc lại từ `minh_farm_v1_1_state` nếu có, bọc `try/catch`).
+  - Schema: `{ visited, secrets, seenWelcome, seenEnding, petCount, pondCount, visitorName, profileSaved, appearance: { hat, hair, skin, outfit } }`.
+- **Hook sẵn sàng nối Firebase sau (`emitProfileSavedHook` — chưa gửi mạng trên `main`):**
+  - Gán `window.NAM_GARDEN_PROFILE`, gọi `window.FarmProfileHook?.(payload)` và phát sự kiện `CustomEvent("farm:profile-saved", { detail: payload })` mỗi khi người chơi lưu/cập nhật tên & nhân vật.
+- **Âm thanh (`SFX`):** Web Audio API 8-bit (`pick`, `door`, `step`, `type`, `open`, `close`, `meow`, `plop`, `secret`, `fanfare`), **mặc định tắt** (`enabled = false`).
+

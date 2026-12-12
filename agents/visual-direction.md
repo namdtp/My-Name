@@ -34,17 +34,17 @@
 
 Chủ dự án dự kiến xây tổng cộng **1 màn hình chính ngoài trời + 3 màn hình nội thất/không gian phụ**, vẫn nằm trong kiến trúc 1 file `index.html` (zero-build):
 
-### Bước A — Màn hình 0: Ngoại cảnh Nông Trại 16-bit (`outdoor_farm`) — *Đang triển khai trước*
+### Bước A — Ngoại cảnh Khu Vườn 16-bit (`outdoor_farm`) — *Đã hoàn thành*
 - Bản đồ `640×384` (lưới `20×12`), giữ nguyên hệ tọa độ `BUILDINGS`, `doorX/doorY`, `SECRETS` và toàn bộ hành trình 5 góc + Mèo Mướp + Ao sen + Mini-Ending.
-- Nâng cấp toàn diện địa hình hữu cơ, viền vách đá + rừng thông 16-bit, cây cổ thụ có bóng râm, Ao sen bờ đá cong, kiến trúc 5 công trình có mái ngói/đèn/chi tiết hiên, nhân vật chibi & Mèo Mướp viền tối, ánh sáng nắng xiên + quầng đèn đêm, HUD 16-bit gọn.
+- Nâng cấp toàn diện địa hình hữu cơ, viền vách đá + rừng thông 16-bit, cây cổ thụ có bóng râm, Ao sen bờ đá cong, kiến trúc 5 công trình có mái ngói/đèn/chi tiết hiên, nhân vật tùy chỉnh & Mèo Mướp viền tối, ánh sáng nắng xiên + quầng đèn đêm, HUD 16-bit gọn.
 
-### Bước B — 3 Màn hình bổ sung (Giai đoạn kế tiếp sau khi chốt Bước A)
-Khi bước vào các cánh cửa / cầu thang từ ngoài nông trại (hoặc chuyển phòng), màn hình fade tối mượt (`~0.25s`), nền ngoài chuyển sang nền tối ấm `#0b0a10` kiểu Ảnh 1 & 2 để ánh sáng trong phòng nổi bật:
+### Bước B — 3 Màn hình nội thất bổ sung (`room_home` đã hoàn thành; `room_shop` & `room_secret` kế tiếp)
+Khi bước vào các cánh cửa / cầu thang từ ngoài khu vườn (hoặc chuyển phòng), màn hình fade tối mượt (`~0.25s`), nền ngoài chuyển sang nền tối ấm `#0b0912` kiểu Ảnh 1 & 2 để ánh sáng trong phòng nổi bật:
 
-1. **Màn hình 1 — Phòng Studio / Gác mái (`room_home`, cảm hứng Ảnh 2):**
-   - Lối vào từ cửa **Nhà của Minh** (`home`).
-   - Không gian cắt lát gần vuông (~`320×320` vừa khít mobile không cần cuộn nhiều): sàn gỗ lát ván, thảm hồng/xanh, mái nghiêng có ống dẫn & đèn dây tóc hai bên, cửa sổ nhìn ra vườn sáng, vệt nắng xiên ấm.
-   - Đồ vật tương tác trực tiếp: bàn làm việc/radio (giới thiệu bản thân), kính thiên văn (đam mê & ước mơ), kệ sách/đồ nghề, lối cửa gỗ phía dưới đi ra lại `outdoor_farm`.
+1. **Màn hình 1 — Phòng Studio / Gác mái (`room_home`, cảm hứng Ảnh 2) — *Đã hoàn thành*:**
+   - Lối vào từ cửa **Nhà của Nam** (`home`).
+   - Không gian cắt lát vuông `320×320` (vừa khít mobile 1:1, căn giữa trên nền tối ở desktop): sàn gỗ lát ván, thảm xanh & thảm hồng viền kem, mái nghiêng có đường ống đồng/ngọc & 6 bóng đèn Edison hai bên, cửa sổ đổi ngày/đêm nhìn ra vườn, vệt nắng xiên ấm.
+   - Thực thể tương tác: **NPC Nam** ngồi bàn máy tính/radio (quay mặt chào bằng tên người chơi), **kính thiên văn** (quote ngắm trời theo khung giờ thực), **gương đứng** (mở lại màn hình chỉnh nhân vật), cửa gạch nắng phía dưới & nút `← Ra vườn` quay lại `outdoor_farm`.
 2. **Màn hình 2 — Quán Nhỏ / Góc Yêu Thích (`room_shop`, kết hợp Ảnh 1 & 2):**
    - Lối vào từ cửa **Góc yêu thích** (`shop`).
    - Không gian quán cà phê / góc chill nội thất ấm áp: quầy pha cà phê pour-over, góc đĩa nhạc/radio lofi, góc chơi game retro/TV nhỏ, bàn ghế gỗ có ánh đèn treo.

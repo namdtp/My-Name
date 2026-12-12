@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#3c6e47" />
-  <title>Nông Trại Của Minh — Khám Phá Góc Nhỏ Pixel</title>
-  <meta name="description" content="Ghé thăm nông trại pixel của Minh — đi dạo qua 5 góc nhỏ, vuốt ve mèo Mướp, tìm 3 bí mật ẩn và mở lá thư cuối hành trình." />
+  <title>Khu Vườn Của Nam — Khám Phá Góc Nhỏ Pixel</title>
+  <meta name="description" content="Chào bạn đã đến với khu vườn pixel của Nam — tùy chỉnh nhân vật, ghé nhà trò chuyện cùng Nam, khám phá 5 góc nhỏ và mở lá thư bí mật." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="🌿 Nông Trại Của Minh" />
-  <meta property="og:description" content="Trang giới thiệu cá nhân tương tác phong cách Stardew Valley — đi dạo khám phá 5 góc nhỏ và mở lá thư bí mật." />
+  <meta property="og:title" content="🌿 Khu Vườn Của Nam" />
+  <meta property="og:description" content="Trang giới thiệu cá nhân tương tác phong cách pixel art — tùy chỉnh nhân vật, ghé nhà gặp Nam và khám phá 5 góc nhỏ." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232e5d38'/%3E%3Cpath d='M8 2h3v2h2v4h-2v2H8v4H6v-4H4V8H3V5h2V3h3V2z' fill='%2378d65f'/%3E%3Crect x='7' y='5' width='2' height='5' fill='%233d8c40'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -846,6 +846,9 @@
       gap: 8px;
       margin-top: 10px;
     }
+    [hidden] {
+      display: none !important;
+    }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -1031,6 +1034,404 @@
       color: var(--ink-soft);
     }
 
+    /* Scene-aware dark frame & 1-tap exit pill when inside Nam's house */
+    .game-frame.in-room {
+      background: #0c0a12;
+      border-color: #3d2415;
+      box-shadow:
+        0 0 0 2px #8c5a34,
+        0 7px 0 #1a0f09,
+        0 18px 40px rgba(0, 0, 0, 0.72);
+    }
+
+    .scene-exit-btn {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      z-index: 6;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      min-height: 34px;
+      padding: 4px 10px;
+      background: rgba(246, 223, 164, 0.94);
+      border: 2px solid #2b180c;
+      border-radius: 8px;
+      box-shadow: 0 2px 0 #2b180c, 0 4px 10px rgba(0, 0, 0, 0.38);
+      font-family: var(--font);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .scene-exit-btn.visible { display: inline-flex; }
+    .scene-exit-btn:active { transform: translateY(2px); }
+
+    .avatar-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0;
+      margin: 0;
+      background: none;
+      border: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #hud-avatar-canvas {
+      display: block;
+      width: 20px;
+      height: 20px;
+      image-rendering: pixelated;
+    }
+
+    /* Screen 0: Pixel Loading Splash */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(74, 128, 72, 0.34) 0%, rgba(16, 22, 34, 0.96) 66%),
+        #0f1522;
+      color: #fff6dc;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loading-card {
+      width: 100%;
+      max-width: 310px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(180deg, var(--paper-light), var(--paper));
+      border: 4px solid #2b180c;
+      border-radius: 14px;
+      box-shadow: 0 0 0 2px #c28547, 0 8px 0 #2b180c, 0 22px 48px rgba(0, 0, 0, 0.65);
+      color: var(--ink);
+      text-align: center;
+    }
+    .loading-emblem {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #9ed9f7, #6ebae6);
+      border: 3px solid #2b180c;
+      border-radius: 12px;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 3px 0 #8b5228;
+      animation: btnBounce 1.2s ease-in-out infinite;
+    }
+    .loading-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .loading-bar-track {
+      width: 100%;
+      height: 16px;
+      padding: 2px;
+      background: #422512;
+      border: 2.5px solid #2b180c;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .loading-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #4fa844, #87e063);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      transition: width 0.14s linear;
+    }
+    .loading-status {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    /* Screen 1: Character Customizer & Visitor Name Setup */
+    .setup-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      background: rgba(12, 10, 18, 0.76);
+      backdrop-filter: blur(3px);
+      overscroll-behavior: contain;
+    }
+    .setup-screen.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+    .setup-card {
+      width: 100%;
+      max-width: 470px;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      border: 4px solid #2b180c;
+      border-radius: 14px;
+      box-shadow:
+        0 0 0 2px var(--wood-light),
+        0 8px 0 #2b180c,
+        0 22px 50px rgba(0, 0, 0, 0.65),
+        inset 0 2px 0 var(--paper-light);
+      overflow: hidden;
+      animation: popIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+    .setup-head {
+      padding: 11px 14px;
+      background: linear-gradient(180deg, var(--paper-light), var(--paper-dark));
+      border-bottom: 3px solid #2b180c;
+      flex-shrink: 0;
+    }
+    .setup-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+    .setup-title {
+      margin: 2px 0 3px;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .setup-desc {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+    .setup-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .customizer-grid {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 6px;
+      background: linear-gradient(180deg, #9ed9f7 0%, #c7ebfc 56%, #6cb34e 56%, #4e913d 100%);
+      border: 3px solid #2b180c;
+      border-radius: 10px;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 3px 0 #8b5228;
+    }
+    #preview-canvas {
+      width: 96px;
+      height: 96px;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .preview-tools {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+    }
+    .mini-tool-btn {
+      flex: 1 1 0;
+      min-height: 30px;
+      padding: 3px 4px;
+      background: rgba(253, 240, 200, 0.95);
+      border: 2px solid #2b180c;
+      border-radius: 6px;
+      font-family: var(--font);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .mini-tool-btn:active { transform: translateY(1px); }
+
+    .opt-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .opt-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .opt-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: -0.01em;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .opt-chip {
+      min-height: 30px;
+      padding: 3px 8px;
+      background: var(--paper-light);
+      border: 2px solid var(--wood-mid);
+      border-radius: 6px;
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .opt-chip.selected {
+      background: #fff4b8;
+      border-color: #2b180c;
+      box-shadow: 0 2px 0 #2b180c;
+    }
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 2.5px solid #2b180c;
+      border-radius: 7px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.1s ease;
+    }
+    .swatch.selected {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px #fff7d6, 0 0 0 4px #2b180c;
+    }
+
+    .name-card {
+      padding: 10px 11px;
+      background: var(--paper-light);
+      border: 2.5px solid var(--wood-mid);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .name-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .name-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .name-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 11px;
+      background: #fffcf0;
+      border: 2.5px solid #2b180c;
+      border-radius: 8px;
+      box-shadow: inset 0 2px 4px rgba(43, 24, 12, 0.12);
+      font-family: var(--font);
+      font-size: 16px; /* Prevent iOS / Instagram IAB auto-zoom */
+      font-weight: 600;
+      color: var(--ink);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .name-input::placeholder {
+      color: #9e7f5f;
+      font-size: 13px;
+    }
+    .setup-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--paper-dark);
+      border-top: 3px solid #2b180c;
+      flex-shrink: 0;
+    }
+    .setup-foot-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+    .setup-foot-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 619px) {
+      .setup-screen {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .setup-card {
+        max-width: 100%;
+        max-height: 92dvh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: 0;
+        border-left-width: 3px;
+        border-right-width: 3px;
+        animation: sheetUp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .setup-head { padding: 10px 14px 8px; }
+      .setup-title { font-size: 15px; }
+      .setup-body { padding: 10px 12px; gap: 8px; }
+      .customizer-grid { grid-template-columns: 102px 1fr; gap: 8px; }
+      #preview-canvas { width: 84px; height: 84px; }
+      .swatch { width: 26px; height: 26px; }
+      .setup-foot { padding: 9px 14px max(11px, env(safe-area-inset-bottom)); }
+      .game-frame.in-room .toast { top: 46px; }
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -1064,6 +1465,86 @@
 <body>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
+  <!-- Screen 0: Cozy 16-bit Loading Splash -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-emblem" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="38" height="38" shape-rendering="crispEdges">
+          <rect x="7" y="9" width="2" height="5" fill="#2d6e35"/>
+          <rect x="4" y="6" width="4" height="3" fill="#4fa844"/>
+          <rect x="8" y="4" width="4" height="4" fill="#67c259"/>
+          <rect x="5" y="7" width="2" height="1" fill="#98f07e"/>
+          <rect x="9" y="5" width="2" height="2" fill="#98f07e"/>
+          <rect x="3" y="13" width="10" height="2" fill="#7a4722"/>
+        </svg>
+      </div>
+      <h2 class="loading-title">🌿 Khu Vườn Của Nam</h2>
+      <div class="loading-bar-track" aria-hidden="true">
+        <div id="loading-bar-fill" class="loading-bar-fill"></div>
+      </div>
+      <p id="loading-status" class="loading-status">Đang mở cổng khu vườn...</p>
+    </div>
+  </div>
+
+  <!-- Screen 1: Character Customizer & Visitor Name Setup -->
+  <div id="setup-screen" class="setup-screen" aria-hidden="true">
+    <form id="setup-form" class="setup-card" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+      <div class="setup-head">
+        <div class="setup-kicker">🌿 Khu Vườn Của Nam · Tạo nhân vật</div>
+        <h2 id="setup-title" class="setup-title">Chào bạn đã đến với khu vườn của Nam</h2>
+        <p class="setup-desc">Một góc nhỏ pixel thay cho trang link khô khan — chỉnh nhân vật của bạn, để lại tên rồi ghé nhà trò chuyện cùng Nam nha!</p>
+      </div>
+      <div class="setup-body">
+        <div class="customizer-grid">
+          <div class="preview-box">
+            <canvas id="preview-canvas" width="48" height="48" aria-label="Xem trước nhân vật của bạn"></canvas>
+            <div class="preview-tools">
+              <button id="btn-prev-turn" type="button" class="mini-tool-btn" title="Xoay nhân vật">↻ Xoay</button>
+              <button id="btn-prev-rand" type="button" class="mini-tool-btn" title="Phối ngẫu nhiên">🎲</button>
+            </div>
+          </div>
+          <div class="opt-panel">
+            <div class="opt-group">
+              <span class="opt-label">Mũ / Phụ kiện</span>
+              <div id="opt-hat" class="chip-row">
+                <button type="button" class="opt-chip" data-hat="straw">Mũ rơm</button>
+                <button type="button" class="opt-chip" data-hat="beanie">Mũ len</button>
+                <button type="button" class="opt-chip" data-hat="headband">Băng đô</button>
+                <button type="button" class="opt-chip" data-hat="none">Không mũ</button>
+              </div>
+            </div>
+            <div class="opt-group">
+              <span class="opt-label">Màu tóc</span>
+              <div id="opt-hair" class="swatch-row"></div>
+            </div>
+            <div class="opt-group">
+              <span class="opt-label">Màu da</span>
+              <div id="opt-skin" class="swatch-row"></div>
+            </div>
+            <div class="opt-group">
+              <span class="opt-label">Trang phục</span>
+              <div id="opt-outfit" class="swatch-row"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="name-card">
+          <label for="visitor-name-input" class="name-label">✏️ Bạn muốn để lại tên gì?</label>
+          <div class="name-input-row">
+            <input id="visitor-name-input" class="name-input" type="text" maxlength="24" autocomplete="nickname" placeholder="Nhập tên hoặc biệt danh..." />
+          </div>
+        </div>
+      </div>
+      <div class="setup-foot">
+        <span class="setup-foot-note">Có thể bấm ảnh đại diện để đổi lại sau</span>
+        <div class="setup-foot-actions">
+          <button id="btn-setup-cancel" type="button" class="btn" hidden>Hủy</button>
+          <button id="btn-setup-ok" type="submit" class="btn btn-primary">OK ▶</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
   <main class="app">
     <header class="hud">
       <div class="hud-top">
@@ -1071,20 +1552,12 @@
           <span id="hud-clock" class="pill" title="Thời gian thực">☀️ --:--</span>
         </div>
         <h1 class="title-plate">
-          <span class="hud-avatar" aria-hidden="true">
-            <svg viewBox="0 0 12 12" width="18" height="18" shape-rendering="crispEdges">
-              <rect x="3" y="1" width="6" height="2" fill="#f5d37d"/>
-              <rect x="3" y="2" width="6" height="1" fill="#cf4234"/>
-              <rect x="1" y="3" width="10" height="2" fill="#e6b85c"/>
-              <rect x="3" y="5" width="6" height="4" fill="#f9cca4"/>
-              <rect x="3" y="5" width="6" height="1" fill="#6e3b1f"/>
-              <rect x="4" y="6" width="1" height="2" fill="#23140b"/>
-              <rect x="7" y="6" width="1" height="2" fill="#23140b"/>
-              <rect x="3" y="9" width="6" height="3" fill="#3c6cb0"/>
-              <rect x="4" y="9" width="4" height="1" fill="#fff1cc"/>
-            </svg>
-          </span>
-          <span>Nông Trại Của Minh</span>
+          <button id="btn-avatar" type="button" class="avatar-trigger" title="Bấm để tùy chỉnh nhân vật & tên của bạn" aria-label="Tùy chỉnh nhân vật và tên">
+            <span class="hud-avatar" aria-hidden="true">
+              <canvas id="hud-avatar-canvas" width="20" height="20"></canvas>
+            </span>
+            <span>Khu Vườn Của Nam</span>
+          </button>
         </h1>
         <div class="hud-right">
           <button id="btn-progress" type="button" class="pill pill-btn pill-progress" title="Tiến độ khám phá">
@@ -1101,20 +1574,21 @@
     <div class="quest-wrap">
       <button id="quest-bar" type="button" class="quest-bar" title="Bấm để đi tới điểm gợi ý tiếp theo">
         <span class="q-dot">🧭</span>
-        <span id="quest-text" class="q-text">Bắt đầu hành trình: Ghé Nhà của Minh</span>
+        <span id="quest-text" class="q-text">Bắt đầu hành trình: Ghé Nhà của Nam</span>
       </button>
     </div>
 
-    <section id="stage-wrap" class="stage-wrap" aria-label="Bản đồ nông trại tương tác">
-      <div class="game-frame">
-        <canvas id="game" width="640" height="384" aria-label="Bản đồ nông trại pixel của Minh"></canvas>
+    <section id="stage-wrap" class="stage-wrap" aria-label="Bản đồ khu vườn tương tác">
+      <div id="game-frame" class="game-frame">
+        <canvas id="game" width="640" height="384" aria-label="Bản đồ khu vườn pixel của Nam"></canvas>
+        <button id="scene-exit-btn" type="button" class="scene-exit-btn" aria-label="Ra lại khu vườn bên ngoài">← Ra vườn</button>
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
         <div id="hint-line" class="hint-line" aria-live="polite"></div>
       </div>
     </section>
 
     <nav id="mobile-quicknav" class="mobile-quicknav" aria-label="Đi nhanh tới 5 góc">
-      <button type="button" class="m-nav-btn" data-go="home" aria-label="Đi tới Nhà của Minh" title="Nhà của Minh">🏡<span class="m-chk" hidden>✓</span></button>
+      <button type="button" class="m-nav-btn" data-go="home" aria-label="Vào Nhà của Nam" title="Nhà của Nam">🏡<span class="m-chk" hidden>✓</span></button>
       <button type="button" class="m-nav-btn" data-go="shop" aria-label="Đi tới Góc yêu thích" title="Góc yêu thích">☕<span class="m-chk" hidden>✓</span></button>
       <button type="button" class="m-nav-btn" data-go="crops" aria-label="Đi tới Vườn đam mê" title="Vườn đam mê">🪷<span class="m-chk" hidden>✓</span></button>
       <button type="button" class="m-nav-btn" data-go="board" aria-label="Đi tới Bảng thông báo" title="Bảng thông báo">📋<span class="m-chk" hidden>✓</span></button>
@@ -1137,7 +1611,7 @@
     </div>
 
     <nav id="desktop-bar" class="desktop-bar" aria-label="Lối tắt các công trình">
-      <button type="button" class="shortcut" data-go="home"><span class="k">1</span> 🏡 Nhà <span class="chk" hidden>✓</span></button>
+      <button type="button" class="shortcut" data-go="home"><span class="k">1</span> 🏡 Nhà Nam <span class="chk" hidden>✓</span></button>
       <button type="button" class="shortcut" data-go="shop"><span class="k">2</span> ☕ Yêu thích <span class="chk" hidden>✓</span></button>
       <button type="button" class="shortcut" data-go="crops"><span class="k">3</span> 🪷 Đam mê <span class="chk" hidden>✓</span></button>
       <button type="button" class="shortcut" data-go="board"><span class="k">4</span> 📋 Cột mốc <span class="chk" hidden>✓</span></button>
@@ -1153,8 +1627,8 @@
       <div id="dlg-head" class="dialog-head">
         <div id="dlg-por" class="portrait" aria-hidden="true">🏡</div>
         <div class="dialog-titles">
-          <div id="dlg-kicker" class="dialog-kicker">Góc nông trại</div>
-          <h2 id="dlg-title" class="dialog-title">Nhà của Minh</h2>
+          <div id="dlg-kicker" class="dialog-kicker">Góc khu vườn</div>
+          <h2 id="dlg-title" class="dialog-title">Nhà của Nam</h2>
         </div>
       </div>
       <div id="dlg-body" class="dialog-body"></div>
@@ -1174,36 +1648,36 @@
       // =======================================================================
       const D = {
         home: {
-          name: "Nhà của Minh",
+          name: "Nhà của Nam",
           por: "🏡",
-          title: "Chào bạn ghé chơi nhà mình!",
-          clue: "Mùi cà phê rang thoang thoảng phía bên phải — ghé <strong>Góc yêu thích</strong> xem Minh đang nghe gì, ăn gì nhé!",
+          title: "Chào bạn đã ghé nhà Nam!",
+          clue: "Bước ra cửa vườn rồi rẽ phải sẽ thấy <strong>Góc yêu thích</strong> — ghé xem Nam đang nghe gì, ăn gì nhé!",
           html: `
-            <p class="tw">Xin chào! Mình là Minh — một người thích mấy thứ nhỏ xinh, thích chill cùng cà phê sáng và biến góc cá nhân thành một nông trại pixel nhỏ.</p>
+            <p class="tw">Xin chào! Mình là Nam — một người thích mấy thứ nhỏ xinh, thích chill cùng cà phê sáng và dựng khu vườn pixel nhỏ này thay cho trang link khô khan.</p>
             <div class="item">
-              <h3>✨ Vài dòng nhanh</h3>
-              <small>Sống tại Việt Nam · Thích đi bộ lúc hoàng hôn, nghe nhạc indie &amp; mày mò mấy món đồ công nghệ dễ thương.</small>
+              <h3>✨ Vài dòng nhanh về Nam</h3>
+              <small>Sống tại Việt Nam · Thích đi bộ lúc hoàng hôn, ngắm trời qua kính thiên văn, nghe nhạc indie &amp; mày mò đồ chơi web dễ thương.</small>
             </div>
             <div class="item">
               <h3>🧭 Góc nhỏ này có gì?</h3>
-              <small>Đi dạo hết <strong>5 góc</strong> trên bản đồ để mở <strong>Lá Thư Bí Mật</strong>, nhớ vuốt ve mèo Mướp và tìm 3 món đồ ẩn quanh vườn nha!</small>
+              <small>Trong phòng còn có <strong>kính thiên văn 🔭</strong> và <strong>gương đổi trang phục 🪞</strong>. Ra ngoài vườn nhớ đi đủ <strong>5 góc</strong> để mở <strong>Lá Thư Bí Mật</strong>, vuốt ve mèo Mướp và tìm 3 món đồ ẩn nhé!</small>
             </div>
           `
         },
         shop: {
           name: "Góc yêu thích",
           por: "☕",
-          title: "Quán nhỏ những thứ Minh mê",
-          clue: "Đi xuống phía dưới bên trái sẽ thấy <strong>Vườn đam mê</strong> — nơi Minh trồng mấy sở thích tủ của mình!",
+          title: "Quán nhỏ những thứ Nam mê",
+          clue: "Đi xuống phía dưới bên trái sẽ thấy <strong>Vườn đam mê</strong> — nơi Nam trồng mấy sở thích tủ của mình!",
           html: `
-            <p class="tw">Chỗ này lưu lại mấy thứ giúp mình nạp lại năng lượng mỗi ngày.</p>
+            <p class="tw">Chỗ này lưu lại mấy thứ giúp Nam nạp lại năng lượng mỗi ngày.</p>
             <div class="item">
               <h3>🎧 Đang nghe gần đây</h3>
               <small>Nhạc lofi mưa rơi, indie Việt nhẹ nhàng và soundtrack Stardew Valley.</small>
             </div>
             <div class="item">
               <h3>🎮 Đang chơi</h3>
-              <small>Stardew Valley, mấy game indie pixel nhẹ nhàng và lâu lâu rủ bạn làm vài ván co-op.</small>
+              <small>Stardew Valley, Eastward, mấy game indie pixel nhẹ nhàng và lâu lâu rủ bạn làm vài ván co-op.</small>
             </div>
             <div class="item">
               <h3>🍜 Món ăn chân ái</h3>
@@ -1214,10 +1688,10 @@
         crops: {
           name: "Vườn đam mê",
           por: "🪷",
-          title: "Những hạt giống mình đang chăm",
-          clue: "Phía trên bên phải có <strong>Bảng thông báo</strong> — ghé xem mấy cột mốc đáng nhớ của Minh nhé!",
+          title: "Những hạt giống Nam đang chăm",
+          clue: "Phía trên bên phải có <strong>Bảng thông báo</strong> — ghé xem mấy cột mốc đáng nhớ của Nam nhé!",
           html: `
-            <p class="tw">Mỗi luống cây ở đây là một sở thích mình đang nuôi dưỡng mỗi tuần.</p>
+            <p class="tw">Mỗi luống cây ở đây là một sở thích Nam đang nuôi dưỡng mỗi tuần.</p>
             <div class="item">
               <h3>📸 Chụp ảnh đường phố</h3>
               <small>Săn nắng chiều, quán xá cũ và những khoảnh khắc bình thường mà dễ thương.</small>
@@ -1225,7 +1699,7 @@
             </div>
             <div class="item">
               <h3>🎨 Thiết kế &amp; làm đồ chơi web</h3>
-              <small>Thích làm mấy trang web nhỏ có hồn như chính nông trại bạn đang đi dạo.</small>
+              <small>Thích làm mấy trang web nhỏ có hồn như chính khu vườn bạn đang đi dạo.</small>
               <div class="pips" aria-label="Mức độ mê 4 trên 5"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
             </div>
             <div class="item">
@@ -1239,12 +1713,12 @@
           name: "Bảng thông báo",
           por: "📋",
           title: "Vài cột mốc nho nhỏ",
-          clue: "Chặng cuối rồi! Xuống góc dưới bên phải mở <strong>Hộp thư</strong> để kết nối với Minh và mở khóa <strong>Lá Thư Bí Mật</strong> nhé!",
+          clue: "Chặng cuối rồi! Xuống góc dưới bên phải mở <strong>Hộp thư</strong> để kết nối với Nam và mở khóa <strong>Lá Thư Bí Mật</strong> nhé!",
           html: `
-            <p class="tw">Tấm bảng gỗ ghi lại vài dấu mốc vui vui mà mình muốn giữ lại.</p>
+            <p class="tw">Tấm bảng gỗ ghi lại vài dấu mốc vui vui mà Nam muốn giữ lại.</p>
             <div class="item">
-              <h3>🌿 2026 — Dựng Nông Trại Của Minh</h3>
-              <small>Tự tay dựng một chiếc link-in-bio kiểu Stardew Valley chạy mượt ngay trong trình duyệt Instagram.</small>
+              <h3>🌿 2026 — Dựng Khu Vườn Của Nam</h3>
+              <small>Tự tay dựng một chiếc link-in-bio kiểu pixel art chạy mượt ngay trong trình duyệt Instagram, có cả phòng nhỏ và nhân vật tùy chỉnh.</small>
             </div>
             <div class="item">
               <h3>✈️ 2025 — Chuyến đi tự túc đáng nhớ nhất</h3>
@@ -1259,10 +1733,10 @@
         mail: {
           name: "Hộp thư",
           por: "📮",
-          title: "Nhắn cho Minh một câu nhé!",
+          title: "Nhắn cho Nam một câu nhé!",
           clue: "Nếu vẫn còn góc nào chưa ghé, đi nốt để mở <strong>Lá Thư Bí Mật</strong> nhé!",
           html: `
-            <p class="tw">Cảm ơn bạn đã đi dạo tới tận chiếc hộp thư cuối vườn. Thích gì hay muốn rủ đi cà phê thì cứ nhắn mình nha!</p>
+            <p class="tw">Cảm ơn bạn đã đi dạo tới tận chiếc hộp thư cuối vườn. Thích gì hay muốn rủ đi cà phê thì cứ nhắn Nam nha!</p>
             <div class="row">
               <a class="btn btn-primary" href="https://instagram.com/" target="_blank" rel="noopener">📸 Instagram</a>
               <a class="btn" href="https://www.tiktok.com/" target="_blank" rel="noopener">🎵 TikTok</a>
@@ -1278,18 +1752,26 @@
       // Thú cưng NPC trên bản đồ
       const PET_LINES = [
         "Mướp: Meo~ Cảm ơn bạn đã vuốt ve mình! Để mình đi theo bạn một đoạn nha 🐾",
-        "Mướp: Meo meo~ Minh hay đứng cạnh Ao sen ném sỏi nghe nước kêu vui tai lắm!",
+        "Mướp: Meo meo~ Nam đang ngồi trong nhà đó, bạn ghé cửa nhà vào chào Nam thử xem!",
         "Mướp: Hình như quanh vườn có 3 món đồ lấp lánh bị giấu đó, bạn tinh mắt tìm thử xem ✨",
         "Mướp: Trời sắp đổi màu theo giờ thật ngoài đời luôn đó, tối nhớ quay lại ngắm đom đóm nha!",
-        "Mướp: Gừ gừ... đi hết 5 góc là có lá thư bí mật của Minh hiện ra đó 💌"
+        "Mướp: Gừ gừ... đi hết 5 góc là có lá thư bí mật của Nam hiện ra đó 💌"
       ];
 
       // Câu quote chill khi tương tác với Ao sen theo khung giờ thật
       const POND_QUOTES = {
         morning: "🌅 Bạn ném một viên sỏi nhỏ xuống ao. Sương sớm tan nhẹ, cá koi lượn quanh lá sen xanh mướt.",
         day: "☀️ Mặt nước lăn tăn phản chiếu mây trôi. Ngồi đây thở sâu một nhịp thấy ngày dài dịu hẳn đi.",
-        sunset: "🌇 Nắng hoàng hôn nhuộm vàng mặt ao sen. Khoảnh khắc đẹp nhất trong ngày ở nông trại nhỏ này!",
+        sunset: "🌇 Nắng hoàng hôn nhuộm vàng mặt ao sen. Khoảnh khắc đẹp nhất trong ngày ở khu vườn nhỏ này!",
         night: "🌙 Mặt ao in bóng trăng và sao lấp lánh, vài chú đom đóm bay khẽ qua cánh sen..."
+      };
+
+      // Câu ngắm trời khi soi kính thiên văn trong nhà Nam
+      const TELESCOPE_QUOTES = {
+        morning: "🔭 Qua ô cửa sổ nhà Nam: nắng sớm nghiêng trên tán cây xanh, mấy đám mây trắng trôi thật chậm.",
+        day: "🔭 Qua kính thiên văn: bầu trời trong veo, nhìn thấy cả đàn chim nhỏ lướt qua dãy núi xa xa.",
+        sunset: "🔭 Hoàng hôn nhuộm cam cả mái nhà! Ánh chiều xuyên qua cửa sổ làm căn phòng ấm áp hẳn lên.",
+        night: "🔭 Ngắm bầu trời đêm từ phòng Nam: trăng sáng cùng những ngôi sao nhỏ nhấp nháy rõ mồn một ✨"
       };
 
       // 3 vật phẩm bí mật (Easter eggs) rải quanh bản đồ
@@ -1299,13 +1781,58 @@
         { id: "key", name: "Chìa khóa đồng", icon: "🔑", x: 588, y: 162, color: "#ffb85c", note: "Chiếc chìa khóa cũ giấu sau bảng thông báo!" }
       ];
 
+      // Bảng tùy chỉnh nhân vật người chơi (Screen 1 & Gương trong phòng Nam)
+      const APPEARANCE_OPTIONS = {
+        hats: ["straw", "beanie", "headband", "none"],
+        hairs: [
+          { id: "chestnut", label: "Nâu hạt dẻ", main: "#6e3b1f", hi: "#945530" },
+          { id: "raven",    label: "Đen tuyền",  main: "#26222e", hi: "#4a4357" },
+          { id: "caramel",  label: "Vàng mật",   main: "#b86b28", hi: "#e09548" },
+          { id: "blossom",  label: "Hồng đào",   main: "#c45476", hi: "#e8809e" },
+          { id: "mint",     label: "Xanh bạc hà",main: "#337d63", hi: "#57b08e" },
+          { id: "lavender", label: "Tím oải hương", main: "#6c529e", hi: "#957bc7" }
+        ],
+        skins: [
+          { id: "fair",  label: "Sáng ấm", main: "#f9cca4", shade: "#e6ab80" },
+          { id: "peach", label: "Hồng hào",main: "#f3b88b", shade: "#d99768" },
+          { id: "warm",  label: "Mật ong", main: "#d69767", shade: "#b8794c" },
+          { id: "deep",  label: "Nâu khỏe",main: "#a66a42", shade: "#854f2d" }
+        ],
+        outfits: [
+          { id: "denim",      label: "Yếm xanh denim", main: "#315b99", hi: "#4d7ec4", strap: "#3c6cb0", shirt: "#fff1cc", btn: "#ffd65c" },
+          { id: "forest",     label: "Xanh khu vườn",  main: "#2f6e44", hi: "#47965d", strap: "#38824e", shirt: "#f7f3d4", btn: "#f5c85b" },
+          { id: "berry",      label: "Đỏ dâu ấm",      main: "#a83844", hi: "#cf5360", strap: "#ba4350", shirt: "#fff2dc", btn: "#ffe078" },
+          { id: "mustard",    label: "Vàng hướng dương",main: "#b87a1d", hi: "#db9b35", strap: "#c98924", shirt: "#fff8e0", btn: "#ffffff" },
+          { id: "plum",       label: "Tím mận",        main: "#623d8a", hi: "#8258b0", strap: "#70489c", shirt: "#fceef7", btn: "#ffd270" },
+          { id: "terracotta", label: "Cam đất",        main: "#b35432", hi: "#d4704a", strap: "#c25f3b", shirt: "#fff3d6", btn: "#ffe075" }
+        ]
+      };
+
+      const DEFAULT_APPEARANCE = {
+        hat: "straw",
+        hair: "chestnut",
+        skin: "fair",
+        outfit: "denim"
+      };
+
+      // Ngoại hình cố định của NPC Nam trong phòng
+      const NAM_APPEARANCE = {
+        hat: "none",
+        hair: "caramel",
+        skin: "fair",
+        outfit: "forest"
+      };
+
       // =======================================================================
-      // 2. CẤU HÌNH THẾ GIỚI & TRẠNG THÁI (640x384 — 20x12 ô 32px)
+      // 2. CẤU HÌNH THẾ GIỚI, CẢNH & TRẠNG THÁI (640x384 + Phòng Nam 320x320)
       // =======================================================================
       const WORLD_W = 640;
       const WORLD_H = 384;
+      const ROOM_W = 320;
+      const ROOM_H = 320;
       const TILE = 32;
-      const STORAGE_KEY = "minh_farm_v1_1_state";
+      const STORAGE_KEY = "nam_garden_v2_state";
+      const LEGACY_STORAGE_KEY = "minh_farm_v1_1_state";
       const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const BUILDINGS = [
@@ -1341,30 +1868,47 @@
         { x: 564, y: 356, kind: "bush" }
       ];
 
+      function sanitizeAppearance(raw) {
+        const src = raw && typeof raw === "object" ? raw : {};
+        return {
+          hat: APPEARANCE_OPTIONS.hats.includes(src.hat) ? src.hat : DEFAULT_APPEARANCE.hat,
+          hair: APPEARANCE_OPTIONS.hairs.some((h) => h.id === src.hair) ? src.hair : DEFAULT_APPEARANCE.hair,
+          skin: APPEARANCE_OPTIONS.skins.some((s) => s.id === src.skin) ? src.skin : DEFAULT_APPEARANCE.skin,
+          outfit: APPEARANCE_OPTIONS.outfits.some((o) => o.id === src.outfit) ? src.outfit : DEFAULT_APPEARANCE.outfit
+        };
+      }
+
       const STORAGE_DEFAULT = {
         visited: [],
         secrets: [],
         seenWelcome: false,
         seenEnding: false,
         petCount: 0,
-        pondCount: 0
+        pondCount: 0,
+        visitorName: "",
+        profileSaved: false,
+        appearance: { ...DEFAULT_APPEARANCE }
       };
 
       function loadProgress() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { ...STORAGE_DEFAULT, visited: [], secrets: [] };
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (!raw) return { ...STORAGE_DEFAULT, visited: [], secrets: [], appearance: { ...DEFAULT_APPEARANCE } };
           const parsed = JSON.parse(raw);
+          const cleanName = typeof parsed.visitorName === "string" ? parsed.visitorName.trim().slice(0, 24) : "";
           return {
             visited: Array.isArray(parsed.visited) ? parsed.visited.filter((id) => D[id]) : [],
             secrets: Array.isArray(parsed.secrets) ? parsed.secrets.filter((id) => SECRETS.some((s) => s.id === id)) : [],
             seenWelcome: Boolean(parsed.seenWelcome),
             seenEnding: Boolean(parsed.seenEnding),
             petCount: Number(parsed.petCount) || 0,
-            pondCount: Number(parsed.pondCount) || 0
+            pondCount: Number(parsed.pondCount) || 0,
+            visitorName: cleanName,
+            profileSaved: Boolean(parsed.profileSaved),
+            appearance: sanitizeAppearance(parsed.appearance)
           };
         } catch (_) {
-          return { ...STORAGE_DEFAULT, visited: [], secrets: [] };
+          return { ...STORAGE_DEFAULT, visited: [], secrets: [], appearance: { ...DEFAULT_APPEARANCE } };
         }
       }
 
@@ -1377,6 +1921,52 @@
       }
 
       const progress = loadProgress();
+
+      function getVisitorName() {
+        return progress.visitorName && progress.visitorName.trim() ? progress.visitorName.trim() : "bạn";
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // Hook sạch sẵn sàng nối Firebase ở giai đoạn sau (chưa gửi mạng ở phase này)
+      function emitProfileSavedHook(source = "setup") {
+        const payload = {
+          name: progress.visitorName || "",
+          displayName: getVisitorName(),
+          appearance: { ...progress.appearance },
+          savedAt: new Date().toISOString(),
+          source
+        };
+        window.NAM_GARDEN_PROFILE = payload;
+        try {
+          if (typeof window.FarmProfileHook === "function") {
+            window.FarmProfileHook(payload);
+          }
+        } catch (_) {}
+        try {
+          window.dispatchEvent(new CustomEvent("farm:profile-saved", { detail: payload }));
+        } catch (_) {}
+      }
+
+      // Trạng thái cảnh hiện tại (outdoor_farm | room_home) & hiệu ứng chuyển cảnh mượt
+      let currentScene = "outdoor_farm";
+      const sceneFade = {
+        active: false,
+        phase: "out",
+        alpha: 0,
+        targetScene: null,
+        spawnX: 0,
+        spawnY: 0,
+        spawnDir: "down",
+        afterEnter: null
+      };
 
       // =======================================================================
       // 3. ÂM THANH 8-BIT WEB AUDIO API (Mặc định TẮT)
@@ -1427,6 +2017,13 @@
               tone(659, 0.1, "triangle", 0.06, 0.07);
             }
             return enabled;
+          },
+          pick() {
+            tone(620, 0.045, "triangle", 0.04, 0, 740);
+          },
+          door() {
+            tone(330, 0.07, "triangle", 0.055, 0, 440);
+            tone(494, 0.09, "triangle", 0.05, 0.06);
           },
           step() {
             const now = performance.now();
@@ -1574,6 +2171,35 @@
         const w = bgCanvas.width;
         const h = bgCanvas.height;
         const ctx = bgCtx;
+
+        // Cozy dark studio void behind cutaway house interior (Eastward mood)
+        if (currentScene === "room_home") {
+          const bands = 10;
+          const bandH = Math.ceil(h / bands);
+          for (let i = 0; i < bands; i++) {
+            const p = i / (bands - 1);
+            const col = lerpRgb([11, 9, 18], [24, 17, 32], p);
+            ctx.fillStyle = rgbStr(col);
+            ctx.fillRect(0, i * bandH, w, bandH + 1);
+          }
+          // Subtle warm ambient candle/lamp aura centered behind frame
+          const aura = ctx.createRadialGradient(w * 0.5, h * 0.48, 8, w * 0.5, h * 0.48, Math.max(w, h) * 0.52);
+          aura.addColorStop(0, "rgba(210, 140, 74, 0.14)");
+          aura.addColorStop(1, "rgba(11, 9, 18, 0)");
+          ctx.fillStyle = aura;
+          ctx.fillRect(0, 0, w, h);
+
+          if (!REDUCED_MOTION) {
+            for (let i = 0; i < 16; i++) {
+              const mx = Math.floor(((i * 67 + timeSec * (1.2 + (i % 3) * 0.4)) % w));
+              const my = Math.floor(((i * 43 + Math.sin(timeSec * 0.6 + i) * 5 + h) % h));
+              const ma = 0.14 + 0.18 * Math.sin(timeSec * 1.4 + i * 1.1);
+              ctx.fillStyle = `rgba(255, 224, 168, ${Math.max(0, ma).toFixed(2)})`;
+              ctx.fillRect(mx, my, 1, 1);
+            }
+          }
+          return;
+        }
 
         // 14-band pixel sky gradient
         const bands = 14;
@@ -3038,98 +3664,308 @@
         });
       }
 
+      function getAppearancePalette(app) {
+        const a = app || DEFAULT_APPEARANCE;
+        return {
+          hat: a.hat || DEFAULT_APPEARANCE.hat,
+          hair: APPEARANCE_OPTIONS.hairs.find((h) => h.id === a.hair) || APPEARANCE_OPTIONS.hairs[0],
+          skin: APPEARANCE_OPTIONS.skins.find((s) => s.id === a.skin) || APPEARANCE_OPTIONS.skins[0],
+          outfit: APPEARANCE_OPTIONS.outfits.find((o) => o.id === a.outfit) || APPEARANCE_OPTIONS.outfits[0]
+        };
+      }
+
+      function drawCharacterSprite(g, x, y, {
+        dir = "down",
+        bob = 0,
+        legSwing = 0,
+        armSwing = 0,
+        appearance = DEFAULT_APPEARANCE,
+        shadowColor = "rgba(18, 36, 18, 0.36)",
+        seated = false
+      } = {}) {
+        const pal = getAppearancePalette(appearance);
+        const hat = pal.hat;
+        const hair = pal.hair;
+        const skin = pal.skin;
+        const outfit = pal.outfit;
+
+        // Soft elliptical ground shadow
+        if (shadowColor) {
+          g.fillStyle = shadowColor;
+          g.fillRect(x - 8, y + 3, 16, 4);
+          g.fillRect(x - 6, y + 2, 12, 6);
+        }
+
+        // Dark 16-bit silhouette outline around boots, torso & head
+        g.fillStyle = INK_OUTLINE;
+        if (!seated) {
+          g.fillRect(x - 7, y + legSwing, 6, 6);
+          g.fillRect(x + 1, y - legSwing, 6, 6);
+        } else {
+          g.fillRect(x - 6, y - 1, 5, 5);
+          g.fillRect(x + 1, y - 1, 5, 5);
+        }
+        g.fillRect(x - 9, y - 11 - bob, 18, 12);
+        g.fillRect(x - 8, y - 22 - bob, 16, 12);
+
+        // Hat / hair crown silhouette outline
+        if (hat === "straw") {
+          g.fillRect(x - 11, y - 25 - bob, 22, 6);
+          g.fillRect(x - 8, y - 29 - bob, 16, 6);
+        } else if (hat === "beanie") {
+          g.fillRect(x - 8, y - 27 - bob, 16, 8);
+          g.fillRect(x - 3, y - 30 - bob, 6, 4);
+        } else if (hat === "headband") {
+          g.fillRect(x - 8, y - 25 - bob, 16, 6);
+          g.fillRect(x - 6, y - 27 - bob, 12, 3);
+        } else {
+          g.fillRect(x - 8, y - 25 - bob, 16, 6);
+          g.fillRect(x - 6, y - 27 - bob, 12, 3);
+        }
+
+        // Boots
+        if (!seated) {
+          g.fillStyle = "#5c3318";
+          g.fillRect(x - 6, y + 1 + legSwing, 4, 4);
+          g.fillRect(x + 2, y + 1 - legSwing, 4, 4);
+          g.fillStyle = "#8c542b";
+          g.fillRect(x - 6, y + 1 + legSwing, 2, 2);
+          g.fillRect(x + 2, y + 1 - legSwing, 2, 2);
+        } else {
+          g.fillStyle = "#5c3318";
+          g.fillRect(x - 5, y, 3, 3);
+          g.fillRect(x + 2, y, 3, 3);
+        }
+
+        // Swinging sleeves & hands
+        g.fillStyle = outfit.shirt;
+        g.fillRect(x - 8, y - 9 - bob + armSwing, 3, 5);
+        g.fillRect(x + 5, y - 9 - bob - armSwing, 3, 5);
+        g.fillStyle = skin.main;
+        g.fillRect(x - 8, y - 4 - bob + armSwing, 3, 2);
+        g.fillRect(x + 5, y - 4 - bob - armSwing, 3, 2);
+
+        // Overalls / cozy tunic & shirt with brass buttons
+        g.fillStyle = outfit.main;
+        g.fillRect(x - 6, y - 7 - bob, 12, 8);
+        g.fillStyle = outfit.hi;
+        g.fillRect(x - 5, y - 7 - bob, 10, 4);
+        g.fillStyle = outfit.shirt;
+        g.fillRect(x - 6, y - 10 - bob, 12, 4);
+        g.fillStyle = outfit.strap;
+        g.fillRect(x - 4, y - 10 - bob, 2, 4);
+        g.fillRect(x + 2, y - 10 - bob, 2, 4);
+        g.fillStyle = outfit.btn;
+        g.fillRect(x - 4, y - 7 - bob, 2, 2);
+        g.fillRect(x + 2, y - 7 - bob, 2, 2);
+
+        // Face & hair base
+        g.fillStyle = skin.main;
+        g.fillRect(x - 6, y - 20 - bob, 12, 9);
+        g.fillStyle = skin.shade;
+        g.fillRect(x - 6, y - 13 - bob, 12, 2);
+        g.fillStyle = hair.main;
+        g.fillRect(x - 6, y - 21 - bob, 12, 3);
+
+        if (dir === "up") {
+          g.fillRect(x - 6, y - 21 - bob, 12, 9);
+          g.fillStyle = hair.hi;
+          g.fillRect(x - 4, y - 20 - bob, 8, 3);
+        } else {
+          const eyeOff = dir === "left" ? -2 : dir === "right" ? 2 : 0;
+          // Hair side locks
+          g.fillStyle = hair.main;
+          g.fillRect(x - 6, y - 19 - bob, 2, 5);
+          g.fillRect(x + 4, y - 19 - bob, 2, 5);
+          g.fillStyle = hair.hi;
+          g.fillRect(x - 4, y - 21 - bob, 5, 1);
+          // Expressive eyes & rosy cheeks
+          g.fillStyle = INK_OUTLINE;
+          g.fillRect(x - 4 + eyeOff, y - 17 - bob, 2, 3);
+          g.fillRect(x + 2 + eyeOff, y - 17 - bob, 2, 3);
+          g.fillStyle = "#ffffff";
+          g.fillRect(x - 4 + eyeOff, y - 17 - bob, 1, 1);
+          g.fillRect(x + 2 + eyeOff, y - 17 - bob, 1, 1);
+          g.fillStyle = "rgba(240, 120, 120, 0.55)";
+          g.fillRect(x - 5 + eyeOff, y - 14 - bob, 2, 1);
+          g.fillRect(x + 3 + eyeOff, y - 14 - bob, 2, 1);
+        }
+
+        // Hat / Hair crown styles
+        if (hat === "straw") {
+          g.fillStyle = "#d9a448";
+          g.fillRect(x - 10, y - 24 - bob, 20, 4);
+          g.fillStyle = "#f2c86b";
+          g.fillRect(x - 9, y - 24 - bob, 18, 2);
+          g.fillStyle = "#f5d37d";
+          g.fillRect(x - 6, y - 28 - bob, 12, 5);
+          g.fillStyle = "#fff0b3";
+          g.fillRect(x - 5, y - 28 - bob, 8, 2);
+          g.fillStyle = "#cf4234";
+          g.fillRect(x - 6, y - 25 - bob, 12, 2);
+        } else if (hat === "beanie") {
+          // Cozy ribbed knit beanie + cream pom-pom
+          g.fillStyle = "#b53f3a";
+          g.fillRect(x - 7, y - 26 - bob, 14, 6);
+          g.fillStyle = "#db5a53";
+          g.fillRect(x - 5, y - 26 - bob, 10, 3);
+          g.fillStyle = "#f5e4c3";
+          g.fillRect(x - 7, y - 22 - bob, 14, 2);
+          g.fillStyle = "#d4be96";
+          g.fillRect(x - 5, y - 22 - bob, 2, 2);
+          g.fillRect(x - 1, y - 22 - bob, 2, 2);
+          g.fillRect(x + 3, y - 22 - bob, 2, 2);
+          // Pom-pom
+          g.fillStyle = "#fff5de";
+          g.fillRect(x - 2, y - 29 - bob, 4, 3);
+        } else if (hat === "headband") {
+          // Full hair crown + cozy explorer headband + gold emblem
+          g.fillStyle = hair.main;
+          g.fillRect(x - 7, y - 24 - bob, 14, 4);
+          g.fillRect(x - 5, y - 26 - bob, 10, 3);
+          g.fillStyle = hair.hi;
+          g.fillRect(x - 4, y - 25 - bob, 6, 2);
+          g.fillStyle = "#df5146";
+          g.fillRect(x - 7, y - 22 - bob, 14, 2);
+          if (dir !== "up") {
+            g.fillStyle = "#ffe169";
+            g.fillRect(x - 1, y - 23 - bob, 3, 3);
+          }
+        } else {
+          // No hat: full fluffy layered hair crown
+          g.fillStyle = hair.main;
+          g.fillRect(x - 7, y - 24 - bob, 14, 5);
+          g.fillRect(x - 5, y - 26 - bob, 10, 3);
+          g.fillStyle = hair.hi;
+          g.fillRect(x - 5, y - 25 - bob, 7, 2);
+          g.fillRect(x - 6, y - 22 - bob, 3, 1);
+        }
+      }
+
       function drawPlayer(timeSec) {
         const x = Math.round(player.x);
         const y = Math.round(player.y);
         const bob = player.moving && !REDUCED_MOTION ? Math.round(Math.abs(Math.sin(player.walkPhase * 10)) * 2) : 0;
         const legSwing = player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 2) : 0;
         const armSwing = player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 1.5) : 0;
+        drawCharacterSprite(ctx, x, y, {
+          dir: player.dir,
+          bob,
+          legSwing,
+          armSwing,
+          appearance: progress.appearance,
+          shadowColor: currentScene === "room_home" ? "rgba(18, 10, 22, 0.36)" : "rgba(18, 36, 18, 0.36)"
+        });
+      }
 
-        // Soft elliptical ground shadow
-        ctx.fillStyle = "rgba(18, 36, 18, 0.36)";
-        ctx.fillRect(x - 8, y + 3, 16, 4);
-        ctx.fillRect(x - 6, y + 2, 12, 6);
+      const hudAvatarCanvas = document.getElementById("hud-avatar-canvas");
+      const hudAvatarCtx = hudAvatarCanvas ? hudAvatarCanvas.getContext("2d") : null;
+      const previewCanvas = document.getElementById("preview-canvas");
+      const previewCtx = previewCanvas ? previewCanvas.getContext("2d") : null;
 
-        // Dark 16-bit silhouette outline around boots & body
-        ctx.fillStyle = INK_OUTLINE;
-        ctx.fillRect(x - 7, y + legSwing, 6, 6);
-        ctx.fillRect(x + 1, y - legSwing, 6, 6);
-        ctx.fillRect(x - 9, y - 11 - bob, 18, 12);
-        ctx.fillRect(x - 8, y - 22 - bob, 16, 12);
-        // Straw sunhat outline
-        ctx.fillRect(x - 11, y - 25 - bob, 22, 6);
-        ctx.fillRect(x - 8, y - 29 - bob, 16, 6);
+      function renderHudAvatar() {
+        if (!hudAvatarCtx) return;
+        const g = hudAvatarCtx;
+        g.clearRect(0, 0, 20, 20);
+        // Subtle sky-meadow mini badge background
+        g.fillStyle = "#b8e6fa";
+        g.fillRect(0, 0, 20, 14);
+        g.fillStyle = "#76ba54";
+        g.fillRect(0, 14, 20, 6);
 
-        // Boots
-        ctx.fillStyle = "#5c3318";
-        ctx.fillRect(x - 6, y + 1 + legSwing, 4, 4);
-        ctx.fillRect(x + 2, y + 1 - legSwing, 4, 4);
-        ctx.fillStyle = "#8c542b";
-        ctx.fillRect(x - 6, y + 1 + legSwing, 2, 2);
-        ctx.fillRect(x + 2, y + 1 - legSwing, 2, 2);
+        const pal = getAppearancePalette(progress.appearance);
+        // Mini shoulders & shirt
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(4, 15, 12, 5);
+        g.fillStyle = pal.outfit.main;
+        g.fillRect(5, 16, 10, 4);
+        g.fillStyle = pal.outfit.shirt;
+        g.fillRect(7, 16, 6, 2);
 
-        // Swinging cream sleeves & little hands
-        ctx.fillStyle = "#ffeec2";
-        ctx.fillRect(x - 8, y - 9 - bob + armSwing, 3, 5);
-        ctx.fillRect(x + 5, y - 9 - bob - armSwing, 3, 5);
-        ctx.fillStyle = "#f9cca4";
-        ctx.fillRect(x - 8, y - 4 - bob + armSwing, 3, 2);
-        ctx.fillRect(x + 5, y - 4 - bob - armSwing, 3, 2);
+        // Mini head outline + face
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(4, 6, 12, 10);
+        g.fillStyle = pal.skin.main;
+        g.fillRect(5, 8, 10, 7);
+        g.fillStyle = pal.hair.main;
+        g.fillRect(5, 7, 10, 2);
+        g.fillRect(5, 9, 1, 3);
+        g.fillRect(14, 9, 1, 3);
+        // Mini eyes
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(7, 10, 2, 2);
+        g.fillRect(11, 10, 2, 2);
+        g.fillStyle = "#ffffff";
+        g.fillRect(7, 10, 1, 1);
+        g.fillRect(11, 10, 1, 1);
 
-        // Denim overalls & cream shirt with brass buttons
-        ctx.fillStyle = "#315b99";
-        ctx.fillRect(x - 6, y - 7 - bob, 12, 8);
-        ctx.fillStyle = "#4d7ec4";
-        ctx.fillRect(x - 5, y - 7 - bob, 10, 4);
-        ctx.fillStyle = "#fff1cc";
-        ctx.fillRect(x - 6, y - 10 - bob, 12, 4);
-        ctx.fillStyle = "#3c6cb0";
-        ctx.fillRect(x - 4, y - 10 - bob, 2, 4);
-        ctx.fillRect(x + 2, y - 10 - bob, 2, 4);
-        ctx.fillStyle = "#ffd65c";
-        ctx.fillRect(x - 4, y - 7 - bob, 2, 2);
-        ctx.fillRect(x + 2, y - 7 - bob, 2, 2);
-
-        // Face & warm brown hair bangs
-        ctx.fillStyle = "#f9cca4";
-        ctx.fillRect(x - 6, y - 20 - bob, 12, 9);
-        ctx.fillStyle = "#e8af84";
-        ctx.fillRect(x - 6, y - 13 - bob, 12, 2);
-        ctx.fillStyle = "#6e3b1f";
-        ctx.fillRect(x - 6, y - 21 - bob, 12, 3);
-        if (player.dir === "up") {
-          ctx.fillRect(x - 6, y - 20 - bob, 12, 8);
-          ctx.fillStyle = "#8c502b";
-          ctx.fillRect(x - 4, y - 19 - bob, 8, 3);
+        // Mini hat / hair crown
+        if (pal.hat === "straw") {
+          g.fillStyle = INK_OUTLINE;
+          g.fillRect(2, 5, 16, 3);
+          g.fillRect(5, 2, 10, 4);
+          g.fillStyle = "#f2c86b";
+          g.fillRect(3, 6, 14, 1);
+          g.fillStyle = "#f5d37d";
+          g.fillRect(6, 3, 8, 3);
+          g.fillStyle = "#cf4234";
+          g.fillRect(6, 5, 8, 1);
+        } else if (pal.hat === "beanie") {
+          g.fillStyle = INK_OUTLINE;
+          g.fillRect(4, 3, 12, 5);
+          g.fillRect(8, 1, 4, 3);
+          g.fillStyle = "#cf4d46";
+          g.fillRect(5, 4, 10, 3);
+          g.fillStyle = "#f5e4c3";
+          g.fillRect(5, 6, 10, 1);
+          g.fillStyle = "#fff5de";
+          g.fillRect(9, 2, 2, 2);
+        } else if (pal.hat === "headband") {
+          g.fillStyle = INK_OUTLINE;
+          g.fillRect(4, 4, 12, 4);
+          g.fillStyle = pal.hair.main;
+          g.fillRect(5, 5, 10, 3);
+          g.fillStyle = "#df5146";
+          g.fillRect(5, 6, 10, 2);
+          g.fillStyle = "#ffe169";
+          g.fillRect(9, 6, 2, 2);
         } else {
-          const eyeOff = player.dir === "left" ? -2 : player.dir === "right" ? 2 : 0;
-          // Hair side locks
-          ctx.fillStyle = "#6e3b1f";
-          ctx.fillRect(x - 6, y - 19 - bob, 2, 4);
-          ctx.fillRect(x + 4, y - 19 - bob, 2, 4);
-          // Expressive eyes & rosy chibi cheeks
-          ctx.fillStyle = INK_OUTLINE;
-          ctx.fillRect(x - 4 + eyeOff, y - 17 - bob, 2, 3);
-          ctx.fillRect(x + 2 + eyeOff, y - 17 - bob, 2, 3);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(x - 4 + eyeOff, y - 17 - bob, 1, 1);
-          ctx.fillRect(x + 2 + eyeOff, y - 17 - bob, 1, 1);
-          ctx.fillStyle = "rgba(240, 120, 120, 0.55)";
-          ctx.fillRect(x - 5 + eyeOff, y - 14 - bob, 2, 1);
-          ctx.fillRect(x + 3 + eyeOff, y - 14 - bob, 2, 1);
+          g.fillStyle = INK_OUTLINE;
+          g.fillRect(4, 4, 12, 4);
+          g.fillStyle = pal.hair.main;
+          g.fillRect(5, 5, 10, 3);
+          g.fillStyle = pal.hair.hi;
+          g.fillRect(6, 5, 5, 1);
         }
+      }
 
-        // Detailed 16-bit straw sunhat with red ribbon & golden highlight
-        ctx.fillStyle = "#d9a448";
-        ctx.fillRect(x - 10, y - 24 - bob, 20, 4);
-        ctx.fillStyle = "#f2c86b";
-        ctx.fillRect(x - 9, y - 24 - bob, 18, 2);
-        ctx.fillStyle = "#f5d37d";
-        ctx.fillRect(x - 6, y - 28 - bob, 12, 5);
-        ctx.fillStyle = "#fff0b3";
-        ctx.fillRect(x - 5, y - 28 - bob, 8, 2);
-        ctx.fillStyle = "#cf4234";
-        ctx.fillRect(x - 6, y - 25 - bob, 12, 2);
+      function renderSetupPreview(timeSec) {
+        if (!previewCtx || !setupOpen) return;
+        const g = previewCtx;
+        g.clearRect(0, 0, 48, 48);
+        // Gentle decorative grass tufts & sunlight flecks on preview card
+        g.fillStyle = "rgba(255, 255, 255, 0.55)";
+        g.fillRect(6, 7, 10, 2);
+        g.fillRect(8, 5, 6, 2);
+        g.fillRect(33, 10, 9, 2);
+        g.fillStyle = "#3f7d32";
+        g.fillRect(7, 36, 2, 2);
+        g.fillRect(38, 39, 2, 2);
+        g.fillStyle = "#ffe875";
+        g.fillRect(8, 35, 1, 1);
+        g.fillRect(39, 38, 1, 1);
+
+        const anim = REDUCED_MOTION ? 0 : timeSec * 4.2;
+        const bob = REDUCED_MOTION ? 0 : Math.round(Math.abs(Math.sin(anim)) * 1.4);
+        const legSwing = REDUCED_MOTION ? 0 : Math.round(Math.sin(anim) * 1.4);
+        const armSwing = REDUCED_MOTION ? 0 : Math.round(Math.sin(anim) * 1.2);
+        drawCharacterSprite(g, 24, 37, {
+          dir: previewDir,
+          bob,
+          legSwing,
+          armSwing,
+          appearance: draftAppearance
+        });
       }
 
       function drawPet(timeSec, nearPet) {
@@ -3274,9 +4110,949 @@
       }
 
       // =======================================================================
+      // 7b. PHÒNG TRONG NHÀ CỦA NAM (room_home 320x320 — Cutaway Eastward)
+      // =======================================================================
+      const ROOM_ACTORS = {
+        nam:       { x: 88,  y: 138, talkX: 96,  talkY: 158 },
+        telescope: { x: 174, y: 178, standX: 156, standY: 190 },
+        mirror:    { x: 54,  y: 184, standX: 76,  standY: 186 },
+        exit:      { x: 160, y: 274, standX: 160, standY: 268 }
+      };
+
+      const ROOM_SOLIDS = [
+        { x0: 42,  y0: 100, x1: 138, y1: 146 }, // Electrical box + Nam's desk + stool
+        { x0: 164, y0: 100, x1: 212, y1: 138 }, // Center bookshelf
+        { x0: 222, y0: 100, x1: 278, y1: 252 }, // Right TV / toolbox / radio / clutter
+        { x0: 42,  y0: 154, x1: 68,  y1: 252 }, // Left wardrobe mirror & book stack
+        { x0: 165, y0: 168, x1: 185, y1: 186 }  // Telescope tripod base
+      ];
+
+      function buildRoomHomeCache() {
+        const c = makeOffscreen(ROOM_W, ROOM_H);
+        const g = c.getContext("2d");
+
+        // Deep Eastward cutaway void
+        g.fillStyle = "#0b0912";
+        g.fillRect(0, 0, ROOM_W, ROOM_H);
+
+        // 1. Cutaway gabled attic roof (y: 10..54, x: 30..290)
+        for (let row = 0; row <= 44; row++) {
+          const y = 10 + row;
+          const half = Math.round(10 + (row / 44) * 120);
+          const lx = 160 - half;
+          const rx = 160 + half;
+          // Outer dark border & timber trim
+          g.fillStyle = "#160f1c";
+          g.fillRect(lx - 2, y, (rx - lx) + 4, 1);
+          g.fillStyle = row < 5 ? "#6e4432" : "#4a2d21";
+          g.fillRect(lx, y, rx - lx, 1);
+          // Inner sloped attic plaster/wood wall
+          if (row >= 7) {
+            const innerHalf = Math.max(0, half - 9);
+            g.fillStyle = row < 20 ? "#685143" : "#785f4f";
+            g.fillRect(160 - innerHalf, y, innerHalf * 2, 1);
+          }
+        }
+        // Subtle attic beam seams on inner gable
+        g.fillStyle = "#543d32";
+        g.fillRect(108, 36, 2, 18);
+        g.fillRect(210, 36, 2, 18);
+
+        // Outer cutaway dark side frames & floor box outline
+        g.fillStyle = "#160f1c";
+        g.fillRect(30, 52, 260, 260);
+        g.fillStyle = "#4a2d21";
+        g.fillRect(32, 52, 256, 204);
+        g.fillStyle = "#6e4432";
+        g.fillRect(34, 52, 252, 2);
+        g.fillRect(34, 252, 252, 3);
+
+        // Exposed attic rafters along upper rim (y: 54..63)
+        g.fillStyle = "#5c341d";
+        g.fillRect(38, 54, 244, 10);
+        for (let x = 42; x < 276; x += 14) {
+          g.fillStyle = "#915931";
+          g.fillRect(x, 55, 8, 7);
+          g.fillStyle = "#b57441";
+          g.fillRect(x + 1, 55, 5, 3);
+        }
+        g.fillStyle = "#2b160c";
+        g.fillRect(38, 62, 244, 2);
+
+        // 2. Back plaster wall & wainscoting (x: 38..282, y: 64..118)
+        g.fillStyle = "#a39782";
+        g.fillRect(38, 64, 244, 38);
+        // Subtle wall plaster texture & architectural panels
+        for (let y = 66; y < 100; y += 4) {
+          for (let x = 42; x < 278; x += 6) {
+            if (hash2(x, y) > 0.65) {
+              g.fillStyle = hash2(x + 7, y) > 0.5 ? "#968a75" : "#b0a48e";
+              g.fillRect(x, y, 4, 2);
+            }
+          }
+        }
+        // Recessed wall panel frames
+        g.strokeStyle = "#7a6f5e";
+        g.lineWidth = 1;
+        g.strokeRect(46.5, 67.5, 34, 30);
+        g.strokeRect(138.5, 67.5, 16, 30);
+        g.strokeRect(166.5, 67.5, 48, 30);
+        g.strokeRect(220.5, 67.5, 50, 30);
+
+        // Central vertical timber support beam (peak -> floor edge)
+        g.fillStyle = "#2b160c";
+        g.fillRect(154, 18, 12, 100);
+        g.fillStyle = "#8a522c";
+        g.fillRect(155, 18, 10, 99);
+        g.fillStyle = "#ad6d3e";
+        g.fillRect(156, 20, 4, 96);
+        g.fillStyle = "#5c3318";
+        g.fillRect(162, 20, 3, 96);
+        // Electrical outlet plate on central beam
+        g.fillStyle = "#dfd7c3";
+        g.fillRect(157, 108, 6, 6);
+        g.fillStyle = "#4d433b";
+        g.fillRect(158, 110, 1, 2);
+        g.fillRect(161, 110, 1, 2);
+
+        // Wainscoting wood paneling (y: 102..118)
+        g.fillStyle = "#6e4429";
+        g.fillRect(38, 102, 244, 16);
+        g.fillStyle = "#8c5936";
+        g.fillRect(38, 102, 244, 3);
+        g.fillStyle = "#3b2113";
+        g.fillRect(38, 101, 244, 1);
+        g.fillRect(38, 117, 244, 2);
+        for (let x = 44; x < 280; x += 12) {
+          g.fillStyle = "#4f2d19";
+          g.fillRect(x, 105, 1, 12);
+        }
+
+        // Signature Eastward ceiling copper & teal pipes
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(51, 67, 7, 25);
+        g.fillRect(51, 66, 26, 7);
+        g.fillRect(71, 44, 7, 29);
+        g.fillRect(71, 44, 158, 7);
+        // Copper pipe
+        g.fillStyle = "#b8483c";
+        g.fillRect(52, 68, 4, 23);
+        g.fillRect(52, 68, 22, 4);
+        g.fillRect(72, 46, 4, 26);
+        g.fillRect(72, 46, 155, 4);
+        g.fillStyle = "#e37262";
+        g.fillRect(74, 47, 151, 1);
+        // Parallel teal conduit
+        g.fillStyle = "#2d7564";
+        g.fillRect(75, 49, 148, 3);
+        g.fillStyle = "#52b39c";
+        g.fillRect(75, 49, 148, 1);
+        // Small ceiling vent box
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(198, 36, 14, 13);
+        g.fillStyle = "#b5aba0";
+        g.fillRect(199, 37, 12, 11);
+        g.fillStyle = "#544c47";
+        g.fillRect(201, 39, 2, 7);
+        g.fillRect(204, 39, 2, 7);
+        g.fillRect(207, 39, 2, 7);
+
+        // Sticky notes & wall posters
+        g.fillStyle = "#2b180c";
+        g.fillRect(67, 73, 10, 12);
+        g.fillStyle = "#f2df9e";
+        g.fillRect(68, 74, 8, 10);
+        g.fillStyle = "#a38d58";
+        g.fillRect(69, 77, 6, 1);
+        g.fillRect(69, 80, 5, 1);
+
+        g.fillStyle = "#2b180c";
+        g.fillRect(139, 75, 13, 11);
+        g.fillStyle = "#f7ecc1";
+        g.fillRect(140, 76, 11, 9);
+        g.fillStyle = "#8a7856";
+        g.fillRect(142, 78, 7, 1);
+        g.fillRect(142, 81, 5, 1);
+
+        g.fillStyle = "#2b180c";
+        g.fillRect(157, 81, 8, 11);
+        g.fillStyle = "#f5e3a4";
+        g.fillRect(158, 82, 6, 9);
+
+        // Warning yellow sticker right of bookshelf
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(222, 95, 10, 10);
+        g.fillStyle = "#f2cc41";
+        g.fillRect(223, 96, 8, 8);
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(226, 98, 2, 3);
+        g.fillRect(226, 102, 2, 1);
+
+        // 3 Edison wall bulbs on left & right walls
+        const bulbYs = [68, 79, 90];
+        for (const by of bulbYs) {
+          // Left bulb
+          g.fillStyle = INK_OUTLINE;
+          g.fillRect(40, by, 8, 9);
+          g.fillStyle = "#8f6331";
+          g.fillRect(41, by + 1, 6, 2);
+          g.fillStyle = "#ffdb78";
+          g.fillRect(41, by + 3, 6, 5);
+          g.fillStyle = "#fff9db";
+          g.fillRect(43, by + 4, 2, 3);
+          // Right bulb
+          g.fillStyle = INK_OUTLINE;
+          g.fillRect(272, by, 8, 9);
+          g.fillStyle = "#8f6331";
+          g.fillRect(273, by + 1, 6, 2);
+          g.fillStyle = "#ffdb78";
+          g.fillRect(273, by + 3, 6, 5);
+          g.fillStyle = "#fff9db";
+          g.fillRect(275, by + 4, 2, 3);
+        }
+
+        // Window frame (x: 86..134, y: 67..101 — dynamic sky/foliage drawn live)
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(85, 66, 50, 36);
+        g.fillStyle = "#d48a40";
+        g.fillRect(86, 67, 48, 34);
+        g.fillStyle = "#f2b866";
+        g.fillRect(86, 98, 48, 3);
+
+        // 3. Hardwood floorboards (x: 38..282, y: 118..252)
+        const plankCols = ["#b57140", "#a66235", "#c4804c", "#ad693a", "#9e5c31"];
+        for (let row = 0; row < 17; row++) {
+          const py = 118 + row * 8;
+          const ph = Math.min(8, 252 - py);
+          const stagger = (row % 2) * 14 + (row % 3) * 5;
+          let x = 38 - stagger;
+          let idx = 0;
+          while (x < 282) {
+            const pw = 24 + Math.floor(hash2(idx, row) * 14);
+            const sx = Math.max(38, x);
+            const ex = Math.min(282, x + pw);
+            if (ex > sx) {
+              const isPale = hash2(idx * 3 + 11, row * 5) > 0.85;
+              g.fillStyle = isPale ? "#d9b58c" : plankCols[Math.floor(hash2(idx, row + 17) * plankCols.length)];
+              g.fillRect(sx, py, ex - sx, ph);
+              // Subtle plank highlight top pixel
+              g.fillStyle = isPale ? "#ebd0ad" : "rgba(255, 224, 178, 0.14)";
+              g.fillRect(sx, py + 1, ex - sx, 1);
+              // Plank dark horizontal & vertical seams
+              g.fillStyle = "#542f1a";
+              g.fillRect(sx, py, ex - sx, 1);
+              if (x >= 38) g.fillRect(sx, py, 1, ph);
+            }
+            x += pw;
+            idx++;
+          }
+        }
+        // Ambient occlusion along wall bases
+        g.fillStyle = "rgba(24, 14, 24, 0.28)";
+        g.fillRect(38, 118, 244, 5);
+        g.fillRect(38, 118, 4, 134);
+        g.fillRect(278, 118, 4, 134);
+
+        // 4. Two layered rugs: Sage-green rug + Rose-pink bordered rug
+        // Sage-green rug (x: 100..138, y: 152..216)
+        g.fillStyle = "#486352";
+        g.fillRect(99, 151, 40, 66);
+        g.fillStyle = "#7da68c";
+        g.fillRect(100, 152, 38, 64);
+        g.fillStyle = "#95bfa3";
+        g.fillRect(103, 155, 32, 58);
+        g.fillStyle = "#85b094";
+        g.fillRect(105, 157, 28, 54);
+
+        // Rose-pink bordered rug (x: 138..200, y: 162..244)
+        g.fillStyle = "#592234";
+        g.fillRect(137, 161, 64, 84);
+        g.fillStyle = "#cb4d76";
+        g.fillRect(138, 162, 62, 82);
+        g.fillStyle = "#f2c6d7";
+        g.fillRect(142, 166, 54, 74);
+        g.fillStyle = "#d45880";
+        g.fillRect(144, 168, 50, 70);
+        g.fillStyle = "#e36d93";
+        g.fillRect(145, 169, 48, 3);
+
+        // 5. Left Electrical Panel (x: 44..66, y: 88..136)
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(43, 87, 24, 49);
+        g.fillStyle = "#7d7a67";
+        g.fillRect(44, 88, 22, 47);
+        g.fillStyle = "#9e9b84";
+        g.fillRect(44, 88, 22, 12);
+        g.fillStyle = "#575548";
+        g.fillRect(46, 102, 18, 26);
+        // Yellow warning triangle on panel
+        g.fillStyle = "#e8bc43";
+        g.fillRect(54, 107, 2, 2);
+        g.fillRect(53, 109, 4, 2);
+        g.fillRect(52, 111, 6, 3);
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(54, 109, 2, 3);
+        // Vents & LED dots
+        g.fillStyle = "#2b2a24";
+        for (let vx = 49; vx <= 59; vx += 3) g.fillRect(vx, 119, 2, 5);
+        g.fillStyle = "#ff5c4d";
+        g.fillRect(47, 130, 2, 2);
+        g.fillStyle = "#5ce68a";
+        g.fillRect(61, 130, 2, 2);
+
+        // 6. Nam's Workbench / Desk (x: 70..136, y: 106..138)
+        // Shadow & storage crate beneath desk
+        g.fillStyle = "rgba(20, 12, 18, 0.35)";
+        g.fillRect(70, 134, 66, 8);
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(96, 127, 28, 15);
+        g.fillStyle = "#9ea64c";
+        g.fillRect(97, 128, 26, 13);
+        g.fillStyle = "#bec763";
+        g.fillRect(98, 129, 24, 4);
+        // Desk legs
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(71, 122, 6, 18);
+        g.fillRect(128, 122, 6, 18);
+        g.fillStyle = "#8a5229";
+        g.fillRect(72, 123, 4, 16);
+        g.fillRect(129, 123, 4, 16);
+        // Tabletop
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(69, 107, 68, 18);
+        g.fillStyle = "#c98e4d";
+        g.fillRect(70, 108, 66, 14);
+        g.fillStyle = "#e3ac6b";
+        g.fillRect(70, 108, 66, 3);
+        g.fillStyle = "#945f2c";
+        g.fillRect(70, 121, 66, 3);
+
+        // Retro CRT Workstation on Desk (x: 74..104, y: 94..118)
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(73, 93, 32, 24);
+        g.fillStyle = "#6e6878";
+        g.fillRect(74, 94, 30, 22);
+        g.fillStyle = "#8e8899";
+        g.fillRect(75, 95, 28, 5);
+        g.fillStyle = "#2b2633";
+        g.fillRect(76, 101, 26, 13);
+        // Mini keyboard in front of monitor
+        g.fillStyle = "#d9d2c1";
+        g.fillRect(77, 117, 22, 4);
+        g.fillStyle = "#7a7368";
+        g.fillRect(78, 118, 20, 2);
+
+        // Notebook stack & white handheld radio on desk
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(108, 97, 12, 14);
+        g.fillStyle = "#c94b5a";
+        g.fillRect(109, 98, 10, 12);
+        g.fillStyle = "#6bc4d9";
+        g.fillRect(111, 99, 8, 9);
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(111, 113, 9, 12);
+        g.fillStyle = "#f2efe6";
+        g.fillRect(112, 114, 7, 10);
+        g.fillStyle = "#59544d";
+        g.fillRect(113, 115, 5, 3);
+
+        // Articulated teal desk lamp (x: 122..135, y: 99..121)
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(122, 100, 13, 12);
+        g.fillRect(127, 111, 5, 10);
+        g.fillStyle = "#488f80";
+        g.fillRect(123, 101, 11, 9);
+        g.fillStyle = "#6ec2b0";
+        g.fillRect(124, 102, 7, 4);
+        g.fillStyle = "#ffe58a";
+        g.fillRect(123, 107, 4, 4);
+        g.fillStyle = "#3a6e63";
+        g.fillRect(128, 112, 3, 8);
+
+        // Wooden round stool under Nam (x: 82..96, y: 132..145)
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(83, 134, 10, 11);
+        g.fillStyle = "#754322";
+        g.fillRect(84, 138, 2, 6);
+        g.fillRect(90, 138, 2, 6);
+        g.fillStyle = "#c48a54";
+        g.fillRect(83, 134, 10, 4);
+
+        // Floor books right of desk
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(137, 127, 12, 11);
+        g.fillStyle = "#8a3c4a";
+        g.fillRect(138, 128, 10, 5);
+        g.fillStyle = "#d9cfa9";
+        g.fillRect(138, 133, 10, 4);
+
+        // 7. Center Bookshelf (x: 168..210, y: 74..136) + small box beside it
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(154, 124, 12, 12);
+        g.fillStyle = "#b57d43";
+        g.fillRect(155, 125, 10, 10);
+        g.fillStyle = "#d49a59";
+        g.fillRect(155, 125, 10, 3);
+
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(167, 75, 44, 62);
+        g.fillStyle = "#6b5d66";
+        g.fillRect(168, 76, 42, 60);
+        g.fillStyle = "#857680";
+        g.fillRect(168, 76, 42, 4);
+        // 3 shelf cubbies
+        for (const sy of [85, 101, 117]) {
+          g.fillStyle = "#3a3138";
+          g.fillRect(171, sy, 36, 13);
+          g.fillStyle = "#857680";
+          g.fillRect(171, sy + 13, 36, 3);
+        }
+        // Items on shelves: cardboard box on top, teal mug, books, green crate, basket
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(174, 69, 14, 13);
+        g.fillStyle = "#c48c4f";
+        g.fillRect(175, 70, 12, 11);
+        g.fillStyle = "#deaa68";
+        g.fillRect(176, 71, 10, 3);
+        // Teal mug & stacked books on shelf 1
+        g.fillStyle = "#4fa3b0";
+        g.fillRect(178, 89, 8, 8);
+        g.fillStyle = "#75cad6";
+        g.fillRect(179, 90, 4, 4);
+        g.fillStyle = "#c9b38b";
+        g.fillRect(194, 88, 10, 9);
+        g.fillStyle = "#857050";
+        g.fillRect(194, 91, 10, 2);
+        g.fillRect(194, 94, 10, 2);
+        // Olive crate on shelf 2
+        g.fillStyle = "#4d7849";
+        g.fillRect(174, 104, 12, 10);
+        g.fillStyle = "#6d9e68";
+        g.fillRect(175, 105, 10, 4);
+        // Cream basket on shelf 3
+        g.fillStyle = "#c4b678";
+        g.fillRect(192, 121, 12, 9);
+        g.fillStyle = "#dfd294";
+        g.fillRect(193, 122, 10, 3);
+
+        // 8. Upper-right wall shelf (x: 218..264, y: 74..92)
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(218, 84, 46, 7);
+        g.fillStyle = "#877780";
+        g.fillRect(219, 85, 44, 5);
+        // Jars & canisters on shelf
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(225, 74, 11, 12);
+        g.fillStyle = "#7a8ea3";
+        g.fillRect(226, 75, 9, 10);
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(239, 76, 8, 10);
+        g.fillStyle = "#cfad7c";
+        g.fillRect(240, 77, 6, 8);
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(250, 75, 10, 11);
+        g.fillStyle = "#bd6837";
+        g.fillRect(251, 76, 8, 9);
+
+        // 9. Right Cozy Studio Corner (TV, Microwave, Puddle, Red Toolbox, Radio)
+        // Brown cardboard box + red cabinet + microwave
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(217, 120, 18, 18);
+        g.fillStyle = "#91532c";
+        g.fillRect(218, 121, 16, 16);
+        g.fillStyle = "#b06b3e";
+        g.fillRect(219, 122, 14, 5);
+
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(236, 116, 40, 26);
+        g.fillStyle = "#ad4434";
+        g.fillRect(237, 117, 38, 24);
+        g.fillStyle = "#cc5d4b";
+        g.fillRect(238, 118, 36, 6);
+
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(242, 97, 32, 23);
+        g.fillStyle = "#b5a694";
+        g.fillRect(243, 98, 30, 21);
+        g.fillStyle = "#cfc1af";
+        g.fillRect(244, 99, 28, 4);
+        g.fillStyle = "#332b36";
+        g.fillRect(246, 103, 16, 12);
+        g.fillStyle = "#594e5e";
+        g.fillRect(248, 105, 4, 3);
+        g.fillStyle = "#544c47";
+        g.fillRect(265, 105, 5, 3);
+        g.fillRect(265, 110, 5, 3);
+
+        // Retro CRT TV with antenna
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(250, 142, 26, 25);
+        g.fillStyle = "#7a737d";
+        g.fillRect(251, 143, 24, 23);
+        g.fillStyle = "#322b38";
+        g.fillRect(253, 147, 16, 14);
+        g.fillStyle = "#5a6375";
+        g.fillRect(255, 149, 4, 3);
+        g.fillStyle = "#cfc9be";
+        g.fillRect(271, 148, 2, 2);
+        g.fillRect(271, 152, 2, 2);
+        g.fillRect(271, 156, 2, 2);
+        // Antennas
+        g.fillStyle = "#d9d4cc";
+        g.fillRect(256, 137, 2, 5);
+        g.fillRect(259, 134, 2, 4);
+
+        // Playful spilled cyan soda puddle + tipped red can (image_2.png detail!)
+        g.fillStyle = "#6ca8bd";
+        g.fillRect(220, 178, 28, 9);
+        g.fillRect(226, 174, 18, 15);
+        g.fillStyle = "#8bc8db";
+        g.fillRect(224, 179, 20, 5);
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(242, 169, 10, 8);
+        g.fillStyle = "#d44b5a";
+        g.fillRect(243, 170, 8, 6);
+        g.fillStyle = "#f2dfe3";
+        g.fillRect(243, 171, 2, 4);
+
+        // Wooden crate with blue notebook
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(250, 184, 24, 20);
+        g.fillStyle = "#bd8348";
+        g.fillRect(251, 185, 22, 18);
+        g.fillStyle = "#3f7eb3";
+        g.fillRect(258, 183, 12, 8);
+        g.fillStyle = "#69a9db";
+        g.fillRect(260, 184, 8, 4);
+
+        // Iconic Red Metal Toolbox + Green Bottle + Retro Radio
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(222, 203, 24, 16);
+        g.fillStyle = "#db4439";
+        g.fillRect(223, 204, 22, 14);
+        g.fillStyle = "#f5675b";
+        g.fillRect(224, 205, 20, 4);
+        g.fillStyle = "#ffffff";
+        g.fillRect(229, 201, 10, 4);
+        g.fillStyle = "#ffd966";
+        g.fillRect(232, 210, 4, 3);
+        // Green glass bottle
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(239, 212, 6, 15);
+        g.fillStyle = "#5b9e56";
+        g.fillRect(240, 215, 4, 11);
+        g.fillStyle = "#8ad47f";
+        g.fillRect(241, 216, 1, 7);
+        // Retro Cassette Radio
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(251, 217, 23, 18);
+        g.fillStyle = "#9c9186";
+        g.fillRect(252, 218, 21, 16);
+        g.fillStyle = "#3d3733";
+        g.fillRect(254, 223, 7, 7);
+        g.fillRect(264, 223, 7, 7);
+        g.fillStyle = "#cfc5ba";
+        g.fillRect(254, 219, 17, 3);
+
+        // 10. Left Wall Wardrobe Mirror (interactive!) + Cozy Book Piles
+        g.fillStyle = "rgba(20, 12, 18, 0.32)";
+        g.fillRect(45, 201, 22, 6);
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(43, 158, 22, 46);
+        g.fillStyle = "#7a4726";
+        g.fillRect(44, 159, 20, 44);
+        g.fillStyle = "#ad6d3e";
+        g.fillRect(45, 160, 18, 3);
+        // Mirror reflective glass with diagonal glint
+        g.fillStyle = "#8fc7d9";
+        g.fillRect(47, 163, 14, 35);
+        g.fillStyle = "#bce5f2";
+        g.fillRect(48, 164, 12, 18);
+        g.fillStyle = "#ffffff";
+        g.fillRect(49, 166, 2, 8);
+        g.fillRect(52, 169, 2, 9);
+        g.fillRect(56, 184, 2, 7);
+
+        // Cozy stacked notebooks & crate at lower-left
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(44, 214, 16, 14);
+        g.fillStyle = "#488f5c";
+        g.fillRect(45, 215, 14, 6);
+        g.fillStyle = "#e0c890";
+        g.fillRect(45, 221, 14, 6);
+
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(45, 232, 22, 15);
+        g.fillStyle = "#3a6591";
+        g.fillRect(46, 233, 20, 13);
+        g.fillStyle = "#5688ba";
+        g.fillRect(47, 234, 18, 4);
+
+        // 11. Bottom Cutaway Front Wall & Sunlit Brick Exit Doorway (y: 254..310)
+        // Left & right dark weathered cutaway timber walls
+        g.fillStyle = "#191321";
+        g.fillRect(32, 255, 102, 55);
+        g.fillRect(186, 255, 102, 55);
+        for (let px = 38; px < 124; px += 10) {
+          g.fillStyle = px > 98 ? "#3a241b" : "#221a2b";
+          g.fillRect(px, 257, 6, 51);
+        }
+        for (let px = 196; px < 280; px += 10) {
+          g.fillStyle = px < 222 ? "#3a241b" : "#221a2b";
+          g.fillRect(px, 257, 6, 51);
+        }
+        // Warm wooden doorway jambs framing the sunlit exit
+        g.fillStyle = "#6e4226";
+        g.fillRect(114, 255, 20, 53);
+        g.fillRect(186, 255, 20, 53);
+        g.fillStyle = "#8f5834";
+        g.fillRect(122, 256, 11, 51);
+        g.fillRect(187, 256, 11, 51);
+        g.fillStyle = "#472716";
+        g.fillRect(132, 255, 2, 53);
+        g.fillRect(186, 255, 2, 53);
+
+        // Sunlit staggered brick doorway floor (x: 134..186, y: 256..302)
+        g.fillStyle = "#91582e";
+        g.fillRect(134, 256, 52, 46);
+        for (let row = 0; row < 8; row++) {
+          const by = 257 + row * 6;
+          const off = (row % 2) * 7;
+          for (let bx = 134 - off; bx < 186; bx += 14) {
+            const sx = Math.max(135, bx);
+            const ex = Math.min(185, bx + 12);
+            if (ex > sx) {
+              g.fillStyle = row >= 5 ? "#f2c683" : (hash2(bx, row) > 0.5 ? "#e3ab64" : "#d49650");
+              g.fillRect(sx, by, ex - sx, 5);
+              g.fillStyle = "rgba(255, 246, 204, 0.35)";
+              g.fillRect(sx, by, ex - sx, 1);
+            }
+          }
+        }
+        // Bright pastel garden grass threshold at bottom edge
+        g.fillStyle = "#d9f095";
+        g.fillRect(130, 300, 60, 9);
+        g.fillStyle = "#b3e072";
+        g.fillRect(136, 306, 48, 4);
+        // Cute leaf sprout by exit door
+        g.fillStyle = "#2b6e35";
+        g.fillRect(177, 294, 6, 6);
+        g.fillStyle = "#6ad459";
+        g.fillRect(178, 293, 4, 4);
+
+        return c;
+      }
+
+      const roomHomeCache = buildRoomHomeCache();
+
+      function drawRoomWindow(ts, timeSec) {
+        const wx = 88;
+        const wy = 69;
+        const ww = 44;
+        const wh = 29;
+        // Dynamic sky color matching real-time outdoor clock
+        if (ts.nightFactor > 0.55) {
+          ctx.fillStyle = "#192347";
+          ctx.fillRect(wx, wy, ww, wh);
+          ctx.fillStyle = "#253463";
+          ctx.fillRect(wx, wy + 14, ww, wh - 14);
+          // Tiny twinkling stars & crescent moon
+          ctx.fillStyle = "#fff5c2";
+          ctx.fillRect(wx + 8, wy + 6, 4, 4);
+          ctx.fillStyle = "#192347";
+          ctx.fillRect(wx + 10, wy + 6, 2, 3);
+          const tw = 0.55 + 0.45 * Math.sin(timeSec * 3);
+          ctx.fillStyle = `rgba(255, 250, 210, ${tw.toFixed(2)})`;
+          ctx.fillRect(wx + 24, wy + 5, 2, 2);
+          ctx.fillRect(wx + 35, wy + 9, 1, 1);
+          ctx.fillRect(wx + 17, wy + 13, 1, 1);
+        } else {
+          const skyTop = ts.period === "sunset" ? "#f5a55b" : ts.period === "morning" ? "#f7c774" : "#f7dc74";
+          const skyBot = ts.period === "sunset" ? "#ffce73" : "#fff2a8";
+          ctx.fillStyle = skyTop;
+          ctx.fillRect(wx, wy, ww, 14);
+          ctx.fillStyle = skyBot;
+          ctx.fillRect(wx, wy + 14, ww, wh - 14);
+        }
+        // Swaying bright green garden leaves outside the window (image_2.png)
+        const sway = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 1.8) * 1);
+        const leafDark = ts.nightFactor > 0.55 ? "#1b4d36" : "#3a8f3e";
+        const leafMid  = ts.nightFactor > 0.55 ? "#296b49" : "#62bf49";
+        const leafHi   = ts.nightFactor > 0.55 ? "#438c5f" : "#a3e864";
+        ctx.fillStyle = leafDark;
+        ctx.fillRect(wx + 12 + sway, wy + 12, 8, 17);
+        ctx.fillRect(wx + 24 - sway, wy + 8, 10, 21);
+        ctx.fillRect(wx + 35, wy + 15, 9, 14);
+        ctx.fillStyle = leafMid;
+        ctx.fillRect(wx + 14 + sway, wy + 10, 6, 15);
+        ctx.fillRect(wx + 26 - sway, wy + 6, 7, 19);
+        ctx.fillRect(wx + 36, wy + 13, 7, 14);
+        ctx.fillStyle = leafHi;
+        ctx.fillRect(wx + 16 + sway, wy + 11, 2, 9);
+        ctx.fillRect(wx + 28 - sway, wy + 8, 3, 11);
+
+        // Animated CRT code screen flicker on Nam's workstation
+        const blink = Math.floor(timeSec * 2.5) % 2 === 0;
+        ctx.fillStyle = "#1c3638";
+        ctx.fillRect(77, 102, 24, 11);
+        ctx.fillStyle = "#5ee0b8";
+        ctx.fillRect(79, 104, 10, 1);
+        ctx.fillRect(79, 107, 16, 1);
+        ctx.fillStyle = "#ffe278";
+        ctx.fillRect(79, 110, blink ? 12 : 8, 1);
+      }
+
+      function drawRoomTelescope(timeSec, isNearby) {
+        const x = ROOM_ACTORS.telescope.x;
+        const y = ROOM_ACTORS.telescope.y;
+        // Floor shadow
+        ctx.fillStyle = "rgba(38, 16, 30, 0.36)";
+        ctx.fillRect(x - 10, y + 3, 20, 4);
+        // Tripod legs with outline
+        ctx.fillStyle = INK_OUTLINE;
+        ctx.fillRect(x - 10, y - 6, 4, 12);
+        ctx.fillRect(x + 6, y - 6, 4, 12);
+        ctx.fillRect(x - 2, y - 8, 4, 12);
+        ctx.fillStyle = "#adb6c9";
+        ctx.fillRect(x - 9, y - 5, 2, 10);
+        ctx.fillRect(x + 7, y - 5, 2, 10);
+        ctx.fillRect(x - 1, y - 7, 2, 10);
+        // Angled optical tube pointing up-left
+        ctx.fillStyle = INK_OUTLINE;
+        ctx.fillRect(x - 11, y - 24, 9, 10);
+        ctx.fillRect(x - 6, y - 19, 10, 10);
+        ctx.fillRect(x - 1, y - 13, 8, 7);
+        ctx.fillStyle = "#d9e0f0";
+        ctx.fillRect(x - 10, y - 23, 7, 7);
+        ctx.fillRect(x - 5, y - 18, 8, 7);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(x - 9, y - 22, 4, 3);
+        ctx.fillRect(x - 4, y - 17, 4, 2);
+        // Signature red ring accent on tube (image_2.png)
+        ctx.fillStyle = "#cf423c";
+        ctx.fillRect(x - 7, y - 19, 4, 5);
+        // Brass eyepiece & tripod mount joint
+        ctx.fillStyle = "#5c6475";
+        ctx.fillRect(x - 2, y - 11, 5, 4);
+        ctx.fillStyle = "#ffd966";
+        ctx.fillRect(x + 3, y - 10, 3, 3);
+
+        if (isNearby) {
+          const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 5) * 2);
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(x - 6, y - 34 + bob, 12, 9);
+          ctx.fillStyle = "#fff6cf";
+          ctx.fillRect(x - 5, y - 33 + bob, 10, 7);
+          ctx.fillStyle = "#4d7ec4";
+          ctx.fillRect(x - 2, y - 31 + bob, 4, 3);
+        }
+      }
+
+      function drawNamNpc(timeSec, isNearby) {
+        const x = ROOM_ACTORS.nam.x;
+        const y = ROOM_ACTORS.nam.y;
+        const dist = Math.hypot(player.x - x, player.y - y);
+        const lookingAtPlayer = dist <= 60;
+        let dir = "up";
+        if (lookingAtPlayer) {
+          if (player.x > x + 28 && Math.abs(player.y - y) < 16) dir = "right";
+          else dir = "down";
+        }
+        const typingSwing = !lookingAtPlayer && !REDUCED_MOTION ? Math.round(Math.sin(timeSec * 9) * 1.2) : 0;
+        const idleBob = REDUCED_MOTION ? 0 : (lookingAtPlayer ? Math.round(Math.abs(Math.sin(timeSec * 3.5)) * 1) : 0);
+
+        drawCharacterSprite(ctx, x, y, {
+          dir,
+          bob: idleBob,
+          legSwing: 0,
+          armSwing: typingSwing,
+          appearance: NAM_APPEARANCE,
+          shadowColor: null,
+          seated: true
+        });
+
+        // Crisp pixel nameplate pill "Nam"
+        ctx.font = "bold 9px 'IBM Plex Mono', monospace";
+        const label = "Nam";
+        const tw = Math.ceil(ctx.measureText(label).width);
+        const pw = tw + 10;
+        const px = Math.round(x - pw / 2);
+        const py = y - 41 - idleBob;
+        ctx.fillStyle = "rgba(22, 14, 24, 0.85)";
+        ctx.fillRect(px - 1, py - 1, pw + 2, 13);
+        ctx.fillStyle = "#fff2cc";
+        ctx.fillRect(px, py, pw, 11);
+        ctx.fillStyle = "#2b180c";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, x, py + 6);
+        ctx.textAlign = "start";
+        ctx.textBaseline = "alphabetic";
+
+        // Golden quest marker '!' if home is not visited yet, or chat bubble when nearby
+        const needHome = !progress.visited.includes("home");
+        if (needHome || isNearby) {
+          const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 5.2) * 2);
+          const bx = x;
+          const by = py - 9 + bob;
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(bx - 7, by - 7, 14, 13);
+          ctx.fillRect(bx - 2, by + 6, 4, 2);
+          ctx.fillStyle = needHome ? "#ffd247" : "#fff7d6";
+          ctx.fillRect(bx - 6, by - 6, 12, 11);
+          if (needHome) {
+            ctx.fillStyle = "#2b180c";
+            ctx.fillRect(bx - 1, by - 4, 2, 5);
+            ctx.fillRect(bx - 1, by + 2, 2, 2);
+          } else {
+            ctx.fillStyle = "#5c3317";
+            ctx.fillRect(bx - 4, by - 1, 2, 2);
+            ctx.fillRect(bx - 1, by - 1, 2, 2);
+            ctx.fillRect(bx + 2, by - 1, 2, 2);
+          }
+        }
+      }
+
+      function getRoomDrawOffset() {
+        if (isMobileView) return { ox: 0, oy: 0 };
+        return {
+          ox: Math.floor((camera.w - ROOM_W) / 2),
+          oy: Math.floor((camera.h - ROOM_H) / 2)
+        };
+      }
+
+      function renderRoomHome(ts, timeSec, nearest) {
+        ctx.save();
+        ctx.fillStyle = "#0b0912";
+        ctx.fillRect(0, 0, camera.w, camera.h);
+
+        const { ox, oy } = getRoomDrawOffset();
+        ctx.translate(ox, oy);
+
+        // 1. Static cutaway room interior
+        ctx.drawImage(roomHomeCache, 0, 0);
+
+        // 2. Dynamic real-time window & CRT screen
+        drawRoomWindow(ts, timeSec);
+
+        // 3. Tap destination pulse ring
+        if (player.tapPulse) {
+          const p = player.tapPulse;
+          const r = 4 + (0.45 - p.life) * 24;
+          ctx.strokeStyle = `rgba(255, 240, 150, ${(p.life * 2).toFixed(2)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Subtle sparkle indicator on left wardrobe mirror when nearby
+        const nearMirror = Boolean(nearest && nearest.kind === "mirror");
+        if (nearMirror || Math.sin(timeSec * 3.5) > 0.72) {
+          const mx = ROOM_ACTORS.mirror.x;
+          const my = ROOM_ACTORS.mirror.y - 26;
+          ctx.fillStyle = "#fff9cc";
+          ctx.fillRect(mx - 1, my - 3, 2, 6);
+          ctx.fillRect(mx - 3, my - 1, 6, 2);
+        }
+
+        // 4. Y-sorted dynamic actors inside room (Nam, Telescope, Player)
+        const actors = [
+          { y: ROOM_ACTORS.nam.y + 4, draw: () => drawNamNpc(timeSec, Boolean(nearest && nearest.kind === "nam")) },
+          { y: ROOM_ACTORS.telescope.y + 3, draw: () => drawRoomTelescope(timeSec, Boolean(nearest && nearest.kind === "telescope")) },
+          { y: player.y + 5, draw: () => drawPlayer(timeSec) }
+        ];
+        actors.sort((a, b) => a.y - b.y);
+        for (const a of actors) a.draw();
+
+        // 5. Particles inside room
+        for (const p of particles) {
+          const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size || 3, p.size || 3);
+        }
+        ctx.globalAlpha = 1;
+
+        // 6. Signature Eastward sunlit shafts (day/morning/sunset) OR warm Edison glow pools (always cozy, richer at night)
+        if (ts.nightFactor < 0.72) {
+          const beamAlpha = (1 - ts.nightFactor) * (ts.period === "sunset" ? 0.22 : 0.17);
+          const beamCol = ts.period === "sunset" ? "255, 198, 126" : "255, 242, 186";
+          ctx.save();
+          // Vertical skylight shaft across bookshelf & right floor (like image_2.png)
+          const shaftGrad = ctx.createLinearGradient(210, 48, 210, 248);
+          shaftGrad.addColorStop(0, `rgba(${beamCol}, ${(beamAlpha * 0.9).toFixed(3)})`);
+          shaftGrad.addColorStop(0.65, `rgba(${beamCol}, ${(beamAlpha * 1.1).toFixed(3)})`);
+          shaftGrad.addColorStop(1, `rgba(${beamCol}, 0)`);
+          ctx.fillStyle = shaftGrad;
+          ctx.fillRect(184, 52, 48, 196);
+          // Warm sunlit floor patches from window onto sage & pink rugs
+          ctx.fillStyle = `rgba(${beamCol}, ${(beamAlpha * 1.05).toFixed(3)})`;
+          ctx.fillRect(108, 148, 34, 16);
+          ctx.fillRect(160, 162, 54, 24);
+          ctx.fillRect(184, 196, 46, 22);
+          ctx.restore();
+        } else {
+          // Cozy dim indigo interior tint at night + dimmed exit doorway
+          ctx.fillStyle = "rgba(14, 11, 30, 0.34)";
+          ctx.fillRect(34, 14, 252, 240);
+          ctx.fillStyle = "rgba(18, 22, 48, 0.48)";
+          ctx.fillRect(134, 256, 52, 54);
+        }
+
+        // Warm Edison wall bulbs, Nam's desk lamp & doorway light pools
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const lampStrength = 0.22 + ts.nightFactor * 0.34;
+        const roomLamps = [
+          { x: 46,  y: 82,  r: 36, a: lampStrength * 0.85 }, // Left wall bulbs
+          { x: 274, y: 82,  r: 36, a: lampStrength * 0.85 }, // Right wall bulbs
+          { x: 124, y: 112, r: 44, a: lampStrength * 1.05 }, // Nam's desk lamp
+          { x: 88,  y: 108, r: 24, a: 0.14 + ts.nightFactor * 0.14, rgb: "110, 232, 196" }, // CRT glow
+          { x: 160, y: 286, r: 42, a: ts.nightFactor < 0.6 ? 0.24 : 0.16 } // Exit doorway sunlight/porch glow
+        ];
+        for (const lp of roomLamps) {
+          const fl = REDUCED_MOTION ? 1 : 0.94 + 0.06 * Math.sin(timeSec * 4.2 + lp.x);
+          const col = lp.rgb || "255, 206, 118";
+          const g = ctx.createRadialGradient(lp.x, lp.y, 2, lp.x, lp.y, lp.r);
+          g.addColorStop(0, `rgba(${col}, ${(lp.a * fl).toFixed(3)})`);
+          g.addColorStop(0.55, `rgba(${col}, ${(lp.a * 0.35 * fl).toFixed(3)})`);
+          g.addColorStop(1, `rgba(${col}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(lp.x, lp.y, lp.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Subtle pulsing downward arrow in sunlit doorway so exit is unmistakable
+        const exitBob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 4) * 1.5);
+        ctx.fillStyle = "rgba(43, 24, 12, 0.72)";
+        ctx.fillRect(156, 266 + exitBob, 8, 3);
+        ctx.fillRect(158, 269 + exitBob, 4, 2);
+        ctx.fillStyle = "#fff8cf";
+        ctx.fillRect(157, 266 + exitBob, 6, 2);
+        ctx.fillRect(159, 268 + exitBob, 2, 2);
+
+        ctx.restore();
+      }
+
+      // =======================================================================
       // 8. VA CHẠM, ĐIỀU KHIỂN & HÀNH TRÌNH (QUEST FLOW)
       // =======================================================================
+      function isBlockedRoom(nx, ny) {
+        // Exit doorway corridor at bottom center
+        if (nx >= 142 && nx <= 178 && ny >= 244 && ny <= 286) return false;
+        // Main interior floor boundaries
+        if (nx < 50 || nx > 268 || ny < 130 || ny > 248) return true;
+        for (const o of ROOM_SOLIDS) {
+          if (nx + 5 > o.x0 && nx - 5 < o.x1 && ny + 3 > o.y0 && ny - 3 < o.y1) return true;
+        }
+        return false;
+      }
+
       function isBlocked(nx, ny) {
+        if (currentScene === "room_home") return isBlockedRoom(nx, ny);
         if (nx < 16 || nx > WORLD_W - 16 || ny < 36 || ny > WORLD_H - 14) return true;
         for (const b of BUILDINGS) {
           if (!b.solid) continue;
@@ -3294,6 +5070,22 @@
       }
 
       function findNearestInteractive() {
+        if (currentScene === "room_home") {
+          if (Math.hypot(player.x - ROOM_ACTORS.nam.x, player.y - ROOM_ACTORS.nam.y) <= 44) {
+            return { kind: "nam", label: "Nói chuyện với Nam 👋", btnSub: "Chào" };
+          }
+          if (Math.hypot(player.x - ROOM_ACTORS.telescope.x, player.y - ROOM_ACTORS.telescope.y) <= 32) {
+            return { kind: "telescope", label: "Nhìn qua kính thiên văn 🔭", btnSub: "Ngắm" };
+          }
+          if (Math.hypot(player.x - ROOM_ACTORS.mirror.x, player.y - ROOM_ACTORS.mirror.y) <= 36) {
+            return { kind: "mirror", label: "Soi gương & đổi nhân vật 🪞", btnSub: "Đổi" };
+          }
+          if (Math.hypot(player.x - ROOM_ACTORS.exit.x, player.y - ROOM_ACTORS.exit.y) <= 30) {
+            return { kind: "exit", label: "Ra lại khu vườn 🌿", btnSub: "Ra" };
+          }
+          return null;
+        }
+
         // 1. Check uncollected secret items (radius 26px)
         for (const s of SECRETS) {
           if (progress.secrets.includes(s.id)) continue;
@@ -3317,7 +5109,7 @@
           }
           return { kind: "building", building: closest, label: `Vào ${D[closest.id].name}`, btnSub: "Vào" };
         }
-        // 3. Check Pet NPC (radius 30px)
+        // 3. Check Pet NPC (radius 32px)
         if (Math.hypot(player.x - pet.x, player.y - pet.y) <= 32) {
           return { kind: "pet", label: "Vuốt ve mèo Mướp 🐱", btnSub: "Vuốt" };
         }
@@ -3325,13 +5117,14 @@
       }
 
       // =======================================================================
-      // 9. UI: HUD, TOAST, DIALOG, ONBOARDING & MINI-ENDING
+      // 9. UI: LOADING, CUSTOMIZER, HUD, TOAST, DIALOG & MINI-ENDING
       // =======================================================================
       const hudClock = document.getElementById("hud-clock");
       const hudProgress = document.getElementById("hud-progress");
       const btnProgress = document.getElementById("btn-progress");
       const btnSound = document.getElementById("btn-sound");
       const soundIcon = document.getElementById("sound-icon");
+      const btnAvatar = document.getElementById("btn-avatar");
       const questBar = document.getElementById("quest-bar");
       const questText = document.getElementById("quest-text");
       const toastEl = document.getElementById("toast");
@@ -3341,6 +5134,24 @@
       const desktopSecrets = document.getElementById("desktop-secrets");
       const mobileSecrets = document.getElementById("mobile-secrets");
       const stageWrap = document.getElementById("stage-wrap");
+      const gameFrame = document.getElementById("game-frame");
+      const sceneExitBtn = document.getElementById("scene-exit-btn");
+
+      const loadingScreen = document.getElementById("loading-screen");
+      const loadingBarFill = document.getElementById("loading-bar-fill");
+      const loadingStatus = document.getElementById("loading-status");
+
+      const setupScreen = document.getElementById("setup-screen");
+      const setupForm = document.getElementById("setup-form");
+      const optHat = document.getElementById("opt-hat");
+      const optHair = document.getElementById("opt-hair");
+      const optSkin = document.getElementById("opt-skin");
+      const optOutfit = document.getElementById("opt-outfit");
+      const btnPrevTurn = document.getElementById("btn-prev-turn");
+      const btnPrevRand = document.getElementById("btn-prev-rand");
+      const visitorNameInput = document.getElementById("visitor-name-input");
+      const btnSetupCancel = document.getElementById("btn-setup-cancel");
+      const btnSetupOk = document.getElementById("btn-setup-ok");
 
       const overlay = document.getElementById("overlay");
       const dialogEl = document.getElementById("dialog");
@@ -3357,8 +5168,19 @@
       let typeTimer = null;
       let typeQueue = null;
       let dialogOpen = false;
+      let loadingActive = true;
+      let setupOpen = false;
+      let setupAllowCancel = false;
       let lastFocusEl = null;
       let pendingEndingAfterClose = false;
+
+      let draftAppearance = { ...progress.appearance };
+      let previewDir = "down";
+      const DIRS_CYCLE = ["down", "right", "up", "left"];
+
+      function isUiBlocking() {
+        return dialogOpen || setupOpen || loadingActive || sceneFade.active;
+      }
 
       function showToast(msg, durationMs = 3400) {
         toastEl.textContent = msg;
@@ -3371,6 +5193,273 @@
         try {
           if (navigator.vibrate) navigator.vibrate(ms);
         } catch (_) {}
+      }
+
+      // ---- Scene Transition Helpers (outdoor_farm <-> room_home) ----
+      function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
+        currentScene = targetScene;
+        player.x = spawnX;
+        player.y = spawnY;
+        player.dir = spawnDir || "down";
+        player.target = null;
+        player.tapPulse = null;
+        player.moving = false;
+        particles.length = 0;
+        pebbles.length = 0;
+        ripples.length = 0;
+
+        const inRoom = currentScene === "room_home";
+        if (gameFrame) gameFrame.classList.toggle("in-room", inRoom);
+        if (sceneExitBtn) sceneExitBtn.classList.toggle("visible", inRoom);
+
+        if (inRoom) {
+          camera.x = 0;
+          camera.y = 0;
+        } else if (isMobileView) {
+          camera.x = Math.max(0, Math.min(WORLD_W - camera.w, player.x - camera.w / 2));
+          camera.y = Math.max(0, Math.min(WORLD_H - camera.h, player.y - camera.h / 2));
+        }
+        refreshHud();
+      }
+
+      function transitionToScene(targetScene, spawnX, spawnY, spawnDir = "down", afterEnter = null) {
+        if (sceneFade.active) return;
+        for (const k in keys) keys[k] = false;
+        joy.active = false;
+        joy.id = null;
+        joy.dx = 0;
+        joy.dy = 0;
+        joyEl.classList.remove("active");
+        joyKnob.style.transform = "translate3d(0, 0, 0)";
+        player.target = null;
+
+        SFX.door();
+        vibrate(12);
+
+        if (REDUCED_MOTION) {
+          applySceneSwitch(targetScene, spawnX, spawnY, spawnDir);
+          if (afterEnter) afterEnter();
+          return;
+        }
+
+        sceneFade.active = true;
+        sceneFade.phase = "out";
+        sceneFade.alpha = 0;
+        sceneFade.targetScene = targetScene;
+        sceneFade.spawnX = spawnX;
+        sceneFade.spawnY = spawnY;
+        sceneFade.spawnDir = spawnDir;
+        sceneFade.afterEnter = afterEnter;
+      }
+
+      function enterNamHouse(afterEnter = null) {
+        transitionToScene("room_home", 160, 238, "up", () => {
+          if (afterEnter) {
+            afterEnter();
+          } else {
+            showToast("🏡 Đã vào Nhà của Nam! Lại gần bàn làm việc chào Nam nha 👋", 3200);
+          }
+        });
+      }
+
+      function exitHouseToGarden(afterEnter = null) {
+        transitionToScene("outdoor_farm", 128, 154, "down", () => {
+          if (afterEnter) {
+            afterEnter();
+          } else {
+            showToast("🌿 Ra lại khu vườn rồi!", 1800);
+          }
+        });
+      }
+
+      // ---- Screen 0 (Loading Splash) & Screen 1 (Character Customizer) ----
+      function syncSetupControls() {
+        if (optHat) {
+          optHat.querySelectorAll(".opt-chip[data-hat]").forEach((btn) => {
+            const active = btn.getAttribute("data-hat") === draftAppearance.hat;
+            btn.classList.toggle("selected", active);
+            btn.setAttribute("aria-pressed", String(active));
+          });
+        }
+        const groups = [
+          [optHair, "hair"],
+          [optSkin, "skin"],
+          [optOutfit, "outfit"]
+        ];
+        for (const [el, key] of groups) {
+          if (!el) continue;
+          el.querySelectorAll(".swatch[data-value]").forEach((btn) => {
+            const active = btn.getAttribute("data-value") === draftAppearance[key];
+            btn.classList.toggle("selected", active);
+            btn.setAttribute("aria-pressed", String(active));
+          });
+        }
+      }
+
+      function initCustomizerUi() {
+        function populateSwatches(container, items, key) {
+          if (!container) return;
+          container.innerHTML = "";
+          for (const item of items) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "swatch";
+            btn.setAttribute("data-value", item.id);
+            btn.setAttribute("aria-label", item.label);
+            btn.title = item.label;
+            btn.style.background = item.main;
+            btn.addEventListener("click", () => {
+              draftAppearance[key] = item.id;
+              syncSetupControls();
+              SFX.pick();
+              vibrate(8);
+            });
+            container.appendChild(btn);
+          }
+        }
+
+        populateSwatches(optHair, APPEARANCE_OPTIONS.hairs, "hair");
+        populateSwatches(optSkin, APPEARANCE_OPTIONS.skins, "skin");
+        populateSwatches(optOutfit, APPEARANCE_OPTIONS.outfits, "outfit");
+
+        if (optHat) {
+          optHat.querySelectorAll(".opt-chip[data-hat]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              draftAppearance.hat = btn.getAttribute("data-hat");
+              syncSetupControls();
+              SFX.pick();
+              vibrate(8);
+            });
+          });
+        }
+
+        if (btnPrevTurn) {
+          btnPrevTurn.addEventListener("click", () => {
+            const idx = DIRS_CYCLE.indexOf(previewDir);
+            previewDir = DIRS_CYCLE[(idx + 1) % DIRS_CYCLE.length];
+            SFX.pick();
+          });
+        }
+
+        if (btnPrevRand) {
+          btnPrevRand.addEventListener("click", () => {
+            const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+            draftAppearance = {
+              hat: pick(APPEARANCE_OPTIONS.hats),
+              hair: pick(APPEARANCE_OPTIONS.hairs).id,
+              skin: pick(APPEARANCE_OPTIONS.skins).id,
+              outfit: pick(APPEARANCE_OPTIONS.outfits).id
+            };
+            syncSetupControls();
+            SFX.pick();
+            vibrate(10);
+          });
+        }
+
+        if (btnSetupCancel) {
+          btnSetupCancel.addEventListener("click", () => closeSetupScreen(false));
+        }
+
+        if (setupScreen) {
+          setupScreen.addEventListener("click", (e) => {
+            if (setupAllowCancel && e.target === setupScreen) {
+              closeSetupScreen(false);
+            }
+          });
+        }
+
+        if (setupForm) {
+          setupForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const rawName = visitorNameInput ? visitorNameInput.value.trim().slice(0, 24) : "";
+            const isEdit = setupAllowCancel;
+            progress.visitorName = rawName;
+            progress.appearance = sanitizeAppearance(draftAppearance);
+            progress.profileSaved = true;
+            progress.seenWelcome = true;
+            saveProgress();
+            renderHudAvatar();
+            refreshHud();
+            emitProfileSavedHook(isEdit ? "edit" : "setup");
+            SFX.open();
+            vibrate(15);
+            closeSetupScreen(true);
+
+            const name = getVisitorName();
+            if (isEdit) {
+              showToast(`✨ Đã cập nhật nhân vật của ${name}!`, 2400);
+            } else {
+              showToast(`🌿 Chào ${name}! Ghé Nhà của Nam 🏡 để trò chuyện cùng Nam nhé!`, 3600);
+            }
+          });
+        }
+      }
+
+      function openSetupScreen(allowCancel = false) {
+        if (!setupScreen) return;
+        lastFocusEl = document.activeElement;
+        setupOpen = true;
+        setupAllowCancel = allowCancel;
+        draftAppearance = { ...progress.appearance };
+        previewDir = "down";
+        if (visitorNameInput) visitorNameInput.value = progress.visitorName || "";
+        if (btnSetupCancel) btnSetupCancel.hidden = !allowCancel;
+        syncSetupControls();
+        setupScreen.classList.add("open");
+        setupScreen.setAttribute("aria-hidden", "false");
+        renderSetupPreview(performance.now() / 1000);
+        // Avoid auto-focusing text input on mobile so soft keyboard does not cover preview
+        setTimeout(() => {
+          try {
+            if (!isMobileView && btnSetupOk) btnSetupOk.focus({ preventScroll: true });
+          } catch (_) {}
+        }, 40);
+      }
+
+      function closeSetupScreen(saved = false) {
+        if (!setupOpen || !setupScreen) return;
+        setupOpen = false;
+        setupScreen.classList.remove("open");
+        setupScreen.setAttribute("aria-hidden", "true");
+        if (!saved) SFX.close();
+        if (lastFocusEl && typeof lastFocusEl.focus === "function") {
+          try { lastFocusEl.focus({ preventScroll: true }); } catch (_) {}
+        }
+      }
+
+      function runLoadingSplash() {
+        if (!loadingScreen) {
+          loadingActive = false;
+          if (!progress.profileSaved) openSetupScreen(false);
+          return;
+        }
+        const steps = REDUCED_MOTION
+          ? [{ pct: 100, msg: "Sẵn sàng rồi!", delay: 90 }]
+          : [
+              { pct: 24,  msg: "Đang tưới hoa và quét sân...", delay: 140 },
+              { pct: 58,  msg: "Đang mở cửa nhà Nam...",       delay: 360 },
+              { pct: 88,  msg: "Đang gọi mèo Mướp...",         delay: 580 },
+              { pct: 100, msg: "Chào mừng đến khu vườn!",      delay: 760 }
+            ];
+
+        for (const st of steps) {
+          setTimeout(() => {
+            if (loadingBarFill) loadingBarFill.style.width = `${st.pct}%`;
+            if (loadingStatus) loadingStatus.textContent = st.msg;
+          }, st.delay);
+        }
+
+        const finishDelay = REDUCED_MOTION ? 140 : 940;
+        setTimeout(() => {
+          loadingScreen.classList.add("hidden");
+          loadingActive = false;
+          if (!progress.profileSaved) {
+            openSetupScreen(false);
+          } else {
+            emitProfileSavedHook("restore");
+            showToast(`🌿 Chào mừng ${getVisitorName()} quay lại khu vườn của Nam!`, 3000);
+          }
+        }, finishDelay);
       }
 
       function refreshHud() {
@@ -3387,7 +5476,16 @@
         btnProgress.title = complete ? "Bấm để xem lại Lá Thư Bí Mật" : `Đã ghé ${count}/5 góc`;
 
         const nextId = getNextQuestId();
-        if (nextId) {
+        if (currentScene === "room_home") {
+          if (!progress.visited.includes("home")) {
+            questText.textContent = "Gợi ý 1/5: Lại gần bàn làm việc chào Nam 👋";
+          } else if (nextId) {
+            const stepNum = count + 1;
+            questText.textContent = `Ra vườn · Gợi ý ${stepNum}/5: Ghé ${D[nextId].name} ${D[nextId].por}`;
+          } else {
+            questText.textContent = `✨ Đủ 5/5 góc! Mở Lá Thư Bí Mật 💌 (${progress.secrets.length}/3 bí mật)`;
+          }
+        } else if (nextId) {
           const stepNum = count + 1;
           questText.textContent = `Gợi ý ${stepNum}/5: Ghé ${D[nextId].name} ${D[nextId].por}`;
         } else {
@@ -3535,19 +5633,94 @@
         el.addEventListener("pointercancel", onSheetUp);
       }
 
+      function isSegmentClear(x0, y0, x1, y1, steps = 20) {
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          if (isBlocked(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return false;
+        }
+        return true;
+      }
+
+      function setTargetWaypoints(points, onArrive) {
+        if (!points || !points.length) return;
+        const first = points[0];
+        player.target = {
+          x: first.x,
+          y: first.y,
+          waypoints: points.slice(1),
+          onArrive
+        };
+        const last = points[points.length - 1];
+        player.tapPulse = { x: last.x, y: last.y, life: 0.45 };
+      }
+
+      function buildOutdoorWaypoints(fromX, fromY, toX, toY, targetId) {
+        if (isSegmentClear(fromX, fromY, toX, toY)) {
+          return [{ x: toX, y: toY }];
+        }
+        const pts = [];
+        // Step out around bottom-right mailbox/pond cleanly when starting near mail
+        if (fromX > 495 && fromY > 235) {
+          pts.push({ x: 566, y: 306 }, { x: 566, y: 160 });
+        } else if (fromY > 185) {
+          pts.push({ x: fromX < 380 ? 292 : 566, y: 160 });
+        } else if (fromY < 154) {
+          pts.push({ x: fromX, y: 160 });
+        }
+
+        if (targetId === "mail") {
+          pts.push({ x: 566, y: 160 }, { x: 566, y: 306 }, { x: toX, y: toY });
+        } else if (targetId === "crops") {
+          pts.push({ x: 292, y: 160 }, { x: 292, y: 206 }, { x: toX, y: toY });
+        } else {
+          pts.push({ x: toX, y: 160 }, { x: toX, y: toY });
+        }
+        return pts;
+      }
+
+      function walkToNamInside() {
+        if (Math.hypot(player.x - ROOM_ACTORS.nam.x, player.y - ROOM_ACTORS.nam.y) <= 44) {
+          openBuildingDialog("home");
+          return;
+        }
+        const tx = ROOM_ACTORS.nam.talkX;
+        const ty = ROOM_ACTORS.nam.talkY;
+        const pts = isSegmentClear(player.x, player.y, tx, ty)
+          ? [{ x: tx, y: ty }]
+          : [{ x: 138, y: 206 }, { x: tx, y: ty }];
+        setTargetWaypoints(pts, () => openBuildingDialog("home"));
+      }
+
       function walkToBuilding(id) {
+        if (id === "home") {
+          if (currentScene === "room_home") {
+            walkToNamInside();
+            return;
+          }
+          const homeB = BUILDINGS.find((item) => item.id === "home");
+          if (!homeB) return;
+          if (Math.hypot(player.x - homeB.doorX, player.y - homeB.doorY) <= 24) {
+            enterNamHouse();
+            return;
+          }
+          const pts = buildOutdoorWaypoints(player.x, player.y, homeB.doorX, homeB.doorY, "home");
+          setTargetWaypoints(pts, () => enterNamHouse());
+          return;
+        }
+
+        if (currentScene === "room_home") {
+          exitHouseToGarden(() => walkToBuilding(id));
+          return;
+        }
+
         const b = BUILDINGS.find((item) => item.id === id);
         if (!b) return;
         if (Math.hypot(player.x - b.doorX, player.y - b.doorY) <= 20) {
           openBuildingDialog(id);
           return;
         }
-        player.target = {
-          x: b.doorX,
-          y: b.doorY,
-          onArrive: () => openBuildingDialog(id)
-        };
-        player.tapPulse = { x: b.doorX, y: b.doorY, life: 0.45 };
+        const pts = buildOutdoorWaypoints(player.x, player.y, b.doorX, b.doorY, id);
+        setTargetWaypoints(pts, () => openBuildingDialog(id));
       }
 
       function openBuildingDialog(id) {
@@ -3567,6 +5740,27 @@
         }
         refreshHud();
 
+        const visitorName = getVisitorName();
+        const safeName = escapeHtml(visitorName);
+        let titleText = info.title;
+        let bodyHtml = info.html;
+
+        // Personalize Nam's greeting inside his house with the visitor's name
+        if (id === "home") {
+          titleText = progress.visitorName ? `Chào ${visitorName} đã ghé nhà Nam!` : info.title;
+          bodyHtml = `
+            <p class="tw">Chào ${safeName}! Mình là Nam — chủ nhân của khu vườn nhỏ này. Rất vui khi thấy ${safeName} ghé tận góc làm việc của mình!</p>
+            <div class="item">
+              <h3>✨ Vài dòng nhanh về Nam</h3>
+              <small>Sống tại Việt Nam · Thích đi bộ lúc hoàng hôn, ngắm trời qua kính thiên văn, nghe nhạc indie &amp; mày mò đồ chơi web dễ thương.</small>
+            </div>
+            <div class="item">
+              <h3>🧭 Trong phòng &amp; ngoài vườn có gì?</h3>
+              <small>Trong phòng còn có <strong>kính thiên văn 🔭</strong> và <strong>gương đổi trang phục 🪞</strong>. Ra ngoài vườn nhớ đi đủ <strong>5 góc</strong> để mở <strong>Lá Thư Bí Mật</strong>, vuốt ve mèo Mướp và tìm 3 món đồ ẩn nhé!</small>
+            </div>
+          `;
+        }
+
         const nextId = getNextQuestId();
         let clueHtml = "";
         if (nextId) {
@@ -3581,16 +5775,16 @@
         } else {
           clueHtml = `
             <div class="clue-box">
-              🎉 <strong>Tuyệt vời!</strong> Bạn đã ghé đủ cả 5/5 góc trên nông trại. Đóng khung này để mở <strong>Lá Thư Bí Mật</strong> nhé!
+              🎉 <strong>Tuyệt vời!</strong> ${safeName} đã ghé đủ cả 5/5 góc trên khu vườn. Đóng khung này để mở <strong>Lá Thư Bí Mật</strong> nhé!
             </div>
           `;
         }
 
         openModal({
-          por: info.por,
-          kicker: info.name,
-          title: info.title,
-          html: info.html + clueHtml,
+          por: id === "home" ? "👋" : info.por,
+          kicker: id === "home" ? "Nam · Nhà của Nam" : info.name,
+          title: titleText,
+          html: bodyHtml + clueHtml,
           meta: `Đã ghé: ${progress.visited.length}/5 góc · ✨ ${progress.secrets.length}/3 bí mật`
         });
 
@@ -3609,26 +5803,34 @@
         saveProgress();
         SFX.fanfare();
         vibrate(35);
-        launchCelebrationFireworks();
+        if (currentScene === "room_home") {
+          const palette = ["#ffe066", "#ff758f", "#7bf1a8", "#70d6ff", "#ffffff"];
+          [[108, 128], [160, 112], [212, 134], [140, 196]].forEach(([fx, fy], idx) => {
+            setTimeout(() => spawnBurst(fx, fy, palette, 18), idx * 170);
+          });
+        } else {
+          launchCelebrationFireworks();
+        }
         showToast("🎉 Hoàn thành 5/5 góc! Đang mở Lá Thư Bí Mật...", 2600);
         setTimeout(openEndingDialog, REDUCED_MOTION ? 80 : 950);
       }
 
       function openEndingDialog() {
+        const safeName = escapeHtml(getVisitorName());
         const allSecrets = progress.secrets.length >= SECRETS.length;
         const secretBonus = allSecrets
-          ? `<div class="item"><h3>🌟 Mật thư thêm (Đủ 3/3 bí mật!)</h3><small>Bạn tinh mắt ghê — tìm đủ cả Cỏ bốn lá, Hạt sao rơi lẫn Chìa khóa đồng! Nhắn cho Minh chữ <strong>"Mèo Mướp 3 sao"</strong> trên Instagram để nhận một lời chúc riêng nhé 🍀</small></div>`
-          : `<div class="clue-box">💡 <strong>Gợi ý nhỏ:</strong> Quanh vườn vẫn còn <strong>${SECRETS.length - progress.secrets.length} vật phẩm bí mật</strong> đang lấp lánh chờ bạn tìm đó!</div>`;
+          ? `<div class="item"><h3>🌟 Mật thư thêm (Đủ 3/3 bí mật!)</h3><small>${safeName} tinh mắt ghê — tìm đủ cả Cỏ bốn lá, Hạt sao rơi lẫn Chìa khóa đồng! Nhắn cho Nam chữ <strong>"Mèo Mướp 3 sao"</strong> trên Instagram để nhận một lời chúc riêng nhé 🍀</small></div>`
+          : `<div class="clue-box">💡 <strong>Gợi ý nhỏ:</strong> Quanh vườn vẫn còn <strong>${SECRETS.length - progress.secrets.length} vật phẩm bí mật</strong> đang lấp lánh chờ ${safeName} tìm đó!</div>`;
 
         openModal({
           por: "💌",
           kicker: "Hoàn thành hành trình 5/5",
-          title: "Lá Thư Bí Mật Của Minh",
+          title: "Lá Thư Bí Mật Của Nam",
           ending: true,
           closeLabel: "Dạo chơi tiếp 🌿",
-          meta: "Cảm ơn bạn đã ghé nông trại!",
+          meta: `Cảm ơn ${getVisitorName()} đã ghé khu vườn!`,
           html: `
-            <p class="tw">Cảm ơn bạn thật nhiều vì đã dành vài phút đi dạo hết cả 5 góc nhỏ trong nông trại của mình!</p>
+            <p class="tw">Cảm ơn ${safeName} thật nhiều vì đã dành vài phút đi dạo hết cả 5 góc nhỏ trong khu vườn của Nam!</p>
             <div class="ending-stats">
               <div class="stat-tile"><strong>${progress.visited.length}/5</strong><small>Góc đã ghé</small></div>
               <div class="stat-tile"><strong>${progress.secrets.length}/3</strong><small>Bí mật</small></div>
@@ -3644,37 +5846,6 @@
         });
       }
 
-      function openWelcomeDialog() {
-        const ts = getTimeState();
-        const greet =
-          ts.period === "morning" ? "Chào buổi sáng ☀️" :
-          ts.period === "day" ? "Chào buổi trưa/chiều 🌤️" :
-          ts.period === "sunset" ? "Chào buổi hoàng hôn 🌇" :
-          "Chào buổi tối 🌙";
-        const moveHint = isMobileView
-          ? `Kéo cần gạt, chạm trực tiếp lên bản đồ hoặc bấm nhanh <strong>5 biểu tượng bên dưới</strong>.`
-          : `Dùng <strong>WASD / Mũi tên</strong>, chạm bản đồ hoặc bấm phím tắt <strong>1–5</strong>.`;
-
-        openModal({
-          por: "🌿",
-          kicker: `${greet} · Nông Trại Của Minh`,
-          title: "Chào mừng bạn ghé chơi!",
-          closeLabel: "Bắt đầu chơi ▶",
-          primaryClose: true,
-          meta: "Bầu trời đổi sáng tối theo giờ thật",
-          html: `
-            <p>Thay vì danh sách link khô khan, mình dựng một nông trại pixel nhỏ để bạn tự do đi dạo khám phá.</p>
-            <div class="onboard-steps">
-              <div class="onboard-step"><span>🕹️</span><span><strong>Di chuyển:</strong> ${moveHint}</span></div>
-              <div class="onboard-step"><span>🧭</span><span><strong>Hành trình 5 góc:</strong> Đi theo dấu <strong>!</strong> vàng trên mái nhà để mở đủ 5 góc và <strong>Lá Thư Bí Mật</strong>.</span></div>
-              <div class="onboard-step"><span>🐱</span><span><strong>Bí mật nhỏ:</strong> Nhớ vuốt ve mèo Mướp, ném sỏi xuống Ao sen và nhặt 3 món đồ lấp lánh quanh vườn!</span></div>
-            </div>
-          `
-        });
-        progress.seenWelcome = true;
-        saveProgress();
-      }
-
       function collectSecret(secret) {
         if (progress.secrets.includes(secret.id)) return;
         progress.secrets.push(secret.id);
@@ -3687,20 +5858,41 @@
       }
 
       function interactNearby() {
-        if (dialogOpen) return;
+        if (isUiBlocking()) return;
         const target = findNearestInteractive();
         if (!target) {
-          // Gentle guide when pressing A far from objects
-          const nextId = getNextQuestId();
-          if (nextId) {
-            showToast(`🧭 Chạm vào công trình có dấu ! hoặc đi tới ${D[nextId].name} nhé!`, 2400);
+          if (currentScene === "room_home") {
+            showToast("🧭 Lại gần Nam, kính thiên văn 🔭, gương 🪞 hoặc đi ra cửa phía dưới nhé!", 2600);
+          } else {
+            const nextId = getNextQuestId();
+            if (nextId) {
+              showToast(`🧭 Chạm vào công trình có dấu ! hoặc đi tới ${D[nextId].name} nhé!`, 2400);
+            }
           }
           return;
         }
-        if (target.kind === "secret") {
+        if (target.kind === "nam") {
+          openBuildingDialog("home");
+        } else if (target.kind === "telescope") {
+          SFX.open();
+          vibrate(12);
+          spawnBurst(ROOM_ACTORS.telescope.x - 4, ROOM_ACTORS.telescope.y - 22, ["#ffe26a", "#ffffff", "#85d6ff"], 10);
+          const ts = getTimeState();
+          showToast(TELESCOPE_QUOTES[ts.period], 4200);
+        } else if (target.kind === "mirror") {
+          SFX.pick();
+          vibrate(12);
+          openSetupScreen(true);
+        } else if (target.kind === "exit") {
+          exitHouseToGarden();
+        } else if (target.kind === "secret") {
           collectSecret(target.item);
         } else if (target.kind === "building") {
-          openBuildingDialog(target.building.id);
+          if (target.building.id === "home") {
+            enterNamHouse();
+          } else {
+            openBuildingDialog(target.building.id);
+          }
         } else if (target.kind === "pet") {
           const line = PET_LINES[progress.petCount % PET_LINES.length];
           progress.petCount += 1;
@@ -3726,6 +5918,20 @@
       // =======================================================================
       const keys = {};
       window.addEventListener("keydown", (e) => {
+        if (loadingActive || sceneFade.active) return;
+
+        if (setupOpen) {
+          if (e.key === "Escape" && setupAllowCancel) {
+            e.preventDefault();
+            closeSetupScreen(false);
+          }
+          return;
+        }
+
+        // Never intercept typing when focused on any input field
+        const tag = e.target && e.target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+
         if (dialogOpen) {
           if (e.key === "Escape") {
             e.preventDefault();
@@ -3733,6 +5939,7 @@
           }
           return;
         }
+
         const k = e.key.toLowerCase();
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) {
           keys[k] = true;
@@ -3742,7 +5949,15 @@
           interactNearby();
         } else if (["1", "2", "3", "4", "5"].includes(k)) {
           const id = QUEST_ORDER[Number(k) - 1];
-          if (id) openBuildingDialog(id);
+          if (!id) return;
+          if (id === "home") {
+            if (currentScene === "room_home") walkToNamInside();
+            else enterNamHouse();
+          } else if (currentScene === "room_home") {
+            exitHouseToGarden(() => openBuildingDialog(id));
+          } else {
+            openBuildingDialog(id);
+          }
         }
       });
 
@@ -3780,7 +5995,7 @@
       }
 
       joyEl.addEventListener("pointerdown", (e) => {
-        if (dialogOpen) return;
+        if (isUiBlocking()) return;
         joy.active = true;
         joy.id = e.pointerId;
         joyEl.classList.add("active");
@@ -3809,15 +6024,65 @@
         interactNearby();
       });
 
-      // Tap / click directly on farm canvas
+      // Tap / click directly on game canvas (scene-aware!)
       let isMobileView = false;
       const camera = { x: 0, y: 0, w: WORLD_W, h: WORLD_H };
 
       gameCanvas.addEventListener("pointerdown", (e) => {
-        if (dialogOpen) return;
+        if (isUiBlocking()) return;
         const rect = gameCanvas.getBoundingClientRect();
         const sx = ((e.clientX - rect.left) / rect.width) * camera.w;
         const sy = ((e.clientY - rect.top) / rect.height) * camera.h;
+
+        if (currentScene === "room_home") {
+          const { ox, oy } = getRoomDrawOffset();
+          const rx = sx - ox;
+          const ry = sy - oy;
+          if (rx < 28 || rx > 292 || ry < 8 || ry > 314) return;
+
+          // 1. Tap on NPC Nam / desk
+          if (Math.hypot(rx - ROOM_ACTORS.nam.x, ry - (ROOM_ACTORS.nam.y - 12)) <= 30 || (rx >= 68 && rx <= 134 && ry >= 94 && ry <= 146)) {
+            walkToNamInside();
+            return;
+          }
+          // 2. Tap on Telescope
+          if (Math.hypot(rx - ROOM_ACTORS.telescope.x, ry - (ROOM_ACTORS.telescope.y - 10)) <= 22) {
+            player.target = {
+              x: ROOM_ACTORS.telescope.standX,
+              y: ROOM_ACTORS.telescope.standY,
+              onArrive: () => interactNearby()
+            };
+            player.tapPulse = { x: ROOM_ACTORS.telescope.x, y: ROOM_ACTORS.telescope.y, life: 0.45 };
+            return;
+          }
+          // 3. Tap on Wardrobe Mirror
+          if (rx >= 40 && rx <= 68 && ry >= 154 && ry <= 208) {
+            player.target = {
+              x: ROOM_ACTORS.mirror.standX,
+              y: ROOM_ACTORS.mirror.standY,
+              onArrive: () => openSetupScreen(true)
+            };
+            player.tapPulse = { x: ROOM_ACTORS.mirror.standX, y: ROOM_ACTORS.mirror.standY, life: 0.45 };
+            return;
+          }
+          // 4. Tap on Bottom Sunlit Brick Exit Doorway
+          if (rx >= 130 && rx <= 190 && ry >= 250 && ry <= 312) {
+            player.target = {
+              x: ROOM_ACTORS.exit.standX,
+              y: ROOM_ACTORS.exit.standY,
+              onArrive: () => exitHouseToGarden()
+            };
+            player.tapPulse = { x: ROOM_ACTORS.exit.standX, y: ROOM_ACTORS.exit.standY, life: 0.45 };
+            return;
+          }
+          // 5. Tap open floor inside room -> walk there
+          const tx = Math.max(54, Math.min(220, rx));
+          const ty = Math.max(136, Math.min(244, ry));
+          player.target = { x: tx, y: ty, onArrive: null };
+          player.tapPulse = { x: tx, y: ty, life: 0.45 };
+          return;
+        }
+
         const wx = Math.max(16, Math.min(WORLD_W - 16, camera.x + sx));
         const wy = Math.max(36, Math.min(WORLD_H - 14, camera.y + sy));
 
@@ -3846,12 +6111,8 @@
           const x1 = x0 + b.tw * TILE;
           const y1 = y0 + b.th * TILE;
           if (wx >= x0 - 6 && wx <= x1 + 6 && wy >= y0 - 12 && wy <= y1 + 8) {
-            player.target = {
-              x: b.doorX,
-              y: b.doorY,
-              onArrive: () => (b.isPond ? interactNearby() : openBuildingDialog(b.id))
-            };
-            player.tapPulse = { x: b.doorX, y: b.doorY, life: 0.45 };
+            const pts = buildOutdoorWaypoints(player.x, player.y, b.doorX, b.doorY, b.id);
+            setTargetWaypoints(pts, () => (b.isPond ? interactNearby() : b.id === "home" ? enterNamHouse() : openBuildingDialog(b.id)));
             return;
           }
         }
@@ -3866,6 +6127,21 @@
         if (e.target === overlay) closeModal();
       });
 
+      if (btnAvatar) {
+        btnAvatar.addEventListener("click", () => {
+          if (loadingActive || dialogOpen || sceneFade.active) return;
+          SFX.pick();
+          openSetupScreen(true);
+        });
+      }
+
+      if (sceneExitBtn) {
+        sceneExitBtn.addEventListener("click", () => {
+          if (isUiBlocking() || currentScene !== "room_home") return;
+          exitHouseToGarden();
+        });
+      }
+
       btnSound.addEventListener("click", () => {
         const on = SFX.toggle();
         soundIcon.textContent = on ? "🔊" : "🔇";
@@ -3874,6 +6150,7 @@
       });
 
       btnProgress.addEventListener("click", () => {
+        if (loadingActive || setupOpen) return;
         if (progress.visited.length >= QUEST_ORDER.length) {
           openEndingDialog();
         } else {
@@ -3883,7 +6160,13 @@
       });
 
       questBar.addEventListener("click", () => {
-        if (dialogOpen) return;
+        if (isUiBlocking()) return;
+        if (currentScene === "room_home" && !progress.visited.includes("home")) {
+          vibrate(10);
+          walkToNamInside();
+          showToast("👋 Đang lại bàn làm việc gặp Nam...", 1800);
+          return;
+        }
         const nextId = getNextQuestId();
         if (nextId) {
           vibrate(10);
@@ -3896,14 +6179,23 @@
 
       document.querySelectorAll(".shortcut[data-go]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isUiBlocking()) return;
           const id = btn.getAttribute("data-go");
-          if (id) openBuildingDialog(id);
+          if (!id) return;
+          if (id === "home") {
+            if (currentScene === "room_home") walkToNamInside();
+            else enterNamHouse();
+          } else if (currentScene === "room_home") {
+            exitHouseToGarden(() => openBuildingDialog(id));
+          } else {
+            openBuildingDialog(id);
+          }
         });
       });
 
       document.querySelectorAll(".m-nav-btn[data-go]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (dialogOpen) return;
+          if (isUiBlocking()) return;
           const id = btn.getAttribute("data-go");
           if (!id || !D[id]) return;
           vibrate(10);
@@ -3974,7 +6266,26 @@
       }
 
       function updateGame(dt) {
-        if (!dialogOpen) {
+        // Scene fade transition state machine
+        if (sceneFade.active) {
+          if (sceneFade.phase === "out") {
+            sceneFade.alpha = Math.min(1, sceneFade.alpha + dt * 5.2);
+            if (sceneFade.alpha >= 1) {
+              applySceneSwitch(sceneFade.targetScene, sceneFade.spawnX, sceneFade.spawnY, sceneFade.spawnDir);
+              sceneFade.phase = "in";
+            }
+          } else {
+            sceneFade.alpha = Math.max(0, sceneFade.alpha - dt * 4.8);
+            if (sceneFade.alpha <= 0) {
+              sceneFade.active = false;
+              const cb = sceneFade.afterEnter;
+              sceneFade.afterEnter = null;
+              if (cb) cb();
+            }
+          }
+        }
+
+        if (!isUiBlocking()) {
           let vx = 0;
           let vy = 0;
           if (keys.arrowleft || keys.a) vx -= 1;
@@ -3992,9 +6303,15 @@
             const dy = player.target.y - player.y;
             const dist = Math.hypot(dx, dy);
             if (dist <= 6) {
-              const cb = player.target.onArrive;
-              player.target = null;
-              if (cb) cb();
+              if (player.target.waypoints && player.target.waypoints.length) {
+                const nextPt = player.target.waypoints.shift();
+                player.target.x = nextPt.x;
+                player.target.y = nextPt.y;
+              } else {
+                const cb = player.target.onArrive;
+                player.target = null;
+                if (cb) cb();
+              }
             } else {
               vx = dx / dist;
               vy = dy / dist;
@@ -4018,7 +6335,6 @@
             }
 
             if (!moved && player.target) {
-              // Avoid getting stuck if tapped straight behind a building
               player.target = null;
             }
 
@@ -4042,62 +6358,70 @@
             player.moving = false;
           }
 
-          // Auto-collect secret items if player walks right over them
-          for (const s of SECRETS) {
-            if (!progress.secrets.includes(s.id) && Math.hypot(player.x - s.x, player.y - s.y) <= 18) {
-              collectSecret(s);
+          if (currentScene === "room_home") {
+            // Walk straight down through sunlit brick doorway to return outside
+            if (player.y >= 264 && player.x >= 140 && player.x <= 180 && player.dir === "down") {
+              exitHouseToGarden();
+            }
+          } else {
+            // Auto-collect outdoor secret items if player walks right over them
+            for (const s of SECRETS) {
+              if (!progress.secrets.includes(s.id) && Math.hypot(player.x - s.x, player.y - s.y) <= 18) {
+                collectSecret(s);
+              }
             }
           }
         } else {
           player.moving = false;
         }
 
-        // Pet Mướp AI (wanders paths or follows player happily after being petted)
-        if (pet.followTimer > 0) {
-          pet.followTimer -= dt;
-          const dx = player.x - pet.x;
-          const dy = player.y - pet.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist > 28) {
-            const spd = 68;
-            pet.x += (dx / dist) * spd * dt;
-            pet.y += (dy / dist) * spd * dt;
-            pet.dir = dx >= 0 ? 1 : -1;
-            pet.state = "walk";
-            pet.walkPhase += dt;
-          } else {
-            pet.state = "idle";
-          }
-        } else {
-          pet.timer -= dt;
-          if (pet.timer <= 0) {
-            if (pet.state === "walk") {
-              pet.state = "idle";
-              pet.timer = 1.6 + Math.random() * 2.2;
-            } else {
-              pet.state = "walk";
-              pet.timer = 2.4 + Math.random() * 2.2;
-              // Cozy wander points along the main paths
-              const waypoints = [
-                [150, 158], [240, 160], [340, 158], [460, 158], [294, 240], [350, 304]
-              ];
-              const wp = waypoints[Math.floor(Math.random() * waypoints.length)];
-              pet.targetX = wp[0];
-              pet.targetY = wp[1];
-            }
-          }
-          if (pet.state === "walk") {
-            const dx = pet.targetX - pet.x;
-            const dy = pet.targetY - pet.y;
+        // Pet Mướp AI (outdoor garden only)
+        if (currentScene === "outdoor_farm") {
+          if (pet.followTimer > 0) {
+            pet.followTimer -= dt;
+            const dx = player.x - pet.x;
+            const dy = player.y - pet.y;
             const dist = Math.hypot(dx, dy);
-            if (dist > 4) {
-              const spd = 34;
+            if (dist > 28) {
+              const spd = 68;
               pet.x += (dx / dist) * spd * dt;
               pet.y += (dy / dist) * spd * dt;
               pet.dir = dx >= 0 ? 1 : -1;
+              pet.state = "walk";
               pet.walkPhase += dt;
             } else {
               pet.state = "idle";
+            }
+          } else {
+            pet.timer -= dt;
+            if (pet.timer <= 0) {
+              if (pet.state === "walk") {
+                pet.state = "idle";
+                pet.timer = 1.6 + Math.random() * 2.2;
+              } else {
+                pet.state = "walk";
+                pet.timer = 2.4 + Math.random() * 2.2;
+                const waypoints = [
+                  [150, 158], [240, 160], [340, 158], [460, 158], [294, 240], [350, 304]
+                ];
+                const wp = waypoints[Math.floor(Math.random() * waypoints.length)];
+                pet.targetX = wp[0];
+                pet.targetY = wp[1];
+              }
+            }
+            if (pet.state === "walk") {
+              const dx = pet.targetX - pet.x;
+              const dy = pet.targetY - pet.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist > 4) {
+                const spd = 34;
+                pet.x += (dx / dist) * spd * dt;
+                pet.y += (dy / dist) * spd * dt;
+                pet.dir = dx >= 0 ? 1 : -1;
+                pet.walkPhase += dt;
+              } else {
+                pet.state = "idle";
+              }
             }
           }
         }
@@ -4136,8 +6460,11 @@
           if (player.tapPulse.life <= 0) player.tapPulse = null;
         }
 
-        // Smooth camera follow in mobile 320x320 mode
-        if (isMobileView) {
+        // Camera follow: locked 1:1 inside room_home, smooth follow outdoors on mobile
+        if (currentScene === "room_home") {
+          camera.x = 0;
+          camera.y = 0;
+        } else if (isMobileView) {
           const targetCamX = Math.max(0, Math.min(WORLD_W - camera.w, player.x - camera.w / 2));
           const targetCamY = Math.max(0, Math.min(WORLD_H - camera.h, player.y - camera.h / 2));
           camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
@@ -4150,13 +6477,22 @@
         const nextQuestId = getNextQuestId();
 
         // Update Action A button & live hint bar
-        btnAction.classList.toggle("ready", Boolean(nearest));
+        btnAction.classList.toggle("ready", Boolean(nearest && !isUiBlocking()));
         btnActionSub.textContent = nearest ? nearest.btnSub : "Khám phá";
-        if (nearest && !dialogOpen) {
+        if (nearest && !isUiBlocking()) {
           hintLine.textContent = isMobileView ? `Bấm A · ${nearest.label}` : `Bấm E / Space · ${nearest.label}`;
           hintLine.classList.add("visible");
         } else {
           hintLine.classList.remove("visible");
+        }
+
+        if (currentScene === "room_home") {
+          renderRoomHome(ts, timeSec, nearest);
+          if (sceneFade.alpha > 0.005) {
+            ctx.fillStyle = `rgba(11, 9, 18, ${sceneFade.alpha.toFixed(3)})`;
+            ctx.fillRect(0, 0, camera.w, camera.h);
+          }
+          return;
         }
 
         ctx.save();
@@ -4386,6 +6722,12 @@
             }
           }
         }
+
+        // 9. Smooth scene transition fade curtain
+        if (sceneFade.alpha > 0.005) {
+          ctx.fillStyle = `rgba(11, 9, 18, ${sceneFade.alpha.toFixed(3)})`;
+          ctx.fillRect(0, 0, camera.w, camera.h);
+        }
       }
 
       // Main loop
@@ -4399,15 +6741,16 @@
         drawBackdrop(ts, dt, timeSec);
         updateGame(dt);
         renderGame(ts, timeSec);
+        if (setupOpen) renderSetupPreview(timeSec);
         requestAnimationFrame(frame);
       }
 
       // Boot
+      initCustomizerUi();
+      renderHudAvatar();
       resizeLayout();
       refreshHud();
-      if (!progress.seenWelcome) {
-        openWelcomeDialog();
-      }
+      runLoadingSplash();
       requestAnimationFrame(frame);
     })();
   </script>

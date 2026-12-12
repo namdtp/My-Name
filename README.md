@@ -1,25 +1,28 @@
-# 🌿 Nông Trại Của Minh (v1.1)
+# 🌿 Khu Vườn Của Nam (v1.3)
 
-Repo chứa trang giới thiệu cá nhân tương tác phong cách Stardew Valley (`index.html`), tối ưu cho trình duyệt di động (Instagram in-app browser) và máy tính — **1 file HTML duy nhất**, không framework, không build, không ảnh ngoài.
+Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16-bit (*Stardew Valley* / *Eastward*) trong **1 file HTML duy nhất** (`index.html`) — tối ưu cho trình duyệt tích hợp Instagram (mobile dọc) và máy tính, không framework, không build, không ảnh ngoài.
 
-## Điểm mới ở bản v1.1 (Cải tiến hành trình người chơi)
+## Tính năng nổi bật (v1.3)
 
-- **Dẫn dắt mở màn (Onboarding) & chỉ đường trực quan:** Lời chào theo khung giờ thật, dấu `!` vàng nhấp nháy trên mái nhà chưa ghé, mũi tên la bàn ở rìa màn hình mobile 320×320 và thanh gợi ý hành trình có thể bấm để tự đi tới góc tiếp theo.
-- **Hành trình có mạch dẫn (Quest Flow):** 5 góc (`home` → `shop` → `crops` → `board` → `mail`) liên kết nhau bằng hộp gợi ý cuối mỗi hộp thoại và nút tự đi tới điểm tiếp theo — nhưng vẫn hoàn toàn tự do khám phá theo bất kỳ thứ tự nào.
-- **Bản đồ sống động:**
-  - **Mèo Mướp (NPC):** Tự đi dạo quanh đường đất, chạm hoặc bấm `A`/`E` để vuốt ve (tim bay, câu thoại dễ thương, chạy theo người chơi 10 giây).
-  - **Ao sen tương tác:** Ném sỏi tạo sóng nước, ngắm cá koi bơi & nhận câu quote chill theo khung giờ thực (sáng / trưa / hoàng hôn / đêm).
-  - **3 vật phẩm bí mật (Easter eggs):** 🍀 Cỏ bốn lá, ⭐ Hạt sao rơi, 🔑 Chìa khóa đồng giấu quanh vườn — tìm đủ 3/3 sẽ mở thêm mật thư bonus trong Mini-Ending.
-- **Mini-Ending khi đủ 5/5 góc:** Hiệu ứng pháo hoa pixel toàn bản đồ + **Lá Thư Bí Mật Của Minh** kèm thống kê hành trình và nút kết nối Instagram / TikTok / Email.
-- **Cảm giác chơi & âm thanh 8-bit:** Hạt bụi bước chân, vòng sáng điểm chạm, hiệu ứng chữ chạy, hỗ trợ `prefers-reduced-motion` và bộ âm thanh Web Audio API (mặc định tắt `🔇`, bật bằng nút loa trên HUD).
+- **Màn hình Loading & Tạo nhân vật cá nhân hóa:**
+  - Tự chọn mũ/phụ kiện (4 kiểu), màu tóc (6), tông da (4), trang phục (6) với bản xem trước pixel sống động 4 hướng & phối ngẫu nhiên.
+  - Để lại tên (`"Bạn muốn để lại tên gì?"`) để Nam chào đúng tên bạn khi trò chuyện; lưu tự động trong `localStorage` và sẵn sàng hook `farm:profile-saved` cho giai đoạn nối Firebase sau.
+  - Có thể bấm vào ảnh đại diện trên HUD hoặc soi gương trong nhà Nam để đổi lại nhân vật bất kỳ lúc nào.
+- **Phòng nội thất `Nhà của Nam` & NPC Nam:**
+  - Bước vào cửa `Nhà của Nam` chuyển cảnh fade mượt vào không gian gác mái/studio cắt lát trên nền tối: có **NPC Nam** ngồi bàn làm việc (tự quay mặt chào bạn bằng tên), **kính thiên văn** ngắm trời theo giờ thực, **gương đổi nhân vật**, cửa sổ ngày/đêm, 6 đèn Edison ấm áp và lối cửa gạch nắng đi ra vườn.
+- **Bản đồ khu vườn 16-bit sống động & thời gian thực:**
+  - Bầu trời, tia nắng, quầng đèn đêm, đom đóm và pha trăng đổi theo giờ thực (`new Date()`).
+  - Hành trình 5 góc (`home` → `shop` → `crops` → `board` → `mail`), **Mèo Mướp** vuốt ve được, **Ao sen** ném sỏi tạo sóng, **3 vật phẩm bí mật** (🍀 ⭐ 🔑) và **Mini-Ending** pháo hoa + **Lá Thư Bí Mật Của Nam**.
+- **Tối ưu Mobile Thumb-Zone & âm thanh 8-bit:**
+  - Khung nhìn `320×320` đo động theo `visualViewport`, dải đi nhanh 5 góc + joystick + nút `A` vừa vặn cả Instagram IAB (`390×680`), hộp thoại Bottom Sheet vuốt xuống để đóng, âm thanh Web Audio API mặc định tắt (`🔇`).
 
 ## Cá nhân hóa nội dung
 
-Mở `index.html` và sửa object `D`, `PET_LINES`, `POND_QUOTES`, `SECRETS` ở ngay đầu thẻ `<script>`.
+Mở `index.html` và sửa object `D`, `PET_LINES`, `POND_QUOTES`, `TELESCOPE_QUOTES`, `SECRETS`, `APPEARANCE_OPTIONS` ở ngay đầu thẻ `<script>`.
 
 ## Các nhánh trong repo
 
-- `main` — Bản game **v1.1** hoàn chỉnh (`index.html`).
+- `main` — Bản game **v1.3** hoàn chỉnh (`index.html`, chưa tích hợp Firebase).
 - `feat/firebase-analytics` — Backend Firebase Firestore theo dõi IP & phễu Stage (đã lưu sẵn cho phase sau).
 
 ## Làm việc cùng các hệ thống AI khác
