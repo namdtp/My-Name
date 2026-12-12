@@ -1,0 +1,9 @@
+{
+  "install": "set -euo pipefail; sed -i '/case \\$- in/,/esac/d' ~/.bashrc 2>/dev/null || true; command -v python3 >/dev/null; command -v node >/dev/null; python3 -c \"import playwright\" 2>/dev/null || python3 -m pip install --quiet --no-input playwright; ([ -n \"${PLAYWRIGHT_BROWSERS_PATH:-}\" ] && [ -d \"${PLAYWRIGHT_BROWSERS_PATH}\" ] && [ -n \"$(ls -A \"${PLAYWRIGHT_BROWSERS_PATH}\" 2>/dev/null)\" ]) || ([ -d \"$HOME/.cache/ms-playwright\" ] && [ -n \"$(ls -A \"$HOME/.cache/ms-playwright\" 2>/dev/null)\" ]) || python3 -m playwright install chromium; tmpjs=\"$(mktemp --suffix=.js)\"; trap 'rm -f \"$tmpjs\"' EXIT; python3 -c 'import pathlib,re,sys; s=\"\\n\".join(re.findall(r\"<script\\b[^>]*>(.*?)</script>\",pathlib.Path(\"index.html\").read_text(encoding=\"utf-8\"),flags=re.S|re.I)); assert s,\"No <script> block in index.html\"; pathlib.Path(sys.argv[1]).write_text(s,encoding=\"utf-8\")' \"$tmpjs\"; node --check \"$tmpjs\"",
+  "terminals": [
+    {
+      "name": "Static Server",
+      "command": "python3 -m http.server 8765"
+    }
+  ]
+}
