@@ -55,7 +55,7 @@
 ## 3. Luồng hành trình, Điều hướng & Mini-Ending
 
 1. **Quest Flow (`QUEST_ORDER`):** `["home", "shop", "crops", "board", "mail"]`.
-   - `buildOutdoorWaypoints()` tự định tuyến qua các trục đường trống `(292, 160)`, `(566, 160)`, `(566, 306)` giúp bấm lối tắt mobile / chạm công trình không bị vướng ao sen hay hộp thư.
+   - `buildOutdoorWaypoints()` tự định tuyến qua các trục đường trống `(292, 160)`, `(566, 160)`, `(566, 306)` giúp chạm công trình không bị vướng ao sen hay hộp thư.
    - Bấm chặng tiếp theo hoặc lối tắt công trình ngoài trời khi đang trong `room_home` sẽ tự fade ra vườn rồi đi thẳng tới mục tiêu.
 2. **Mini-Ending:** Đóng hộp thoại góc thứ `5/5` lần đầu → pháo hoa pixel + nhạc fanfare (nếu bật) + **Lá Thư Bí Mật Của Nam** chào đúng tên người chơi (kèm mật thư thưởng nếu đủ `3/3` bí mật).
 

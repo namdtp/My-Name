@@ -14,7 +14,7 @@ Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16
   - Bầu trời, tia nắng, quầng đèn đêm, đom đóm và pha trăng đổi theo giờ thực (`new Date()`).
   - Hành trình 5 góc (`home` → `shop` → `crops` → `board` → `mail`), **Mèo Mướp** vuốt ve được, **Ao sen** ném sỏi tạo sóng, **3 vật phẩm bí mật** (🍀 ⭐ 🔑) và **Mini-Ending** pháo hoa + **Lá Thư Bí Mật Của Nam**.
 - **Tối ưu Mobile Thumb-Zone & âm thanh 8-bit:**
-  - Khung nhìn `320×320` đo động theo `visualViewport`, dải đi nhanh 5 góc + joystick + nút `A` vừa vặn cả Instagram IAB (`390×680`), hộp thoại Bottom Sheet vuốt xuống để đóng, âm thanh Web Audio API mặc định tắt (`🔇`).
+  - Khung nhìn `320×320` đo động theo `visualViewport`, chạm bản đồ, joystick + nút `A` vừa vặn cả Instagram IAB (`390×680`), hộp thoại Bottom Sheet vuốt xuống để đóng, âm thanh Web Audio API mặc định tắt (`🔇`).
 
 ## Chạy thử
 

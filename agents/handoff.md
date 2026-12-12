@@ -2,7 +2,13 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-12 (Antigravity, nhánh `work` — Bày biện phòng khách theo ảnh mẫu, Nam đi theo & Kính thiên văn Ngày/Đêm)
+## Trạng thái mới nhất — 2026-12-12 (Codex, nhánh `work`)
+
+- Đã bỏ hai thanh điều hướng nhanh và bộ đếm bí mật đi kèm. Desktop dùng phím 1–5, mobile dùng joystick, nút A và chạm bản đồ.
+- Chromium 1280×800 đạt 5/5 và mở thư. Đã thử mèo, ao và ba vật phẩm bằng cách đặt nhân vật tại điểm tương tác. Trên 390×844, 390×680, 375×667 và 360×740, điều khiển nằm trong màn hình và chạm quán mở đúng hộp thoại. Không ghi nhận lỗi JS.
+- Tiếp theo kiểm tra cảm ứng trong Instagram trên điện thoại thật.
+
+## Bản trước — 2026-12-12 (Antigravity, nhánh `work` — Bày biện phòng khách theo ảnh mẫu, Nam đi theo & Kính thiên văn Ngày/Đêm)
 
 - **Bày biện phòng khách `room_home` theo phong cách ảnh tham khảo:**
   - Tường sau **xanh lá sage dịu** + **sàn gỗ mật ong sọc dọc** + **hốc lối vào bên phải** (thảm dệt chevron, móc treo áo vàng & túi xách, mũi tên ra vườn).

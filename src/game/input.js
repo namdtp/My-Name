@@ -36,8 +36,7 @@ import {
   btnAvatar,
   sceneExitBtn,
   btnProgress,
-  showToast,
-  vibrate
+  showToast
 } from "../ui/hud.js";
 import { gameCanvas } from "../core/canvas.js";
 import { camera } from "../core/layout.js";
@@ -263,25 +262,6 @@ export function bindInput() {
       const nextId = getNextQuestId();
       showToast(`Đã ghé ${progress.visited.length}/5 góc · Tiếp theo: ${D[nextId].name} ${D[nextId].por}`, 2600);
     }
-  });
-
-  document.querySelectorAll(".shortcut[data-go]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (isUiBlocking()) return;
-      const id = btn.getAttribute("data-go");
-      openShortcut(id);
-    });
-  });
-
-  document.querySelectorAll(".m-nav-btn[data-go]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (isUiBlocking()) return;
-      const id = btn.getAttribute("data-go");
-      if (!id || !D[id]) return;
-      vibrate(10);
-      walkToBuilding(id);
-      showToast(`🧭 Đi tới ${D[id].name} ${D[id].por}`, 1600);
-    });
   });
 
   dlgBody.addEventListener("click", (event) => {

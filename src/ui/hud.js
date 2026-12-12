@@ -1,6 +1,5 @@
 import { progress } from "../core/profile.js";
 import { QUEST_ORDER } from "../data/content.js";
-import { getNextQuestId } from "../game/collision.js";
 
 const hudClock = document.getElementById("hud-clock");
 const hudProgress = document.getElementById("hud-progress");
@@ -11,8 +10,6 @@ const toastEl = document.getElementById("toast");
 export const hintLine = document.getElementById("hint-line");
 export const btnAction = document.getElementById("btn-action");
 export const btnActionSub = document.getElementById("btn-action-sub");
-const desktopSecrets = document.getElementById("desktop-secrets");
-const mobileSecrets = document.getElementById("mobile-secrets");
 
 export const gameFrame = document.getElementById("game-frame");
 export const sceneExitBtn = document.getElementById("scene-exit-btn");
@@ -44,20 +41,6 @@ export function refreshHud() {
   }
   btnProgress.classList.toggle("complete", complete);
   btnProgress.title = complete ? "Bấm để xem lại Lá Thư Bí Mật" : `Đã ghé ${count}/5 góc`;
-
-  const nextId = getNextQuestId();
-
-  desktopSecrets.textContent = `✨ ${progress.secrets.length}/3 bí mật`;
-  if (mobileSecrets) mobileSecrets.textContent = `✨ ${progress.secrets.length}/3`;
-
-  document.querySelectorAll(".shortcut[data-go], .m-nav-btn[data-go]").forEach((btn) => {
-    const id = btn.getAttribute("data-go");
-    const isDone = progress.visited.includes(id);
-    btn.classList.toggle("done", isDone);
-    btn.classList.toggle("next-target", id === nextId);
-    const chk = btn.querySelector(".chk, .m-chk");
-    if (chk) chk.hidden = !isDone;
-  });
 }
 
 let lastClockSec = -1;

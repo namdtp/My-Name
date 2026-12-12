@@ -12,18 +12,17 @@
 - **Vùng trên (Quan sát nhanh — `<= 80px`):** Chỉ giữ Header HUD 2 hàng gọn cân giữa (Hàng 1: tiêu đề có chân dung mini; Hàng 2: đồng hồ bên trái, thanh tiến độ 5 ô + nút loa bên phải). Tuyệt đối không tràn ngang trên `360px–390px`.
 - **Vùng giữa (Viewport game — đo động theo `.stage-wrap`):** Khung nhìn game `320×320` tự tính kích thước tối ưu dựa trên kích thước thực của vùng chứa (`stageWrap`) và `visualViewport`, không dùng số trừ cứng, hạn chế khoảng trống chết trên màn hình dài (`390×844`) và không bị bóp méo trong thanh trình duyệt Instagram (`390×680`, `375×667`).
 - **Vùng dưới (Thumb Zone — Tương tác 1 tay):**
-  - Đưa thanh gợi ý hành trình (`quest-bar`) xuống **ngay dưới khung game** trong tầm với ngón cái, kèm **dải lối tắt nhanh 5 góc + bộ đếm bí mật `✨ 0/3`** để người dùng mobile vừa đi dạo bằng joystick/chạm bản đồ, vừa bấm đi thẳng tới góc bất kỳ và theo dõi đủ tiến độ bí mật.
   - Joystick ảo (`128px`, tự thu `110px` khi chiều cao `<= 700px`) có chỉ hướng `▲ ▼ ◀ ▶`, deadzone `0.25`, pointer capture, và nút `A` (`84px`, thu `74px` khi `<= 700px`) hỗ trợ chạm đa điểm đồng thời + `safe-area-inset`.
 
 ### 2.2. Vùng chạm, cử chỉ & chống trượt nhầm Instagram In-App Browser
-- **Kích thước vùng chạm (Touch Targets):** Nút tương tác chính (trong hộp thoại, lối tắt nhanh, nút `A`) đạt chiều cao tối thiểu `40–44px`; nút phụ trên HUD đạt tối thiểu `34–36px`; khoảng cách giữa các nút chạm `>= 6px`.
+- **Kích thước vùng chạm (Touch Targets):** Nút tương tác chính (trong hộp thoại, nút `A`) đạt chiều cao tối thiểu `40–44px`; nút phụ trên HUD đạt tối thiểu `34–36px`; khoảng cách giữa các nút chạm `>= 6px`.
 - **Chống trượt/đóng nhầm WebView:** Khóa `overscroll-behavior: none` trên `html, body` và `overscroll-behavior: contain; touch-action: pan-y` trong `.dialog-body` để thao tác cuộn hoặc kéo joystick không kích hoạt pull-to-refresh hay kéo đóng trình duyệt Instagram.
 - **Tương tác đọc nhanh:** Chạm vào nội dung hộp thoại khi hiệu ứng chữ chạy (`.tw`) đang chạy sẽ hiển thị ngay toàn bộ đoạn chữ.
 - **Focus thông minh (`:focus-visible`):** Chỉ hiển thị viền focus vàng khi điều hướng bằng bàn phím; ẩn viền focus mặc định khi chạm tay trên mobile để giao diện sạch sẽ.
 
 ### 2.3. Hộp thoại dạng Bottom Sheet trên Mobile vs Modal trên Desktop
 - **Mobile (`< 620px`):** Hộp thoại hiển thị dạng **Bottom Sheet** trượt từ đáy màn hình (bo góc trên `18px`, có thanh nắm kéo phía trên, hỗ trợ **vuốt xuống để đóng**, chừa `safe-area-inset-bottom`, nút CTA không bị rớt 2 dòng).
-- **Desktop / màn hình ngang (`>= 720×520` hoặc ngang `>= 680px`):** Hiển thị toàn bộ bản đồ `640×384`, ẩn cụm điều khiển mobile, hiện thanh lối tắt `1–5` + bộ đếm bí mật ở dưới, hộp thoại căn giữa cổ điển.
+- **Desktop / màn hình ngang (`>= 720×520` hoặc ngang `>= 680px`):** Hiển thị toàn bộ bản đồ `640×384`, ẩn cụm điều khiển mobile, hỗ trợ phím số `1–5`, hộp thoại căn giữa cổ điển.
 
 ### 2.4. Trợ năng & Tôn trọng người dùng
 - Âm thanh 8-bit **luôn mặc định tắt** khi tải trang.
@@ -32,13 +31,13 @@
 
 ## 3. QA Checklist bắt buộc sau mỗi lần sửa game
 - [ ] Zero lỗi JavaScript trên console và `node --check` cho từng module.
-- [ ] Kiểm tra Desktop (`1280×800`): bầu trời + bản đồ `640×384`, HUD, phím `WASD`/mũi tên, phím `1–5`, lối tắt, modal căn giữa.
+- [ ] Kiểm tra Desktop (`1280×800`): bầu trời + bản đồ `640×384`, HUD, phím `WASD`/mũi tên, phím `1–5`, modal căn giữa.
 - [ ] Kiểm tra **Ma trận Mobile**:
   - `390×844` (Mobile chuẩn): không tràn ngang, phân bổ đều 3 vùng, Bottom Sheet gọn đẹp.
   - `390×680` (**Instagram In-App Browser**): canvas lớn, không chồng lấn HUD/joystick/nút `A`, Bottom Sheet cuộn mượt không tràn nút.
   - `375×667` (iPhone SE) & `360×740` (Android nhỏ): HUD 2 hàng không chồng lấn, các nút chạm đủ thoáng.
-- [ ] Kiểm tra hành trình đầy đủ: Onboarding (nút không rớt dòng) → chạm để hiện nhanh chữ `.tw` → mở từng góc / dùng lối tắt 5 góc → hoàn thành 5/5 kích hoạt pháo hoa & Lá Thư Bí Mật.
-- [ ] Kiểm tra tương tác phụ: Vuốt Mèo Mướp, ném sỏi Ao sen, nhặt vật phẩm bí mật (`✨ 0/3` cập nhật cả mobile & desktop), bật/tắt loa `🔇`/`🔊`, `prefers-reduced-motion`.
+- [ ] Kiểm tra hành trình đầy đủ: Onboarding (nút không rớt dòng) → chạm để hiện nhanh chữ `.tw` → mở từng góc / dùng phím số trên desktop → hoàn thành 5/5 kích hoạt pháo hoa & Lá Thư Bí Mật.
+- [ ] Kiểm tra tương tác phụ: Vuốt Mèo Mướp, ném sỏi Ao sen, nhặt vật phẩm bí mật (kiểm tra tiến độ trong hộp thoại), bật/tắt loa `🔇`/`🔊`, `prefers-reduced-motion`.
 
 ## 4. Quy ước nhánh Git
 - `main`: Mã nguồn game bản phát hành (hiện tại v1.3.1). Không tự ý `git push` nếu chưa được chủ dự án yêu cầu.
