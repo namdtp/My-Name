@@ -39,7 +39,9 @@ Toàn bộ ứng dụng nằm trong một file duy nhất: [`index.html`](../ind
 | Thực thể | Tọa độ `(x, y)` | Tương tác |
 |---|---|---|
 | **NPC Nam** (`nam`) | `(88, 138)` | Ngồi bàn làm việc, tự quay mặt khi người chơi lại gần (`<= 60px`); trò chuyện chào bằng tên người chơi, đánh dấu góc `home` (`1/5`) và mở gợi ý đi tiếp |
-| **Kính thiên văn** (`telescope`) | `(174, 178)` | Ngắm trời qua cửa sổ theo khung giờ thực (`TELESCOPE_QUOTES`) + hiệu ứng sao |
+| **Bảng Todolist của Nam** (`todolist`) | `(151, 124)` | Bảng ghim khung gỗ treo tường; mở danh sách việc đã làm / đang làm (`NAM_TODOS`) kèm thanh tiến độ và nút `💪 Cổ vũ Nam!` |
+| **Tủ sách châm ngôn** (`bookshelf`) | `(190, 128)` | Kệ sách nhiều màu; mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn trong `BOOK_QUOTES` kèm nút `📖 Mở trang khác` |
+| **Kính thiên văn** (`telescope`) | `(174, 178)` | Mở khung ngắm bầu trời đêm `#telescope-overlay` (`#sky-canvas` `320×240`) với dải ngân hà, pha trăng thật, 88 ngôi sao lấp lánh và chạm trời gọi sao băng |
 | **Gương đứng** (`mirror`) | `(54, 184)` | Mở lại `#setup-screen` (có nút `Hủy`) để đổi nhân vật & tên |
 | **Cửa gỗ lát gạch** (`exit`) | `(160, 274)` | Đi thẳng xuống hoặc bấm nút `← Ra vườn` (`#scene-exit-btn`) để quay lại `outdoor_farm` tại `(128, 154)` |
 
@@ -56,11 +58,13 @@ Toàn bộ ứng dụng nằm trong một file duy nhất: [`index.html`](../ind
 
 ## 4. Hợp đồng dữ liệu nội dung, Lưu trữ & Hook Firebase tương lai
 
-- **Nội dung dễ cá nhân hóa** ở đầu `<script>` trong `index.html`: `D`, `PET_LINES`, `POND_QUOTES`, `TELESCOPE_QUOTES`, `SECRETS`, `APPEARANCE_OPTIONS`, `NAM_APPEARANCE`.
+- **Nội dung dễ cá nhân hóa** ở đầu `<script>` trong `index.html`: `D`, `PET_LINES`, `POND_QUOTES`, `TELESCOPE_QUOTES`, `BOOK_QUOTES`, `NAM_TODOS`, `SECRETS`, `APPEARANCE_OPTIONS`, `NAM_APPEARANCE`.
 - **Lưu trạng thái `localStorage`:**
   - Key: `nam_garden_v2_state` (tự động migrate đọc lại từ `minh_farm_v1_1_state` nếu có, bọc `try/catch`).
   - Schema: `{ visited, secrets, seenWelcome, seenEnding, petCount, pondCount, visitorName, profileSaved, appearance: { hat, hair, skin, outfit } }`.
 - **Hook sẵn sàng nối Firebase sau (`emitProfileSavedHook` — chưa gửi mạng trên `main`):**
   - Gán `window.NAM_GARDEN_PROFILE`, gọi `window.FarmProfileHook?.(payload)` và phát sự kiện `CustomEvent("farm:profile-saved", { detail: payload })` mỗi khi người chơi lưu/cập nhật tên & nhân vật.
-- **Âm thanh (`SFX`):** Web Audio API 8-bit (`pick`, `door`, `step`, `type`, `open`, `close`, `meow`, `plop`, `secret`, `fanfare`), **mặc định tắt** (`enabled = false`).
+- **Âm thanh (`SFX` & `AMBIENT`):**
+  - Web Audio API 8-bit (`pick`, `page`, `wish`, `door`, `step`, `type`, `open`, `close`, `meow`, `plop`, `secret`, `fanfare`) kết hợp bộ âm thanh nền thiên nhiên tổng hợp (`AMBIENT`: tiếng lá xào xạc pink-noise LFO, tiếng dế, tiếng ếch, tiếng mèo kêu — tự dịu nhẹ hơn khi vào trong phòng).
+  - **Mặc định TẮT** (`enabled = false`); bật/tắt chung bằng nút loa (`#btn-sound`) và tùy chỉnh từng lớp qua popover `#ambient-pop` (`🍃`).
 

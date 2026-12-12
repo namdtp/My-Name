@@ -240,9 +240,9 @@
     .pill-btn {
       cursor: pointer;
       touch-action: manipulation;
-      transition: transform 0.1s ease, background-color 0.15s ease;
+      transition: transform 0.1s ease, filter 0.15s ease;
     }
-    .pill-btn:hover { background: var(--paper-light); }
+    .pill-btn:hover { filter: brightness(1.05); }
     .pill-btn:active { transform: translateY(2px); }
 
     .pill-progress.complete {
@@ -1432,6 +1432,307 @@
       .game-frame.in-room .toast { top: 46px; }
     }
 
+    /* Bookshelf Quote Card & Nam's Todolist Styling inside Dialog */
+    .quote-card {
+      position: relative;
+      padding: 13px 14px 12px;
+      margin: 6px 0 10px;
+      background: linear-gradient(180deg, #fffbe8, #f7e6b7);
+      border: 2.5px solid #2b180c;
+      border-radius: 10px;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 3px 0 rgba(74, 41, 18, 0.25);
+    }
+    .quote-mark {
+      font-size: 22px;
+      line-height: 1;
+      font-weight: 700;
+      color: #b56f2a;
+      margin-bottom: 4px;
+    }
+    .quote-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      font-weight: 600;
+      color: #2b180c;
+    }
+    .quote-author {
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-align: right;
+    }
+
+    .todo-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0 9px;
+      padding: 7px 10px;
+      background: var(--paper-light);
+      border: 2px solid var(--wood-mid);
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .todo-bar {
+      flex: 1 1 auto;
+      height: 10px;
+      background: #4d2c15;
+      border: 2px solid #2b180c;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .todo-bar > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #4fa844, #87e063);
+    }
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .todo-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--paper-light);
+      border: 2px solid var(--wood-mid);
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .todo-row.done {
+      background: #f1f6dd;
+      border-color: #6b994c;
+    }
+    .todo-row.done .todo-txt {
+      text-decoration: line-through;
+      color: #566e40;
+    }
+    .todo-check {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #2b180c;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fff9e0;
+      color: #b07428;
+    }
+    .todo-row.done .todo-check {
+      background: #5cb85c;
+      color: #ffffff;
+    }
+
+    /* Ambient Nature Soundscape Popover (Lá, Dế, Ếch, Mèo) */
+    .pill-ambient.on {
+      background: linear-gradient(180deg, #dff7cb, #b8e69a);
+      border-color: #265928;
+    }
+    .ambient-pop {
+      position: fixed;
+      top: max(54px, calc(env(safe-area-inset-top) + 48px));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 32;
+      width: 256px;
+      max-width: calc(100vw - 20px);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 11px;
+      background: linear-gradient(180deg, var(--paper-light), var(--paper));
+      border: 3px solid #2b180c;
+      border-radius: 12px;
+      box-shadow: 0 0 0 2px var(--wood-light), 0 6px 0 #2b180c, 0 16px 34px rgba(0, 0, 0, 0.55);
+      color: var(--ink);
+    }
+    .ambient-pop.open {
+      display: flex;
+      animation: popIn 0.16s ease;
+    }
+    .ambient-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .ambient-close {
+      min-width: 28px;
+      min-height: 28px;
+      padding: 0;
+      background: var(--paper-dark);
+      border: 2px solid #2b180c;
+      border-radius: 6px;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .ambient-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .amb-chip {
+      min-height: 38px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--paper-light);
+      border: 2px solid var(--wood-mid);
+      border-radius: 8px;
+      font-family: var(--font);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .amb-chip.active {
+      background: linear-gradient(180deg, #dff7cb, #b4e696);
+      border-color: #245726;
+      box-shadow: 0 2px 0 #245726;
+      color: #1c3d1e;
+    }
+    .ambient-note {
+      margin: 0;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--ink-soft);
+    }
+    @media (max-width: 619px) {
+      .ambient-pop {
+        top: max(76px, calc(env(safe-area-inset-top) + 72px));
+        right: 10px;
+      }
+    }
+
+    /* Telescope Starry Night Sky Viewer (#telescope-overlay) */
+    .sky-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 42;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      background: rgba(5, 7, 20, 0.88);
+      backdrop-filter: blur(4px);
+      overscroll-behavior: contain;
+    }
+    .sky-overlay.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+    .sky-modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #1b182b, #110f1d);
+      border: 3.5px solid #c9924b;
+      border-radius: 16px;
+      box-shadow:
+        0 0 0 2px #2b180c,
+        0 8px 0 #090710,
+        0 24px 60px rgba(0, 0, 0, 0.8);
+      color: #fff6dc;
+      overflow: hidden;
+      animation: popIn 0.22s ease;
+    }
+    .sky-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(255, 224, 150, 0.08);
+      border-bottom: 2px solid rgba(201, 146, 75, 0.45);
+    }
+    .sky-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffe7a8;
+    }
+    .sky-sub {
+      font-size: 10.5px;
+      color: #b7c4e6;
+    }
+    .sky-stage {
+      position: relative;
+      padding: 10px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    #sky-canvas {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 4 / 3;
+      display: block;
+      background: #060918;
+      border: 3px solid #c9924b;
+      border-radius: 12px;
+      box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.7), 0 0 22px rgba(105, 146, 255, 0.22);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+    .sky-caption {
+      margin: 0;
+      width: 100%;
+      font-size: 11.5px;
+      line-height: 1.5;
+      text-align: center;
+      color: #dce5ff;
+      min-height: 34px;
+    }
+    .sky-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px max(10px, env(safe-area-inset-bottom));
+      background: rgba(10, 12, 26, 0.9);
+      border-top: 2px solid rgba(201, 146, 75, 0.38);
+    }
+    .sky-hint {
+      font-size: 10.5px;
+      color: #9cb0db;
+    }
+    .sky-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -1564,7 +1865,10 @@
             <span id="hud-pips" class="hud-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
             <span id="hud-progress">0/5 góc</span>
           </button>
-          <button id="btn-sound" type="button" class="pill pill-btn" aria-pressed="false" aria-label="Bật hoặc tắt âm thanh 8-bit" title="Âm thanh 8-bit">
+          <button id="btn-ambient" type="button" class="pill pill-btn pill-ambient" aria-expanded="false" aria-controls="ambient-pop" aria-label="Âm thanh thiên nhiên (lá, dế, ếch, mèo)" title="Âm thanh thiên nhiên">
+            <span aria-hidden="true">🍃</span>
+          </button>
+          <button id="btn-sound" type="button" class="pill pill-btn" aria-pressed="false" aria-label="Bật hoặc tắt âm thanh 8-bit và thiên nhiên" title="Âm thanh 8-bit &amp; thiên nhiên">
             <span id="sound-icon">🔇</span>
           </button>
         </div>
@@ -1635,6 +1939,44 @@
       <div class="dialog-foot">
         <span id="dlg-meta" class="dialog-foot-meta"></span>
         <button id="dlg-close" type="button" class="btn">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Nature Soundscape Popover -->
+  <div id="ambient-pop" class="ambient-pop" role="region" aria-label="Âm thanh nền thiên nhiên" aria-hidden="true">
+    <div class="ambient-head">
+      <span>🎧 Âm thanh khu vườn</span>
+      <button id="btn-ambient-close" type="button" class="ambient-close" aria-label="Đóng bảng âm thanh">✕</button>
+    </div>
+    <div class="ambient-grid">
+      <button type="button" class="amb-chip active" data-amb="leaves" aria-pressed="true">🍃 Lá xào xạc</button>
+      <button type="button" class="amb-chip active" data-amb="crickets" aria-pressed="true">🦗 Tiếng dế</button>
+      <button type="button" class="amb-chip active" data-amb="frogs" aria-pressed="true">🐸 Tiếng ếch</button>
+      <button type="button" class="amb-chip active" data-amb="cat" aria-pressed="true">🐱 Mèo kêu</button>
+    </div>
+    <p class="ambient-note">Bấm từng nút để bật/tắt hoặc nghe thử tiếng nền dịu nhẹ (mặc định tắt cho tới khi bạn bật loa).</p>
+  </div>
+
+  <!-- Telescope Starry Night Sky Eyepiece Modal -->
+  <div id="telescope-overlay" class="sky-overlay" aria-hidden="true">
+    <div id="sky-modal" class="sky-modal" role="dialog" aria-modal="true" aria-labelledby="sky-title">
+      <div class="sky-head">
+        <div>
+          <h2 id="sky-title" class="sky-title">🔭 Kính thiên văn nhà Nam</h2>
+          <div id="sky-sub" class="sky-sub">Bầu trời sao lấp lánh</div>
+        </div>
+      </div>
+      <div class="sky-stage">
+        <canvas id="sky-canvas" width="320" height="240" aria-label="Bầu trời đêm đầy sao lấp lánh qua kính thiên văn"></canvas>
+        <p id="sky-caption" class="sky-caption">Chạm vào bầu trời để gọi một ngôi sao băng nhé ✨</p>
+      </div>
+      <div class="sky-foot">
+        <span class="sky-hint">✨ Chạm trời để gửi điều ước</span>
+        <div class="sky-actions">
+          <button id="btn-sky-wish" type="button" class="btn btn-primary">🌠 Sao băng</button>
+          <button id="btn-sky-close" type="button" class="btn">Đóng</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1769,10 +2111,34 @@
       // Câu ngắm trời khi soi kính thiên văn trong nhà Nam
       const TELESCOPE_QUOTES = {
         morning: "🔭 Qua ô cửa sổ nhà Nam: nắng sớm nghiêng trên tán cây xanh, mấy đám mây trắng trôi thật chậm.",
-        day: "🔭 Qua kính thiên văn: bầu trời trong veo, nhìn thấy cả đàn chim nhỏ lướt qua dãy núi xa xa.",
-        sunset: "🔭 Hoàng hôn nhuộm cam cả mái nhà! Ánh chiều xuyên qua cửa sổ làm căn phòng ấm áp hẳn lên.",
-        night: "🔭 Ngắm bầu trời đêm từ phòng Nam: trăng sáng cùng những ngôi sao nhỏ nhấp nháy rõ mồn một ✨"
+        day: "🔭 Qua kính thiên văn: bầu trời trong veo, nhưng đóng rèm lại vẫn thấy cả dải ngân hà nhỏ xíu trong ký ức.",
+        sunset: "🔭 Hoàng hôn nhuộm cam cả mái nhà! Vài ngôi sao đầu tiên đã bắt đầu lấp lánh trên nền trời tím.",
+        night: "🔭 Ngắm bầu trời đêm từ phòng Nam: trăng sáng cùng hàng chục ngôi sao nhấp nháy rõ mồn một ✨"
       };
+
+      // Tủ sách của Nam — mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn
+      const BOOK_QUOTES = [
+        { text: "Không cần đi thật nhanh, chỉ cần mỗi ngày bước thêm một bước nhỏ về phía điều khiến tim mình ấm áp.", author: "Sổ tay góc bàn của Nam" },
+        { text: "Giữa một thế giới ồn ào, giữ được một khu vườn yên tĩnh trong lòng đã là một loại siêu năng lực.", author: "Ghi chú bên tách cà phê" },
+        { text: "Mọi khu rừng lớn đều bắt đầu từ một hạt giống nhỏ được tưới nước đều đặn mỗi sáng.", author: "Sách cũ trên kệ 2" },
+        { text: "Có những ngày chẳng cần làm điều gì vĩ đại — chỉ cần thở sâu, ngắm mây trôi và dịu dàng với chính mình.", author: "Trang đánh dấu bằng lá khô" },
+        { text: "Đừng so sánh chương 1 của mình với chương 20 của người khác; mỗi hành trình có một mùa nở hoa riêng.", author: "Tập sách bìa xanh" },
+        { text: "Làm điều nhỏ với thật nhiều thương yêu rồi sẽ thấy những điều bình thường hóa thành kỷ niệm đáng nhớ.", author: "Bút chì ghi bên lề" },
+        { text: "Khi thấy mỏi mệt, hãy tạm khép màn hình lại, ngẩng lên nhìn bầu trời sao một chút rồi đi tiếp.", author: "Nhật ký ngắm sao" },
+        { text: "Hạnh phúc đôi khi chỉ là mùi cà phê rang buổi sớm, một bản nhạc lofi nhẹ và một người bạn ghé chơi.", author: "Sách mỏng cạnh ly gốm" },
+        { text: "Tò mò giữ cho tâm hồn luôn trẻ, còn tử tế giữ cho mọi cuộc gặp gỡ luôn ấm áp.", author: "Ghi chép năm 2026" },
+        { text: "Cứ gieo những hạt mầm tử tế và sáng tạo mỗi ngày — rồi sẽ có ngày khu vườn tự nở đầy hoa.", author: "Khu Vườn Của Nam" }
+      ];
+
+      // Tấm bảng Todolist của Nam treo tường trong phòng
+      const NAM_TODOS = [
+        { done: true,  text: "Dựng Khu Vườn Của Nam phiên bản pixel 16-bit 🌿" },
+        { done: true,  text: "Trang trí gác mái nhỏ & đặt kính thiên văn ngắm sao 🔭" },
+        { done: true,  text: "Cho mèo Mướp ăn pate cá ngừ & dắt ra Ao sen 🐱" },
+        { done: false, text: "Học pha thêm một bình pour-over hạt Ethiopia thật thơm ☕" },
+        { done: false, text: "Chụp xong cuộn ảnh phim hoàng hôn cuối tuần này 📸" },
+        { done: false, text: "Mở thêm Quán cà phê nhỏ & Tầng hầm bí mật trong vườn ✨" }
+      ];
 
       // 3 vật phẩm bí mật (Easter eggs) rải quanh bản đồ
       const SECRETS = [
@@ -1969,7 +2335,7 @@
       };
 
       // =======================================================================
-      // 3. ÂM THANH 8-BIT WEB AUDIO API (Mặc định TẮT)
+      // 3. ÂM THANH 8-BIT & THIÊN NHIÊN WEB AUDIO API (Mặc định TẮT)
       // =======================================================================
       const SFX = (() => {
         let ctx = null;
@@ -1978,12 +2344,16 @@
         let lastTypeAt = 0;
 
         function ensureCtx() {
-          if (!ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) ctx = new AC();
-          }
-          if (ctx && ctx.state === "suspended") {
-            ctx.resume().catch(() => {});
+          try {
+            if (!ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) ctx = new AC();
+            }
+            if (ctx && ctx.state === "suspended") {
+              ctx.resume().catch(() => {});
+            }
+          } catch (_) {
+            return null;
           }
           return ctx;
         }
@@ -1992,23 +2362,31 @@
           if (!enabled) return;
           const ac = ensureCtx();
           if (!ac) return;
-          const now = ac.currentTime + delay;
-          const osc = ac.createOscillator();
-          const g = ac.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(gain, now + 0.01);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-          osc.connect(g);
-          g.connect(ac.destination);
-          osc.start(now);
-          osc.stop(now + dur + 0.02);
+          try {
+            const now = ac.currentTime + delay;
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(gain, now + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+          } catch (_) {}
         }
 
         return {
           get enabled() { return enabled; },
+          getCtx() { return ensureCtx(); },
+          setEnabled(nextVal) {
+            enabled = Boolean(nextVal);
+            if (enabled) ensureCtx();
+            return enabled;
+          },
           toggle() {
             enabled = !enabled;
             if (enabled) {
@@ -2020,6 +2398,13 @@
           },
           pick() {
             tone(620, 0.045, "triangle", 0.04, 0, 740);
+          },
+          page() {
+            tone(460, 0.045, "triangle", 0.032, 0, 680);
+            tone(740, 0.055, "sine", 0.028, 0.04, 520);
+          },
+          wish() {
+            [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.14, "sine", 0.036, i * 0.055));
           },
           door() {
             tone(330, 0.07, "triangle", 0.055, 0, 440);
@@ -2061,6 +2446,268 @@
               [1046, 0.24, 0.34], [784, 0.11, 0.6], [1046, 0.34, 0.72]
             ];
             notes.forEach(([f, d, t]) => tone(f, d, "triangle", 0.07, t));
+          }
+        };
+      })();
+
+      // Âm thanh thiên nhiên whitenoise nhẹ (Lá xào xạc, Dế, Ếch, Mèo kêu — 100% Web Audio)
+      const AMBIENT = (() => {
+        let running = false;
+        const layers = { leaves: true, crickets: true, frogs: true, cat: true };
+        let leafNodes = null;
+        const timers = { crickets: null, frogs: null, cat: null };
+
+        function sceneScale() {
+          return currentScene === "room_home" ? 0.58 : 1.0;
+        }
+
+        function startLeaves() {
+          if (leafNodes || !running || !layers.leaves) return;
+          const ac = SFX.getCtx();
+          if (!ac) return;
+          try {
+            const len = Math.floor(ac.sampleRate * 3.0);
+            const buf = ac.createBuffer(1, len, ac.sampleRate);
+            const data = buf.getChannelData(0);
+            // Smooth pink-filtered noise for organic rustling leaves breeze
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < len; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.99886 * b0 + white * 0.0555179;
+              b1 = 0.99332 * b1 + white * 0.0750759;
+              b2 = 0.96900 * b2 + white * 0.1538520;
+              b3 = 0.86650 * b3 + white * 0.3104856;
+              b4 = 0.55000 * b4 + white * 0.5329522;
+              b5 = -0.7616 * b5 - white * 0.0168980;
+              data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+              b6 = white * 0.115926;
+            }
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+
+            const bp = ac.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.value = 680;
+            bp.Q.value = 0.75;
+
+            const lfo = ac.createOscillator();
+            lfo.type = "sine";
+            lfo.frequency.value = 0.17;
+            const lfoGain = ac.createGain();
+            lfoGain.gain.value = 260;
+            lfo.connect(lfoGain);
+            lfoGain.connect(bp.frequency);
+
+            const master = ac.createGain();
+            const now = ac.currentTime;
+            master.gain.setValueAtTime(0.0001, now);
+            master.gain.linearRampToValueAtTime(0.032 * sceneScale(), now + 0.65);
+
+            src.connect(bp);
+            bp.connect(master);
+            master.connect(ac.destination);
+            src.start(now);
+            lfo.start(now);
+            leafNodes = { src, lfo, master };
+          } catch (_) {}
+        }
+
+        function stopLeaves() {
+          if (!leafNodes) return;
+          const nodes = leafNodes;
+          leafNodes = null;
+          try {
+            const ac = SFX.getCtx();
+            if (ac) {
+              const now = ac.currentTime;
+              nodes.master.gain.cancelScheduledValues(now);
+              nodes.master.gain.setTargetAtTime(0.0001, now, 0.08);
+            }
+            setTimeout(() => {
+              try { nodes.src.stop(); } catch (_) {}
+              try { nodes.lfo.stop(); } catch (_) {}
+            }, 220);
+          } catch (_) {}
+        }
+
+        function playCricket() {
+          const ac = SFX.getCtx();
+          if (!ac) return;
+          try {
+            const scale = sceneScale();
+            const base = ac.currentTime + 0.02;
+            const chirps = 3 + (Math.random() > 0.5 ? 1 : 0);
+            for (let i = 0; i < chirps; i++) {
+              const t0 = base + i * 0.095;
+              const osc = ac.createOscillator();
+              const bp = ac.createBiquadFilter();
+              const g = ac.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(4120 + Math.random() * 240, t0);
+              bp.type = "bandpass";
+              bp.frequency.value = 4250;
+              bp.Q.value = 3.5;
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.linearRampToValueAtTime(0.015 * scale, t0 + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.068);
+              osc.connect(bp);
+              bp.connect(g);
+              g.connect(ac.destination);
+              osc.start(t0);
+              osc.stop(t0 + 0.08);
+            }
+          } catch (_) {}
+        }
+
+        function playFrog() {
+          const ac = SFX.getCtx();
+          if (!ac) return;
+          try {
+            const scale = sceneScale();
+            const base = ac.currentTime + 0.02;
+            const croaks = Math.random() > 0.35 ? 2 : 1;
+            for (let i = 0; i < croaks; i++) {
+              const t0 = base + i * 0.27;
+              const osc = ac.createOscillator();
+              const vib = ac.createOscillator();
+              const vibG = ac.createGain();
+              const bp = ac.createBiquadFilter();
+              const g = ac.createGain();
+
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(128, t0);
+              osc.frequency.exponentialRampToValueAtTime(192, t0 + 0.08);
+              osc.frequency.exponentialRampToValueAtTime(112, t0 + 0.19);
+
+              vib.type = "sine";
+              vib.frequency.value = 36;
+              vibG.gain.value = 18;
+              vib.connect(vibG);
+              vibG.connect(osc.frequency);
+
+              bp.type = "bandpass";
+              bp.frequency.value = 340;
+              bp.Q.value = 4.0;
+
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.linearRampToValueAtTime(0.028 * scale, t0 + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.20);
+
+              osc.connect(bp);
+              bp.connect(g);
+              g.connect(ac.destination);
+              osc.start(t0);
+              vib.start(t0);
+              osc.stop(t0 + 0.22);
+              vib.stop(t0 + 0.22);
+            }
+          } catch (_) {}
+        }
+
+        function playCat() {
+          const ac = SFX.getCtx();
+          if (!ac) return;
+          try {
+            const scale = sceneScale();
+            const t0 = ac.currentTime + 0.02;
+            const osc = ac.createOscillator();
+            const bp = ac.createBiquadFilter();
+            const g = ac.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(540 + Math.random() * 50, t0);
+            osc.frequency.exponentialRampToValueAtTime(810 + Math.random() * 60, t0 + 0.14);
+            osc.frequency.exponentialRampToValueAtTime(465, t0 + 0.40);
+
+            bp.type = "bandpass";
+            bp.frequency.value = 960;
+            bp.Q.value = 1.6;
+
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(0.028 * scale, t0 + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+
+            osc.connect(bp);
+            bp.connect(g);
+            g.connect(ac.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.44);
+          } catch (_) {}
+        }
+
+        function scheduleLayer(name, minMs, maxMs, playFn) {
+          clearTimeout(timers[name]);
+          if (!running || !layers[name]) return;
+          const wait = minMs + Math.random() * (maxMs - minMs);
+          timers[name] = setTimeout(() => {
+            if (!running || !layers[name]) return;
+            playFn();
+            scheduleLayer(name, minMs, maxMs, playFn);
+          }, wait);
+        }
+
+        function clearAllTimers() {
+          for (const k of Object.keys(timers)) {
+            clearTimeout(timers[k]);
+            timers[k] = null;
+          }
+        }
+
+        function updateLeafVolume() {
+          if (!leafNodes) return;
+          try {
+            const ac = SFX.getCtx();
+            if (ac) {
+              leafNodes.master.gain.setTargetAtTime(0.032 * sceneScale(), ac.currentTime, 0.25);
+            }
+          } catch (_) {}
+        }
+
+        return {
+          get running() { return running; },
+          get layers() { return { ...layers }; },
+          hasAnyLayer() { return Object.values(layers).some(Boolean); },
+          start() {
+            running = true;
+            if (layers.leaves) startLeaves();
+            if (layers.crickets) scheduleLayer("crickets", 1800, 4600, playCricket);
+            if (layers.frogs) scheduleLayer("frogs", 3800, 8200, playFrog);
+            if (layers.cat) scheduleLayer("cat", 7200, 14500, playCat);
+          },
+          stop() {
+            running = false;
+            clearAllTimers();
+            stopLeaves();
+          },
+          updateSceneMood() {
+            if (running) updateLeafVolume();
+          },
+          toggleLayer(name) {
+            if (!(name in layers)) return false;
+            layers[name] = !layers[name];
+            if (layers[name]) {
+              // Automatically wake master sound when user explicitly clicks a nature layer ON
+              if (!SFX.enabled) SFX.setEnabled(true);
+              if (!running) {
+                this.start();
+              } else {
+                if (name === "leaves") startLeaves();
+                if (name === "crickets") scheduleLayer("crickets", 2800, 5600, playCricket);
+                if (name === "frogs") scheduleLayer("frogs", 4600, 8800, playFrog);
+                if (name === "cat") scheduleLayer("cat", 8500, 15000, playCat);
+              }
+              // Play an immediate gentle preview for one-shot layers
+              if (name === "crickets") playCricket();
+              if (name === "frogs") playFrog();
+              if (name === "cat") playCat();
+            } else {
+              if (name === "leaves") stopLeaves();
+              else {
+                clearTimeout(timers[name]);
+                timers[name] = null;
+              }
+            }
+            return layers[name];
           }
         };
       })();
@@ -4114,6 +4761,8 @@
       // =======================================================================
       const ROOM_ACTORS = {
         nam:       { x: 88,  y: 138, talkX: 96,  talkY: 158 },
+        todolist:  { x: 151, y: 124, standX: 151, standY: 144 },
+        bookshelf: { x: 190, y: 128, standX: 190, standY: 148 },
         telescope: { x: 174, y: 178, standX: 156, standY: 190 },
         mirror:    { x: 54,  y: 184, standX: 76,  standY: 186 },
         exit:      { x: 160, y: 274, standX: 160, standY: 268 }
@@ -4266,18 +4915,42 @@
         g.fillRect(69, 77, 6, 1);
         g.fillRect(69, 80, 5, 1);
 
-        g.fillStyle = "#2b180c";
-        g.fillRect(139, 75, 13, 11);
-        g.fillStyle = "#f7ecc1";
-        g.fillRect(140, 76, 11, 9);
-        g.fillStyle = "#8a7856";
-        g.fillRect(142, 78, 7, 1);
-        g.fillRect(142, 81, 5, 1);
-
-        g.fillStyle = "#2b180c";
-        g.fillRect(157, 81, 8, 11);
-        g.fillStyle = "#f5e3a4";
-        g.fillRect(158, 82, 6, 9);
+        // Nam's Todolist Corkboard mounted on back wall (interactive! x: 137..165, y: 68..105)
+        g.fillStyle = INK_OUTLINE;
+        g.fillRect(137, 68, 28, 37);
+        g.fillStyle = "#8a5229";
+        g.fillRect(138, 69, 26, 35);
+        g.fillStyle = "#c2864b";
+        g.fillRect(140, 71, 22, 31);
+        // Pinned cream checklist paper sheet
+        g.fillStyle = "#5c3518";
+        g.fillRect(142, 74, 18, 25);
+        g.fillStyle = "#fff8df";
+        g.fillRect(142, 73, 17, 25);
+        // Red thumbtack at top center
+        g.fillStyle = "#d94338";
+        g.fillRect(149, 72, 3, 3);
+        g.fillStyle = "#ff998f";
+        g.fillRect(149, 72, 1, 1);
+        // Header strip + green checkmarks & amber pending boxes
+        g.fillStyle = "#b07136";
+        g.fillRect(144, 76, 13, 2);
+        // 3 done rows (green dot + line)
+        for (let r = 0; r < 3; r++) {
+          const ry = 80 + r * 4;
+          g.fillStyle = "#3ea847";
+          g.fillRect(144, ry, 2, 2);
+          g.fillStyle = "#7a6855";
+          g.fillRect(148, ry + 1, 9 - (r % 2), 1);
+        }
+        // 2 pending rows (amber box + line)
+        for (let r = 0; r < 2; r++) {
+          const ry = 92 + r * 4;
+          g.fillStyle = "#e09b2d";
+          g.fillRect(144, ry, 2, 2);
+          g.fillStyle = "#523d2d";
+          g.fillRect(148, ry + 1, 8 + (r % 2), 1);
+        }
 
         // Warning yellow sticker right of bookshelf
         g.fillStyle = INK_OUTLINE;
@@ -4486,54 +5159,67 @@
         g.fillStyle = "#d9cfa9";
         g.fillRect(138, 133, 10, 4);
 
-        // 7. Center Bookshelf (x: 168..210, y: 74..136) + small box beside it
-        g.fillStyle = INK_OUTLINE;
-        g.fillRect(154, 124, 12, 12);
-        g.fillStyle = "#b57d43";
-        g.fillRect(155, 125, 10, 10);
-        g.fillStyle = "#d49a59";
-        g.fillRect(155, 125, 10, 3);
-
+        // 7. Center Bookshelf (interactive! x: 167..211, y: 74..137)
         g.fillStyle = INK_OUTLINE;
         g.fillRect(167, 75, 44, 62);
-        g.fillStyle = "#6b5d66";
+        g.fillStyle = "#6e472d";
         g.fillRect(168, 76, 42, 60);
-        g.fillStyle = "#857680";
+        g.fillStyle = "#91613d";
         g.fillRect(168, 76, 42, 4);
-        // 3 shelf cubbies
+        // 3 wooden shelf cubbies
         for (const sy of [85, 101, 117]) {
-          g.fillStyle = "#3a3138";
+          g.fillStyle = "#36221a";
           g.fillRect(171, sy, 36, 13);
-          g.fillStyle = "#857680";
+          g.fillStyle = "#8c5c39";
           g.fillRect(171, sy + 13, 36, 3);
         }
-        // Items on shelves: cardboard box on top, teal mug, books, green crate, basket
+        // Small cardboard box & tiny plant on top of bookshelf
         g.fillStyle = INK_OUTLINE;
         g.fillRect(174, 69, 14, 13);
         g.fillStyle = "#c48c4f";
         g.fillRect(175, 70, 12, 11);
         g.fillStyle = "#deaa68";
         g.fillRect(176, 71, 10, 3);
-        // Teal mug & stacked books on shelf 1
+        // Shelf 1: colorful standing books + teal ceramic mug
+        const row1Books = [
+          [173, 4, 11, "#c94b4b"], [178, 4, 10, "#4c84b8"], [183, 3, 11, "#e0a943"],
+          [187, 4, 9, "#489962"],  [192, 3, 11, "#8c5da8"]
+        ];
+        for (const [bx, bw, bh, bc] of row1Books) {
+          g.fillStyle = bc;
+          g.fillRect(bx, 98 - bh, bw, bh);
+          g.fillStyle = "rgba(255,255,255,0.28)";
+          g.fillRect(bx, 98 - bh + 2, bw, 1);
+        }
         g.fillStyle = "#4fa3b0";
-        g.fillRect(178, 89, 8, 8);
+        g.fillRect(198, 90, 7, 8);
         g.fillStyle = "#75cad6";
-        g.fillRect(179, 90, 4, 4);
-        g.fillStyle = "#c9b38b";
-        g.fillRect(194, 88, 10, 9);
-        g.fillStyle = "#857050";
-        g.fillRect(194, 91, 10, 2);
-        g.fillRect(194, 94, 10, 2);
-        // Olive crate on shelf 2
+        g.fillRect(199, 91, 3, 4);
+        // Shelf 2: cozy row of books + olive storage crate
         g.fillStyle = "#4d7849";
-        g.fillRect(174, 104, 12, 10);
+        g.fillRect(173, 105, 11, 9);
         g.fillStyle = "#6d9e68";
-        g.fillRect(175, 105, 10, 4);
-        // Cream basket on shelf 3
+        g.fillRect(174, 106, 9, 3);
+        const row2Books = [
+          [187, 4, 11, "#d97043"], [192, 4, 10, "#3a7d78"], [197, 4, 11, "#d6b949"], [202, 4, 9, "#a83e54"]
+        ];
+        for (const [bx, bw, bh, bc] of row2Books) {
+          g.fillStyle = bc;
+          g.fillRect(bx, 114 - bh, bw, bh);
+          g.fillStyle = "rgba(255,255,255,0.28)";
+          g.fillRect(bx, 114 - bh + 2, bw, 1);
+        }
+        // Shelf 3: stacked horizontal books + cream basket
+        g.fillStyle = "#b54747";
+        g.fillRect(173, 126, 14, 4);
+        g.fillStyle = "#e8d7a9";
+        g.fillRect(174, 122, 12, 4);
+        g.fillStyle = "#4775a8";
+        g.fillRect(175, 119, 10, 3);
         g.fillStyle = "#c4b678";
-        g.fillRect(192, 121, 12, 9);
+        g.fillRect(192, 121, 13, 9);
         g.fillStyle = "#dfd294";
-        g.fillRect(193, 122, 10, 3);
+        g.fillRect(193, 122, 11, 3);
 
         // 8. Upper-right wall shelf (x: 218..264, y: 74..92)
         g.fillStyle = INK_OUTLINE;
@@ -4946,7 +5632,7 @@
           ctx.stroke();
         }
 
-        // Subtle sparkle indicator on left wardrobe mirror when nearby
+        // Subtle sparkle / nearby badges on interactive props (Mirror, Todolist Board, Bookshelf)
         const nearMirror = Boolean(nearest && nearest.kind === "mirror");
         if (nearMirror || Math.sin(timeSec * 3.5) > 0.72) {
           const mx = ROOM_ACTORS.mirror.x;
@@ -4954,6 +5640,30 @@
           ctx.fillStyle = "#fff9cc";
           ctx.fillRect(mx - 1, my - 3, 2, 6);
           ctx.fillRect(mx - 3, my - 1, 6, 2);
+        }
+        if (nearest && nearest.kind === "todolist") {
+          const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 5) * 2);
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(145, 56 + bob, 12, 10);
+          ctx.fillStyle = "#fff7d6";
+          ctx.fillRect(146, 57 + bob, 10, 8);
+          ctx.fillStyle = "#3ea847";
+          ctx.fillRect(148, 59 + bob, 2, 2);
+          ctx.fillRect(148, 62 + bob, 2, 2);
+          ctx.fillStyle = "#6e472d";
+          ctx.fillRect(151, 59 + bob, 4, 1);
+          ctx.fillRect(151, 62 + bob, 4, 1);
+        }
+        if (nearest && nearest.kind === "bookshelf") {
+          const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 5) * 2);
+          ctx.fillStyle = INK_OUTLINE;
+          ctx.fillRect(184, 58 + bob, 14, 10);
+          ctx.fillStyle = "#fff7d6";
+          ctx.fillRect(185, 59 + bob, 12, 8);
+          ctx.fillStyle = "#c94b4b";
+          ctx.fillRect(186, 60 + bob, 4, 6);
+          ctx.fillStyle = "#4c84b8";
+          ctx.fillRect(191, 60 + bob, 5, 6);
         }
 
         // 4. Y-sorted dynamic actors inside room (Nam, Telescope, Player)
@@ -4970,7 +5680,16 @@
           const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
           ctx.globalAlpha = alpha;
           ctx.fillStyle = p.color;
-          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size || 3, p.size || 3);
+          if (p.kind === "heart") {
+            const hx = Math.round(p.x);
+            const hy = Math.round(p.y);
+            ctx.fillRect(hx - 2, hy - 2, 2, 2);
+            ctx.fillRect(hx + 1, hy - 2, 2, 2);
+            ctx.fillRect(hx - 3, hy, 7, 2);
+            ctx.fillRect(hx - 1, hy + 2, 3, 2);
+          } else {
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size || 3, p.size || 3);
+          }
         }
         ctx.globalAlpha = 1;
 
@@ -5071,19 +5790,24 @@
 
       function findNearestInteractive() {
         if (currentScene === "room_home") {
-          if (Math.hypot(player.x - ROOM_ACTORS.nam.x, player.y - ROOM_ACTORS.nam.y) <= 44) {
-            return { kind: "nam", label: "Nói chuyện với Nam 👋", btnSub: "Chào" };
+          const candidates = [
+            { kind: "nam",       pt: ROOM_ACTORS.nam,       maxR: 42, label: "Nói chuyện với Nam 👋",        btnSub: "Chào" },
+            { kind: "todolist",  pt: ROOM_ACTORS.todolist,  maxR: 28, label: "Xem bảng Todolist của Nam 📋", btnSub: "Xem"  },
+            { kind: "bookshelf", pt: ROOM_ACTORS.bookshelf, maxR: 30, label: "Đọc châm ngôn từ tủ sách 📚",  btnSub: "Đọc"  },
+            { kind: "telescope", pt: ROOM_ACTORS.telescope, maxR: 30, label: "Ngắm bầu trời sao 🔭",         btnSub: "Ngắm" },
+            { kind: "mirror",    pt: ROOM_ACTORS.mirror,    maxR: 34, label: "Soi gương & đổi nhân vật 🪞",  btnSub: "Đổi"  },
+            { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 30, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   }
+          ];
+          let best = null;
+          let bestDist = Infinity;
+          for (const c of candidates) {
+            const d = Math.hypot(player.x - c.pt.x, player.y - c.pt.y);
+            if (d <= c.maxR && d < bestDist) {
+              bestDist = d;
+              best = c;
+            }
           }
-          if (Math.hypot(player.x - ROOM_ACTORS.telescope.x, player.y - ROOM_ACTORS.telescope.y) <= 32) {
-            return { kind: "telescope", label: "Nhìn qua kính thiên văn 🔭", btnSub: "Ngắm" };
-          }
-          if (Math.hypot(player.x - ROOM_ACTORS.mirror.x, player.y - ROOM_ACTORS.mirror.y) <= 36) {
-            return { kind: "mirror", label: "Soi gương & đổi nhân vật 🪞", btnSub: "Đổi" };
-          }
-          if (Math.hypot(player.x - ROOM_ACTORS.exit.x, player.y - ROOM_ACTORS.exit.y) <= 30) {
-            return { kind: "exit", label: "Ra lại khu vườn 🌿", btnSub: "Ra" };
-          }
-          return null;
+          return best ? { kind: best.kind, label: best.label, btnSub: best.btnSub } : null;
         }
 
         // 1. Check uncollected secret items (radius 26px)
@@ -5122,6 +5846,9 @@
       const hudClock = document.getElementById("hud-clock");
       const hudProgress = document.getElementById("hud-progress");
       const btnProgress = document.getElementById("btn-progress");
+      const btnAmbient = document.getElementById("btn-ambient");
+      const ambientPop = document.getElementById("ambient-pop");
+      const btnAmbientClose = document.getElementById("btn-ambient-close");
       const btnSound = document.getElementById("btn-sound");
       const soundIcon = document.getElementById("sound-icon");
       const btnAvatar = document.getElementById("btn-avatar");
@@ -5136,6 +5863,13 @@
       const stageWrap = document.getElementById("stage-wrap");
       const gameFrame = document.getElementById("game-frame");
       const sceneExitBtn = document.getElementById("scene-exit-btn");
+
+      const telescopeOverlay = document.getElementById("telescope-overlay");
+      const skyCanvas = document.getElementById("sky-canvas");
+      const skyCtx = skyCanvas ? skyCanvas.getContext("2d") : null;
+      const skyCaption = document.getElementById("sky-caption");
+      const btnSkyWish = document.getElementById("btn-sky-wish");
+      const btnSkyClose = document.getElementById("btn-sky-close");
 
       const loadingScreen = document.getElementById("loading-screen");
       const loadingBarFill = document.getElementById("loading-bar-fill");
@@ -5168,18 +5902,21 @@
       let typeTimer = null;
       let typeQueue = null;
       let dialogOpen = false;
+      let telescopeOpen = false;
+      let ambientPopOpen = false;
       let loadingActive = true;
       let setupOpen = false;
       let setupAllowCancel = false;
       let lastFocusEl = null;
       let pendingEndingAfterClose = false;
+      let lastBookQuoteIdx = -1;
 
       let draftAppearance = { ...progress.appearance };
       let previewDir = "down";
       const DIRS_CYCLE = ["down", "right", "up", "left"];
 
       function isUiBlocking() {
-        return dialogOpen || setupOpen || loadingActive || sceneFade.active;
+        return dialogOpen || telescopeOpen || setupOpen || loadingActive || sceneFade.active;
       }
 
       function showToast(msg, durationMs = 3400) {
@@ -5219,6 +5956,7 @@
           camera.x = Math.max(0, Math.min(WORLD_W - camera.w, player.x - camera.w / 2));
           camera.y = Math.max(0, Math.min(WORLD_H - camera.h, player.y - camera.h / 2));
         }
+        AMBIENT.updateSceneMood();
         refreshHud();
       }
 
@@ -5756,7 +6494,7 @@
             </div>
             <div class="item">
               <h3>🧭 Trong phòng &amp; ngoài vườn có gì?</h3>
-              <small>Trong phòng còn có <strong>kính thiên văn 🔭</strong> và <strong>gương đổi trang phục 🪞</strong>. Ra ngoài vườn nhớ đi đủ <strong>5 góc</strong> để mở <strong>Lá Thư Bí Mật</strong>, vuốt ve mèo Mướp và tìm 3 món đồ ẩn nhé!</small>
+              <small>Trong phòng có <strong>tủ sách châm ngôn 📚</strong>, <strong>bảng Todolist 📋</strong>, <strong>kính thiên văn ngắm sao 🔭</strong> và <strong>gương đổi nhân vật 🪞</strong>. Ra ngoài vườn nhớ đi đủ <strong>5 góc</strong> để mở <strong>Lá Thư Bí Mật</strong> nhé!</small>
             </div>
           `;
         }
@@ -5795,6 +6533,298 @@
             closeModal();
             walkToBuilding(targetId);
           });
+        }
+      }
+
+      // ---- Tủ sách: Rút câu châm ngôn ngẫu nhiên ----
+      function pickRandomBookQuote() {
+        if (BOOK_QUOTES.length <= 1) return BOOK_QUOTES[0];
+        let idx = Math.floor(Math.random() * BOOK_QUOTES.length);
+        if (idx === lastBookQuoteIdx) idx = (idx + 1) % BOOK_QUOTES.length;
+        lastBookQuoteIdx = idx;
+        return BOOK_QUOTES[idx];
+      }
+
+      function openBookshelfDialog() {
+        const q = pickRandomBookQuote();
+        SFX.page();
+        vibrate(12);
+        spawnBurst(ROOM_ACTORS.bookshelf.x, ROOM_ACTORS.bookshelf.y - 24, ["#ffe26a", "#fff7d6", "#ff9e7d"], 10);
+
+        openModal({
+          por: "📚",
+          kicker: "Tủ sách của Nam · Góc châm ngôn",
+          title: "Một trang sách tình cờ mở ra",
+          meta: "Bấm 'Mở trang khác' để đọc thêm câu mới",
+          html: `
+            <div class="quote-card">
+              <div class="quote-mark" aria-hidden="true">“</div>
+              <p class="quote-text tw">${escapeHtml(q.text)}</p>
+              <div class="quote-author">— ${escapeHtml(q.author)}</div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-primary" id="btn-next-quote">📖 Mở trang khác</button>
+            </div>
+          `
+        });
+
+        const btnNext = dlgBody.querySelector("#btn-next-quote");
+        if (btnNext) {
+          btnNext.addEventListener("click", () => {
+            openBookshelfDialog();
+          });
+        }
+      }
+
+      // ---- Tấm bảng Todolist của Nam ----
+      function openTodolistDialog() {
+        SFX.open();
+        vibrate(12);
+        const doneCount = NAM_TODOS.filter((t) => t.done).length;
+        const pct = Math.round((doneCount / Math.max(1, NAM_TODOS.length)) * 100);
+        const itemsHtml = NAM_TODOS.map((item) => `
+          <li class="todo-row ${item.done ? "done" : ""}">
+            <span class="todo-check" aria-hidden="true">${item.done ? "✓" : "•"}</span>
+            <span class="todo-txt">${escapeHtml(item.text)}</span>
+          </li>
+        `).join("");
+
+        openModal({
+          por: "📋",
+          kicker: "Bảng ghim trên tường · Nhà của Nam",
+          title: "Todolist của Nam",
+          meta: `Hoàn thành ${doneCount}/${NAM_TODOS.length} việc (${pct}%)`,
+          html: `
+            <div class="todo-summary">
+              <span>Tiến độ của Nam: ${doneCount}/${NAM_TODOS.length}</span>
+              <div class="todo-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+            </div>
+            <ul class="todo-list">${itemsHtml}</ul>
+            <div class="row">
+              <button type="button" class="btn btn-primary" id="btn-cheer-nam">💪 Cổ vũ Nam!</button>
+            </div>
+          `
+        });
+
+        const btnCheer = dlgBody.querySelector("#btn-cheer-nam");
+        if (btnCheer) {
+          btnCheer.addEventListener("click", () => {
+            SFX.pick();
+            vibrate(15);
+            spawnHearts(ROOM_ACTORS.nam.x, ROOM_ACTORS.nam.y - 16);
+            showToast(`💛 Nam đã nhận được lời cổ vũ từ ${getVisitorName()}! Cảm ơn nha!`, 3200);
+            btnCheer.textContent = "💛 Đã gửi cổ vũ!";
+          });
+        }
+      }
+
+      // ---- Kính thiên văn: Bầu trời đêm & những ngôi sao lấp lánh ----
+      const SKY_W = 320;
+      const SKY_H = 240;
+      const STAR_COLORS = ["#ffffff", "#fff4c2", "#cfe6ff", "#ffd6a8", "#d8ccff"];
+      const skyStars = Array.from({ length: 88 }, (_, i) => ({
+        x: Math.floor(((i * 97 + 23) % (SKY_W - 16)) + 8),
+        y: Math.floor(((i * 53 + 17) % (SKY_H - 52)) + 8),
+        size: i % 9 === 0 ? 2 : 1,
+        sparkle: i % 7 === 0,
+        color: STAR_COLORS[i % STAR_COLORS.length],
+        phase: i * 0.87,
+        speed: 1.5 + (i % 5) * 0.65
+      }));
+      const skyDust = Array.from({ length: 70 }, (_, i) => {
+        const t = i / 70;
+        const jitter = (((i * 37) % 34) - 17);
+        return {
+          x: Math.floor(t * SKY_W),
+          y: Math.floor(SKY_H * 0.62 - t * SKY_H * 0.48 + jitter),
+          a: 0.14 + (i % 4) * 0.06
+        };
+      });
+      const skyMeteors = [];
+      let skyWishCount = 0;
+
+      const SKY_WISH_LINES = [
+        "✨ Một ngôi sao băng vừa lướt qua! Chúc mọi điều dễ thương sẽ sớm tới với bạn.",
+        "🌠 Bạn vừa gọi thêm một vệt sao băng trên bầu trời đêm nhà Nam!",
+        "💫 Điều ước đã bay lên giữa dải ngân hà lấp lánh rồi đó...",
+        "🌙 Ngắm sao cùng tiếng dế đêm dịu nhẹ thật yên bình phải không?"
+      ];
+
+      function spawnSkyMeteor(startX, startY, userTriggered = false) {
+        const sx = typeof startX === "number" ? startX : (50 + Math.random() * 190);
+        const sy = typeof startY === "number" ? startY : (18 + Math.random() * 75);
+        skyMeteors.push({
+          x: sx,
+          y: sy,
+          vx: 115 + Math.random() * 45,
+          vy: 42 + Math.random() * 26,
+          life: 0.85,
+          maxLife: 0.85
+        });
+        if (userTriggered) {
+          SFX.wish();
+          vibrate(12);
+          skyWishCount += 1;
+          if (skyCaption) {
+            skyCaption.textContent = SKY_WISH_LINES[(skyWishCount - 1) % SKY_WISH_LINES.length];
+          }
+        }
+      }
+
+      function renderTelescopeSky(ts, dt, timeSec) {
+        if (!skyCtx || !telescopeOpen) return;
+        const g = skyCtx;
+        const w = SKY_W;
+        const h = SKY_H;
+
+        // 1. Deep starry night gradient (16 crisp pixel bands)
+        const bands = 16;
+        const bh = Math.ceil(h / bands);
+        const cTop = [6, 10, 28];
+        const cMid = [15, 25, 62];
+        const cBot = ts.period === "sunset" ? [58, 38, 76] : [26, 40, 84];
+        for (let i = 0; i < bands; i++) {
+          const p = i / (bands - 1);
+          const col = p < 0.55 ? lerpRgb(cTop, cMid, p / 0.55) : lerpRgb(cMid, cBot, (p - 0.55) / 0.45);
+          g.fillStyle = rgbStr(col);
+          g.fillRect(0, i * bh, w, bh + 1);
+        }
+
+        // 2. Soft diagonal Milky Way glow + starlight dust
+        const mw = g.createLinearGradient(0, h * 0.72, w, h * 0.14);
+        mw.addColorStop(0, "rgba(130, 155, 245, 0.04)");
+        mw.addColorStop(0.5, "rgba(176, 198, 255, 0.12)");
+        mw.addColorStop(1, "rgba(130, 155, 245, 0.04)");
+        g.fillStyle = mw;
+        g.beginPath();
+        g.moveTo(0, h * 0.52);
+        g.lineTo(w, 0);
+        g.lineTo(w, h * 0.34);
+        g.lineTo(0, h * 0.86);
+        g.closePath();
+        g.fill();
+
+        for (const d of skyDust) {
+          g.fillStyle = `rgba(218, 232, 255, ${d.a.toFixed(2)})`;
+          g.fillRect(d.x, d.y, 1, 1);
+        }
+
+        // 3. Real-time Lunar Phase Moon with soft silver halo
+        const mx = 248;
+        const my = 52;
+        const mr = 14;
+        const halo = g.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 2.8);
+        halo.addColorStop(0, "rgba(255, 246, 200, 0.28)");
+        halo.addColorStop(1, "rgba(255, 246, 200, 0)");
+        g.fillStyle = halo;
+        g.beginPath();
+        g.arc(mx, my, mr * 2.8, 0, Math.PI * 2);
+        g.fill();
+
+        const phase = getLunarPhase(ts.now);
+        const illum = Math.cos(phase * Math.PI * 2);
+        for (let dy = -mr; dy <= mr; dy++) {
+          for (let dx = -mr; dx <= mr; dx++) {
+            if (dx * dx + dy * dy <= mr * mr) {
+              const lit = phase < 0.5 ? dx >= -mr * illum : dx <= mr * illum;
+              if (lit) {
+                const crater = (dx === -4 && dy === -2) || (dx === 3 && dy === 4) || (dx === 2 && dy === -5);
+                g.fillStyle = crater ? "#e0d6a8" : "#fff8d6";
+              } else {
+                g.fillStyle = "#162045";
+              }
+              g.fillRect(mx + dx, my + dy, 1, 1);
+            }
+          }
+        }
+
+        // 4. Twinkling & sparkling stars across the sky
+        for (const st of skyStars) {
+          const tw = REDUCED_MOTION ? 0.85 : (0.32 + 0.68 * (0.5 + 0.5 * Math.sin(timeSec * st.speed + st.phase)));
+          g.globalAlpha = tw;
+          g.fillStyle = st.color;
+          g.fillRect(st.x, st.y, st.size, st.size);
+          // 4-point sparkling cross glints on hero stars
+          if (st.sparkle && tw > 0.62) {
+            const arm = tw > 0.86 ? 3 : 2;
+            g.globalAlpha = tw * 0.72;
+            g.fillRect(st.x - arm, st.y, arm * 2 + st.size, 1);
+            g.fillRect(st.x, st.y - arm, 1, arm * 2 + st.size);
+          }
+        }
+        g.globalAlpha = 1;
+
+        // 5. Periodic & user-triggered shooting stars
+        if (!REDUCED_MOTION && skyMeteors.length < 3 && Math.random() < dt * 0.42) {
+          spawnSkyMeteor(undefined, undefined, false);
+        }
+        for (let i = skyMeteors.length - 1; i >= 0; i--) {
+          const m = skyMeteors[i];
+          if (!REDUCED_MOTION) {
+            m.x += m.vx * dt;
+            m.y += m.vy * dt;
+            m.life -= dt;
+          } else {
+            m.life -= dt * 0.6;
+          }
+          const a = Math.max(0, Math.min(1, m.life / m.maxLife));
+          for (let k = 0; k < 10; k++) {
+            const ta = a * (1 - k / 10);
+            g.fillStyle = `rgba(255, 250, 214, ${ta.toFixed(2)})`;
+            g.fillRect(Math.round(m.x - k * 3.2), Math.round(m.y - k * 1.25), k === 0 ? 2 : 1, k === 0 ? 2 : 1);
+          }
+          if (m.life <= 0) skyMeteors.splice(i, 1);
+        }
+
+        // 6. Distant mountain & pine treeline horizon silhouette at bottom
+        g.fillStyle = "#0b1129";
+        for (let x = 0; x < w; x += 4) {
+          const ridge = Math.floor(Math.sin(x * 0.032) * 8 + Math.cos(x * 0.017) * 6 + 18);
+          g.fillRect(x, h - ridge, 4, ridge);
+        }
+        g.fillStyle = "#070b1a";
+        for (let x = 2; x < w; x += 11) {
+          const ph = 10 + (x % 7);
+          g.fillRect(x + 3, h - ph - 6, 2, ph + 6);
+          g.fillRect(x + 1, h - ph - 2, 6, 4);
+          g.fillRect(x, h - ph + 2, 8, ph);
+        }
+
+        // 7. Subtle brass telescope eyepiece vignette rim
+        const lens = g.createRadialGradient(w / 2, h / 2, h * 0.36, w / 2, h / 2, w * 0.62);
+        lens.addColorStop(0, "rgba(0, 0, 0, 0)");
+        lens.addColorStop(0.82, "rgba(4, 5, 14, 0.38)");
+        lens.addColorStop(1, "rgba(2, 3, 10, 0.85)");
+        g.fillStyle = lens;
+        g.fillRect(0, 0, w, h);
+      }
+
+      function openTelescopeViewer() {
+        if (!telescopeOverlay) return;
+        lastFocusEl = document.activeElement;
+        telescopeOpen = true;
+        SFX.open();
+        vibrate(12);
+        spawnBurst(ROOM_ACTORS.telescope.x - 4, ROOM_ACTORS.telescope.y - 22, ["#ffe26a", "#ffffff", "#85d6ff"], 10);
+        const ts = getTimeState();
+        if (skyCaption) skyCaption.textContent = TELESCOPE_QUOTES[ts.period];
+        telescopeOverlay.classList.add("open");
+        telescopeOverlay.setAttribute("aria-hidden", "false");
+        spawnSkyMeteor(96, 42, false);
+        renderTelescopeSky(ts, 0.016, performance.now() / 1000);
+        setTimeout(() => {
+          try { if (btnSkyClose) btnSkyClose.focus({ preventScroll: true }); } catch (_) {}
+        }, 30);
+      }
+
+      function closeTelescopeViewer() {
+        if (!telescopeOpen || !telescopeOverlay) return;
+        telescopeOpen = false;
+        telescopeOverlay.classList.remove("open");
+        telescopeOverlay.setAttribute("aria-hidden", "true");
+        SFX.close();
+        if (lastFocusEl && typeof lastFocusEl.focus === "function") {
+          try { lastFocusEl.focus({ preventScroll: true }); } catch (_) {}
         }
       }
 
@@ -5862,7 +6892,7 @@
         const target = findNearestInteractive();
         if (!target) {
           if (currentScene === "room_home") {
-            showToast("🧭 Lại gần Nam, kính thiên văn 🔭, gương 🪞 hoặc đi ra cửa phía dưới nhé!", 2600);
+            showToast("🧭 Lại gần Nam, bảng Todolist 📋, tủ sách 📚, kính thiên văn 🔭 hay gương 🪞 nhé!", 2800);
           } else {
             const nextId = getNextQuestId();
             if (nextId) {
@@ -5873,12 +6903,12 @@
         }
         if (target.kind === "nam") {
           openBuildingDialog("home");
+        } else if (target.kind === "todolist") {
+          openTodolistDialog();
+        } else if (target.kind === "bookshelf") {
+          openBookshelfDialog();
         } else if (target.kind === "telescope") {
-          SFX.open();
-          vibrate(12);
-          spawnBurst(ROOM_ACTORS.telescope.x - 4, ROOM_ACTORS.telescope.y - 22, ["#ffe26a", "#ffffff", "#85d6ff"], 10);
-          const ts = getTimeState();
-          showToast(TELESCOPE_QUOTES[ts.period], 4200);
+          openTelescopeViewer();
         } else if (target.kind === "mirror") {
           SFX.pick();
           vibrate(12);
@@ -5919,6 +6949,20 @@
       const keys = {};
       window.addEventListener("keydown", (e) => {
         if (loadingActive || sceneFade.active) return;
+
+        if (e.key === "Escape" && ambientPopOpen) {
+          e.preventDefault();
+          setAmbientPopOpen(false);
+          return;
+        }
+
+        if (telescopeOpen) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeTelescopeViewer();
+          }
+          return;
+        }
 
         if (setupOpen) {
           if (e.key === "Escape" && setupAllowCancel) {
@@ -6040,42 +7084,49 @@
           const ry = sy - oy;
           if (rx < 28 || rx > 292 || ry < 8 || ry > 314) return;
 
+          function walkInRoomTo(tx, ty, onArrive, pulseX = tx, pulseY = ty) {
+            if (Math.hypot(player.x - tx, player.y - ty) <= 14) {
+              if (onArrive) onArrive();
+              return;
+            }
+            const pts = isSegmentClear(player.x, player.y, tx, ty)
+              ? [{ x: tx, y: ty }]
+              : [{ x: 140, y: 196 }, { x: tx, y: ty }];
+            setTargetWaypoints(pts, onArrive);
+            player.tapPulse = { x: pulseX, y: pulseY, life: 0.45 };
+          }
+
           // 1. Tap on NPC Nam / desk
           if (Math.hypot(rx - ROOM_ACTORS.nam.x, ry - (ROOM_ACTORS.nam.y - 12)) <= 30 || (rx >= 68 && rx <= 134 && ry >= 94 && ry <= 146)) {
             walkToNamInside();
             return;
           }
-          // 2. Tap on Telescope
+          // 2. Tap on Nam's Todolist Corkboard on back wall
+          if (rx >= 136 && rx <= 166 && ry >= 66 && ry <= 122) {
+            walkInRoomTo(ROOM_ACTORS.todolist.standX, ROOM_ACTORS.todolist.standY, () => openTodolistDialog(), 151, 88);
+            return;
+          }
+          // 3. Tap on Center Bookshelf (random wisdom quote)
+          if (rx >= 167 && rx <= 213 && ry >= 68 && ry <= 139) {
+            walkInRoomTo(ROOM_ACTORS.bookshelf.standX, ROOM_ACTORS.bookshelf.standY, () => openBookshelfDialog(), 190, 108);
+            return;
+          }
+          // 4. Tap on Telescope (interactive starry sky viewer)
           if (Math.hypot(rx - ROOM_ACTORS.telescope.x, ry - (ROOM_ACTORS.telescope.y - 10)) <= 22) {
-            player.target = {
-              x: ROOM_ACTORS.telescope.standX,
-              y: ROOM_ACTORS.telescope.standY,
-              onArrive: () => interactNearby()
-            };
-            player.tapPulse = { x: ROOM_ACTORS.telescope.x, y: ROOM_ACTORS.telescope.y, life: 0.45 };
+            walkInRoomTo(ROOM_ACTORS.telescope.standX, ROOM_ACTORS.telescope.standY, () => openTelescopeViewer(), ROOM_ACTORS.telescope.x, ROOM_ACTORS.telescope.y);
             return;
           }
-          // 3. Tap on Wardrobe Mirror
+          // 5. Tap on Wardrobe Mirror
           if (rx >= 40 && rx <= 68 && ry >= 154 && ry <= 208) {
-            player.target = {
-              x: ROOM_ACTORS.mirror.standX,
-              y: ROOM_ACTORS.mirror.standY,
-              onArrive: () => openSetupScreen(true)
-            };
-            player.tapPulse = { x: ROOM_ACTORS.mirror.standX, y: ROOM_ACTORS.mirror.standY, life: 0.45 };
+            walkInRoomTo(ROOM_ACTORS.mirror.standX, ROOM_ACTORS.mirror.standY, () => openSetupScreen(true), ROOM_ACTORS.mirror.standX, ROOM_ACTORS.mirror.standY);
             return;
           }
-          // 4. Tap on Bottom Sunlit Brick Exit Doorway
+          // 6. Tap on Bottom Sunlit Brick Exit Doorway
           if (rx >= 130 && rx <= 190 && ry >= 250 && ry <= 312) {
-            player.target = {
-              x: ROOM_ACTORS.exit.standX,
-              y: ROOM_ACTORS.exit.standY,
-              onArrive: () => exitHouseToGarden()
-            };
-            player.tapPulse = { x: ROOM_ACTORS.exit.standX, y: ROOM_ACTORS.exit.standY, life: 0.45 };
+            walkInRoomTo(ROOM_ACTORS.exit.standX, ROOM_ACTORS.exit.standY, () => exitHouseToGarden());
             return;
           }
-          // 5. Tap open floor inside room -> walk there
+          // 7. Tap open floor inside room -> walk there
           const tx = Math.max(54, Math.min(220, rx));
           const ty = Math.max(136, Math.min(244, ry));
           player.target = { x: tx, y: ty, onArrive: null };
@@ -6127,9 +7178,28 @@
         if (e.target === overlay) closeModal();
       });
 
+      // Telescope Starry Sky Overlay controls
+      if (btnSkyClose) btnSkyClose.addEventListener("click", closeTelescopeViewer);
+      if (telescopeOverlay) {
+        telescopeOverlay.addEventListener("click", (e) => {
+          if (e.target === telescopeOverlay) closeTelescopeViewer();
+        });
+      }
+      if (btnSkyWish) {
+        btnSkyWish.addEventListener("click", () => spawnSkyMeteor(undefined, undefined, true));
+      }
+      if (skyCanvas) {
+        skyCanvas.addEventListener("pointerdown", (e) => {
+          const rect = skyCanvas.getBoundingClientRect();
+          const sx = ((e.clientX - rect.left) / rect.width) * SKY_W;
+          const sy = ((e.clientY - rect.top) / rect.height) * SKY_H;
+          spawnSkyMeteor(Math.max(16, Math.min(SKY_W - 60, sx)), Math.max(12, Math.min(SKY_H - 70, sy)), true);
+        });
+      }
+
       if (btnAvatar) {
         btnAvatar.addEventListener("click", () => {
-          if (loadingActive || dialogOpen || sceneFade.active) return;
+          if (loadingActive || dialogOpen || telescopeOpen || sceneFade.active) return;
           SFX.pick();
           openSetupScreen(true);
         });
@@ -6142,11 +7212,77 @@
         });
       }
 
-      btnSound.addEventListener("click", () => {
-        const on = SFX.toggle();
+      // Master Sound + Ambient Nature Soundscape (Lá, Dế, Ếch, Mèo) controls
+      const AMB_LABELS = {
+        leaves: "🍃 Tiếng lá xào xạc",
+        crickets: "🦗 Tiếng dế kêu",
+        frogs: "🐸 Tiếng ếch kêu",
+        cat: "🐱 Tiếng mèo kêu"
+      };
+
+      function syncAudioUi() {
+        const on = SFX.enabled;
         soundIcon.textContent = on ? "🔊" : "🔇";
         btnSound.setAttribute("aria-pressed", String(on));
-        showToast(on ? "🔊 Đã bật âm thanh 8-bit!" : "🔇 Đã tắt âm thanh", 1800);
+        const layers = AMBIENT.layers;
+        if (btnAmbient) {
+          btnAmbient.classList.toggle("on", Boolean(AMBIENT.running && AMBIENT.hasAnyLayer()));
+        }
+        if (ambientPop) {
+          ambientPop.querySelectorAll(".amb-chip[data-amb]").forEach((chip) => {
+            const key = chip.getAttribute("data-amb");
+            const active = Boolean(layers[key]);
+            chip.classList.toggle("active", active);
+            chip.setAttribute("aria-pressed", String(active));
+          });
+        }
+      }
+
+      function setAmbientPopOpen(nextOpen) {
+        if (!ambientPop) return;
+        ambientPopOpen = Boolean(nextOpen);
+        ambientPop.classList.toggle("open", ambientPopOpen);
+        ambientPop.setAttribute("aria-hidden", String(!ambientPopOpen));
+        if (btnAmbient) btnAmbient.setAttribute("aria-expanded", String(ambientPopOpen));
+      }
+
+      btnSound.addEventListener("click", () => {
+        const on = SFX.toggle();
+        if (on) {
+          AMBIENT.start();
+          showToast("🔊 Đã bật âm thanh 8-bit & tiếng thiên nhiên (lá, dế, ếch, mèo)!", 2600);
+        } else {
+          AMBIENT.stop();
+          showToast("🔇 Đã tắt toàn bộ âm thanh", 1800);
+        }
+        syncAudioUi();
+      });
+
+      if (btnAmbient) {
+        btnAmbient.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (loadingActive) return;
+          setAmbientPopOpen(!ambientPopOpen);
+        });
+      }
+      if (btnAmbientClose) {
+        btnAmbientClose.addEventListener("click", () => setAmbientPopOpen(false));
+      }
+      if (ambientPop) {
+        ambientPop.querySelectorAll(".amb-chip[data-amb]").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const key = chip.getAttribute("data-amb");
+            const isNowOn = AMBIENT.toggleLayer(key);
+            syncAudioUi();
+            showToast(`${isNowOn ? "Bật" : "Tắt"} ${AMB_LABELS[key] || key}`, 1700);
+          });
+        });
+      }
+      document.addEventListener("pointerdown", (e) => {
+        if (!ambientPopOpen || !ambientPop) return;
+        if (!ambientPop.contains(e.target) && (!btnAmbient || !btnAmbient.contains(e.target))) {
+          setAmbientPopOpen(false);
+        }
       });
 
       btnProgress.addEventListener("click", () => {
@@ -6742,12 +7878,14 @@
         updateGame(dt);
         renderGame(ts, timeSec);
         if (setupOpen) renderSetupPreview(timeSec);
+        if (telescopeOpen) renderTelescopeSky(ts, dt, timeSec);
         requestAnimationFrame(frame);
       }
 
       // Boot
       initCustomizerUi();
       renderHudAvatar();
+      syncAudioUi();
       resizeLayout();
       refreshHud();
       runLoadingSplash();
