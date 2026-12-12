@@ -1,6 +1,6 @@
-# Kiến Trúc Kỹ Thuật — Khu Vườn Của Nam (v1.3)
+# Kiến Trúc Kỹ Thuật — Khu Vườn Của Nam (v1.3.1)
 
-Toàn bộ ứng dụng nằm trong một file duy nhất: [`index.html`](../index.html) (HTML + CSS + JS inline, zero build, không ảnh ngoài, dùng Google Font `IBM Plex Mono`).
+[`index.html`](../index.html) tải CSS từ `styles/` và khởi chạy [`src/main.js`](../src/main.js). Mỗi khung hình gọi `updateGame` trong `src/game/update.js` rồi `renderGame` trong `src/render/render.js`. Xem [bảng tra cứu tệp theo chức năng](../README.md#chỉnh-sửa-theo-chức-năng).
 
 ## 1. Cấu trúc các lớp hiển thị & Đa màn hình (`currentScene`)
 
@@ -58,7 +58,7 @@ Toàn bộ ứng dụng nằm trong một file duy nhất: [`index.html`](../ind
 
 ## 4. Hợp đồng dữ liệu nội dung, Lưu trữ & Hook Firebase tương lai
 
-- **Nội dung dễ cá nhân hóa** ở đầu `<script>` trong `index.html`: `D`, `PET_LINES`, `POND_QUOTES`, `TELESCOPE_QUOTES`, `BOOK_QUOTES`, `NAM_TODOS`, `SECRETS`, `APPEARANCE_OPTIONS`, `NAM_APPEARANCE`.
+- **Nội dung dễ cá nhân hóa** trong `src/data/content.js`: `D`, `PET_LINES`, `POND_QUOTES`, `TELESCOPE_QUOTES`, `BOOK_QUOTES`, `NAM_TODOS`, `SECRETS`, `APPEARANCE_OPTIONS`, `NAM_APPEARANCE`.
 - **Lưu trạng thái `localStorage`:**
   - Key: `nam_garden_v2_state` (tự động migrate đọc lại từ `minh_farm_v1_1_state` nếu có, bọc `try/catch`).
   - Schema: `{ visited, secrets, seenWelcome, seenEnding, petCount, pondCount, visitorName, profileSaved, appearance: { hat, hair, skin, outfit } }`.

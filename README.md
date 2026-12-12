@@ -1,8 +1,8 @@
-# 🌿 Khu Vườn Của Nam (v1.3)
+# 🌿 Khu Vườn Của Nam (v1.3.1)
 
-Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16-bit (*Stardew Valley* / *Eastward*) trong **1 file HTML duy nhất** (`index.html`) — tối ưu cho trình duyệt tích hợp Instagram (mobile dọc) và máy tính, không framework, không build, không ảnh ngoài.
+Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16-bit (*Stardew Valley* / *Eastward*) dùng ES modules và CSS theo chức năng — tối ưu cho trình duyệt tích hợp Instagram (mobile dọc) và máy tính, không framework, không build, không ảnh ngoài.
 
-## Tính năng nổi bật (v1.3)
+## Tính năng nổi bật (v1.3.1)
 
 - **Màn hình Loading & Tạo nhân vật cá nhân hóa:**
   - Tự chọn mũ/phụ kiện (4 kiểu), màu tóc (6), tông da (4), trang phục (6) với bản xem trước pixel sống động 4 hướng & phối ngẫu nhiên.
@@ -16,13 +16,28 @@ Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16
 - **Tối ưu Mobile Thumb-Zone & âm thanh 8-bit:**
   - Khung nhìn `320×320` đo động theo `visualViewport`, dải đi nhanh 5 góc + joystick + nút `A` vừa vặn cả Instagram IAB (`390×680`), hộp thoại Bottom Sheet vuốt xuống để đóng, âm thanh Web Audio API mặc định tắt (`🔇`).
 
-## Cá nhân hóa nội dung
+## Chạy thử
 
-Mở `index.html` và sửa object `D`, `PET_LINES`, `POND_QUOTES`, `TELESCOPE_QUOTES`, `SECRETS`, `APPEARANCE_OPTIONS` ở ngay đầu thẻ `<script>`.
+Từ thư mục chứa `index.html`, chạy `python -m http.server 8765 --bind 0.0.0.0` và mở http://localhost:8765/. Trên điện thoại cùng Wi-Fi, dùng IPv4 của máy tính thay cho `localhost`. Trình duyệt tải ES modules qua HTTP. Khi triển khai, đặt cả `src/` và `styles/` cạnh `index.html`.
+
+## Chỉnh sửa theo chức năng
+
+| Bạn muốn sửa | Tệp phụ trách |
+|---|---|
+| Liên kết Instagram, TikTok, email | [src/data/content.js](src/data/content.js) · `CONTACT` dùng chung cho hộp thư và thư kết thúc |
+| Lời thoại, công việc, châm ngôn, vật phẩm, ngoại hình | [src/data/content.js](src/data/content.js) · `D`, `NAM_TODOS`, `BOOK_QUOTES`, `SECRETS`, `APPEARANCE_OPTIONS` |
+| Vị trí nhà, cây, vật cản và nội thất | [src/data/world.js](src/data/world.js) |
+| Bố cục và kiểu hiển thị | [index.html](index.html) và [styles/](styles/) |
+| Tạo nhân vật, HUD, hộp thoại, kính thiên văn | [src/ui/](src/ui/) · `customizer.js`, `hud.js`, `dialogs.js`, `telescope.js` |
+| Di chuyển, va chạm, tương tác | [src/game/](src/game/) · `navigation.js`, `collision.js`, `interactions.js` |
+| Vẽ ngoại cảnh, nhân vật, phòng | [src/render/](src/render/) · `terrain.js`, `buildings.js`, `character.js`, `room-art.js`, `interior.js` |
+| Âm thanh, lưu tiến trình, camera | [src/core/](src/core/) · `audio.js`, `profile.js`, `layout.js` |
+
+[src/main.js](src/main.js) khởi tạo giao diện và chạy vòng lặp cập nhật, vẽ từng khung hình.
 
 ## Các nhánh trong repo
 
-- `main` — Bản game **v1.3** hoàn chỉnh (`index.html`, chưa tích hợp Firebase).
+- `main` — Bản game **v1.3.1** hoàn chỉnh (chưa tích hợp Firebase).
 - `feat/firebase-analytics` — Backend Firebase Firestore theo dõi IP & phễu Stage (đã lưu sẵn cho phase sau).
 
 ## Làm việc cùng các hệ thống AI khác

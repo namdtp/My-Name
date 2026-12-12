@@ -16,5 +16,5 @@ Thư mục này lưu toàn bộ kiến thức dự án ở dạng ngắn gọn, 
 ## Nguyên tắc bảo trì tài liệu
 
 - Giữ mỗi file ngắn, thực tế, tránh lặp lại nguyên văn code dài.
-- Nếu đổi tọa độ công trình, khóa `localStorage`, hoặc thêm stage/vật phẩm mới trong `index.html`, cập nhật đồng bộ `architecture.md`.
+- Nếu đổi tọa độ công trình, khóa `localStorage`, hoặc thêm stage/vật phẩm mới trong `src/`, cập nhật đồng bộ `architecture.md`.
 - Luôn ghi lại trạng thái kiểm thử & việc còn mở vào `handoff.md` sau mỗi lượt hoàn thành đáng kể.

@@ -1,0 +1,105 @@
+/* Bookshelf Quote Card & Nam's Todolist Styling inside Dialog */
+.quote-card {
+  position: relative;
+  padding: 13px 14px 12px;
+  margin: 6px 0 10px;
+  background: linear-gradient(180deg, #fffbe8, #f7e6b7);
+  border: 2.5px solid #2b180c;
+  border-radius: 10px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 3px 0 rgba(74, 41, 18, 0.25);
+}
+.quote-mark {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 700;
+  color: #b56f2a;
+  margin-bottom: 4px;
+}
+.quote-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  font-weight: 600;
+  color: #2b180c;
+}
+.quote-author {
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.todo-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 9px;
+  padding: 7px 10px;
+  background: var(--paper-light);
+  border: 2px solid var(--wood-mid);
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.todo-bar {
+  flex: 1 1 auto;
+  height: 10px;
+  background: #4d2c15;
+  border: 2px solid #2b180c;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.todo-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #4fa844, #87e063);
+}
+.todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.todo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--paper-light);
+  border: 2px solid var(--wood-mid);
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.todo-row.done {
+  background: #f1f6dd;
+  border-color: #6b994c;
+}
+.todo-row.done .todo-txt {
+  text-decoration: line-through;
+  color: #566e40;
+}
+.todo-check {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #2b180c;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fff9e0;
+  color: #b07428;
+}
+.todo-row.done .todo-check {
+  background: #5cb85c;
+  color: #ffffff;
+}

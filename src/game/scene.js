@@ -1,0 +1,79 @@
+import { setCurrentScene, currentScene, sceneFade } from "./scene-state.js";
+import { player, particles, pebbles, ripples } from "./entities.js";
+import { gameFrame, sceneExitBtn, refreshHud, vibrate, showToast } from "../ui/hud.js";
+import { camera, isMobileView } from "../core/layout.js";
+import { WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
+import { AMBIENT, SFX } from "../core/audio.js";
+import { resetControls } from "./controls.js";
+
+// ---- Scene Transition Helpers (outdoor_farm <-> room_home) ----
+export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
+  setCurrentScene(targetScene);
+  player.x = spawnX;
+  player.y = spawnY;
+  player.dir = spawnDir || "down";
+  player.target = null;
+  player.tapPulse = null;
+  player.moving = false;
+  particles.length = 0;
+  pebbles.length = 0;
+  ripples.length = 0;
+
+  const inRoom = currentScene === "room_home";
+  if (gameFrame) gameFrame.classList.toggle("in-room", inRoom);
+  if (sceneExitBtn) sceneExitBtn.classList.toggle("visible", inRoom);
+
+  if (inRoom) {
+    camera.x = 0;
+    camera.y = 0;
+  } else if (isMobileView) {
+    camera.x = Math.max(0, Math.min(WORLD_W - camera.w, player.x - camera.w / 2));
+    camera.y = Math.max(0, Math.min(WORLD_H - camera.h, player.y - camera.h / 2));
+  }
+  AMBIENT.updateSceneMood();
+  refreshHud();
+}
+
+function transitionToScene(targetScene, spawnX, spawnY, spawnDir = "down", afterEnter = null) {
+  if (sceneFade.active) return;
+  resetControls();
+  player.target = null;
+
+  SFX.door();
+  vibrate(12);
+
+  if (REDUCED_MOTION) {
+    applySceneSwitch(targetScene, spawnX, spawnY, spawnDir);
+    if (afterEnter) afterEnter();
+    return;
+  }
+
+  sceneFade.active = true;
+  sceneFade.phase = "out";
+  sceneFade.alpha = 0;
+  sceneFade.targetScene = targetScene;
+  sceneFade.spawnX = spawnX;
+  sceneFade.spawnY = spawnY;
+  sceneFade.spawnDir = spawnDir;
+  sceneFade.afterEnter = afterEnter;
+}
+
+export function enterNamHouse(afterEnter = null) {
+  transitionToScene("room_home", 160, 238, "up", () => {
+    if (afterEnter) {
+      afterEnter();
+    } else {
+      showToast("🏡 Đã vào Nhà của Nam! Lại gần bàn làm việc chào Nam nha 👋", 3200);
+    }
+  });
+}
+
+export function exitHouseToGarden(afterEnter = null) {
+  transitionToScene("outdoor_farm", 128, 154, "down", () => {
+    if (afterEnter) {
+      afterEnter();
+    } else {
+      showToast("🌿 Ra lại khu vườn rồi!", 1800);
+    }
+  });
+}

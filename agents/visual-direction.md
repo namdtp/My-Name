@@ -32,7 +32,7 @@
 
 ## 3. Lộ trình mở rộng 4 màn hình (1 Ngoại cảnh + 3 Màn hình bổ sung)
 
-Chủ dự án dự kiến xây tổng cộng **1 màn hình chính ngoài trời + 3 màn hình nội thất/không gian phụ**, vẫn nằm trong kiến trúc 1 file `index.html` (zero-build):
+Chủ dự án dự kiến xây tổng cộng **1 màn hình chính ngoài trời + 3 màn hình nội thất/không gian phụ**, dùng chung kiến trúc ES modules (zero-build):
 
 ### Bước A — Ngoại cảnh Khu Vườn 16-bit (`outdoor_farm`) — *Đã hoàn thành*
 - Bản đồ `640×384` (lưới `20×12`), giữ nguyên hệ tọa độ `BUILDINGS`, `doorX/doorY`, `SECRETS` và toàn bộ hành trình 5 góc + Mèo Mướp + Ao sen + Mini-Ending.
