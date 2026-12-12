@@ -31,15 +31,15 @@ My-Name/
 ## 3. Các nguyên tắc bất di bất dịch (Hard Constraints)
 
 1. **Một file duy nhất (`index.html`):** Giữ toàn bộ HTML, CSS, JS inline; không thêm bundler (Vite/Webpack), không framework UI, không file ảnh ngoài. Tài nguyên ngoài duy nhất là Google Font `IBM Plex Mono` (có fallback `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`).
-2. **Ưu tiên Mobile dọc (Instagram In-App Browser):**
-   - Khung nhìn mobile là `320×320` cuộn camera mượt + joystick ảo `128px` + nút `A` `84px` đa chạm + hỗ trợ `safe-area-inset`.
-   - Mọi phần tử HUD và điều khiển phải nằm gọn trong màn hình rộng `390px` (và không vỡ ở `360px`/`375px`), không tràn ngang.
-3. **Desktop / màn hình ngang:** Hiển thị toàn bộ bản đồ `640×384`, điều khiển bằng `WASD` / mũi tên, `E`/`Enter`/`Space`, phím nhanh `1–5`.
+2. **Ưu tiên Mobile dọc (Instagram In-App Browser — chuẩn Thumb-Zone):**
+   - Khung nhìn mobile là `320×320` đo động theo `.stage-wrap` + `visualViewport`; vùng trên giữ gọn 2 hàng HUD (`<= 80px`), vùng dưới (Thumb Zone) gom thanh gợi ý hành trình, dải lối tắt nhanh 5 góc + đếm bí mật, joystick ảo (`128px`, tự thu `110px` trên màn hình thấp `<= 700px`) và nút `A` (`84px` / `74px`) đa chạm + `safe-area-inset`.
+   - Hộp thoại hiển thị dạng **Bottom Sheet** (vuốt xuống để đóng, chạm để hiện nhanh chữ chạy `.tw`), khóa `overscroll-behavior` tránh trượt đóng nhầm WebView Instagram, vùng chạm chính `>= 40–44px`, không tràn ngang ở `360px–390px`.
+3. **Desktop / màn hình ngang:** Hiển thị toàn bộ bản đồ `640×384`, điều khiển bằng `WASD` / mũi tên, `E`/`Enter`/`Space`, phím nhanh `1–5`, hộp thoại căn giữa.
 4. **Dễ cá nhân hóa:** Mọi nội dung chữ/liên kết cá nhân giữ gọn trong `D`, `PET_LINES`, `POND_QUOTES`, `SECRETS` ở đầu thẻ `<script>` trong `index.html`.
 5. **Trải nghiệm & Trợ năng:**
    - Âm thanh Web Audio API (`SFX`) **mặc định TẮT** (`muted`), chỉ bật khi người dùng bấm nút loa.
-   - Tôn trọng `prefers-reduced-motion` và bọc `localStorage` / `navigator.vibrate` trong `try/catch`.
-   - Hộp thoại có `role="dialog"`, `aria-modal="true"`, đóng bằng `Esc`/nền tối, trả focus về đúng phần tử cũ.
+   - Tôn trọng `prefers-reduced-motion`, dùng `:focus-visible` để không hiện khung focus thô khi chạm cảm ứng, và bọc `localStorage` / `navigator.vibrate` trong `try/catch`.
+   - Hộp thoại có `role="dialog"`, `aria-modal="true"`, đóng bằng `Esc`/nền tối/vuốt xuống (mobile), trả focus về đúng phần tử cũ.
 6. **Không động vào Firebase trên `main`:** Giữ nhánh `main` sạch phần backend cho đến khi chuyển sang Phase 2.
 
 ## 4. Lệnh chạy thử & kiểm thử
@@ -53,9 +53,9 @@ python3 -m http.server 8765
 ```
 
 Sau mọi thay đổi giao diện hoặc gameplay trong `index.html`, **bắt buộc** kiểm tra:
-- Không có lỗi JS trên browser console.
-- Viewport Desktop (`1280×800`) và Mobile dọc (`390×844`): không tràn ngang HUD, joystick & nút A không bị che.
-- Luồng hành trình: Onboarding → di chuyển → mở lần lượt 5 góc → Mini-Ending (5/5) + tương tác Mèo Mướp, Ao sen, 3 bí mật.
+- Không có lỗi JS trên browser console (`node --check` cú pháp inline JS).
+- Ma trận viewport: Desktop (`1280×800`), Mobile chuẩn (`390×844`), **Instagram IAB (`390×680`)** và Mobile nhỏ (`375×667` / `360×740`) — không tràn ngang HUD, joystick & nút A không bị che, Bottom Sheet cuộn mượt.
+- Luồng hành trình: Onboarding → di chuyển / lối tắt 5 góc → mở lần lượt 5 góc → Mini-Ending (5/5) + tương tác Mèo Mướp, Ao sen, 3 bí mật.
 
 ## 5. Quy ước bàn giao giữa các hệ thống
 

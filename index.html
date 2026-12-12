@@ -42,11 +42,21 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       font-family: var(--font);
       color: var(--ink);
       background: #172336;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    :focus:not(:focus-visible) {
+      outline: none;
+    }
+    :focus-visible {
+      outline: 2.5px solid var(--gold);
+      outline-offset: 2px;
     }
 
     /* Fullscreen real-time sky & nature canvas */
@@ -60,32 +70,35 @@
       pointer-events: none;
     }
 
-    /* Main vertical shell */
+    /* Main vertical shell (Thumb-Zone first on mobile, classic centered on desktop) */
     .app {
       position: relative;
       z-index: 1;
       width: 100%;
+      height: 100svh;
       height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       padding:
-        max(8px, env(safe-area-inset-top))
+        max(6px, env(safe-area-inset-top))
         max(10px, env(safe-area-inset-right))
-        max(10px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-bottom))
         max(10px, env(safe-area-inset-left));
       gap: 6px;
     }
 
-    /* Clean centered HUD header */
+    /* Clean centered HUD header (Top read/status zone) */
     .hud {
+      order: 1;
       width: 100%;
       max-width: 680px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .hud-top {
@@ -145,6 +158,7 @@
     .pill {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       padding: 4px 8px;
       background: linear-gradient(180deg, rgba(253, 240, 200, 0.96), rgba(240, 212, 148, 0.96));
@@ -210,8 +224,12 @@
         justify-self: end;
       }
       .pill {
-        padding: 3px 6px;
+        min-height: 34px;
+        padding: 4px 8px;
         font-size: 11px;
+      }
+      #btn-sound {
+        min-width: 38px;
       }
       .hud-pips i {
         width: 6px;
@@ -221,6 +239,7 @@
 
     .pill-btn {
       cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.1s ease, background-color 0.15s ease;
     }
     .pill-btn:hover { background: var(--paper-light); }
@@ -233,22 +252,27 @@
       animation: softPulse 2s ease-in-out infinite;
     }
 
-    .hud-sub {
+    /* Quest guidance pill: Thumb-Zone (order 3) on Mobile, under HUD (order 2) on Desktop */
+    .quest-wrap {
+      order: 3;
       width: 100%;
+      max-width: 420px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .quest-bar {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      width: 100%;
       max-width: 100%;
-      padding: 4px 10px;
-      background: rgba(35, 20, 11, 0.86);
+      min-height: 36px;
+      padding: 6px 12px;
+      background: rgba(35, 20, 11, 0.88);
       border: 2px solid #c98d4c;
       border-radius: 999px;
       color: #fff6dc;
@@ -257,17 +281,22 @@
       font-weight: 600;
       letter-spacing: -0.02em;
       line-height: 1.2;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
       cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.12s ease, background-color 0.15s ease;
     }
     .quest-bar:hover {
       background: rgba(58, 33, 16, 0.94);
       transform: translateY(-1px);
     }
+    .quest-bar:active {
+      transform: translateY(1px) scale(0.98);
+    }
     .quest-bar .q-dot {
       color: var(--gold);
       font-weight: 700;
+      flex-shrink: 0;
     }
     .quest-bar .q-text {
       overflow: hidden;
@@ -275,8 +304,9 @@
       white-space: nowrap;
     }
 
-    /* Game viewport frame */
+    /* Game viewport frame (dynamically measured in JS) */
     .stage-wrap {
+      order: 2;
       position: relative;
       display: flex;
       align-items: center;
@@ -319,9 +349,9 @@
       border: 2.5px solid var(--wood);
       border-radius: 8px;
       box-shadow: 0 3px 0 var(--wood), 0 6px 14px rgba(0, 0, 0, 0.3);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      line-height: 1.3;
+      line-height: 1.35;
       text-align: center;
       color: var(--ink);
       opacity: 0;
@@ -340,12 +370,12 @@
       left: 50%;
       bottom: 8px;
       transform: translateX(-50%);
-      padding: 3px 10px;
-      background: rgba(29, 17, 9, 0.78);
-      border: 1.5px solid rgba(246, 223, 164, 0.5);
+      padding: 4px 10px;
+      background: rgba(29, 17, 9, 0.84);
+      border: 1.5px solid rgba(246, 223, 164, 0.55);
       border-radius: 999px;
       color: #fff6dc;
-      font-size: 12px;
+      font-size: 11.5px;
       line-height: 1.25;
       white-space: nowrap;
       max-width: calc(100% - 16px);
@@ -358,14 +388,98 @@
     }
     .hint-line.visible { opacity: 1; }
 
+    /* Mobile Thumb-Zone Quick-Walk 5-corner strip + secrets badge */
+    .mobile-quicknav {
+      order: 4;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .m-nav-btn {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 38px;
+      padding: 4px 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: linear-gradient(180deg, rgba(253, 240, 200, 0.95), rgba(238, 208, 140, 0.95));
+      border: 2.5px solid #2b180c;
+      border-radius: 9px;
+      box-shadow: 0 2.5px 0 #2b180c, 0 3px 8px rgba(0, 0, 0, 0.25);
+      font-family: var(--font);
+      font-size: 17px;
+      line-height: 1;
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    .m-nav-btn:active {
+      transform: translateY(2px) scale(0.96);
+      box-shadow: 0 1px 0 #2b180c;
+    }
+    .m-nav-btn.next-target {
+      background: linear-gradient(180deg, #fff6c9, #f7d36d);
+      border-color: #9e5905;
+      box-shadow: 0 2.5px 0 #7a4203, 0 0 10px rgba(245, 185, 53, 0.55);
+    }
+    .m-nav-btn.done {
+      background: linear-gradient(180deg, #daf7ce, #b8e8a6);
+      border-color: #215722;
+    }
+    .m-nav-btn .m-chk {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      width: 14px;
+      height: 14px;
+      display: grid;
+      place-items: center;
+      background: #48ad42;
+      border: 1.5px solid #163b16;
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .m-nav-btn .m-chk[hidden] {
+      display: none;
+    }
+    .mobile-secrets {
+      flex-shrink: 0;
+      min-height: 38px;
+      padding: 0 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(35, 20, 11, 0.86);
+      border: 2px solid #c98d4c;
+      border-radius: 9px;
+      color: #ffe8a3;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
     /* Mobile controls (portrait touch) */
     .mobile-controls {
+      order: 5;
       width: 100%;
       max-width: 420px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 2px 10px 4px;
+      padding: 2px 10px 2px;
       flex-shrink: 0;
     }
 
@@ -374,19 +488,36 @@
       width: 128px;
       height: 128px;
       border-radius: 50%;
-      background: radial-gradient(circle at 38% 35%, rgba(246, 223, 164, 0.38), rgba(43, 24, 12, 0.45));
-      border: 3px solid rgba(246, 223, 164, 0.78);
+      background: radial-gradient(circle at 38% 35%, rgba(246, 223, 164, 0.36), rgba(43, 24, 12, 0.48));
+      border: 3px solid rgba(246, 223, 164, 0.8);
       box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.32);
       touch-action: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .joystick.active {
+      border-color: #ffe478;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.35), 0 0 16px rgba(255, 224, 102, 0.4);
     }
     .joystick::before {
       content: "";
       position: absolute;
-      inset: 14px;
+      inset: 15px;
       border-radius: 50%;
-      border: 2px dashed rgba(255, 245, 212, 0.35);
+      border: 2px dashed rgba(255, 245, 212, 0.32);
       pointer-events: none;
     }
+    .joy-dir {
+      position: absolute;
+      font-size: 9px;
+      line-height: 1;
+      color: rgba(255, 246, 218, 0.58);
+      pointer-events: none;
+    }
+    .joy-dir.u { top: 5px; left: 50%; transform: translateX(-50%); }
+    .joy-dir.d { bottom: 5px; left: 50%; transform: translateX(-50%); }
+    .joy-dir.l { left: 6px; top: 50%; transform: translateY(-50%); }
+    .joy-dir.r { right: 6px; top: 50%; transform: translateY(-50%); }
+
     .joy-knob {
       position: absolute;
       left: 50%;
@@ -396,8 +527,8 @@
       margin: -26px 0 0 -26px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #fff4cf, #d8a556);
-      border: 3px solid var(--wood);
-      box-shadow: 0 4px 0 var(--wood), 0 6px 12px rgba(0, 0, 0, 0.35);
+      border: 3px solid #2b180c;
+      box-shadow: 0 4px 0 #2b180c, 0 6px 12px rgba(0, 0, 0, 0.35);
       pointer-events: none;
       will-change: transform;
     }
@@ -406,9 +537,9 @@
       width: 84px;
       height: 84px;
       border-radius: 50%;
-      border: 4px solid var(--wood);
+      border: 4px solid #2b180c;
       background: radial-gradient(circle at 35% 30%, #f8e5b0, #cf9f52);
-      box-shadow: 0 5px 0 var(--wood), 0 8px 18px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 5px 0 #2b180c, 0 8px 18px rgba(0, 0, 0, 0.38);
       color: var(--ink);
       font-family: var(--font);
       display: flex;
@@ -426,14 +557,15 @@
       line-height: 1;
     }
     .action-btn .btn-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       line-height: 1;
-      opacity: 0.85;
+      letter-spacing: -0.02em;
+      opacity: 0.88;
     }
     .action-btn:active {
-      transform: translateY(4px) scale(0.96);
-      box-shadow: 0 1px 0 var(--wood);
+      transform: translateY(4px) scale(0.95);
+      box-shadow: 0 1px 0 #2b180c;
     }
     .action-btn.ready {
       background: radial-gradient(circle at 35% 30%, #98f07e, #419b3e);
@@ -443,8 +575,22 @@
       animation: btnBounce 1.1s ease-in-out infinite;
     }
 
+    /* Compact controls for shorter Instagram IAB (390x680) & iPhone SE (375x667) */
+    @media (max-height: 700px) and (max-width: 619px) {
+      .app { gap: 4px; padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+      .quest-bar { min-height: 32px; padding: 4px 10px; }
+      .m-nav-btn { min-height: 34px; font-size: 15.5px; }
+      .mobile-secrets { min-height: 34px; padding: 0 7px; }
+      .joystick { width: 110px; height: 110px; }
+      .joy-knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+      .action-btn { width: 74px; height: 74px; }
+      .action-btn .btn-key { font-size: 22px; }
+      .action-btn .btn-sub { font-size: 9.5px; white-space: nowrap; }
+    }
+
     /* Desktop shortcut bar */
     .desktop-bar {
+      order: 4;
       display: none;
       width: 100%;
       max-width: 680px;
@@ -515,11 +661,14 @@
 
     /* Responsive layout switch: Desktop / Landscape vs Mobile Portrait */
     @media (min-width: 720px) and (min-height: 520px), (orientation: landscape) and (min-width: 680px) {
-      .mobile-controls { display: none; }
+      .quest-wrap { order: 2; max-width: 680px; }
+      .quest-bar { width: auto; min-height: 30px; padding: 4px 12px; }
+      .stage-wrap { order: 3; }
+      .mobile-quicknav, .mobile-controls { display: none; }
       .desktop-bar { display: flex; }
     }
 
-    /* Dialog & Onboarding Overlay */
+    /* Dialog & Onboarding Overlay (Modal on Desktop, Bottom Sheet on Mobile) */
     .overlay {
       position: fixed;
       inset: 0;
@@ -530,6 +679,7 @@
       padding: 16px;
       background: rgba(16, 10, 6, 0.62);
       backdrop-filter: blur(2px);
+      overscroll-behavior: contain;
     }
     .overlay.open {
       display: flex;
@@ -543,15 +693,16 @@
       display: flex;
       flex-direction: column;
       background: var(--paper);
-      border: 4px solid var(--wood);
+      border: 4px solid #2b180c;
       border-radius: 12px;
       box-shadow:
         0 0 0 2px var(--wood-light),
-        0 8px 0 var(--wood),
+        0 8px 0 #2b180c,
         0 20px 44px rgba(0, 0, 0, 0.55),
         inset 0 2px 0 var(--paper-light);
       overflow: hidden;
       animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+      will-change: transform;
     }
 
     .dialog.ending-dialog {
@@ -563,24 +714,44 @@
         0 20px 48px rgba(0, 0, 0, 0.6);
     }
 
+    /* Grab handle pill for mobile Bottom Sheet */
+    .sheet-handle {
+      display: none;
+      width: 100%;
+      padding: 9px 0 4px;
+      background: var(--paper-light);
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    .sheet-handle span {
+      display: block;
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(92, 51, 23, 0.42);
+    }
+
     .dialog-head {
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 12px 14px;
       background: linear-gradient(180deg, var(--paper-light), var(--paper-dark));
-      border-bottom: 3px solid var(--wood);
+      border-bottom: 3px solid #2b180c;
+      flex-shrink: 0;
     }
 
     .portrait {
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       flex-shrink: 0;
       display: grid;
       place-items: center;
-      font-size: 30px;
+      font-size: 28px;
       background: linear-gradient(180deg, #9ed8f7, var(--sky-card));
-      border: 3px solid var(--wood);
+      border: 3px solid #2b180c;
       border-radius: 9px;
       box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 3px 0 var(--wood-mid);
     }
@@ -590,15 +761,15 @@
       min-width: 0;
     }
     .dialog-kicker {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--ink-soft);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
     }
     .dialog-title {
       margin: 2px 0 0;
-      font-size: 17.5px;
+      font-size: 17px;
       font-weight: 700;
       line-height: 1.2;
       letter-spacing: -0.02em;
@@ -608,6 +779,9 @@
     .dialog-body {
       padding: 14px 16px;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       font-size: 13.5px;
       line-height: 1.55;
       color: var(--ink);
@@ -677,29 +851,32 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 12px;
+      min-height: 40px;
+      padding: 8px 13px;
       background: var(--paper-light);
-      border: 2.5px solid var(--wood);
+      border: 2.5px solid #2b180c;
       border-radius: 8px;
-      box-shadow: 0 3px 0 var(--wood);
+      box-shadow: 0 3px 0 #2b180c;
       font-family: var(--font);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       letter-spacing: -0.01em;
       color: var(--ink);
       text-decoration: none;
+      white-space: nowrap;
       cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.1s ease, background-color 0.12s ease;
     }
     .btn:hover { background: #fff9e3; }
     .btn:active {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--wood);
+      box-shadow: 0 1px 0 #2b180c;
     }
     .btn-primary {
       background: var(--leaf-bright);
-      border-color: #214e20;
-      box-shadow: 0 3px 0 #214e20;
+      border-color: #1e4d1e;
+      box-shadow: 0 3px 0 #1e4d1e;
       color: #0e2e0f;
     }
     .btn-primary:hover { background: #7dd96e; }
@@ -707,16 +884,17 @@
     /* Story clue card inside building dialogs */
     .clue-box {
       margin-top: 12px;
-      padding: 9px 11px;
+      padding: 10px 11px;
       background: #fff4c9;
       border: 2px dashed var(--wood-mid);
       border-radius: 8px;
-      font-size: 13.5px;
+      font-size: 13px;
+      line-height: 1.45;
       color: var(--ink);
     }
     .clue-box strong { color: #7a3e09; }
     .clue-actions {
-      margin-top: 7px;
+      margin-top: 8px;
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
@@ -726,15 +904,86 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       padding: 10px 14px;
       background: var(--paper-dark);
-      border-top: 3px solid var(--wood);
+      border-top: 3px solid #2b180c;
+      flex-shrink: 0;
     }
     .dialog-foot-meta {
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
+      line-height: 1.3;
       color: var(--ink-soft);
+      min-width: 0;
+    }
+    #dlg-close {
+      flex-shrink: 0;
+    }
+
+    /* Native-feeling Bottom Sheet on Mobile Portrait (< 620px) */
+    @media (max-width: 619px) {
+      .overlay {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .dialog {
+        max-width: 100%;
+        max-height: 88dvh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: 0;
+        border-left-width: 3px;
+        border-right-width: 3px;
+        box-shadow:
+          0 -2px 0 var(--wood-light),
+          0 -10px 34px rgba(0, 0, 0, 0.52);
+        animation: sheetUp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .sheet-handle {
+        display: flex;
+      }
+      .dialog-head {
+        padding: 5px 14px 9px;
+        touch-action: none;
+      }
+      .portrait {
+        width: 44px;
+        height: 44px;
+        font-size: 23px;
+      }
+      .dialog-title {
+        font-size: 15.5px;
+      }
+      .dialog-body {
+        padding: 10px 14px;
+        font-size: 12.5px;
+        line-height: 1.5;
+      }
+      .dialog-body p {
+        margin-bottom: 8px;
+      }
+      .item {
+        padding: 8px 10px;
+        margin-bottom: 7px;
+      }
+      .clue-box {
+        margin-top: 9px;
+        padding: 8px 10px;
+        font-size: 12.5px;
+      }
+      .btn {
+        min-height: 42px;
+        padding: 8px 14px;
+      }
+      .clue-actions .btn {
+        width: 100%;
+      }
+      .dialog-foot {
+        padding: 9px 14px max(11px, env(safe-area-inset-bottom));
+      }
+      #dlg-close {
+        min-height: 44px;
+      }
     }
 
     /* Onboarding modal tweaks */
@@ -747,15 +996,15 @@
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       background: var(--paper-light);
       border: 2px solid var(--wood-mid);
       border-radius: 7px;
-      font-size: 14px;
-      line-height: 1.35;
+      font-size: 12.5px;
+      line-height: 1.4;
     }
     .onboard-step span:first-child {
-      font-size: 18px;
+      font-size: 17px;
       line-height: 1.1;
     }
 
@@ -774,11 +1023,11 @@
     }
     .stat-tile strong {
       display: block;
-      font-size: 18px;
+      font-size: 17px;
       color: var(--ink);
     }
     .stat-tile small {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--ink-soft);
     }
 
@@ -789,6 +1038,10 @@
     @keyframes popIn {
       from { opacity: 0; transform: scale(0.92) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes sheetUp {
+      from { opacity: 0.7; transform: translateY(44px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes btnBounce {
       0%, 100% { transform: scale(1); }
@@ -843,15 +1096,16 @@
           </button>
         </div>
       </div>
-      <div class="hud-sub">
-        <button id="quest-bar" type="button" class="quest-bar" title="Bấm để đi tới điểm gợi ý tiếp theo">
-          <span class="q-dot">🧭</span>
-          <span id="quest-text" class="q-text">Bắt đầu hành trình: Ghé Nhà của Minh</span>
-        </button>
-      </div>
     </header>
 
-    <section class="stage-wrap" aria-label="Bản đồ nông trại tương tác">
+    <div class="quest-wrap">
+      <button id="quest-bar" type="button" class="quest-bar" title="Bấm để đi tới điểm gợi ý tiếp theo">
+        <span class="q-dot">🧭</span>
+        <span id="quest-text" class="q-text">Bắt đầu hành trình: Ghé Nhà của Minh</span>
+      </button>
+    </div>
+
+    <section id="stage-wrap" class="stage-wrap" aria-label="Bản đồ nông trại tương tác">
       <div class="game-frame">
         <canvas id="game" width="640" height="384" aria-label="Bản đồ nông trại pixel của Minh"></canvas>
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -859,8 +1113,21 @@
       </div>
     </section>
 
+    <nav id="mobile-quicknav" class="mobile-quicknav" aria-label="Đi nhanh tới 5 góc">
+      <button type="button" class="m-nav-btn" data-go="home" aria-label="Đi tới Nhà của Minh" title="Nhà của Minh">🏡<span class="m-chk" hidden>✓</span></button>
+      <button type="button" class="m-nav-btn" data-go="shop" aria-label="Đi tới Góc yêu thích" title="Góc yêu thích">☕<span class="m-chk" hidden>✓</span></button>
+      <button type="button" class="m-nav-btn" data-go="crops" aria-label="Đi tới Vườn đam mê" title="Vườn đam mê">🪷<span class="m-chk" hidden>✓</span></button>
+      <button type="button" class="m-nav-btn" data-go="board" aria-label="Đi tới Bảng thông báo" title="Bảng thông báo">📋<span class="m-chk" hidden>✓</span></button>
+      <button type="button" class="m-nav-btn" data-go="mail" aria-label="Đi tới Hộp thư" title="Hộp thư">📮<span class="m-chk" hidden>✓</span></button>
+      <span id="mobile-secrets" class="mobile-secrets" title="Vật phẩm bí mật đã tìm thấy">✨ 0/3</span>
+    </nav>
+
     <div class="mobile-controls" aria-label="Điều khiển cảm ứng">
       <div id="joy" class="joystick" data-joystick="true" aria-label="Cần điều khiển di chuyển">
+        <span class="joy-dir u" aria-hidden="true">▲</span>
+        <span class="joy-dir d" aria-hidden="true">▼</span>
+        <span class="joy-dir l" aria-hidden="true">◀</span>
+        <span class="joy-dir r" aria-hidden="true">▶</span>
         <div id="joy-knob" class="joy-knob"></div>
       </div>
       <button id="btn-action" type="button" class="action-btn" aria-label="Tương tác với công trình gần nhất">
@@ -879,10 +1146,11 @@
     </nav>
   </main>
 
-  <!-- Main Dialog Overlay (Building info, Welcome Onboarding, Secret Ending) -->
+  <!-- Main Dialog Overlay (Modal on Desktop, Bottom Sheet on Mobile) -->
   <div id="overlay" class="overlay" aria-hidden="true">
     <div id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-      <div class="dialog-head">
+      <div id="sheet-handle" class="sheet-handle" aria-hidden="true"><span></span></div>
+      <div id="dlg-head" class="dialog-head">
         <div id="dlg-por" class="portrait" aria-hidden="true">🏡</div>
         <div class="dialog-titles">
           <div id="dlg-kicker" class="dialog-kicker">Góc nông trại</div>
@@ -3065,9 +3333,13 @@
       const btnAction = document.getElementById("btn-action");
       const btnActionSub = document.getElementById("btn-action-sub");
       const desktopSecrets = document.getElementById("desktop-secrets");
+      const mobileSecrets = document.getElementById("mobile-secrets");
+      const stageWrap = document.getElementById("stage-wrap");
 
       const overlay = document.getElementById("overlay");
       const dialogEl = document.getElementById("dialog");
+      const sheetHandle = document.getElementById("sheet-handle");
+      const dlgHead = document.getElementById("dlg-head");
       const dlgPor = document.getElementById("dlg-por");
       const dlgKicker = document.getElementById("dlg-kicker");
       const dlgTitle = document.getElementById("dlg-title");
@@ -3077,6 +3349,7 @@
 
       let toastTimer = null;
       let typeTimer = null;
+      let typeQueue = null;
       let dialogOpen = false;
       let lastFocusEl = null;
       let pendingEndingAfterClose = false;
@@ -3112,10 +3385,11 @@
           const stepNum = count + 1;
           questText.textContent = `Gợi ý ${stepNum}/5: Ghé ${D[nextId].name} ${D[nextId].por}`;
         } else {
-          questText.textContent = `✨ Đủ 5/5 góc! Bấm để mở Lá Thư Bí Mật 💌 (${progress.secrets.length}/3 bí mật)`;
+          questText.textContent = `✨ Đủ 5/5 góc! Mở Lá Thư Bí Mật 💌 (${progress.secrets.length}/3 bí mật)`;
         }
 
         desktopSecrets.textContent = `✨ ${progress.secrets.length}/3 bí mật`;
+        if (mobileSecrets) mobileSecrets.textContent = `✨ ${progress.secrets.length}/3`;
 
         document.querySelectorAll(".shortcut[data-go]").forEach((btn) => {
           const id = btn.getAttribute("data-go");
@@ -3125,10 +3399,29 @@
           const chk = btn.querySelector(".chk");
           if (chk) chk.hidden = !isDone;
         });
+
+        document.querySelectorAll(".m-nav-btn[data-go]").forEach((btn) => {
+          const id = btn.getAttribute("data-go");
+          const isDone = progress.visited.includes(id);
+          btn.classList.toggle("done", isDone);
+          btn.classList.toggle("next-target", id === nextId);
+          const chk = btn.querySelector(".m-chk");
+          if (chk) chk.hidden = !isDone;
+        });
+      }
+
+      function finishTypewriter() {
+        if (!typeQueue) return;
+        clearInterval(typeTimer);
+        for (const item of typeQueue) {
+          item.el.textContent = item.full;
+        }
+        typeQueue = null;
       }
 
       function runTypewriter(container) {
         clearInterval(typeTimer);
+        typeQueue = null;
         if (REDUCED_MOTION) return;
         const nodes = Array.from(container.querySelectorAll(".tw"));
         if (!nodes.length) return;
@@ -3137,10 +3430,12 @@
           el.textContent = "";
           return { el, full, idx: 0 };
         });
+        typeQueue = queue;
         let cur = 0;
         typeTimer = setInterval(() => {
           if (cur >= queue.length) {
             clearInterval(typeTimer);
+            typeQueue = null;
             return;
           }
           const item = queue[cur];
@@ -3151,31 +3446,45 @@
         }, 24);
       }
 
-      function openModal({ por, kicker, title, html, meta, ending = false, closeLabel = "Đóng" }) {
+      // Tap anywhere inside dialog body to skip typewriter animation immediately
+      dlgBody.addEventListener("pointerdown", () => {
+        if (typeQueue) finishTypewriter();
+      });
+
+      function openModal({ por, kicker, title, html, meta, ending = false, closeLabel = "Đóng", primaryClose = false }) {
         lastFocusEl = document.activeElement;
         dialogOpen = true;
+        dialogEl.style.transform = "";
+        dialogEl.style.transition = "";
         dialogEl.classList.toggle("ending-dialog", ending);
         dlgPor.textContent = por;
         dlgKicker.textContent = kicker;
         dlgTitle.textContent = title;
         dlgBody.innerHTML = html;
+        dlgBody.scrollTop = 0;
         dlgMeta.textContent = meta || "";
         dlgClose.textContent = closeLabel;
+        dlgClose.classList.toggle("btn-primary", primaryClose);
         overlay.classList.add("open");
         overlay.setAttribute("aria-hidden", "false");
         runTypewriter(dlgBody);
-        setTimeout(() => dlgClose.focus(), 20);
+        setTimeout(() => {
+          try { dlgClose.focus({ preventScroll: true }); } catch (_) {}
+        }, 20);
       }
 
       function closeModal() {
         if (!dialogOpen) return;
         clearInterval(typeTimer);
+        typeQueue = null;
         dialogOpen = false;
+        dialogEl.style.transform = "";
+        dialogEl.style.transition = "";
         overlay.classList.remove("open");
         overlay.setAttribute("aria-hidden", "true");
         SFX.close();
         if (lastFocusEl && typeof lastFocusEl.focus === "function") {
-          try { lastFocusEl.focus(); } catch (_) {}
+          try { lastFocusEl.focus({ preventScroll: true }); } catch (_) {}
         }
         if (pendingEndingAfterClose) {
           pendingEndingAfterClose = false;
@@ -3183,14 +3492,56 @@
         }
       }
 
+      // Mobile Bottom Sheet swipe-down to dismiss gesture on grab handle & header
+      const sheetDrag = { active: false, id: null, startY: 0, deltaY: 0 };
+      function onSheetDown(e) {
+        if (!dialogOpen || window.innerWidth >= 620) return;
+        sheetDrag.active = true;
+        sheetDrag.id = e.pointerId;
+        sheetDrag.startY = e.clientY;
+        sheetDrag.deltaY = 0;
+        dialogEl.style.transition = "none";
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      function onSheetMove(e) {
+        if (!sheetDrag.active || e.pointerId !== sheetDrag.id) return;
+        const dy = Math.max(0, e.clientY - sheetDrag.startY);
+        sheetDrag.deltaY = dy;
+        dialogEl.style.transform = `translate3d(0, ${dy.toFixed(0)}px, 0)`;
+      }
+      function onSheetUp(e) {
+        if (!sheetDrag.active || e.pointerId !== sheetDrag.id) return;
+        sheetDrag.active = false;
+        const dy = sheetDrag.deltaY;
+        sheetDrag.deltaY = 0;
+        if (dy > 65) {
+          closeModal();
+        } else {
+          dialogEl.style.transition = "transform 0.18s ease";
+          dialogEl.style.transform = "translate3d(0, 0, 0)";
+        }
+      }
+      for (const el of [sheetHandle, dlgHead]) {
+        if (!el) continue;
+        el.addEventListener("pointerdown", onSheetDown);
+        el.addEventListener("pointermove", onSheetMove);
+        el.addEventListener("pointerup", onSheetUp);
+        el.addEventListener("pointercancel", onSheetUp);
+      }
+
       function walkToBuilding(id) {
         const b = BUILDINGS.find((item) => item.id === id);
         if (!b) return;
+        if (Math.hypot(player.x - b.doorX, player.y - b.doorY) <= 20) {
+          openBuildingDialog(id);
+          return;
+        }
         player.target = {
           x: b.doorX,
           y: b.doorY,
           onArrive: () => openBuildingDialog(id)
         };
+        player.tapPulse = { x: b.doorX, y: b.doorY, life: 0.45 };
       }
 
       function openBuildingDialog(id) {
@@ -3294,19 +3645,23 @@
           ts.period === "day" ? "Chào buổi trưa/chiều 🌤️" :
           ts.period === "sunset" ? "Chào buổi hoàng hôn 🌇" :
           "Chào buổi tối 🌙";
+        const moveHint = isMobileView
+          ? `Kéo cần gạt, chạm trực tiếp lên bản đồ hoặc bấm nhanh <strong>5 biểu tượng bên dưới</strong>.`
+          : `Dùng <strong>WASD / Mũi tên</strong>, chạm bản đồ hoặc bấm phím tắt <strong>1–5</strong>.`;
 
         openModal({
           por: "🌿",
           kicker: `${greet} · Nông Trại Của Minh`,
           title: "Chào mừng bạn ghé chơi!",
-          closeLabel: "Bắt đầu dạo chơi ▶",
+          closeLabel: "Bắt đầu chơi ▶",
+          primaryClose: true,
           meta: "Bầu trời đổi sáng tối theo giờ thật",
           html: `
             <p>Thay vì danh sách link khô khan, mình dựng một nông trại pixel nhỏ để bạn tự do đi dạo khám phá.</p>
             <div class="onboard-steps">
-              <div class="onboard-step"><span>🕹️</span><span><strong>Di chuyển:</strong> Dùng cần kéo / chạm trực tiếp lên bản đồ (hoặc phím <strong>WASD / Mũi tên</strong> trên máy tính).</span></div>
-              <div class="onboard-step"><span>🧭</span><span><strong>Hành trình 5 góc:</strong> Đi theo dấu <strong>!</strong> vàng trên mái nhà để khám phá đủ 5 góc và mở <strong>Lá Thư Bí Mật</strong>.</span></div>
-              <div class="onboard-step"><span>🐱</span><span><strong>Bí mật nhỏ:</strong> Đừng quên vuốt ve mèo Mướp, ném sỏi xuống Ao sen và nhặt 3 món đồ lấp lánh quanh vườn!</span></div>
+              <div class="onboard-step"><span>🕹️</span><span><strong>Di chuyển:</strong> ${moveHint}</span></div>
+              <div class="onboard-step"><span>🧭</span><span><strong>Hành trình 5 góc:</strong> Đi theo dấu <strong>!</strong> vàng trên mái nhà để mở đủ 5 góc và <strong>Lá Thư Bí Mật</strong>.</span></div>
+              <div class="onboard-step"><span>🐱</span><span><strong>Bí mật nhỏ:</strong> Nhớ vuốt ve mèo Mướp, ném sỏi xuống Ao sen và nhặt 3 món đồ lấp lánh quanh vườn!</span></div>
             </div>
           `
         });
@@ -3422,7 +3777,8 @@
         if (dialogOpen) return;
         joy.active = true;
         joy.id = e.pointerId;
-        joyEl.setPointerCapture(e.pointerId);
+        joyEl.classList.add("active");
+        try { joyEl.setPointerCapture(e.pointerId); } catch (_) {}
         updateJoyFromPointer(e.clientX, e.clientY);
       });
       joyEl.addEventListener("pointermove", (e) => {
@@ -3435,6 +3791,7 @@
         joy.id = null;
         joy.dx = 0;
         joy.dy = 0;
+        joyEl.classList.remove("active");
         joyKnob.style.transform = "translate3d(0, 0, 0)";
       }
       joyEl.addEventListener("pointerup", releaseJoy);
@@ -3523,6 +3880,7 @@
         if (dialogOpen) return;
         const nextId = getNextQuestId();
         if (nextId) {
+          vibrate(10);
           walkToBuilding(nextId);
           showToast(`🧭 Đang đi tới ${D[nextId].name}...`, 1800);
         } else {
@@ -3537,23 +3895,41 @@
         });
       });
 
+      document.querySelectorAll(".m-nav-btn[data-go]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (dialogOpen) return;
+          const id = btn.getAttribute("data-go");
+          if (!id || !D[id]) return;
+          vibrate(10);
+          walkToBuilding(id);
+          showToast(`🧭 Đi tới ${D[id].name} ${D[id].por}`, 1600);
+        });
+      });
+
       // =======================================================================
-      // 11. KHUNG HÌNH ĐA THIẾT BỊ (320x320 mobile dọc vs 640x384 desktop)
+      // 11. KHUNG HÌNH ĐA THIẾT BỊ (Đo động theo #stage-wrap & visualViewport)
       // =======================================================================
       function resizeLayout() {
         resizeBgCanvas();
-        const desktop = (window.innerWidth >= 720 && window.innerHeight >= 520) ||
-          (window.innerWidth > window.innerHeight && window.innerWidth >= 680);
+        const vw = window.innerWidth;
+        const vh = (window.visualViewport && window.visualViewport.height) ? Math.round(window.visualViewport.height) : window.innerHeight;
+        const desktop = (vw >= 720 && vh >= 520) || (vw > vh && vw >= 680);
         isMobileView = !desktop;
+
+        // Collapse canvas briefly so #stage-wrap reports true available flex space
+        gameCanvas.style.width = "0px";
+        gameCanvas.style.height = "0px";
+        const wrapW = stageWrap ? stageWrap.clientWidth : vw - 20;
+        const wrapH = stageWrap ? stageWrap.clientHeight : vh - 260;
+        const availW = Math.max(200, wrapW - 12);
+        const availH = Math.max(200, wrapH - 12);
 
         if (isMobileView) {
           camera.w = 320;
           camera.h = 320;
           gameCanvas.width = 320;
           gameCanvas.height = 320;
-          const availW = window.innerWidth - 28;
-          const availH = window.innerHeight - 285;
-          const size = Math.max(220, Math.min(availW, availH, 420));
+          const size = Math.max(210, Math.min(availW, availH, 420));
           gameCanvas.style.width = `${Math.floor(size)}px`;
           gameCanvas.style.height = `${Math.floor(size)}px`;
         } else {
@@ -3563,8 +3939,6 @@
           camera.y = 0;
           gameCanvas.width = WORLD_W;
           gameCanvas.height = WORLD_H;
-          const availW = window.innerWidth - 40;
-          const availH = window.innerHeight - 175;
           const scale = Math.max(0.6, Math.min(availW / WORLD_W, availH / WORLD_H, 1.35));
           gameCanvas.style.width = `${Math.floor(WORLD_W * scale)}px`;
           gameCanvas.style.height = `${Math.floor(WORLD_H * scale)}px`;
@@ -3572,6 +3946,9 @@
       }
 
       window.addEventListener("resize", resizeLayout);
+      try {
+        if (window.visualViewport) window.visualViewport.addEventListener("resize", resizeLayout);
+      } catch (_) {}
 
       // =======================================================================
       // 12. VÒNG LẶP CẬP NHẬT & VẼ (Delta-time chuẩn hóa cho 60Hz / 120Hz)
