@@ -1,3 +1,4 @@
+import { pondTosses } from "./pond.js";
 import { setCurrentScene, currentScene, sceneFade } from "./scene-state.js";
 import { player, particles, roomState, resetNamFollower } from "./entities.js";
 import { gameFrame, sceneExitBtn, refreshHud, vibrate, showToast } from "../ui/hud.js";
@@ -16,6 +17,8 @@ export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
   player.tapPulse = null;
   player.moving = false;
   player.seatedOnSofa = false;
+  player.seatedByPond = false;
+  pondTosses.length = 0;
   particles.length = 0;
   roomState.aquariumPellets.length = 0;
 

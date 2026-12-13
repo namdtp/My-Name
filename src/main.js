@@ -1,4 +1,3 @@
-import { pondRoom, renderPondVisit } from "./ui/pond.js";
 import { frameLimiter } from "./core/frame-rate.js";
 import { getTimeState, drawBackdrop } from "./render/sky.js";
 import { updateClockHud, refreshHud } from "./ui/hud.js";
@@ -29,8 +28,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - lastTs) / 1000);
   lastTs = now;
   const resized = drawnLayout !== layoutVersion;
-  if (pondRoom.open && !document.hidden && !portraitGuide.open) renderPondVisit(now);
-  const covered = arcadeOpen || boardGameOpen || gardenRoom.open || barRoom.open || pondRoom.open || portraitGuide.open;
+  const covered = arcadeOpen || boardGameOpen || gardenRoom.open || barRoom.open || portraitGuide.open;
   if (document.hidden || (covered && !resized)) {
     requestAnimationFrame(frame);
     return;

@@ -167,19 +167,10 @@ export const POND_QUOTES = {
 
 export const POND_COPY = {
   title: "Ao cá",
-  hint: "Ngồi nghỉ bên Ao cá",
-  action: "Ngồi",
-  scene: "Hai chiếc ghế gỗ dưới ô sọc bên ao cá koi.",
-  opening: period => POND_QUOTES[period] + " Một chú cá cam ngoi lên sát bờ, nhìn về phía bạn.",
-  thought: "“Ghế bên cạnh còn trống. Cậu ngồi cùng tớ nhé?”",
+  hint: "Ném sỏi xuống Ao cá",
+  action: "Ném sỏi",
   feed: "Cho cá ăn",
-  stone: "Thả viên sỏi",
-  fed: "Bạn rắc vài hạt thức ăn. Cá cam dẫn cả đàn đến, tranh nhau đớp từng hạt.",
-  company: "“Ơ, tớ chỉ mời một cậu thôi mà!”",
-  splash: "Tõm! Cá cam lặn mất. Một lát sau, nó ngoi lên, thổi một vòng bong bóng nhỏ.",
-  reply: "“À, ra là cậu cũng biết đáp lời.”",
-  goodbye: "Hẹn mai nhé",
-  exit: "Rời ao"
+  stone: "Ném sỏi"
 };
 
 // 3 vật phẩm bí mật (Easter eggs) rải quanh bản đồ

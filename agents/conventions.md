@@ -37,7 +37,8 @@
   - `390×680` (**Instagram In-App Browser**): canvas lớn, không chồng lấn HUD/joystick/nút `A`, Bottom Sheet cuộn mượt không tràn nút.
   - `375×667` (iPhone SE) & `360×740` (Android nhỏ): HUD 2 hàng không chồng lấn, các nút chạm đủ thoáng.
 - [ ] Kiểm tra hành trình đầy đủ: Onboarding (nút không rớt dòng) → chạm để hiện nhanh chữ `.tw` → mở từng góc / dùng phím số trên desktop → hoàn thành 5/5 kích hoạt pháo hoa & Lá Thư Bí Mật.
-- [ ] Kiểm tra tương tác phụ: Vuốt 3 bé mèo Sữa/Mực/Husky, ngồi cả hai ghế ở Ao cá, cho cá ăn và thả viên sỏi, nhặt vật phẩm bí mật (kiểm tra tiến độ trong hộp thoại), bật/tắt loa `🔇`/`🔊`, `prefers-reduced-motion`.
+- [ ] Ao cá hoạt động trên bản đồ. Thử ngồi từng ghế, bấm liên tiếp “Cho cá ăn” và “Ném sỏi”, chạm mặt nước để chọn điểm rơi, kiểm tra sóng nước khi ném liên tiếp và hai nút khi mèo đến gần. Di chuyển để đứng dậy, rời ao để ẩn nút.
+- [ ] Kiểm tra tương tác phụ: Vuốt 3 bé mèo Sữa/Mực/Husky, nhặt vật phẩm bí mật (kiểm tra tiến độ trong hộp thoại), bật/tắt loa `🔇`/`🔊`, `prefers-reduced-motion`.
 
 ## 4. Quy ước nhánh Git
 - `main`: Mã nguồn game bản phát hành (hiện tại v1.3.1). Không tự ý `git push` nếu chưa được chủ dự án yêu cầu.

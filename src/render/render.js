@@ -1,3 +1,5 @@
+import { syncPondActions } from "../ui/pond.js";
+import { drawPondTosses } from "./pond.js";
 import { drawFireflies } from "./sky.js";
 import { drawDestination } from "./feedback.js";
 import { findNearestInteractive, getNextQuestId } from "../game/collision.js";
@@ -27,12 +29,15 @@ export function renderGame(ts, timeSec) {
   const nextQuestId = getNextQuestId();
 
   // Avoid rewriting the live region (and retriggering screen readers) every frame.
-  const ready = Boolean(nearest && !isUiBlocking());
+  const blocked = isUiBlocking();
+  const atPond = nearest?.kind === "pond";
+  syncPondActions(blocked, atPond);
+  const ready = Boolean(nearest && !blocked);
   const action = nearest?.btnSub ?? "Khám phá";
   if (btnActionSub.textContent !== action) btnActionSub.textContent = action;
   btnAction.classList.toggle("ready", ready);
-  hintLine.classList.toggle("visible", ready);
-  if (ready) {
+  hintLine.classList.toggle("visible", ready && !atPond);
+  if (ready && !atPond) {
     const hint = (isMobileView ? "Bấm A · " : "Bấm E / Space · ") + nearest.label;
     if (hintLine.textContent !== hint) hintLine.textContent = hint;
   }
@@ -97,7 +102,8 @@ export function renderGame(ts, timeSec) {
   drawables.sort((a, b) => a.y - b.y);
   for (const item of drawables) item.draw();
 
-  // 5. Particles
+  // 5. Thrown objects pass in front of the player and the parasol.
+  drawPondTosses(ctx);
   for (const p of particles) {
     const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
     ctx.globalAlpha = alpha;

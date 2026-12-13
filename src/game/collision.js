@@ -1,4 +1,5 @@
-import { POND, pondDistance, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS } from "../data/world.js";
+import { pondRange } from "./pond.js";
+import { pondDistance, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS } from "../data/world.js";
 import { currentScene } from "./scene-state.js";
 import { POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
@@ -78,9 +79,7 @@ export function findNearestInteractive() {
   let bestDist = 32;
   for (const b of BUILDINGS) {
     const d = b.isPond
-      ? Math.min(pondDistance(player.x, player.y) + 8,
-          Math.hypot(POND.seats[0] - player.x, POND.seatY - player.y),
-          Math.hypot(POND.seats[1] - player.x, POND.seatY - player.y))
+      ? pondRange()
       : Math.hypot(player.x - b.doorX, player.y - b.doorY);
     if (d < bestDist) {
       bestDist = d;
@@ -102,8 +101,7 @@ export function findNearestInteractive() {
   }
   if (closest) {
     if (closest.isPond) {
-      const seat = Math.abs(player.x - POND.seats[0]) < Math.abs(player.x - POND.seats[1]) ? 0 : 1;
-      return { kind: "pond", seat, building: closest, label: POND_COPY.hint, btnSub: POND_COPY.action };
+      return { kind: "pond", building: closest, label: POND_COPY.hint, btnSub: POND_COPY.action };
     }
     return { kind: "building", building: closest, label: `Vào ${D[closest.id].name}`, btnSub: "Vào" };
   }

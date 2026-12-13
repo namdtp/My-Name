@@ -22,7 +22,7 @@ import {
 import { keys, bindJoystick } from "./controls.js";
 import { player, pets, namNpc } from "./entities.js";
 import { interactNearby, collectSecret, interactAquarium, interactTv } from "./interactions.js";
-import { QUEST_ORDER, SECRETS, D } from "../data/content.js";
+import { QUEST_ORDER, SECRETS, D, POND_QUOTES } from "../data/content.js";
 import {
   walkToNamInside,
   buildRoomWaypoints,
@@ -42,9 +42,11 @@ import {
 import { gameCanvas } from "../core/canvas.js";
 import { camera } from "../core/layout.js";
 import { getRoomDrawOffset } from "../render/interior.js";
+import { bindPondActions } from "../ui/pond.js";
+import { isNearPond, sitByPond } from "./pond.js";
+import { getTimeState } from "../render/sky.js";
 import { atParasol, pondDistance, POND, ROOM_ACTORS, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
 import { gardenRoom } from "../ui/garden.js";
-import { pondRoom } from "../ui/pond.js";
 import { barRoom } from "../ui/bar.js";
 import { progress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
@@ -64,8 +66,9 @@ function openShortcut(id) {
 }
 
 export function bindInput() {
+  bindPondActions(action => interactNearby({ kind: "pond", action }));
   window.addEventListener("keydown", (e) => {
-    if (gardenRoom.open || barRoom.open || pondRoom.open || loadingActive || sceneFade.active) return;
+    if (gardenRoom.open || barRoom.open || loadingActive || sceneFade.active) return;
 
     if (e.key === "Escape" && ambientPopOpen) {
       e.preventDefault();
@@ -118,7 +121,10 @@ export function bindInput() {
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) {
       keys[k] = true;
       player.target = null;
+    } else if (k === "f" && isNearPond() && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      interactNearby({ kind: "pond", action: "feed" });
     } else if (k === "e" || k === "enter" || k === " ") {
+      if (k !== "e" && e.target.closest?.("#pond-actions")) return;
       e.preventDefault();
       interactNearby();
     } else if (["1", "2", "3", "4", "5"].includes(k)) {
@@ -252,8 +258,12 @@ export function bindInput() {
       const seat = wx < (POND.seats[0] + POND.seats[1]) / 2 ? 0 : 1;
       const tx = chair ? POND.seats[seat] : POND.doorX;
       const ty = chair ? POND.seatY : POND.doorY;
-      const arrive = () => interactNearby({ kind: "pond", seat });
-      if (Math.hypot(player.x - tx, player.y - ty) < 20 || (!chair && pondDistance(player.x, player.y) < 24)) arrive();
+      const arrive = () => {
+        if (!chair) return interactNearby({ kind: "pond", aim: { x: wx, y: wy } });
+        sitByPond(seat);
+        showToast(POND_QUOTES[getTimeState().period], 2200);
+      };
+      if (chair ? Math.hypot(player.x - tx, player.y - ty) < 6 : isNearPond()) arrive();
       else setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, tx, ty, "pond"), arrive);
       return;
     }
@@ -291,7 +301,7 @@ export function bindInput() {
   }
 
   btnProgress.addEventListener("click", () => {
-    if (loadingActive || setupOpen || gardenRoom.open || barRoom.open || pondRoom.open) return;
+    if (loadingActive || setupOpen || gardenRoom.open || barRoom.open) return;
     if (progress.visited.length >= QUEST_ORDER.length) {
       openEndingDialog();
     } else {

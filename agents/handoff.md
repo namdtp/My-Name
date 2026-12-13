@@ -2,7 +2,14 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Codex, Ao cá trên nhánh `work`)
+## Trạng thái mới nhất — 2026-12-13 (Codex, tương tác tự do tại Ao cá trên nhánh `work`)
+
+- Bỏ cảnh cận và hộp thoại Ao cá. Khi nhân vật ở gần bờ hoặc ghế, người chơi có thể bấm “Cho cá ăn” và “Ném sỏi” liên tiếp ngay trên bản đồ. Chạm nước để chọn điểm ném. Chạm một trong hai ghế để ngồi, di chuyển để đứng dậy.
+- `src/game/pond.js` quản lý từng lần ném. `src/render/pond.js` vẽ đường bay, nước bắn, gợn sóng và phản ứng của cá. `src/ui/pond.js` điều khiển hai nút. Mỗi thao tác cho ăn hoặc ném sỏi tăng `pondCount`, giữ nguyên tiến độ 5/5.
+- Playwright trên Chromium đã kiểm tra 12 lượt tương tác ở mỗi kích thước từ 320×568 đến 1280×800, cả hai ghế, mèo đến gần, giảm chuyển động và cảnh đêm. Đã kiểm tra riêng cửa sổ 720×520, 132 tuyến đi, kết thúc 5/5, ba mèo, ba bí mật và Quầy bar.
+- Bước tiếp theo là thử cảm giác chạm liên tục trong Instagram WebView trên điện thoại thật.
+
+## Bản trước — 2026-12-13 (Codex, Ao cá trên nhánh `work`)
 
 - Dời cả hai ghế và ô che lên 18 px, sang trái 4 px để chừa một dải cỏ trước bờ đá. Đã căn lại đèn, vùng chạm và khung cảnh cận, kiểm tra lại 6 kích thước và 132 tuyến đi.
 - Mở rộng Ao cá từ 128×96 lên 160×112 px. Thêm hai ghế gỗ, ô sọc, hoa và cỏ ven bờ. Chạm vào ao, ô hoặc từng ghế, hoặc đứng gần bờ và bấm A/E để mở cảnh cận.

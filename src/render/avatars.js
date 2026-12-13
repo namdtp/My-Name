@@ -9,7 +9,7 @@ import { INK_OUTLINE } from "./terrain.js";
 export function drawPlayer(timeSec) {
   const x = Math.round(player.x);
   const y = Math.round(player.y);
-  const seated = Boolean(player.seatedOnSofa);
+  const seated = player.seatedOnSofa || player.seatedByPond;
   const bob = !seated && player.moving && !REDUCED_MOTION ? Math.round(Math.abs(Math.sin(player.walkPhase * 10)) * 2) : 0;
   const legSwing = !seated && player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 2) : 0;
   const armSwing = !seated && player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 1.5) : 0;
@@ -23,6 +23,7 @@ export function drawPlayer(timeSec) {
     shadowColor: seated ? null : (currentScene === "room_home" ? "rgba(18, 10, 22, 0.36)" : "rgba(18, 36, 18, 0.36)")
   });
 
+  if (player.seatedByPond) return;
   // Crisp pixel nameplate pill showing the player's configured name
   const rawName = getVisitorName();
   const label = rawName.length > 12 ? rawName.slice(0, 11) + "…" : rawName;

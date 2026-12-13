@@ -10,6 +10,7 @@ export const player = {
   walkPhase: 0,
   moving: false,
   seatedOnSofa: false,
+  seatedByPond: false,
   target: null,      // { x, y, onArrive }
   tapPulse: null     // { x, y, life }
 };

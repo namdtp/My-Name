@@ -1,7 +1,7 @@
 import { POND, TILE, REDUCED_MOTION } from "../data/world.js";
-import { makeOffscreen, INK_OUTLINE, mapCache } from "./terrain.js";
-import { drawCharacterSprite } from "./character.js";
-import { drawFireflies, lerpRgb, rgbStr, lerp } from "./sky.js";
+import { makeOffscreen, INK_OUTLINE } from "./terrain.js";
+import { pondTosses, flightTime } from "../game/pond.js";
+import { lerpRgb, rgbStr, lerp } from "./sky.js";
 
 // Pre-rendered organic stone-rimmed pond frame (transparent water basin interior)
 function buildPondRimCache() {
@@ -80,7 +80,7 @@ function buildPondRimCache() {
 
 const POND_RIM_CACHE = buildPondRimCache();
 
-export function drawPond(ctx, ts, timeSec, visit) {
+export function drawPond(ctx, ts, timeSec) {
   const x = POND.tx * TILE, y = POND.ty * TILE;
   const w = POND.tw * TILE, h = POND.th * TILE;
   const night = ts.nightFactor;
@@ -122,7 +122,7 @@ export function drawPond(ctx, ts, timeSec, visit) {
     }
   }
 
-  drawKoi(ctx, timeSec, visit);
+  drawKoi(ctx, timeSec);
 
   // Detailed notched lotus pads & layered pink lotus flowers
   const pads = [
@@ -173,15 +173,9 @@ export function drawPond(ctx, ts, timeSec, visit) {
     ctx.fillStyle = "#ffface";
     ctx.fillRect(lampX - 1, lampY - 4, 3, 6);
   }
-  if (visit) {
-    drawCharacterSprite(ctx, visit.x, POND.seatY, {
-      seated: true, shadowColor: null, appearance: visit.appearance
-    });
-    drawToss(ctx, visit);
-  }
 }
 
-// A close-up uses exactly the same landscape and furniture as the world.
+// Static shoreline and seating share one transparent layer.
 const viewX = 294, viewY = 129, viewW = 232, viewH = 180;
 const patio = makeOffscreen(viewW, viewH);
 function paintPatio(g) {
@@ -261,24 +255,28 @@ function paintPatio(g) {
 }
 paintPatio(patio.getContext("2d"));
 
-const landing = { x: 407, y: 242 };
-function drawKoi(g, time, visit) {
+function drawKoi(g, time) {
   const t = REDUCED_MOTION ? 0 : time;
-  const age = visit?.elapsed ?? 0;
-  for (let i=0; i<3; i++) {
-    const a = t*(0.55+i*0.12) + i*2.1;
-    let x = POND.cx + Math.cos(a)*(41-i*5);
-    let y = POND.cy + Math.sin(a)*20;
+  // Blend consecutive feeding spots so a new handful does not teleport the fish.
+  for (let i = 0; i < 3; i++) {
+    const a = t * (0.55 + i * 0.12) + i * 2.1;
+    let x = POND.cx + Math.cos(a) * (41 - i * 5);
+    let y = POND.cy + Math.sin(a) * 20;
     let facing = Math.sin(a) > 0 ? -1 : 1;
-    if (visit) {
-      // The orange koi greets the visitor, dives at the splash and comes back.
-      const feeding = visit.action === "feed";
-      if (!i && visit.action === "stone" && age >= 0.42 && age < 1.32) continue;
-      const approach = !i ? 1 : feeding ? Math.min(1,age/1.6) : 0;
-      x = lerp(x, landing.x + [-10,10,4][i] + Math.cos(t*2+i)*2, approach);
-      y = lerp(y, landing.y + [-3,-5,10][i] + Math.sin(t*2+i)*2, approach);
-      if (approach > 0.5) facing = i ? -1 : 1;
+    let diving = false;
+    for (const toss of pondTosses) {
+      const { age } = toss;
+      if (age < 0) continue;
+      if (toss.action === "feed") {
+        const approach = REDUCED_MOTION ? 1 : Math.min(1, age / 0.8, (3 - age) / 0.9);
+        x = lerp(x, toss.x + [-11, 11, 3][i] + Math.cos(t * 2 + i) * 2, approach);
+        y = lerp(y, toss.y + [-3, -4, 9][i] + Math.sin(t * 2 + i) * 2, approach);
+        if (approach > 0.5) facing = i ? -1 : 1;
+      } else if (!REDUCED_MOTION && age < 0.65 && Math.hypot(x - toss.x, y - toss.y) < 18) {
+        diving = true;
+      }
     }
+    if (diving) continue;
     g.save();
     g.translate(Math.round(x),Math.round(y));
     g.scale(facing,1);
@@ -299,41 +297,42 @@ function drawKoi(g, time, visit) {
   }
 }
 
-function drawToss(g, {action, elapsed, x}) {
-  if (!action) return;
-  const food = action === "feed";
-  const t = Math.min(1,elapsed/0.42);
-  const px = Math.round(lerp(x+8,landing.x,t));
-  const py = Math.round(lerp(POND.seatY-8,landing.y,t)-Math.sin(t*Math.PI)*26);
-  if (food && elapsed < 2.4) {
-    for (let i=0; i<6 && elapsed < 2.4-i*0.2; i++) {
-      g.fillStyle = i%2 ? "#ffe680" : "#aa5425";
-      g.fillRect(px+(i%3-1)*5,py+(i*7%11)-5,2,2);
+export function drawPondTosses(g) {
+  for (const { action, sx, sy, x, y, age } of pondTosses) {
+    const food = action === "feed";
+    const t = age < 0 ? 1 + age / flightTime : 1;
+    const px = Math.round(lerp(sx, x, t));
+    const py = Math.round(lerp(sy, y, t) - Math.sin(t * Math.PI) * 28);
+    if (food) {
+      for (let i = 0; i < 6 && age < 2.1 - i * 0.2; i++) {
+        g.fillStyle = i % 2 ? "#ffe680" : "#a8551a";
+        g.fillRect(px + (i % 3 - 1) * 5, py + (i * 7 % 11) - 5, 3, 3);
+      }
+    } else if (age < 0) {
+      g.fillStyle = INK_OUTLINE;
+      g.fillRect(px - 3, py - 3, 6, 6);
+      g.fillStyle = "#ddd5c2";
+      g.fillRect(px - 2, py - 2, 4, 4);
     }
-  } else if (t < 1) {
-    g.fillStyle = INK_OUTLINE;
-    g.fillRect(px-2,py-2,5,5);
-    g.fillStyle = "#ddd5c2";
-    g.fillRect(px-1,py-1,3,3);
-  }
-  for (const start of food ? [0.42] : [0.42,0.65,1.52,1.82]) {
-    const u = (elapsed-start)/1.25;
-    if (u<0 || u>1) continue;
-    const r = 2+u*(start>1 ? 10 : 21);
-    g.strokeStyle = "rgba(230,255,255,"+(1-u)+")";
-    g.beginPath();
-    g.ellipse(landing.x,landing.y,r,r*0.62,0,0,2*Math.PI);
-    g.stroke();
-  }
-}
+    if (age < 0) continue;
 
-export function drawPondVisit(g, ts, time, visit) {
-  g.setTransform(2,0,0,2,-viewX*2,-viewY*2);
-  g.imageSmoothingEnabled = false;
-  g.drawImage(mapCache,viewX,viewY,viewW,viewH,viewX,viewY,viewW,viewH);
-  drawPond(g,ts,time,visit);
-  const [r,green,b,a] = ts.ambient;
-  g.fillStyle = `rgba(${r},${green},${b},${a})`;
-  g.fillRect(viewX,viewY,viewW,viewH);
-  drawFireflies(g, ts, time, 7);
+    // Droplets rise at impact, then fall back to the same water level.
+    if (!food && !REDUCED_MOTION && age < 0.38) {
+      const u = age / 0.38;
+      g.fillStyle = "#ecfdff";
+      for (let i = -2; i <= 2; i++) {
+        const height = (16 - Math.abs(i) * 4) * 4 * u * (1 - u);
+        g.fillRect(Math.round(x + i * 8 * u), Math.round(y - height), 2, 3);
+      }
+    }
+    for (const start of food || REDUCED_MOTION ? [0] : [0, 0.22, 1.1, 1.4]) {
+      const u = (age - start) / 1.25;
+      if (u < 0 || u > 1) continue;
+      const r = REDUCED_MOTION ? 11 : 2 + u * (start > 1 || food ? 11 : 21);
+      g.strokeStyle = "rgba(230,255,255," + (1 - u) + ")";
+      g.beginPath();
+      g.ellipse(x, y, r, r * 0.62, 0, 0, 2 * Math.PI);
+      g.stroke();
+    }
+  }
 }

@@ -57,7 +57,8 @@
 | **Bàn làm việc** | Tường trái (tĩnh) | Đồ nội thất trang trí có màn hình code nhấp nháy nhẹ (có va chạm solid) |
 
 ### Thực thể phụ & Easter Eggs (`outdoor_farm`)
-- **Ao cá** dùng chung cấu hình `POND` trong `src/data/world.js` và bộ vẽ `src/render/pond.js` cho bản đồ lẫn cảnh cận. Hai ghế đặt tại `(329, 200)` và `(361, 200)`. Hộp thoại `#pond` trong `src/ui/pond.js` hiển thị lời thoại theo giờ và hai lựa chọn. Vòng lặp chính tạm dừng bản đồ, chỉ vẽ cảnh cận tối đa 30 lần mỗi giây. Mỗi lượt mở tăng `pondCount` một lần và không ảnh hưởng đến 5 chặng.
+- **Ao cá** hoạt động ngay trong `outdoor_farm`. `src/data/world.js` định nghĩa đường bờ và hai ghế tại `(329, 200)`, `(361, 200)`. `src/game/pond.js` kiểm tra khoảng cách, quản lý tư thế ngồi và tối đa 32 hiệu ứng đồng thời trong `pondTosses`. `src/render/pond.js` vẽ cá, đường ném, hạt thức ăn và sóng nước. Mỗi lượt cho ăn hoặc ném sỏi tăng `pondCount` một lần, độc lập với 5 chặng.
+- `src/ui/pond.js` hiện hai nút trong `#pond-actions` khi nhân vật gần bờ hoặc ghế. Phím F cho cá ăn. A/E ném sỏi khi ao là đối tượng gần nhất. Chạm mặt nước để chọn điểm ném, chạm ghế hoặc ô để ngồi và di chuyển để đứng dậy. Cả hai nút vẫn hoạt động khi có mèo đi ngang.
 - **3 bé mèo (`pets` — Sữa mèo mướp, Mực mèo đen, Husky mèo xám):** mỗi bé có waypoint, giọng meo (`pitch`) và lời thoại riêng trong `PET_DIALOGS`; vuốt ve (bán kính `32px`, chọn bé gần nhất) → tim bay, âm thanh meo (nếu bật), đi theo người chơi `10s`. `pet` vẫn là alias của `pets[0]`.
 - **3 Vật phẩm bí mật (`SECRETS`):** `clover` `(76, 332)`, `star` `(438, 344)`, `key` `(588, 162)` — tự nhặt khi đi ngang (`18px`) hoặc chạm/bấm `A` (`26px`).
 

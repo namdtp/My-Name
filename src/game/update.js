@@ -1,3 +1,4 @@
+import { updatePond } from "./pond.js";
 import { sceneFade, currentScene } from "./scene-state.js";
 import { applySceneSwitch, exitHouseToGarden } from "./scene.js";
 import { isUiBlocking } from "../ui/overlays.js";
@@ -143,6 +144,7 @@ export function updateGame(dt) {
 
     const mag = Math.hypot(vx, vy);
     if (mag > 0.05) {
+      player.seatedByPond = false;
       const scale = mag > 1 ? 1 / mag : 1;
       const stepX = vx * scale * player.speed * dt;
       const stepY = vy * scale * player.speed * dt;
@@ -284,6 +286,8 @@ export function updateGame(dt) {
       }
     }
   }
+
+  updatePond(dt);
 
   // Update particles and tap pulse
   for (let i = particles.length - 1; i >= 0; i--) {

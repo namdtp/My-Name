@@ -12,7 +12,7 @@ import { openTelescopeViewer } from "../ui/telescope.js";
 import { openSofaBoardGame } from "../ui/board-games.js";
 import { openArcadeCabinet } from "../ui/arcade.js";
 import { exitHouseToGarden, enterNamHouse } from "./scene.js";
-import { openPond } from "../ui/pond.js";
+import { isNearPond, tossToPond } from "./pond.js";
 
 export function interactAquarium() {
   const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
@@ -106,9 +106,10 @@ export function interactNearby(target = findNearestInteractive()) {
     spawnHearts(cat.x, cat.y);
     showToast(line, 4000);
   } else if (target.kind === "pond") {
+    if (!isNearPond()) return;
+    tossToPond(target.action ?? "stone", target.aim);
     progress.pondCount += 1;
     saveProgress();
     vibrate(12);
-    openPond(target.seat);
   }
 }
