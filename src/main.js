@@ -9,13 +9,14 @@ import { renderHudAvatar } from "./render/avatars.js";
 import { syncAudioUi } from "./ui/sound-controls.js";
 import { resizeLayout } from "./core/layout.js";
 import { barRoom } from "./ui/bar.js";
+import { initPortraitMode, portraitGuide } from "./ui/portrait.js";
 
 // Main loop
 let lastTs = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - lastTs) / 1000);
   lastTs = now;
-  if (barRoom.open) {
+  if (barRoom.open || portraitGuide.open) {
     requestAnimationFrame(frame);
     return;
   }
@@ -31,6 +32,7 @@ function frame(now) {
 }
 
 // Boot
+initPortraitMode();
 bindInput();
 initCustomizerUi();
 renderHudAvatar();

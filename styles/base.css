@@ -43,6 +43,20 @@ html, body {
   outline-offset: 2px;
 }
 
+#portrait-guide {
+  width: min(360px, 82vw);
+  padding: 20px;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 4px solid var(--wood);
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--wood-light);
+  text-align: center;
+  font: bold 16px/1.5 var(--font);
+}
+#portrait-guide p { margin: 0; }
+#portrait-guide::backdrop { background: #172336; }
+
 /* Fullscreen real-time sky & nature canvas */
 #bg-canvas {
   position: fixed;

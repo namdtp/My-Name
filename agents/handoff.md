@@ -2,7 +2,13 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-12 (Codex, `work`, v1.4.4)
+## Trạng thái mới nhất — 2026-12-13 (Codex, `work`, Quầy bar)
+
+- `src/ui/portrait.js` yêu cầu khóa dọc trên điện thoại sau lần chạm đầu. Khi trình duyệt từ chối, hiện lời nhắc xoay dọc và giữ nguyên bước đang chọn. Đã mô phỏng xoay qua lại trên Chromium ở 390×844 và 375×667.
+- Chỉnh `styles/bar.css` để thu gọn cảnh quầy khi thiếu chiều cao, giữ bố cục dọc trên điện thoại. Chỉ khung nội dung cuộn khi cần, giữ hai nút trả lời trong tầm nhìn.
+- Đã đo thực đơn, hội thoại và khám phá trên các màn hình dọc và desktop 1280×800 trong Chromium với phông dự phòng, không tràn. Đã thử lời thoại dài gấp 25 lần, cả 6 món, hóa đơn và hành trình 5/5. Cần kiểm tra thêm trên điện thoại thật với IBM Plex Mono.
+
+## Bản trước — 2026-12-12 (Codex, `work`, v1.4.4)
 
 - Đổi `shop` thành Quầy bar. Nhấn 2 hoặc chạm biển BAR. Trải nghiệm từ ghế khách gồm 4 tâm trạng, 6 lựa chọn, pha chế, hội thoại, đồ vật, nhạc và hóa đơn 0 đồng. Chỉnh lời thoại mẫu tại `src/data/bar.js`.
 - Kiểm tra Chromium ở 1280×800, 390×844, 390×680, 375×667, 360×740. Đã thử tất cả các món, phản hồi, vật thể, đóng/mở liên tiếp, đi tiếp từ hóa đơn, luồng 5/5 kể cả khi ghé quầy cuối cùng. Đã kiểm tra logic mèo, ao, 3 vật phẩm tại vị trí đặt sẵn.
