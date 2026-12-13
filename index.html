@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="./styles/telescope.css" />
   <link rel="stylesheet" href="./styles/board-games.css" />
   <link rel="stylesheet" href="./styles/bar.css" />
+  <link rel="stylesheet" href="./styles/garden.css" />
   <link rel="stylesheet" href="./styles/motion.css" />
 </head>
 <body>
@@ -249,6 +250,23 @@
       </div>
     </div>
   </div>
+
+  <dialog id="passion" aria-labelledby="passion-title" aria-modal="true">
+    <header>
+      <h2 id="passion-title">Vườn đam mê</h2>
+      <button id="passion-sound" aria-label="Âm thanh"></button>
+      <button id="passion-exit" aria-label="Rời vườn đam mê">Đóng ×</button>
+    </header>
+    <div id="plots">
+      <canvas width="240" height="184" aria-label="Vườn của Nam với sáu luống cây"></canvas>
+    </div>
+    <section id="garden-panel" tabindex="-1" aria-labelledby="garden-heading">
+      <h3 id="garden-heading"></h3>
+      <p id="garden-text"></p>
+      <div id="garden-tool"></div>
+      <div id="garden-buttons"></div>
+    </section>
+  </dialog>
 
   <dialog id="room_shop" aria-labelledby="bar-title">
     <header>

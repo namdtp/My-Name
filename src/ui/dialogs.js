@@ -6,6 +6,7 @@ import { progress, saveProgress, getVisitorName, escapeHtml } from "../core/prof
 import { getNextQuestId } from "../game/collision.js";
 import { spawnBurst, spawnHearts, namNpc, launchCelebrationFireworks } from "../game/entities.js";
 import { currentScene } from "../game/scene-state.js";
+import { openGarden } from "./garden.js";
 import { openBar } from "./bar.js";
 
 const overlay = document.getElementById("overlay");
@@ -166,6 +167,11 @@ export function openBuildingDialog(id) {
     pendingEndingAfterClose = true;
   }
   refreshHud();
+
+  if (id === "crops") {
+    openGarden(finishVisit, getNextQuestId());
+    return;
+  }
 
   if (id === "shop") {
     openBar(finishVisit, getNextQuestId());

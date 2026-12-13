@@ -7,7 +7,8 @@ import { D } from "../data/content.js";
 import { drinks, moods, conversations, thoughts, keepsakes, wishes } from "../data/bar.js";
 import { drawBar, drawDrink } from "../render/bar.js";
 import { getTimeState } from "../render/sky.js";
-import { makeReceipt, receiptActions } from "./receipt.js";
+import { pngActions } from "./png.js";
+import { makeReceipt } from "./receipt.js";
 import { toggleSound, setAmbientPopOpen } from "./sound-controls.js";
 
 export const barRoom = document.getElementById("room_shop");
@@ -165,7 +166,7 @@ export function openBar(onLeave, nextId) {
     };
     const status = document.createElement("p");
     status.setAttribute("role", "status");
-    const actions = receiptActions(receipt, status);
+    const actions = pngActions(receipt, status, "quay-bar-cua-nam.png");
     const options = [["Lưu PNG", actions.download], ["Chia sẻ", actions.share], ["Ngồi thêm", back]];
     if (nextId) options.push(["Đi tới " + D[nextId].name, () => leave(true)]);
     const grid = screen("Hóa đơn của " + visitor, state.drink.name + " · Tổng cộng 0 đ", options, false);

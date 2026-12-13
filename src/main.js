@@ -8,6 +8,7 @@ import { bindInput } from "./game/input.js";
 import { renderHudAvatar } from "./render/avatars.js";
 import { syncAudioUi } from "./ui/sound-controls.js";
 import { resizeLayout } from "./core/layout.js";
+import { gardenRoom } from "./ui/garden.js";
 import { barRoom } from "./ui/bar.js";
 import { initPortraitMode, portraitGuide } from "./ui/portrait.js";
 
@@ -16,7 +17,7 @@ let lastTs = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - lastTs) / 1000);
   lastTs = now;
-  if (barRoom.open || portraitGuide.open) {
+  if (gardenRoom.open || barRoom.open || portraitGuide.open) {
     requestAnimationFrame(frame);
     return;
   }

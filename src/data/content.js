@@ -29,26 +29,7 @@ export const D = {
   crops: {
     name: "Vườn đam mê",
     por: "🪷",
-    title: "Những hạt giống Nam đang chăm",
-    clue: "Phía trên bên phải có <strong>Bảng thông báo</strong> — ghé xem mấy cột mốc đáng nhớ của Nam nhé!",
-    html: `
-      <p class="tw">Mỗi luống cây ở đây là một sở thích Nam đang nuôi dưỡng mỗi tuần.</p>
-      <div class="item">
-        <h3>📸 Chụp ảnh đường phố</h3>
-        <small>Săn nắng chiều, quán xá cũ và những khoảnh khắc bình thường mà dễ thương.</small>
-        <div class="pips" aria-label="Mức độ mê 5 trên 5"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
-      </div>
-      <div class="item">
-        <h3>🎨 Thiết kế &amp; làm đồ chơi web</h3>
-        <small>Thích làm mấy trang web nhỏ có hồn như chính khu vườn bạn đang đi dạo.</small>
-        <div class="pips" aria-label="Mức độ mê 4 trên 5"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
-      </div>
-      <div class="item">
-        <h3>🌱 Đi dạo &amp; khám phá quán mới</h3>
-        <small>Cuối tuần chọn bừa một quán cà phê nhiều cây xanh rồi ngồi vẽ vời.</small>
-        <div class="pips" aria-label="Mức độ mê 4 trên 5"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
-      </div>
-    `
+    title: "Những hạt giống Nam đang chăm"
   },
   board: {
     name: "Bảng thông báo",

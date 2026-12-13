@@ -2,7 +2,14 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Codex, `work`, Quầy bar)
+## Trạng thái mới nhất — 2026-12-13 (Codex, `feat/passion-garden`)
+
+- Tách từ `work` ở `559305f`. Gõ 3 hoặc chạm luống cây. Hộp thoại Vườn đam mê thay danh sách sở thích, vẫn tính một chặng ngay khi ghé. Lời kể trong `src/data/garden.js` là bản mẫu cần Nam duyệt.
+- Tưới 5 cây, chụp ảnh, vẽ biển 8×8, đi dạo 3 nơi, dựng xương rồng, mở nụ anh đào. Chậu thứ sáu lưu một hạt cá nhân trên trình duyệt, có thể xóa và gieo lại. Tranh, hạt và trạng thái cây dùng khóa `nam_passion_garden_v1` độc lập với tiến trình bản đồ. Không gửi dữ liệu lên mạng. Thẻ 1080×1920 và hóa đơn dùng chung `src/ui/png.js`.
+- Đã thử Chromium 1280×800, 390×844, 390×680, 375×667, 360×740, 320×568 với phông dự phòng. Đã kiểm tra trò chơi, tải PNG, mô phỏng Web Share, tải lại, xóa, chặn lưu, đóng giữa khi tưới, vuốt, vườn ở chặng 5/5, Quầy bar và các bí mật. Cần thử bàn phím và chia sẻ trên Instagram bằng máy thật.
+- Giai đoạn 5 chờ Firebase, xem [lộ trình](roadmap.md).
+
+## Bản trước — 2026-12-13 (Codex, `work`, Quầy bar)
 
 - Hai đĩa Giáng sinh tăng 3 dB so với `91223cb`, nhịp còn 0,85×, giữ cao độ. Đã đo thời lượng 65,16 và 72,79 giây. Cần nghe thử trên loa điện thoại.
 - Làm mềm tiếng chuông, bass và nối đuôi nốt trong `src/core/chiptune.js`. Giữ nguyên nhịp và giai điệu. Mức RMS hai đĩa giảm 7,5–7,6 dB so với `0237b3f`. Điều chỉnh âm lượng chung của hai đĩa bằng `recordGain`.

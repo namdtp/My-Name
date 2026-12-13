@@ -58,29 +58,3 @@ export function makeReceipt(name, drink, wish) {
   text("♥  Cảm ơn đã ghé qua  ♥", 565, 15);
   return canvas;
 }
-
-export function receiptActions(canvas, status) {
-  // Prepare before the click so native sharing retains user activation.
-  let file;
-  canvas.toBlob(blob => {
-    if (blob) file = new File([blob], "quay-bar-cua-nam.png", { type: "image/png" });
-  }, "image/png");
-  function download() {
-    const link = document.createElement("a");
-    link.download = "quay-bar-cua-nam.png";
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-  }
-  async function share() {
-    try {
-      if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file] });
-        return;
-      }
-    } catch (error) {
-      if (error.name === "AbortError") return;
-    }
-    status.textContent = "Máy này chưa chia sẻ trực tiếp được. Chọn Lưu PNG rồi đăng ảnh lên Story nhé.";
-  }
-  return { download, share };
-}

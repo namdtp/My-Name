@@ -42,6 +42,7 @@ import { gameCanvas } from "../core/canvas.js";
 import { camera } from "../core/layout.js";
 import { getRoomDrawOffset } from "../render/interior.js";
 import { ROOM_ACTORS, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
+import { gardenRoom } from "../ui/garden.js";
 import { barRoom } from "../ui/bar.js";
 import { progress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
@@ -62,7 +63,7 @@ function openShortcut(id) {
 
 export function bindInput() {
   window.addEventListener("keydown", (e) => {
-    if (barRoom.open || loadingActive || sceneFade.active) return;
+    if (gardenRoom.open || barRoom.open || loadingActive || sceneFade.active) return;
 
     if (e.key === "Escape" && ambientPopOpen) {
       e.preventDefault();
@@ -266,6 +267,7 @@ export function bindInput() {
     }
   });
 
+  gardenRoom.addEventListener("garden:next", event => walkToBuilding(event.detail));
   barRoom.addEventListener("bar:next", event => walkToBuilding(event.detail));
 
   dlgBody.addEventListener("click", (event) => {

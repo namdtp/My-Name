@@ -119,6 +119,14 @@ export const SFX = (() => {
       source.start();
       return source;
     },
+    gardenNote(freq) {
+      tone(freq, 1.8, "triangle", 0.011);
+      tone(freq * 2, 0.7, "sine", 0.002, 0.04);
+    },
+    bird() {
+      tone(1350, 0.16, "sine", 0.017, 0, 2180);
+      tone(1870, 0.23, "sine", 0.014, 0.18, 1410);
+    },
     plop() {
       tone(360, 0.08, "sine", 0.06, 0, 180);
       tone(220, 0.12, "sine", 0.05, 0.07, 480);

@@ -1,5 +1,12 @@
 # Lộ Trình Phát Triển (Roadmap)
 
+## Vườn đam mê — `feat/passion-garden`
+
+- [x] 0–2. Dữ liệu, cảnh pixel theo giờ, tưới cây, khám phá câu chuyện và vật thể.
+- [x] 3–4. Máy ảnh trong game, bảng vẽ, đường đi, hạt cá nhân, thẻ PNG, lưu cục bộ.
+- [ ] 5. Sau khi có Firebase, cho phép khách quay lại chăm hoa trên nhiều thiết bị. Chỉ đưa hoa và điều ước vào vườn chung khi chủ hoa đồng ý. Không tự động tải lên các hạt đã lưu trên máy.
+- [ ] Cho khách khác tưới động viên. Bổ sung quyền sửa, ẩn, xóa của chủ hoa, kiểm duyệt nội dung và giới hạn lượt tưới trước khi mở công khai.
+
 ## Phase 1 — Trải nghiệm & Hành trình Game (Nhánh `main` — Đang triển khai)
 
 ### Đã hoàn thành (`v1.1`)
