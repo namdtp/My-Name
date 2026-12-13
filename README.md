@@ -5,7 +5,7 @@ Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16
 ## Tính năng nổi bật (v1.5)
 
 - **Một tệp nội dung duy nhất (`src/data/content.js`):** Toàn bộ chữ, liên kết cá nhân (`CONTACT`), 5 góc khu vườn (`D`), thực đơn & hội thoại Quầy bar (`BAR_*`), cây trồng & hạt giống Vườn đam mê (`GARDEN_*`), châm ngôn Tủ sách, Todolist, 3 kênh TV, Kính thiên văn và ngoại hình nhân vật đều gom về đúng 1 file để chỉnh sửa cực nhanh.
-- **Quầy bar của Nam (phím `2`):** Ngồi xuống quầy gỗ ánh đèn vàng, chọn tâm trạng, gọi 1 trong 6 món (có gợi ý theo tâm trạng), xem pha chế, trò chuyện, nghe nhạc Giáng sinh 8-bit & đĩa lofi, khám phá đồ vật quanh quầy và tải/chia sẻ **Hóa đơn 0đ PNG**.
+- **Quầy bar của Nam (phím `2`):** Ngồi xuống quầy gỗ ánh đèn vàng, chọn tâm trạng, gọi 1 trong 6 món (có gợi ý theo tâm trạng), xem pha chế, trò chuyện, nghe nhạc Giáng sinh 8-bit & đĩa lofi, **bốc bài Tarot (22 lá Ẩn Chính + thông điệp ngẫu nhiên & lưu ảnh PNG)** trước khi về, khám phá đồ vật quanh quầy và tải/chia sẻ **Hóa đơn 0đ PNG**.
 - **Vườn đam mê tương tác (phím `3`):** Chăm 5 luống cây gắn với sở thích & dự định của Nam (chụp ảnh Polaroid góc vườn, vẽ biển pixel `8×8` treo lên nhà kính, đi dạo 3 cung đường, dựng cây xương rồng, mở 3 nụ anh đào) và tự **gieo hạt giống cá nhân** ở chậu thứ 6 để nhận **Thẻ hạt giống PNG `1080×1920`**.
 - **Màn hình Loading & Tạo nhân vật cá nhân hóa:** Tự chọn mũ/phụ kiện (4 kiểu), màu tóc (6), tông da (4), trang phục (6) với bản xem trước pixel 4 hướng và đặt tên hiển thị ngay trên đầu nhân vật; lưu tự động trong `localStorage` và sẵn sàng hook `farm:profile-saved` cho giai đoạn nối Firebase sau.
 - **Phòng khách `Nhà của Nam` (phím `1`):** Nam chủ động đi theo bạn quanh phòng, ngồi **Sofa chơi Cờ Vua / Cờ Caro** cùng Nam, **cho cá ăn**, đổi **3 kênh TV**, đọc **Tủ sách châm ngôn**, xem **Todolist** và ngắm **mặt trời lặn (ban ngày) / bầu trời sao (ban đêm)** qua kính thiên văn ngay cửa sổ.
@@ -19,10 +19,10 @@ Từ thư mục chứa `index.html`, chạy `python -m http.server 8765 --bind 0
 
 | Bạn muốn sửa | Tệp phụ trách |
 |---|---|
-| **Toàn bộ nội dung, lời thoại, liên kết, thực đơn bar, cây vườn, TV, sách, Todolist, ngoại hình** | **[src/data/content.js](src/data/content.js)** (`CONTACT`, `D`, `BAR_*`, `GARDEN_*`, `BOOK_QUOTES`, `NAM_TODOS`, `TV_CHANNELS`, `SECRETS`, `APPEARANCE_OPTIONS`...) |
+| **Toàn bộ nội dung, lời thoại, liên kết, thực đơn bar, 22 lá Tarot, cây vườn, TV, sách, Todolist, ngoại hình** | **[src/data/content.js](src/data/content.js)** (`CONTACT`, `D`, `BAR_*`, `BAR_TAROT_CARDS`, `GARDEN_*`, `BOOK_QUOTES`, `NAM_TODOS`, `TV_CHANNELS`, `SECRETS`, `APPEARANCE_OPTIONS`...) |
 | Vị trí nhà, cây, vật cản và nội thất | [src/data/world.js](src/data/world.js) |
 | Bản nhạc chiptune Giáng sinh 8-bit | [src/data/christmas.js](src/data/christmas.js) |
-| Đồ họa & điều khiển Quầy bar, hóa đơn 0đ | [src/render/bar.js](src/render/bar.js), [src/ui/bar.js](src/ui/bar.js), [src/ui/receipt.js](src/ui/receipt.js) |
+| Đồ họa & điều khiển Quầy bar, bốc bài Tarot, hóa đơn 0đ | [src/render/bar.js](src/render/bar.js), [src/render/tarot.js](src/render/tarot.js), [src/ui/bar.js](src/ui/bar.js), [src/ui/receipt.js](src/ui/receipt.js) |
 | Đồ họa, mini-game & thẻ PNG Vườn đam mê | [src/render/garden.js](src/render/garden.js), [src/render/garden-cards.js](src/render/garden-cards.js), [src/ui/garden.js](src/ui/garden.js), [src/ui/garden-games.js](src/ui/garden-games.js), [src/core/garden.js](src/core/garden.js) |
 | Bố cục và kiểu hiển thị | [index.html](index.html) và [styles/](styles/) |
 | Tạo nhân vật, HUD, hộp thoại, kính thiên văn, cờ sofa | [src/ui/](src/ui/) · `customizer.js`, `hud.js`, `dialogs.js`, `telescope.js`, `board-games.js` |

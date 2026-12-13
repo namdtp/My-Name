@@ -11,13 +11,16 @@ import {
   BAR_CLASSIC_RECORDS as records,
   BAR_OBJECTS as objects,
   BAR_RECEIPT_COPY,
-  BAR_COPY
+  BAR_COPY,
+  BAR_TAROT_CARDS as tarotCards,
+  BAR_TAROT_COPY
 } from "../data/content.js";
 import { playRecord } from "../core/chiptune.js";
 import { SFX } from "../core/audio.js";
 import { getVisitorName } from "../core/profile.js";
 import { REDUCED_MOTION } from "../data/world.js";
 import { drawBar, drawDrink } from "../render/bar.js";
+import { drawTarotBack, drawTarotFront, makeTarotPrint } from "../render/tarot.js";
 import { getTimeState } from "../render/sky.js";
 import { pngActions } from "./png.js";
 import { makeReceipt } from "./receipt.js";
@@ -45,6 +48,8 @@ export function openBar(onLeave, nextId) {
   let started;
   let receipt;
   let swipe;
+  let drawnTarot = null;
+  let lastTarotIdx = -1;
   const wish = wishes[Math.floor(Math.random() * wishes.length)];
   const heard = new Set();
 
@@ -96,13 +101,20 @@ export function openBar(onLeave, nextId) {
     return grid;
   }
 
+  function returnToCounter() {
+    view.hidden = false;
+    resume();
+  }
+
   function welcome() {
+    view.hidden = false;
     screen("Nam", BAR_COPY.welcome(visitor), [
       ["Ngồi xuống", sit]
     ]);
   }
 
   function sit() {
+    view.hidden = false;
     state.seated = true;
     resume = sit;
     screen("Nam", BAR_COPY.sitPrompt, moods.map(([label, reply, suggestion]) =>
@@ -111,6 +123,7 @@ export function openBar(onLeave, nextId) {
   }
 
   function menu(reply, suggestion) {
+    view.hidden = false;
     resume = () => menu(reply, suggestion);
     const grid = screen(BAR_COPY.menuTitle, reply, drinks.map(drink => [drink.name, () => mix(drink)]));
     grid.classList.add("bar-drinks-grid");
@@ -160,21 +173,133 @@ export function openBar(onLeave, nextId) {
   }
 
   function tell(topic) {
+    view.hidden = false;
     resume = () => tell(topic);
     const label = state.drink.name + " · " + topic.title;
     screen(label, topic.story, topic.answers.map(([answer, reply]) => [answer, () => {
       heard.add(topic);
       SFX.page();
-      resume = () => screen("Nam", reply, [["Kể thêm đi", topics]]);
+      resume = () => screen("Nam", reply, [
+        ["Kể thêm đi", topics],
+        ["🔮 Bốc bài Tarot", tarotSpread]
+      ]);
       resume();
     }]));
   }
 
   function topics() {
+    view.hidden = false;
     resume = topics;
-    screen(BAR_COPY.topicsTitle, BAR_COPY.topicsPrompt, [state.drink, ...conversations].map(topic =>
+    const options = [state.drink, ...conversations].map(topic =>
       [(heard.has(topic) ? "✓ " : "") + topic.title, () => tell(topic)]
-    ));
+    );
+    options.push([drawnTarot ? "🔮 Xem / bốc Tarot" : "🔮 Bốc bài Tarot trước khi về", tarotSpread]);
+    screen(BAR_COPY.topicsTitle, BAR_COPY.topicsPrompt, options);
+  }
+
+  // ---- Bốc bài Tarot ngẫu nhiên (22 lá Ẩn Chính + thông điệp ngẫu nhiên mỗi lá) ----
+  function drawRandomTarot() {
+    let idx = Math.floor(Math.random() * tarotCards.length);
+    if (tarotCards.length > 1 && idx === lastTarotIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (tarotCards.length - 1))) % tarotCards.length;
+    }
+    lastTarotIdx = idx;
+    const card = tarotCards[idx];
+    const message = card.messages[Math.floor(Math.random() * card.messages.length)];
+    drawnTarot = { card, message, print: null };
+    return drawnTarot;
+  }
+
+  function pickTarotCard() {
+    SFX.wish();
+    showTarotResult(drawRandomTarot());
+  }
+
+  function tarotSpread() {
+    view.hidden = false;
+    const options = [["🎲 Bốc ngẫu nhiên", pickTarotCard]];
+    if (drawnTarot) options.push(["✨ Xem lá vừa bốc", () => showTarotResult(drawnTarot)]);
+    options.push(["Quay lại", returnToCounter]);
+
+    const grid = screen(BAR_TAROT_COPY.introTitle, BAR_TAROT_COPY.introPrompt(visitor), options, false);
+
+    const spread = document.createElement("div");
+    spread.className = "bar-tarot-spread";
+    spread.setAttribute("role", "group");
+    spread.setAttribute("aria-label", "Chọn 1 trong 3 lá bài Tarot úp");
+
+    ["Lá I", "Lá II", "Lá III"].forEach((slotLabel, idx) => {
+      const cardBtn = document.createElement("button");
+      cardBtn.type = "button";
+      cardBtn.className = "bar-tarot-pick";
+      cardBtn.setAttribute("aria-label", `Chọn ${slotLabel} để bốc bài Tarot`);
+      cardBtn.dataset.slot = String(idx + 1);
+
+      const backCanvas = document.createElement("canvas");
+      backCanvas.setAttribute("aria-hidden", "true");
+      drawTarotBack(backCanvas);
+
+      const tag = document.createElement("span");
+      tag.className = "bar-tarot-slot";
+      tag.textContent = slotLabel;
+
+      cardBtn.append(backCanvas, tag);
+      cardBtn.onclick = pickTarotCard;
+      spread.append(cardBtn);
+    });
+
+    grid.before(spread);
+  }
+
+  function showTarotResult(reading) {
+    if (!reading) return tarotSpread();
+    const { card, message } = reading;
+    if (!reading.print) reading.print = makeTarotPrint(visitor, card, message);
+
+    view.hidden = true;
+    const status = document.createElement("p");
+    status.className = "bar-tarot-status";
+    status.setAttribute("role", "status");
+    const actions = pngActions(reading.print, status, BAR_TAROT_COPY.fileName);
+
+    const options = [
+      ["💾 Lưu PNG", actions.download],
+      ["📤 Chia sẻ", actions.share],
+      ["🔮 Bốc lá khác", tarotSpread]
+    ];
+    if (state.drink) options.push(["🧾 Hóa đơn 0đ", showBill]);
+    options.push(["Quay lại", returnToCounter]);
+
+    const grid = screen(`🔮 ${card.numeral} · ${card.name}`, "", options, false);
+
+    const showcase = document.createElement("div");
+    showcase.className = "bar-tarot-result";
+
+    const frontCanvas = document.createElement("canvas");
+    frontCanvas.className = "bar-tarot-front";
+    frontCanvas.setAttribute("aria-label", `Lá bài Tarot ${card.numeral} ${card.name}`);
+    drawTarotFront(frontCanvas, card);
+
+    const info = document.createElement("div");
+    info.className = "bar-tarot-info";
+
+    const kw = document.createElement("div");
+    kw.className = "bar-tarot-keywords";
+    kw.textContent = card.keywords;
+
+    const quote = document.createElement("blockquote");
+    quote.className = "bar-tarot-quote";
+    quote.textContent = `“${message}”`;
+
+    const note = document.createElement("small");
+    note.className = "bar-tarot-note";
+    note.textContent = `— Dành riêng cho ${visitor} trước khi rời quầy`;
+
+    info.append(kw, quote, note);
+    showcase.append(frontCanvas, info);
+
+    grid.before(showcase);
+    panel.append(status);
   }
 
   function showBill() {
@@ -187,7 +312,12 @@ export function openBar(onLeave, nextId) {
     const status = document.createElement("p");
     status.setAttribute("role", "status");
     const actions = pngActions(receipt, status, BAR_RECEIPT_COPY.fileName);
-    const options = [["Lưu PNG", actions.download], ["Chia sẻ", actions.share], ["Ngồi thêm", back]];
+    const options = [
+      ["Lưu PNG", actions.download],
+      ["Chia sẻ", actions.share],
+      [drawnTarot ? "🔮 Xem lá Tarot" : "🔮 Bốc bài Tarot", () => (drawnTarot ? showTarotResult(drawnTarot) : tarotSpread())],
+      ["Ngồi thêm", back]
+    ];
     if (nextId) options.push(["Đi tới " + D[nextId].name + " →", () => leave(true)]);
     const grid = screen("Hóa đơn của " + visitor, state.drink.name + " · Tổng cộng " + BAR_RECEIPT_COPY.price, options, false);
     receipt.setAttribute("aria-label", state.drink.note + " " + wish);
@@ -197,6 +327,7 @@ export function openBar(onLeave, nextId) {
   }
 
   function showRecords(classic = false) {
+    view.hidden = false;
     const shelf = classic ? records : christmasRecords;
     const titles = shelf.map(record => classic ? record[0] : record.title);
     const active = titles.indexOf(state.playing);
@@ -208,7 +339,7 @@ export function openBar(onLeave, nextId) {
       stopRecord();
       showRecords(classic);
     }]);
-    options.push(["Quay lại", resume]);
+    options.push(["Quay lại", returnToCounter]);
     const grid = screen(classic ? "Máy phát đĩa" : "Giáng sinh 8-bit",
       state.playing && active < 0 ? "Đang phát · " + state.playing : "", options, false);
     if (active >= 0) grid.children[active].setAttribute("aria-current", "true");
@@ -241,12 +372,14 @@ export function openBar(onLeave, nextId) {
   }
 
   function detail(title, text) {
-    screen(title, text, [["Quay lại", resume]], false);
+    view.hidden = false;
+    screen(title, text, [["Quay lại", returnToCounter]], false);
   }
 
   function inspect(id) {
     if (state.pouring) return;
-    if (id === "nam") return state.seated ? resume() : sit();
+    if (id === "nam") return state.seated ? returnToCounter() : sit();
+    if (id === "tarot") return tarotSpread();
     if (id === "vinyl") {
       showRecords();
     } else if (id === "radio") {
@@ -263,7 +396,7 @@ export function openBar(onLeave, nextId) {
 
   explore.onclick = () => {
     const options = Object.entries(objects).map(([id, label]) => [label, () => inspect(id)]);
-    options.push(["Quay lại", resume]);
+    options.push(["Quay lại", returnToCounter]);
     screen(BAR_COPY.exploreTitle, BAR_COPY.explorePrompt, options, false);
   };
   for (const button of view.querySelectorAll("button")) {

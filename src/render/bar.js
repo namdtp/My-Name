@@ -182,12 +182,22 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   for (let i = 0; i < 3; i++) box("#ac6846", 90, 109 + i*4, 10, 1);
   box("#bf7943", 102, 105, 2, 16);
   box("#bf4540", 110, 105, 3, 10);
-  // Gentle staggered glint pixels on interactive props (vinyl, journal, photo, radio)
+  // Small indigo-and-gold Tarot deck resting beside Mướp
+  box("#241426", 225, 106, 17, 15);
+  box("#522d73", 226, 107, 15, 12);
+  box("#381d52", 227, 108, 13, 10);
+  box("#f8c962", 228, 109, 11, 1);
+  box("#f8c962", 228, 116, 11, 1);
+  box("#fff2b5", 233, 111, 2, 4);
+  box("#f8c962", 232, 112, 4, 2);
+  box("#d9a959", 226, 119, 15, 2);
+  // Gentle staggered glint pixels on interactive props (vinyl, journal, tarot, photo, radio)
   const glints = [
     [20, 95, 0],
-    [116, 102, 1.6],
-    [298, 23, 3.1],
-    [295, 68, 4.7]
+    [116, 102, 1.4],
+    [240, 104, 2.5],
+    [298, 23, 3.6],
+    [295, 68, 4.9]
   ];
   for (const [gx, gy, phase] of glints) {
     const pulse = time > 0 ? Math.sin(time * 2.4 + phase) : 0.7;
