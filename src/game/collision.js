@@ -2,7 +2,7 @@ import { ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS } from "../
 import { currentScene } from "./scene-state.js";
 import { QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
-import { player, pet, namNpc } from "./entities.js";
+import { player, pets, namNpc } from "./entities.js";
 import { getTimeState } from "../render/sky.js";
 
 function isBlockedRoom(nx, ny) {
@@ -85,9 +85,18 @@ export function findNearestInteractive() {
     }
     return { kind: "building", building: closest, label: `Vào ${D[closest.id].name}`, btnSub: "Vào" };
   }
-  // 3. Check Pet NPC (radius 32px)
-  if (Math.hypot(player.x - pet.x, player.y - pet.y) <= 32) {
-    return { kind: "pet", label: "Vuốt ve mèo Mướp 🐱", btnSub: "Vuốt" };
+  // 3. Check the 3 garden cats: Sữa, Mực, Husky (radius 32px)
+  let nearCat = null;
+  let nearCatDist = 32;
+  for (const cat of pets) {
+    const d = Math.hypot(player.x - cat.x, player.y - cat.y);
+    if (d <= nearCatDist) {
+      nearCatDist = d;
+      nearCat = cat;
+    }
+  }
+  if (nearCat) {
+    return { kind: "pet", pet: nearCat, label: `Vuốt ve mèo ${nearCat.name} 🐱`, btnSub: "Vuốt" };
   }
   return null;
 }

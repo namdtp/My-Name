@@ -20,7 +20,7 @@ import {
   dlgBody
 } from "../ui/dialogs.js";
 import { keys, bindJoystick } from "./controls.js";
-import { player, pet, namNpc } from "./entities.js";
+import { player, pets, namNpc } from "./entities.js";
 import { interactNearby, collectSecret, interactAquarium, interactTv } from "./interactions.js";
 import { QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import {
@@ -226,14 +226,23 @@ export function bindInput() {
         return;
       }
     }
-    // 2. Tap on pet Mướp
-    if (Math.hypot(wx - pet.x, wy - pet.y) <= 24) {
+    // 2. Tap on any of the 3 garden cats (Sữa, Mực, Husky)
+    let tappedCat = null;
+    let tappedDist = 24;
+    for (const cat of pets) {
+      const d = Math.hypot(wx - cat.x, wy - cat.y);
+      if (d <= tappedDist) {
+        tappedDist = d;
+        tappedCat = cat;
+      }
+    }
+    if (tappedCat) {
       player.target = {
-        x: pet.x,
-        y: pet.y + 12,
+        x: tappedCat.x,
+        y: tappedCat.y + 12,
         onArrive: () => interactNearby()
       };
-      player.tapPulse = { x: pet.x, y: pet.y, life: 0.45 };
+      player.tapPulse = { x: tappedCat.x, y: tappedCat.y, life: 0.45 };
       return;
     }
     // 3. Tap on any building or pond

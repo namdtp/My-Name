@@ -15,7 +15,7 @@
    - Khi ở `outdoor_farm`: đọc `new Date()` qua `getTimeState()`, vẽ bầu trời 14 dải màu, mặt trời/pha trăng (`getLunarPhase()`), sao băng, mây trôi mượt, chim, núi đồi, cối xay gió, nhà xa và đom đóm đêm.
    - Khi ở `room_home`: tự chuyển sang nền tối ấm kiểu *Eastward* (`#0b0912` → `#181120`) kèm quầng sáng trung tâm và hạt bụi ấm.
 4. **Lớp thế giới game (`#game`) — 2 cảnh chuyển mượt (`transitionToScene`)**
-   - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao sen bờ đá cong (`POND_RIM_CACHE`), 5 công trình, Mèo Mướp, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
+   - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao sen bờ đá cong (`POND_RIM_CACHE`), 5 công trình, 3 bé mèo Sữa / Mực / Husky, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
    - **`room_home` (`320 × 320 px` cutaway phòng khách top-down):** Offscreen cache `roomHomeCache` (tường sau xanh lá sage, sàn gỗ mật ong sọc dọc, hốc lối vào bên phải có thảm chevron & móc treo áo vàng, tủ sách đứng góc trái, cửa sổ có rèm, sofa 3 chỗ + đèn cây đứng + cụm tranh & Todolist, bể cá góc trên phải, thảm kem sọc tua rua, bàn làm việc + đàn piano trang trí dọc tường trái, Tivi quay mặt về phía Sofa ở cạnh dưới kẹp giữa 2 chậu cây sứ trắng).
      - Mobile (`320×320`): khóa camera `(0, 0)` hiển thị trọn căn phòng 1:1.
      - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#08070d`.
@@ -57,7 +57,7 @@
 | **Bàn làm việc** | Tường trái (tĩnh) | Đồ nội thất trang trí có màn hình code nhấp nháy nhẹ (có va chạm solid) |
 
 ### Thực thể phụ & Easter Eggs (`outdoor_farm`)
-- **Mèo Mướp (`pet`):** NPC đi dạo dọc đường đất, vuốt ve (bán kính `32px`) → tim bay, âm thanh meo (nếu bật), xoay vòng `PET_LINES` và đi theo người chơi `10s`.
+- **3 bé mèo (`pets` — Sữa mèo mướp, Mực mèo đen, Husky mèo xám):** mỗi bé có waypoint, giọng meo (`pitch`) và lời thoại riêng trong `PET_DIALOGS`; vuốt ve (bán kính `32px`, chọn bé gần nhất) → tim bay, âm thanh meo (nếu bật), đi theo người chơi `10s`. `pet` vẫn là alias của `pets[0]`.
 - **3 Vật phẩm bí mật (`SECRETS`):** `clover` `(76, 332)`, `star` `(438, 344)`, `key` `(588, 162)` — tự nhặt khi đi ngang (`18px`) hoặc chạm/bấm `A` (`26px`).
 
 ## 3. Luồng hành trình, Điều hướng & Mini-Ending

@@ -2,7 +2,7 @@ import { sceneFade, currentScene } from "./scene-state.js";
 import { applySceneSwitch, exitHouseToGarden } from "./scene.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { keys, joy } from "./controls.js";
-import { player, spawnDust, pet, namNpc, roomState, particles, pebbles, ripples, spawnBurst } from "./entities.js";
+import { player, spawnDust, pets, namNpc, roomState, particles, pebbles, ripples, spawnBurst } from "./entities.js";
 import { isBlocked } from "./collision.js";
 import { isSegmentClear } from "./navigation.js";
 import { SFX } from "../core/audio.js";
@@ -211,52 +211,75 @@ export function updateGame(dt) {
     }
   }
 
-  // Pet Mướp AI (outdoor garden only)
+  // 3 Garden cats AI: Sữa (mèo mướp), Mực (mèo đen), Husky (mèo xám)
   if (currentScene === "outdoor_farm") {
-    if (pet.followTimer > 0) {
-      pet.followTimer -= dt;
-      const dx = player.x - pet.x;
-      const dy = player.y - pet.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 28) {
-        const spd = 68;
-        pet.x += (dx / dist) * spd * dt;
-        pet.y += (dy / dist) * spd * dt;
-        pet.dir = dx >= 0 ? 1 : -1;
-        pet.state = "walk";
-        pet.walkPhase += dt;
-      } else {
-        pet.state = "idle";
-      }
-    } else {
-      pet.timer -= dt;
-      if (pet.timer <= 0) {
-        if (pet.state === "walk") {
-          pet.state = "idle";
-          pet.timer = 1.6 + Math.random() * 2.2;
+    let followerRank = 0;
+    for (let i = 0; i < pets.length; i++) {
+      const cat = pets[i];
+      if (cat.heartTimer > 0) cat.heartTimer = Math.max(0, cat.heartTimer - dt);
+
+      if (cat.followTimer > 0) {
+        cat.followTimer = Math.max(0, cat.followTimer - dt);
+        const followDist = 28 + followerRank * 15;
+        followerRank += 1;
+        const dx = player.x - cat.x;
+        const dy = player.y - cat.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > followDist) {
+          const spd = cat.id === "husky" ? 74 : 66;
+          cat.x += (dx / dist) * spd * dt;
+          cat.y += (dy / dist) * spd * dt;
+          cat.dir = dx >= 0 ? 1 : -1;
+          cat.state = "walk";
+          cat.walkPhase += dt;
         } else {
-          pet.state = "walk";
-          pet.timer = 2.4 + Math.random() * 2.2;
-          const waypoints = [
-            [150, 158], [240, 160], [340, 158], [460, 158], [294, 240], [350, 304]
-          ];
-          const wp = waypoints[Math.floor(Math.random() * waypoints.length)];
-          pet.targetX = wp[0];
-          pet.targetY = wp[1];
+          cat.state = "idle";
+        }
+      } else {
+        cat.timer -= dt;
+        if (cat.timer <= 0) {
+          if (cat.state === "walk") {
+            cat.state = "idle";
+            cat.timer = 1.6 + Math.random() * 2.4;
+          } else {
+            cat.state = "walk";
+            cat.timer = 2.4 + Math.random() * 2.2;
+            const wp = cat.waypoints[Math.floor(Math.random() * cat.waypoints.length)];
+            cat.targetX = wp[0];
+            cat.targetY = wp[1];
+          }
+        }
+        if (cat.state === "walk") {
+          const dx = cat.targetX - cat.x;
+          const dy = cat.targetY - cat.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 4) {
+            const spd = cat.id === "husky" ? 40 : 33;
+            cat.x += (dx / dist) * spd * dt;
+            cat.y += (dy / dist) * spd * dt;
+            cat.dir = dx >= 0 ? 1 : -1;
+            cat.walkPhase += dt;
+          } else {
+            cat.state = "idle";
+          }
         }
       }
-      if (pet.state === "walk") {
-        const dx = pet.targetX - pet.x;
-        const dy = pet.targetY - pet.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 4) {
-          const spd = 34;
-          pet.x += (dx / dist) * spd * dt;
-          pet.y += (dy / dist) * spd * dt;
-          pet.dir = dx >= 0 ? 1 : -1;
-          pet.walkPhase += dt;
-        } else {
-          pet.state = "idle";
+    }
+
+    // Gentle separation so cats never overlap onto the exact same pixel
+    for (let i = 0; i < pets.length; i++) {
+      for (let j = i + 1; j < pets.length; j++) {
+        const a = pets[i];
+        const b = pets[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0.01 && d < 18) {
+          const push = ((18 - d) * 0.5) * Math.min(1, dt * 6);
+          a.x -= (dx / d) * push;
+          a.y -= (dy / d) * push;
+          b.x += (dx / d) * push;
+          b.y += (dy / d) * push;
         }
       }
     }

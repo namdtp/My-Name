@@ -182,7 +182,7 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   for (let i = 0; i < 3; i++) box("#ac6846", 90, 109 + i*4, 10, 1);
   box("#bf7943", 102, 105, 2, 16);
   box("#bf4540", 110, 105, 3, 10);
-  // Small indigo-and-gold Tarot deck resting beside Mướp
+  // Small indigo-and-gold Tarot deck resting beside Sữa (tabby cat)
   box("#241426", 225, 106, 17, 15);
   box("#522d73", 226, 107, 15, 12);
   box("#381d52", 227, 108, 13, 10);
@@ -210,14 +210,22 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
       }
     }
   }
+  // Mèo mướp Sữa cuộn tròn ngủ trên quầy bar
   const y = petting ? 99 : 105;
-  disc(g, "#ea8938", 272, 106, 14);
-  box("#ffbb66", 274, y-10, 21, 19);
+  disc(g, "#cfc0aa", 272, 106, 14);
+  box("#6a5c4e", 264, 98, 3, 8);
+  box("#6a5c4e", 270, 96, 3, 9);
+  box("#e3d6c2", 274, y - 10, 21, 19);
+  box("#6a5c4e", 280, y - 10, 2, 4);
+  box("#6a5c4e", 284, y - 10, 2, 4);
+  box("#6a5c4e", 288, y - 10, 2, 4);
+  box("#fffaf0", 279, y + 2, 11, 5);
   for (const x of [274, 290]) {
-    box("#e58237", x, y-15, 5, 6);
-    box(ink, x===274?278:287, y, 4, petting ? 3 : 1);
+    box("#c7b8a1", x, y - 15, 5, 6);
+    box("#f2aeb9", x + 1, y - 13, 3, 3);
+    box(ink, x === 274 ? 278 : 287, y, 4, petting ? 3 : 1);
   }
-  box("#aa4733", 283, y+3, 3, 2);
+  box("#d9788b", 283, y + 3, 3, 2);
   if (petting) {
     g.fillStyle = "#ffaea3";
     g.fillText("♥", 281, 80);

@@ -1,11 +1,11 @@
 import { progress, saveProgress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
 import { vibrate, showToast, refreshHud } from "../ui/hud.js";
-import { spawnBurst, pet, spawnHearts, tossPebbleToPond, roomState } from "./entities.js";
+import { spawnBurst, pets, spawnHearts, tossPebbleToPond, roomState } from "./entities.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
-import { D, PET_LINES, POND_QUOTES, TV_CHANNELS, AQUARIUM_LINES } from "../data/content.js";
+import { D, PET_LINES, PET_DIALOGS, POND_QUOTES, TV_CHANNELS, AQUARIUM_LINES } from "../data/content.js";
 import { ROOM_ACTORS } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
@@ -94,14 +94,17 @@ export function interactNearby() {
       openBuildingDialog(target.building.id);
     }
   } else if (target.kind === "pet") {
-    const line = PET_LINES[progress.petCount % PET_LINES.length];
+    const cat = target.pet || pets[0];
+    const lines = PET_DIALOGS[cat.id] || PET_LINES;
+    const line = lines[cat.lineIdx % lines.length];
+    cat.lineIdx += 1;
     progress.petCount += 1;
     saveProgress();
-    pet.followTimer = 10;
-    pet.heartTimer = 1.2;
-    SFX.meow();
+    cat.followTimer = 10;
+    cat.heartTimer = 1.2;
+    SFX.meow(cat.pitch || 1);
     vibrate(15);
-    spawnHearts(pet.x, pet.y);
+    spawnHearts(cat.x, cat.y);
     showToast(line, 4000);
   } else if (target.kind === "pond") {
     progress.pondCount += 1;

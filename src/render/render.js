@@ -6,7 +6,7 @@ import { currentScene, sceneFade } from "../game/scene-state.js";
 import { renderRoomHome } from "./interior.js";
 import { ctx } from "../core/canvas.js";
 import { mapCache, INK_OUTLINE } from "./terrain.js";
-import { player, ripples, pet, pebbles, particles } from "../game/entities.js";
+import { player, ripples, pets, pebbles, particles } from "../game/entities.js";
 import { BUILDINGS, TILE, TREES, WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
 import { drawBuilding, drawTree } from "./buildings.js";
 import { SECRETS } from "../data/content.js";
@@ -90,10 +90,13 @@ export function renderGame(ts, timeSec) {
   for (const s of SECRETS) {
     drawables.push({ y: s.y, draw: () => drawSecretItem(s, timeSec) });
   }
-  drawables.push({
-    y: pet.y + 4,
-    draw: () => drawPet(timeSec, Boolean(nearest && nearest.kind === "pet"))
-  });
+  for (const cat of pets) {
+    const isNearCat = Boolean(nearest && nearest.kind === "pet" && nearest.pet === cat);
+    drawables.push({
+      y: cat.y + 4,
+      draw: () => drawPet(cat, timeSec, isNearCat)
+    });
+  }
   drawables.push({
     y: player.y + 5,
     draw: () => drawPlayer(timeSec)

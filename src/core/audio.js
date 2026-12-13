@@ -92,9 +92,9 @@ export const SFX = (() => {
     close() {
       tone(420, 0.06, "triangle", 0.045, 0, 280);
     },
-    meow() {
-      tone(620, 0.12, "triangle", 0.065, 0, 880);
-      tone(880, 0.16, "triangle", 0.055, 0.1, 520);
+    meow(pitch = 1) {
+      tone(620 * pitch, 0.12, "triangle", 0.065, 0, 880 * pitch);
+      tone(880 * pitch, 0.16, "triangle", 0.055, 0.1, 520 * pitch);
     },
     pour() {
       for (let i = 0; i < 10; i++) {

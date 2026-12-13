@@ -335,7 +335,7 @@ export function openEndingDialog() {
       <div class="ending-stats">
         <div class="stat-tile"><strong>${progress.visited.length}/5</strong><small>Góc đã ghé</small></div>
         <div class="stat-tile"><strong>${progress.secrets.length}/3</strong><small>Bí mật</small></div>
-        <div class="stat-tile"><strong>${progress.petCount} 🐾</strong><small>Vuốt Mướp</small></div>
+        <div class="stat-tile"><strong>${progress.petCount} 🐾</strong><small>Vuốt mèo</small></div>
       </div>
       ${secretBonus}
       <div class="row">

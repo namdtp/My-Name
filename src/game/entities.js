@@ -39,18 +39,70 @@ export function resetNamFollower(x = 218, y = 186, dir = "right") {
   namNpc.trail.length = 0;
 }
 
-export const pet = {
-  x: 230,
-  y: 158,
-  dir: 1,
-  state: "walk",
-  timer: 2.2,
-  targetX: 280,
-  targetY: 160,
-  followTimer: 0,
-  walkPhase: 0,
-  heartTimer: 0
-};
+export const pets = [
+  {
+    id: "sua",
+    name: "Sữa",
+    coat: "tabby", // Mèo mướp
+    pitch: 1.05,
+    x: 232,
+    y: 162,
+    dir: 1,
+    state: "walk",
+    timer: 2.2,
+    targetX: 268,
+    targetY: 164,
+    followTimer: 0,
+    walkPhase: 0,
+    heartTimer: 0,
+    lineIdx: 0,
+    waypoints: [
+      [156, 160], [228, 162], [276, 170], [240, 204], [192, 174]
+    ]
+  },
+  {
+    id: "muc",
+    name: "Mực",
+    coat: "black", // Mèo đen mắt vàng
+    pitch: 0.85,
+    x: 374,
+    y: 166,
+    dir: -1,
+    state: "idle",
+    timer: 1.8,
+    targetX: 432,
+    targetY: 166,
+    followTimer: 0,
+    walkPhase: 1.3,
+    heartTimer: 0,
+    lineIdx: 0,
+    waypoints: [
+      [342, 162], [388, 168], [454, 164], [496, 172], [372, 202]
+    ]
+  },
+  {
+    id: "husky",
+    name: "Husky",
+    coat: "gray_husky", // Mèo xám mắt xanh Husky
+    pitch: 1.16,
+    x: 306,
+    y: 244,
+    dir: 1,
+    state: "walk",
+    timer: 2.0,
+    targetX: 344,
+    targetY: 246,
+    followTimer: 0,
+    walkPhase: 2.6,
+    heartTimer: 0,
+    lineIdx: 0,
+    waypoints: [
+      [274, 232], [312, 246], [354, 238], [332, 294], [282, 298]
+    ]
+  }
+];
+
+export const pet = pets[0];
 
 export const particles = [];
 export const ripples = [];

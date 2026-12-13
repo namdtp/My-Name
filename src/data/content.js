@@ -27,7 +27,7 @@ export const CONTACT = {
   instagram: "https://instagram.com/",
   tiktok: "https://www.tiktok.com/",
   email: "hello@example.com",
-  secretCodeWord: "Mèo Mướp 3 sao"
+  secretCodeWord: "Mèo Sữa 3 sao"
 };
 
 // ============================================================================
@@ -119,26 +119,43 @@ export const ENDING_COPY = {
 };
 
 // ============================================================================
-// 3. MÀN HÌNH TẢI & NGOẠI CẢNH (MÈO MƯỚP, AO SEN, 3 BÍ MẬT)
+// 3. MÀN HÌNH TẢI & NGOẠI CẢNH (3 CHÚ MÈO SỮA · MỰC · HUSKY, AO SEN, 3 BÍ MẬT)
 // ============================================================================
 export const LOADING_STEPS = {
   reduced: [{ pct: 100, msg: "Sẵn sàng rồi!", delay: 90 }],
   normal: [
-    { pct: 24,  msg: "Đang tưới hoa và quét sân...", delay: 140 },
-    { pct: 58,  msg: "Đang mở cửa nhà Nam...",       delay: 360 },
-    { pct: 88,  msg: "Đang gọi mèo Mướp...",         delay: 580 },
-    { pct: 100, msg: "Chào mừng đến khu vườn!",      delay: 760 }
+    { pct: 24,  msg: "Đang tưới hoa và quét sân...",   delay: 140 },
+    { pct: 58,  msg: "Đang mở cửa nhà Nam...",         delay: 360 },
+    { pct: 88,  msg: "Đang gọi Sữa, Mực và Husky...",  delay: 580 },
+    { pct: 100, msg: "Chào mừng đến khu vườn!",        delay: 760 }
   ]
 };
 
-// Thú cưng NPC trên bản đồ ngoài vườn
-export const PET_LINES = [
-  "Mướp: Meo~ Cảm ơn bạn đã vuốt ve mình! Để mình đi theo bạn một đoạn nha 🐾",
-  "Mướp: Meo meo~ Nam đang ngồi trong nhà đó, bạn ghé cửa nhà vào chào Nam thử xem!",
-  "Mướp: Hình như quanh vườn có 3 món đồ lấp lánh bị giấu đó, bạn tinh mắt tìm thử xem ✨",
-  "Mướp: Trời sắp đổi màu theo giờ thật ngoài đời luôn đó, tối nhớ quay lại ngắm đom đóm nha!",
-  "Mướp: Gừ gừ... đi hết 5 góc là có lá thư bí mật của Nam hiện ra đó 💌"
-];
+// Lời thoại riêng cho 3 chú mèo trong vườn: Sữa (mèo mướp), Mực (mèo đen), Husky (mèo xám)
+export const PET_DIALOGS = {
+  sua: [
+    "Sữa: Meo~ Cảm ơn bạn đã vuốt ve mình! Để mèo mướp Sữa đi theo bạn một đoạn nha 🐾",
+    "Sữa: Meo meo~ Nam đang ngồi trong nhà đó, bạn ghé cửa nhà vào chào Nam thử xem!",
+    "Sữa: Hình như quanh vườn có 3 món đồ lấp lánh bị giấu đó, bạn tinh mắt tìm thử xem ✨",
+    "Sữa: Trời sắp đổi màu theo giờ thật ngoài đời luôn đó, tối nhớ quay lại ngắm đom đóm nha!",
+    "Sữa: Gừ gừ... đi hết 5 góc là có lá thư bí mật của Nam hiện ra đó 💌"
+  ],
+  muc: [
+    "Mực: Meo... mình là Mực, mèo đen mắt vàng chuyên canh Quầy bar cho Nam nè 🖤",
+    "Mực: Gừ gừ~ Tối xuống đừng giật mình khi chỉ thấy đôi mắt vàng của mình phát sáng nhé ✨",
+    "Mực: Nam có giấu một bộ bài Tarot ngay trên quầy gỗ đó, ghé thử xem vận may hôm nay đi!",
+    "Mực: Vuốt cằm êm tay ghê... thôi để Mực đi tuần quanh vườn cùng bạn một vòng nha 🐾"
+  ],
+  husky: [
+    "Husky: Meo gâu~ Mình là mèo xám tên Husky! Mắt xanh cực ngầu nhưng hơi ngáo tí thôi 🐺",
+    "Husky: Mình thích nằm cạnh vườn hoa với Ao sen ngắm cá koi lượn qua lượn lại lắm!",
+    "Husky: Chạy đi chạy đi! Bạn đi đâu là Husky lon ton chạy theo tới đó luôn 🐾",
+    "Husky: Gừ rừ~ Sữa hiền nhất vườn, Mực ngầu nhất vườn, còn Husky là đứa năng động nhất!"
+  ]
+};
+
+// Giữ alias PET_LINES trỏ về Sữa để tương thích ngược
+export const PET_LINES = PET_DIALOGS.sua;
 
 // Câu quote chill khi tương tác với Ao sen theo khung giờ thật
 export const POND_QUOTES = {
@@ -335,7 +352,7 @@ export const BAR_DRINKS = [
     recipe: "Hâm sữa, khuấy chocolate rồi thêm kem…",
     story: "Những hôm trời trở lạnh, Nam thích có ai đó ngồi cạnh, mỗi người làm một việc. Nếu hôm nay bạn mệt, mình có thể làm gì cho bạn?",
     answers: [
-      ["Kể chuyện đi", "Mướp từng ngủ gục lên bàn phím đúng lúc Nam đang viết lời chào cho khu vườn. Bản nháp đầu tiên dài toàn chữ s."],
+      ["Kể chuyện đi", "Sữa từng ngủ gục lên bàn phím đúng lúc Nam đang viết lời chào cho khu vườn. Bản nháp đầu tiên dài toàn chữ s."],
       ["Cứ ngồi đây thôi", "Ừ. Nam để ly ở đây, lúc nào nguội mình hâm lại. Bạn cứ ngồi bao lâu tùy thích."]
     ],
     note: "Có những hôm chỉ cần một chỗ ngồi ấm là đủ."
@@ -413,8 +430,8 @@ export const BAR_KEEPSAKES = {
     "Việc cho ngày mai: ăn bánh mì ốp la lúc còn nóng. Sửa một ô cửa sổ trong game. Gọi một người bạn rủ chơi co-op."
   ],
   cat: [
-    "Mướp",
-    "Mướp hé một mắt, dụi đầu vào tay bạn rồi cuộn tròn ngủ tiếp."
+    "Sữa",
+    "Mèo mướp Sữa hé một mắt, dụi đầu vào tay bạn rồi cuộn tròn ngủ tiếp."
   ]
 };
 
@@ -449,7 +466,7 @@ export const BAR_OBJECTS = {
   photo:   "Ảnh kỷ niệm",
   journal: "Sổ tay",
   window:  "Cửa sổ",
-  cat:     "Vuốt Mướp",
+  cat:     "Vuốt Sữa",
   tarot:   "🔮 Bài Tarot"
 };
 
@@ -850,8 +867,8 @@ export const GARDEN_DISCOVERIES = {
     text: "Ong thích nhất là luống hướng dương."
   },
   cat: {
-    title: "Mướp",
-    text: "Mướp rướn người đón tay bạn rồi lim dim ngủ."
+    title: "Sữa",
+    text: "Mèo mướp Sữa rướn người đón tay bạn rồi lim dim ngủ."
   },
   butterfly: {
     title: "Đôi cánh tím",
@@ -951,6 +968,7 @@ export const CONTENT = {
   loadingSteps: LOADING_STEPS,
   outdoor: {
     petLines: PET_LINES,
+    petDialogs: PET_DIALOGS,
     pondQuotes: POND_QUOTES,
     secrets: SECRETS
   },

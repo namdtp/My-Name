@@ -37,7 +37,7 @@
   - `390×680` (**Instagram In-App Browser**): canvas lớn, không chồng lấn HUD/joystick/nút `A`, Bottom Sheet cuộn mượt không tràn nút.
   - `375×667` (iPhone SE) & `360×740` (Android nhỏ): HUD 2 hàng không chồng lấn, các nút chạm đủ thoáng.
 - [ ] Kiểm tra hành trình đầy đủ: Onboarding (nút không rớt dòng) → chạm để hiện nhanh chữ `.tw` → mở từng góc / dùng phím số trên desktop → hoàn thành 5/5 kích hoạt pháo hoa & Lá Thư Bí Mật.
-- [ ] Kiểm tra tương tác phụ: Vuốt Mèo Mướp, ném sỏi Ao sen, nhặt vật phẩm bí mật (kiểm tra tiến độ trong hộp thoại), bật/tắt loa `🔇`/`🔊`, `prefers-reduced-motion`.
+- [ ] Kiểm tra tương tác phụ: Vuốt 3 bé mèo Sữa/Mực/Husky, ném sỏi Ao sen, nhặt vật phẩm bí mật (kiểm tra tiến độ trong hộp thoại), bật/tắt loa `🔇`/`🔊`, `prefers-reduced-motion`.
 
 ## 4. Quy ước nhánh Git
 - `main`: Mã nguồn game bản phát hành (hiện tại v1.3.1). Không tự ý `git push` nếu chưa được chủ dự án yêu cầu.

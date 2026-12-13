@@ -2,10 +2,15 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Antigravity, nhánh `work` — Nâng cấp hiệu ứng Đập chuột: Gõ búa · Chuột kêu · Bom nổ + Máy game thùng + Tarot + 1 Module Nội Dung)
+## Trạng thái mới nhất — 2026-12-13 (Antigravity, nhánh `work` — 3 bé mèo Sữa · Mực · Husky + Hiệu ứng Đập chuột + Máy game thùng + Tarot + 1 Module Nội Dung)
 
-- **Nhánh hiện tại:** `work` (commit trước `7306082` đã đồng bộ trên `origin/work`; bản nâng cấp hiệu ứng Đập chuột đã commit local trên `work`, chưa push; `feat/firebase-analytics` vẫn tách riêng).
-- **Mới nhất — Nâng cấp hiệu ứng âm thanh & hình ảnh cho Đập chuột (`src/core/audio.js`, `src/game/whack-mole.js`, `src/ui/arcade.js`, `index.html`, `styles/arcade.css`, `src/ui/sound-controls.js`):**
+- **Nhánh hiện tại:** `work` (đã đồng bộ các bản nâng cấp hiệu ứng Đập chuột và 3 bé mèo Sữa · Mực · Husky lên `origin/work`; `feat/firebase-analytics` vẫn tách riêng).
+- **Mới nhất — 3 bé mèo trong vườn (`src/game/entities.js`, `update.js`, `collision.js`, `input.js`, `interactions.js`, `src/render/animals.js`, `render.js`, `bar.js`, `garden.js`, `src/data/content.js`, `src/core/audio.js`):**
+  - Mèo cam “Mướp” đổi thành **mèo mướp tên Sữa** (lông kem-nâu xám có sọc, chữ “M” trên trán, tất trắng). Đã đổi màu cả mèo ngủ trên quầy Bar và trong Vườn đam mê. Mọi chữ “Mướp” hiển thị đã đổi sang “Sữa”.
+  - Thêm **Mực** (mèo đen mắt vàng hổ phách) và **Husky** (mèo xám, mặt nạ trắng, mắt xanh băng). `pets[]` gồm 3 bé, mỗi bé có waypoint, tốc độ, giọng meo (`SFX.meow(pitch)`) và lời thoại riêng (`PET_DIALOGS.sua/muc/husky` trong `content.js`). `pet` và `PET_LINES` vẫn là alias của bé Sữa.
+  - Vuốt bé gần nhất (bán kính `32px`, chạm `24px`). Bé đó đi theo `10s`, khi nhiều bé cùng theo thì giãn khoảng cách theo thứ tự; có bước tách nhau để các bé không chồng lên nhau. Mỗi bé có nhãn tên nhỏ trên đầu.
+  - **Kiểm thử:** `node --check` + Playwright `scratch/qa_cats.py` trên 6 viewport (vuốt từng bé → toast đúng tên + bé đi theo, không tràn ngang): **PASS, 0 lỗi**. Chạy lại `qa_arcade.py` để kiểm tra hồi quy.
+- **Trước đó — Nâng cấp hiệu ứng âm thanh & hình ảnh cho Đập chuột (`src/core/audio.js`, `src/game/whack-mole.js`, `src/ui/arcade.js`, `index.html`, `styles/arcade.css`, `src/ui/sound-controls.js`):**
   - **Hiệu ứng gõ búa (`drawHammerSwing` + `SFX.hammerThud`):** Búa đồ chơi pixel đỏ-vàng vung từ trên đập mạnh xuống hố đã chạm kèm vòng sóng va chạm, tia sao `BONK` và tiếng búa gỗ gõ xuống (thân búa trầm + tiếng cộc gỗ bandpass).
   - **Chuột kêu khi bị gõ (`SFX.moleSqueak` + biểu cảm bị gõ):** Giữ nhịp hit-hold ngắn (`0.18s`) để thấy rõ chuột nhắm tịt mắt `><`, há miệng kêu, sao quay choáng trên đầu, chữ `"Chít! +10"` / `"Chít! +30 ★"` và tiếng chuột kêu `"chít chít!"` 8-bit (bản chuột vàng có thêm hợp âm lấp lánh).
   - **Bom nổ khi bị gõ (`drawBombExplosion` + `SFX.bombExplode`):** Quả cầu lửa pixel 3 tầng có viền đậm + vòng sóng nổ + tia chớp trắng + tia lửa bắn tung tóe + khói đen bốc lên + vệt cháy sém quanh hố + rung màn hình giảm chấn (`±5.5px`, tự tắt khi `REDUCED_MOTION`) + lóe đỏ + `"💥 BÙM! -15"` cùng tiếng nổ sub-bass & nhiễu lọc Web Audio.

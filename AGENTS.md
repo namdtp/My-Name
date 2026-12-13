@@ -26,7 +26,7 @@ My-Name/
 ```
 
 **Trước khi sửa code**, hãy đọc nhanh:
-1. `agents/architecture.md` — hiểu cấu trúc các module, bản đồ `640×384`, 5 công trình + Ao sen + Mèo Mướp + 3 bí mật.
+1. `agents/architecture.md` — hiểu cấu trúc các module, bản đồ `640×384`, 5 công trình + Ao sen + 3 bé mèo (Sữa, Mực, Husky) + 3 bí mật.
 2. `agents/conventions.md` — nắm các quy tắc bất di bất dịch (ES modules, không tràn mobile `390×844`, Web Audio mặc định tắt, trợ năng).
 3. `agents/handoff.md` — xem chính xác trạng thái gần nhất và các việc đang chờ làm tiếp.
 
@@ -57,7 +57,7 @@ python3 -m http.server 8765
 Sau mọi thay đổi giao diện hoặc gameplay, **bắt buộc** kiểm tra:
 - Không có lỗi JS trên browser console (`node --check` cho từng module).
 - Ma trận viewport: Desktop (`1280×800`), Mobile chuẩn (`390×844`), **Instagram IAB (`390×680`)** và Mobile nhỏ (`375×667` / `360×740`) — không tràn ngang HUD, joystick & nút A không bị che, Bottom Sheet cuộn mượt.
-- Luồng hành trình: Onboarding → di chuyển / lối tắt 5 góc → mở lần lượt 5 góc → Mini-Ending (5/5) + tương tác Mèo Mướp, Ao sen, 3 bí mật.
+- Luồng hành trình: Onboarding → di chuyển / lối tắt 5 góc → mở lần lượt 5 góc → Mini-Ending (5/5) + tương tác 3 bé mèo Sữa/Mực/Husky, Ao sen, 3 bí mật.
 
 ## 5. Quy ước bàn giao giữa các hệ thống
 

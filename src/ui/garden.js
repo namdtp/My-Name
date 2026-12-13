@@ -269,7 +269,7 @@ export function openGarden(onLeave, nextId) {
   hotspot(54, 9, 42, 48, "Nhà kính", () => visit(1));
   hotspot(96, 0, 28, 50, "Ong", () => discover(discoveries.bee.title, discoveries.bee.text, "bee"));
   hotspot(124, 17, 30, 41, "Nam", journal);
-  hotspot(154, 32, 29, 26, "Mướp", () => discover(discoveries.cat.title, discoveries.cat.text, "pet"));
+  hotspot(154, 32, 29, 26, discoveries.cat.title, () => discover(discoveries.cat.title, discoveries.cat.text, "pet"));
   hotspot(172, 0, 36, 32, "Bươm bướm", () => discover(discoveries.butterfly.title, discoveries.butterfly.text, "hand"));
   hotspot(183, 33, 30, 26, "Bình tưới", () => {
     const i = data.watered.length === 5 ? 0 : plants.findIndex((_, j) => !data.watered.includes(j));

@@ -308,19 +308,25 @@ export function drawGarden(g, base, data, state, time, night) {
   r("#67c259", 140, 21, 3, 2);
   r("#98f07e", 141, 21, 2, 1);
 
-  // Cat, toadstool and watering can
+  // Mèo mướp Sữa, nấm đỏ và bình tưới trong Vườn đam mê
   const pet = state.pet > state.now;
   const y = pet ? 42 : 45;
-  r("#ad5429",166,49,16,8);
-  r("#fc9f44",167,49,14,7);
-  r("#fba448",163,y,13,9);
-  for(const x of [163,173]) {
-    r("#fb9a43",x,y-3,3,4);
-    r(dark,x===163 ? 165 : 172,y+3,2,pet ? 1 : 2);
+  r("#6a5c4e", 166, 49, 16, 8);
+  r("#d9ccb7", 167, 49, 14, 7);
+  r("#6a5c4e", 170, 49, 2, 4);
+  r("#6a5c4e", 175, 49, 2, 4);
+  r("#e3d6c2", 163, y, 13, 9);
+  r("#6a5c4e", 167, y, 1, 2);
+  r("#6a5c4e", 170, y, 1, 2);
+  for (const x of [163, 173]) {
+    r("#c7b8a1", x, y - 3, 3, 4);
+    r("#f2aeb9", x + 1, y - 2, 1, 2);
+    r(dark, x === 163 ? 165 : 172, y + 3, 2, pet ? 1 : 2);
   }
-  r(cream,168,y+5,3,3);
-  r("#fb9a43",180,46+Math.sin(time*3)*2,3,8);
-  if(pet) flower(g,169,32,"#ff7693",2);
+  r("#fffaf0", 168, y + 5, 3, 3);
+  r("#cfc0aa", 180, 46 + Math.sin(time * 3) * 2, 3, 8);
+  r("#6a5c4e", 180, 46 + Math.sin(time * 3) * 2, 3, 2);
+  if (pet) flower(g, 169, 32, "#ff7693", 2);
   r(cream,35,51,5,7);
   oval(g,"#d44431",37,50,7,4);
   r(cream,33,49,2,2);
