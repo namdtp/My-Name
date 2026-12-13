@@ -5,6 +5,9 @@ const chords = {
   E:  [40,47,59,62,68], Em: [40,47,59,64,67], Fm: [41,48,60,65,68]
 };
 
+// Keep the music behind the dialogue and leave game effects unchanged.
+const recordGain = 0.45;
+
 // Render one mono loop. The audio clock keeps time even when animation stalls.
 export function renderRecord(ctx, song) {
   const rate = 22050;
@@ -15,17 +18,25 @@ export function renderRecord(ctx, song) {
   function note(pitch, start, beats, level, voice) {
     const step = 440 * 2 ** ((pitch - 69) / 12) / rate;
     const offset = Math.round(start * beat);
-    const length = Math.round(beats * beat);
-    const decay = Math.exp(-(voice === "bell" ? 5 : 1.1) / length);
-    const release = Math.min(rate * 0.04, length / 4);
+    // Let the lead ring softly into the next note, including across the loop.
+    const duration = Math.round(beats * beat);
+    const tail = voice === "lead" ? Math.min(Math.round(rate * 0.13), Math.floor(duration / 2)) : 0;
+    const length = duration + tail;
+    const attack = Math.min(rate * (voice === "bell" ? 0.014 : 0.032), duration / 6);
+    const release = tail || Math.min(rate * 0.1, length / 3);
+    const decay = Math.exp(-(voice === "bell" ? 3.6 : 1.1) / duration);
+    level *= recordGain;
     for (let i = 0; i < length; i++) {
       const phase = (i * step) % 1;
       const triangle = 1 - 4 * Math.abs(phase - 0.5);
-      const pulse = phase < 0.5 ? 1 : -1;
-      const wave = voice === "bass" ? triangle :
-        voice === "bell" ? (phase < 0.25 ? 0.75 : -0.25) :
-        pulse * 0.58 + triangle * 0.42;
-      const envelope = Math.min(1, i / 100, (length - i) / release);
+      // Rounded pulse and a quiet octave replace the sharp square-wave edges.
+      const pulse = Math.max(-1, Math.min(1, triangle * 2));
+      const octave = 1 - 2 * Math.abs(triangle);
+      const wave = voice === "bass" ? triangle * 0.8 :
+        voice === "bell" ? triangle * 0.44 + octave * 0.1 :
+        triangle * 0.78 + pulse * 0.22;
+      const ramp = Math.min(1, i / attack, (length - i) / release);
+      const envelope = ramp * ramp * (3 - 2 * ramp);
       samples[(offset + i) % samples.length] += level * envelope * wave;
       level *= decay;
     }
@@ -40,7 +51,7 @@ export function renderRecord(ctx, song) {
       const duration = melody[i + 1] / song.ticks;
       const at = start + tick / song.ticks;
       if (pitch) {
-        note(pitch, at, duration * 0.96, 0.13, "lead");
+        note(pitch, at, duration, 0.13, "lead");
         if (duration >= 1) note(pitch + 12, at + 0.035, 0.65, 0.035, "bell");
       }
       tick += melody[i + 1];

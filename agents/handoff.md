@@ -4,6 +4,7 @@
 
 ## Trạng thái mới nhất — 2026-12-13 (Codex, `work`, Quầy bar)
 
+- Làm mềm tiếng chuông, bass và nối đuôi nốt trong `src/core/chiptune.js`. Giữ nguyên nhịp và giai điệu. Mức RMS hai đĩa giảm 7,5–7,6 dB so với `0237b3f`. Điều chỉnh âm lượng chung của hai đĩa bằng `recordGain`.
 - Quầy bar → Đĩa nhạc có hai bản Giáng sinh 8-bit, ba đĩa cũ ở mục Đĩa khác. Sửa nốt và hòa âm tại `src/data/christmas.js`, bộ tổng hợp âm tại `src/core/chiptune.js`. Tham khảo [giai điệu bài thứ hai](https://github.com/terrystackley/terrystackley.github.io/commit/2344bb4240eeabc87e244582adc4e31255a756c5). Không kèm tệp MIDI.
 - Đã kiểm tra phát, đổi đĩa, dừng, tắt tiếng và rời quầy trên Chromium ở 6 kích thước từ 320×568 đến 1280×800. Cần nghe thử âm lượng trên loa điện thoại thật.
 - `src/ui/portrait.js` yêu cầu khóa dọc trên điện thoại sau lần chạm đầu. Khi trình duyệt từ chối, hiện lời nhắc xoay dọc và giữ nguyên bước đang chọn. Đã mô phỏng xoay qua lại trên Chromium ở 390×844 và 375×667.
