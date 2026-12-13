@@ -6,7 +6,7 @@ const chords = {
 };
 
 // Keep the music behind the dialogue and leave game effects unchanged.
-const recordGain = 0.45;
+const recordGain = 0.05;
 
 // Render one mono loop. The audio clock keeps time even when animation stalls.
 export function renderRecord(ctx, song) {
