@@ -37,7 +37,7 @@ My-Name/
    - Khung nhìn mobile là `320×320` đo động theo `.stage-wrap` + `visualViewport`; vùng trên giữ gọn 2 hàng HUD (`<= 80px`), vùng dưới (Thumb Zone) gồm joystick ảo (`128px`, tự thu `110px` trên màn hình thấp `<= 700px`) và nút `A` (`84px` / `74px`) đa chạm + `safe-area-inset`.
    - Hộp thoại hiển thị dạng **Bottom Sheet** (vuốt xuống để đóng, chạm để hiện nhanh chữ chạy `.tw`), khóa `overscroll-behavior` tránh trượt đóng nhầm WebView Instagram, vùng chạm chính `>= 40–44px`, không tràn ngang ở `360px–390px`.
 3. **Desktop / màn hình ngang:** Hiển thị toàn bộ bản đồ `640×384`, điều khiển bằng `WASD` / mũi tên, `E`/`Enter`/`Space`, phím nhanh `1–5`, hộp thoại căn giữa.
-4. **Dễ cá nhân hóa:** Mọi nội dung chữ/liên kết cá nhân giữ gọn trong `D`, `PET_LINES`, `POND_QUOTES`, `SECRETS` trong `src/data/content.js` (liên kết dùng `CONTACT`).
+4. **Dễ cá nhân hóa (1 module nội dung duy nhất):** Toàn bộ nội dung chữ, liên kết, thực đơn Quầy bar, câu chuyện Vườn đam mê, châm ngôn, Todolist, kênh TV và ngoại hình giữ gọn trong **`src/data/content.js`** (`CONTACT`, `D`, `BAR_CONTENT`, `GARDEN_CONTENT`, `BOOK_QUOTES`, `NAM_TODOS`, `TV_CHANNELS`, `SECRETS`, `APPEARANCE_OPTIONS`...).
 5. **Trải nghiệm & Trợ năng:**
    - Âm thanh Web Audio API (`SFX`) **mặc định TẮT** (`muted`), chỉ bật khi người dùng bấm nút loa.
    - Tôn trọng `prefers-reduced-motion`, dùng `:focus-visible` để không hiện khung focus thô khi chạm cảm ứng, và bọc `localStorage` / `navigator.vibrate` trong `try/catch`.

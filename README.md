@@ -1,21 +1,15 @@
-# 🌿 Khu Vườn Của Nam (v1.4.4)
+# 🌿 Khu Vườn Của Nam (v1.5)
 
 Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16-bit (*Stardew Valley* / *Eastward*) dùng ES modules và CSS theo chức năng — tối ưu cho trình duyệt tích hợp Instagram (mobile dọc) và máy tính, không framework, không build, không ảnh ngoài.
 
-## Tính năng nổi bật (v1.4.4)
+## Tính năng nổi bật (v1.5)
 
-- **Quầy bar của Nam** — Chạm vào tòa nhà có biển BAR hoặc bấm phím `2`. Ngồi xuống, chọn tâm trạng và gọi một trong sáu món. Chạm đồ vật để nghe nhạc, xem ảnh hoặc đọc sổ. Sau khi nhận ly, chọn **Hóa đơn 0đ** để lưu ảnh PNG hoặc chia sẻ qua hệ thống. Nếu trình duyệt không hỗ trợ chia sẻ tệp, hãy lưu ảnh rồi chọn ảnh trong Instagram Story.
-- **Màn hình Loading & Tạo nhân vật cá nhân hóa:**
-  - Tự chọn mũ/phụ kiện (4 kiểu), màu tóc (6), tông da (4), trang phục (6) với bản xem trước pixel sống động 4 hướng & phối ngẫu nhiên.
-  - Để lại tên (`"Bạn muốn để lại tên gì?"`) để Nam chào đúng tên bạn khi trò chuyện; lưu tự động trong `localStorage` và sẵn sàng hook `farm:profile-saved` cho giai đoạn nối Firebase sau.
-  - Có thể bấm vào ảnh đại diện trên HUD hoặc soi gương trong nhà Nam để đổi lại nhân vật bất kỳ lúc nào.
-- **Phòng nội thất `Nhà của Nam` & NPC Nam:**
-  - Bước vào cửa `Nhà của Nam` chuyển cảnh fade mượt vào không gian gác mái/studio cắt lát trên nền tối: có **NPC Nam** ngồi bàn làm việc (tự quay mặt chào bạn bằng tên), **kính thiên văn** ngắm trời theo giờ thực, **gương đổi nhân vật**, cửa sổ ngày/đêm, 6 đèn Edison ấm áp và lối cửa gạch nắng đi ra vườn.
-- **Bản đồ khu vườn 16-bit sống động & thời gian thực:**
-  - Bầu trời, tia nắng, quầng đèn đêm, đom đóm và pha trăng đổi theo giờ thực (`new Date()`).
-  - Hành trình 5 góc (`home` → `shop` → `crops` → `board` → `mail`), **Mèo Mướp** vuốt ve được, **Ao sen** ném sỏi tạo sóng, **3 vật phẩm bí mật** (🍀 ⭐ 🔑) và **Mini-Ending** pháo hoa + **Lá Thư Bí Mật Của Nam**.
-- **Tối ưu Mobile Thumb-Zone & âm thanh 8-bit:**
-  - Khung nhìn `320×320` đo động theo `visualViewport`, chạm bản đồ, joystick + nút `A` vừa vặn cả Instagram IAB (`390×680`), hộp thoại Bottom Sheet vuốt xuống để đóng, âm thanh Web Audio API mặc định tắt (`🔇`).
+- **Một tệp nội dung duy nhất (`src/data/content.js`):** Toàn bộ chữ, liên kết cá nhân (`CONTACT`), 5 góc khu vườn (`D`), thực đơn & hội thoại Quầy bar (`BAR_*`), cây trồng & hạt giống Vườn đam mê (`GARDEN_*`), châm ngôn Tủ sách, Todolist, 3 kênh TV, Kính thiên văn và ngoại hình nhân vật đều gom về đúng 1 file để chỉnh sửa cực nhanh.
+- **Quầy bar của Nam (phím `2`):** Ngồi xuống quầy gỗ ánh đèn vàng, chọn tâm trạng, gọi 1 trong 6 món (có gợi ý theo tâm trạng), xem pha chế, trò chuyện, nghe nhạc Giáng sinh 8-bit & đĩa lofi, khám phá đồ vật quanh quầy và tải/chia sẻ **Hóa đơn 0đ PNG**.
+- **Vườn đam mê tương tác (phím `3`):** Chăm 5 luống cây gắn với sở thích & dự định của Nam (chụp ảnh Polaroid góc vườn, vẽ biển pixel `8×8` treo lên nhà kính, đi dạo 3 cung đường, dựng cây xương rồng, mở 3 nụ anh đào) và tự **gieo hạt giống cá nhân** ở chậu thứ 6 để nhận **Thẻ hạt giống PNG `1080×1920`**.
+- **Màn hình Loading & Tạo nhân vật cá nhân hóa:** Tự chọn mũ/phụ kiện (4 kiểu), màu tóc (6), tông da (4), trang phục (6) với bản xem trước pixel 4 hướng và đặt tên hiển thị ngay trên đầu nhân vật; lưu tự động trong `localStorage` và sẵn sàng hook `farm:profile-saved` cho giai đoạn nối Firebase sau.
+- **Phòng khách `Nhà của Nam` (phím `1`):** Nam chủ động đi theo bạn quanh phòng, ngồi **Sofa chơi Cờ Vua / Cờ Caro** cùng Nam, **cho cá ăn**, đổi **3 kênh TV**, đọc **Tủ sách châm ngôn**, xem **Todolist** và ngắm **mặt trời lặn (ban ngày) / bầu trời sao (ban đêm)** qua kính thiên văn ngay cửa sổ.
+- **Tối ưu Mobile Thumb-Zone & âm thanh 8-bit / thiên nhiên:** Khung nhìn `320×320` đo động theo `visualViewport`, chạm bản đồ, joystick + nút `A` gọn gàng cả trên Instagram IAB (`390×680`), hộp thoại Bottom Sheet vuốt xuống để đóng, âm thanh mặc định tắt (`🔇`).
 
 ## Chạy thử
 
@@ -25,16 +19,16 @@ Từ thư mục chứa `index.html`, chạy `python -m http.server 8765 --bind 0
 
 | Bạn muốn sửa | Tệp phụ trách |
 |---|---|
-| Thực đơn, tâm trạng, lời thoại và câu chuyện mẫu | [src/data/bar.js](src/data/bar.js) |
-| Đồ họa quầy, điều khiển và hóa đơn | [src/render/bar.js](src/render/bar.js), [src/ui/bar.js](src/ui/bar.js), [src/ui/receipt.js](src/ui/receipt.js) |
-| Liên kết Instagram, TikTok, email | [src/data/content.js](src/data/content.js) · `CONTACT` dùng chung cho hộp thư và thư kết thúc |
-| Lời thoại, công việc, châm ngôn, vật phẩm, ngoại hình | [src/data/content.js](src/data/content.js) · `D`, `NAM_TODOS`, `BOOK_QUOTES`, `SECRETS`, `APPEARANCE_OPTIONS` |
+| **Toàn bộ nội dung, lời thoại, liên kết, thực đơn bar, cây vườn, TV, sách, Todolist, ngoại hình** | **[src/data/content.js](src/data/content.js)** (`CONTACT`, `D`, `BAR_*`, `GARDEN_*`, `BOOK_QUOTES`, `NAM_TODOS`, `TV_CHANNELS`, `SECRETS`, `APPEARANCE_OPTIONS`...) |
 | Vị trí nhà, cây, vật cản và nội thất | [src/data/world.js](src/data/world.js) |
+| Bản nhạc chiptune Giáng sinh 8-bit | [src/data/christmas.js](src/data/christmas.js) |
+| Đồ họa & điều khiển Quầy bar, hóa đơn 0đ | [src/render/bar.js](src/render/bar.js), [src/ui/bar.js](src/ui/bar.js), [src/ui/receipt.js](src/ui/receipt.js) |
+| Đồ họa, mini-game & thẻ PNG Vườn đam mê | [src/render/garden.js](src/render/garden.js), [src/render/garden-cards.js](src/render/garden-cards.js), [src/ui/garden.js](src/ui/garden.js), [src/ui/garden-games.js](src/ui/garden-games.js), [src/core/garden.js](src/core/garden.js) |
 | Bố cục và kiểu hiển thị | [index.html](index.html) và [styles/](styles/) |
-| Tạo nhân vật, HUD, hộp thoại, kính thiên văn | [src/ui/](src/ui/) · `customizer.js`, `hud.js`, `dialogs.js`, `telescope.js` |
+| Tạo nhân vật, HUD, hộp thoại, kính thiên văn, cờ sofa | [src/ui/](src/ui/) · `customizer.js`, `hud.js`, `dialogs.js`, `telescope.js`, `board-games.js` |
 | Di chuyển, va chạm, tương tác | [src/game/](src/game/) · `navigation.js`, `collision.js`, `interactions.js` |
 | Vẽ ngoại cảnh, nhân vật, phòng | [src/render/](src/render/) · `terrain.js`, `buildings.js`, `character.js`, `room-art.js`, `interior.js` |
-| Âm thanh, lưu tiến trình, camera | [src/core/](src/core/) · `audio.js`, `profile.js`, `layout.js` |
+| Âm thanh, lưu tiến trình, camera | [src/core/](src/core/) · `audio.js`, `chiptune.js`, `profile.js`, `layout.js` |
 
 [src/main.js](src/main.js) khởi tạo giao diện và chạy vòng lặp cập nhật, vẽ từng khung hình.
 

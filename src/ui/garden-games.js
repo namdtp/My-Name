@@ -1,4 +1,8 @@
-import { inks, walks } from "../data/garden.js";
+import {
+  GARDEN_INKS as inks,
+  GARDEN_INK_LABELS as inkLabels,
+  GARDEN_WALKS as walks
+} from "../data/content.js";
 import { drawing, photo } from "../render/garden-cards.js";
 import { paintPixels, scenery } from "../render/garden.js";
 import { SFX } from "../core/audio.js";
@@ -14,7 +18,7 @@ function pad(width, height, label, move, key) {
     move((e.clientX-box.left)*width/box.width, (e.clientY-box.top)*height/box.height);
   };
   canvas.onpointerdown = e => {
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
     drag(e);
   };
   canvas.onpointermove = e => {
@@ -87,7 +91,7 @@ export function painter({ screen, tool, exportImage, back, data, save }) {
   [...inks,null].forEach((ink,i) => {
     const b = document.createElement("button");
     b.style.backgroundColor = ink || "#ffeed1";
-    b.setAttribute("aria-label",["Mực","Đỏ","Vàng","Xanh lá","Xanh biển","Tím","Kem","Tẩy"][i]);
+    b.setAttribute("aria-label", inkLabels[i] || "");
     if (!ink) b.textContent = "×";
     b.onclick = () => {
       color = ink ? i+1 : 0;

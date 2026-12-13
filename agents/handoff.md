@@ -2,7 +2,25 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Codex, `feat/passion-garden`)
+## Trạng thái mới nhất — 2026-12-13 (Antigravity, nhánh `work` — Merge `feat/passion-garden`, Gom 1 module nội dung & Tối ưu UI/UX)
+
+- **Nhánh hiện tại:** `work` (đã fast-forward merge toàn bộ `feat/passion-garden` vào `work`, sau đó gom nội dung và tối ưu UI/UX; chưa đẩy lên remote và chưa chạm `feat/firebase-analytics`).
+- **1. Gom toàn bộ nội dung về 1 module duy nhất (`src/data/content.js`):**
+  - Hợp nhất toàn bộ nội dung từ `src/data/bar.js`, `src/data/garden.js` cùng các chuỗi hardcode rải rác trong `src/ui/bar.js`, `src/ui/receipt.js`, `src/ui/garden.js`, `src/ui/garden-games.js`, `src/render/garden-cards.js`, `src/ui/telescope.js`, `src/ui/board-games.js`, `src/ui/dialogs.js`, `src/ui/customizer.js`, `src/ui/sound-controls.js` về **`src/data/content.js`** (chia 7 mục có mục lục rõ ràng + object tổng `CONTENT`, đồng thời re-export `christmasRecords` từ `src/data/christmas.js`).
+  - Đã xóa `src/data/bar.js` và `src/data/garden.js`; trong `src/data/` nay chỉ còn đúng 3 file gọn gàng: `content.js` (100% nội dung chỉnh sửa), `world.js` (tọa độ/va chạm bản đồ), `christmas.js` (mảng nốt MIDI 8-bit).
+- **2. Tối ưu đồng bộ UI/UX across Phòng khách, Quầy bar, Vườn đam mê & HUD:**
+  - **Đồng nhất ngoại hình nhân vật Nam:** Vẽ lại sprite Nam trong `src/render/garden.js` trùng khớp `NAM_APPEARANCE` (tóc vàng mật không mũ rơm, áo kem + yếm xanh khu vườn cúc vàng + mầm lá nhỏ) để Nam nhất quán ở cả Phòng khách, Quầy bar lẫn Vườn đam mê.
+  - **Vườn đam mê:** Sửa lỗi căn lệch chữ Polaroid trong `photo()` (`src/render/garden-cards.js`, dùng `IBM Plex Mono` & căn giữa `x=120, y=204`); giảm mật độ hoa nhỏ gây nhiễu trên cỏ để 6 luống cây nổi bật rõ hơn; thêm hiệu ứng mở modal/sheet mượt, viền gợi ý khi rê/focus lên đồ vật ẩn, thanh cuộn & khoảng an toàn đáy.
+  - **Quầy bar:** Nâng cấp 6 nút thực đơn đồ uống sang **Flexbox** (`.bar-drink-btn`) căn hàng thẳng tắp từ `320px` đến `1280px`; thêm điểm lấp lánh tinh tế trên đĩa nhạc, sổ tay, ảnh, radio để dễ nhận ra vật tương tác trên cảm ứng; bổ sung `aria-modal="true"`, thanh nắm vuốt xuống đóng trên mobile (`< 620px`) và sửa lỗi nháy chuyển màu trên thẻ `★ Nam gợi ý`.
+  - **HUD, Board Games & Customizer:** Tinh chỉnh `#toast` gọn hơn, tăng vùng chạm mobile cho pill âm thanh (`40px`) trong khi giữ tổng HUD chỉ `73px` (`<= 80px`), bảo vệ nút tiến độ khi sub-room đang mở, hỗ trợ wrap header Cờ Vua/Caro ở `320px` và tăng nhẹ độ thoải mái ô màu customizer.
+- **Kết quả kiểm thử:**
+  - `node --check` trên toàn bộ ES modules trong `src/`: **PASS**.
+  - Playwright 6 viewport (`1280×800`, `390×844`, Instagram IAB `390×680`, `375×667`, `360×740`, `320×568`) + trọn luồng 5/5 góc → **Lá Thư Bí Mật** + kiểm tra trực quan 9 ảnh chụp: **PASS (0 lỗi console/pageerror, 0 tràn ngang, HUD mobile `73px`)**.
+- **Bước tiếp theo:** Nam duyệt lại nội dung thật trong `src/data/content.js` (link `CONTACT`, lời kể bar/vườn, `NAM_TODOS`), push `work` hoặc merge `work` → `main` khi sẵn sàng.
+
+---
+
+## Bản trước — 2026-12-13 (Codex, `feat/passion-garden`)
 
 **Tiếp tục phát triển trên `feat/passion-garden`** để có cả Quầy bar và Vườn đam mê tương tác. Bản game đã đẩy lên GitHub ở [`34d1f56`](https://github.com/namdtp/My-Name/commit/34d1f56). `main` vẫn là nhánh mặc định. Chưa hợp nhất tính năng vườn vào `work` hay `main`. Các mục “Bản trước” bên dưới là nhật ký theo thời điểm, kể cả các kế hoạch đã hoàn thành sau đó.
 

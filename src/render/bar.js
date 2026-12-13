@@ -144,10 +144,10 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   drawLamp(g, 80, 25);
   drawLamp(g, 240, 25);
   box(ink, 132, 14, 56, 19);
-  g.font = "bold 12px monospace";
+  g.font = "bold 11px 'IBM Plex Mono', monospace";
   g.textAlign = "center";
   g.fillStyle = "#ffd585";
-  g.fillText("• BAR •", 160, 28);
+  g.fillText("• BAR •", 160, 27);
   g.save();
   g.translate(160, 103);
   g.scale(2, 2);
@@ -182,6 +182,24 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   for (let i = 0; i < 3; i++) box("#ac6846", 90, 109 + i*4, 10, 1);
   box("#bf7943", 102, 105, 2, 16);
   box("#bf4540", 110, 105, 3, 10);
+  // Gentle staggered glint pixels on interactive props (vinyl, journal, photo, radio)
+  const glints = [
+    [20, 95, 0],
+    [116, 102, 1.6],
+    [298, 23, 3.1],
+    [295, 68, 4.7]
+  ];
+  for (const [gx, gy, phase] of glints) {
+    const pulse = time > 0 ? Math.sin(time * 2.4 + phase) : 0.7;
+    if (pulse > 0.35) {
+      const bright = pulse > 0.75;
+      box(bright ? "#fff8d4" : "#ffdf8599", gx, gy, 2, 2);
+      if (bright) {
+        box("#fff8d488", gx - 1, gy, 4, 1);
+        box("#fff8d488", gx, gy - 1, 1, 4);
+      }
+    }
+  }
   const y = petting ? 99 : 105;
   disc(g, "#ea8938", 272, 106, 14);
   box("#ffbb66", 274, y-10, 21, 19);

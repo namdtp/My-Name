@@ -1,6 +1,6 @@
 import { REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { SFX } from "../core/audio.js";
-import { D, QUEST_ORDER, BOOK_QUOTES, NAM_TODOS, SECRETS, CONTACT } from "../data/content.js";
+import { D, QUEST_ORDER, BOOK_QUOTES, NAM_TODOS, SECRETS, CONTACT, ENDING_COPY } from "../data/content.js";
 import { vibrate, refreshHud, showToast } from "./hud.js";
 import { progress, saveProgress, getVisitorName, escapeHtml } from "../core/profile.js";
 import { getNextQuestId } from "../game/collision.js";
@@ -312,7 +312,7 @@ function triggerMiniEnding() {
   } else {
     launchCelebrationFireworks();
   }
-  showToast("🎉 Hoàn thành 5/5 góc! Đang mở Lá Thư Bí Mật...", 2600);
+  showToast(ENDING_COPY.toast, 2600);
   setTimeout(openEndingDialog, REDUCED_MOTION ? 80 : 950);
 }
 
@@ -320,18 +320,18 @@ export function openEndingDialog() {
   const safeName = escapeHtml(getVisitorName());
   const allSecrets = progress.secrets.length >= SECRETS.length;
   const secretBonus = allSecrets
-    ? `<div class="item"><h3>🌟 Mật thư thêm (Đủ 3/3 bí mật!)</h3><small>${safeName} tinh mắt ghê — tìm đủ cả Cỏ bốn lá, Hạt sao rơi lẫn Chìa khóa đồng! Nhắn cho Nam chữ <strong>"Mèo Mướp 3 sao"</strong> trên Instagram để nhận một lời chúc riêng nhé 🍀</small></div>`
-    : `<div class="clue-box">💡 <strong>Gợi ý nhỏ:</strong> Quanh vườn vẫn còn <strong>${SECRETS.length - progress.secrets.length} vật phẩm bí mật</strong> đang lấp lánh chờ ${safeName} tìm đó!</div>`;
+    ? `<div class="item"><h3>${ENDING_COPY.secretBonusTitle}</h3><small>${ENDING_COPY.secretBonusText(safeName)}</small></div>`
+    : `<div class="clue-box">${ENDING_COPY.secretHint(safeName, SECRETS.length - progress.secrets.length)}</div>`;
 
   openModal({
-    por: "💌",
-    kicker: "Hoàn thành hành trình 5/5",
-    title: "Lá Thư Bí Mật Của Nam",
+    por: ENDING_COPY.por,
+    kicker: ENDING_COPY.kicker,
+    title: ENDING_COPY.title,
     ending: true,
-    closeLabel: "Dạo chơi tiếp 🌿",
-    meta: `Cảm ơn ${getVisitorName()} đã ghé khu vườn!`,
+    closeLabel: ENDING_COPY.closeLabel,
+    meta: ENDING_COPY.meta(getVisitorName()),
     html: `
-      <p class="tw">Cảm ơn ${safeName} thật nhiều vì đã dành vài phút đi dạo hết cả 5 góc nhỏ trong khu vườn của Nam!</p>
+      <p class="tw">${ENDING_COPY.intro(safeName)}</p>
       <div class="ending-stats">
         <div class="stat-tile"><strong>${progress.visited.length}/5</strong><small>Góc đã ghé</small></div>
         <div class="stat-tile"><strong>${progress.secrets.length}/3</strong><small>Bí mật</small></div>

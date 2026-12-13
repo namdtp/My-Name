@@ -1,4 +1,4 @@
-import { seeds, inks } from "../data/garden.js";
+import { GARDEN_SEEDS as seeds, GARDEN_INKS as inks } from "../data/content.js";
 
 const key = "nam_passion_garden_v1";
 let memory;

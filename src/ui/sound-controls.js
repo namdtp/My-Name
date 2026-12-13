@@ -1,6 +1,7 @@
 import { SFX, AMBIENT } from "../core/audio.js";
 import { showToast } from "./hud.js";
 import { loadingActive } from "./customizer.js";
+import { AMBIENT_LABELS as AMB_LABELS } from "../data/content.js";
 
 const btnAmbient = document.getElementById("btn-ambient");
 const ambientPop = document.getElementById("ambient-pop");
@@ -9,14 +10,6 @@ const btnSound = document.getElementById("btn-sound");
 const soundIcon = document.getElementById("sound-icon");
 
 export let ambientPopOpen = false;
-
-// Master Sound + Ambient Nature Soundscape (Lá, Dế, Ếch, Mèo) controls
-const AMB_LABELS = {
-  leaves: "🍃 Tiếng lá xào xạc",
-  crickets: "🦗 Tiếng dế kêu",
-  frogs: "🐸 Tiếng ếch kêu",
-  cat: "🐱 Tiếng mèo kêu"
-};
 
 export function syncAudioUi() {
   const on = SFX.enabled;

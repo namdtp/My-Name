@@ -9,7 +9,7 @@ import {
 } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
 import { vibrate, refreshHud, showToast } from "./hud.js";
-import { APPEARANCE_OPTIONS } from "../data/content.js";
+import { APPEARANCE_OPTIONS, LOADING_STEPS } from "../data/content.js";
 import { renderHudAvatar } from "../render/avatars.js";
 import { isMobileView } from "../core/layout.js";
 
@@ -231,14 +231,7 @@ export function runLoadingSplash() {
     if (!progress.profileSaved) openSetupScreen(false);
     return;
   }
-  const steps = REDUCED_MOTION
-    ? [{ pct: 100, msg: "Sẵn sàng rồi!", delay: 90 }]
-    : [
-        { pct: 24,  msg: "Đang tưới hoa và quét sân...", delay: 140 },
-        { pct: 58,  msg: "Đang mở cửa nhà Nam...",       delay: 360 },
-        { pct: 88,  msg: "Đang gọi mèo Mướp...",         delay: 580 },
-        { pct: 100, msg: "Chào mừng đến khu vườn!",      delay: 760 }
-      ];
+  const steps = REDUCED_MOTION ? LOADING_STEPS.reduced : LOADING_STEPS.normal;
 
   for (const st of steps) {
     setTimeout(() => {

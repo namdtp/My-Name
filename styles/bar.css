@@ -7,14 +7,21 @@
   color: var(--ink);
   background: #281626;
   border: 4px solid #351923;
-  border-radius: 12px;
-  box-shadow: 0 0 0 2px #c88042, 0 12px 36px #170d1fa8;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px #c88042, 0 14px 40px #170d1fb8;
   font: 500 15px/1.5 var(--font);
   overscroll-behavior: contain;
 }
 
-#room_shop[open] { display: flex; flex-direction: column; }
-#room_shop::backdrop { background: #130e20bf; }
+#room_shop[open] {
+  display: flex;
+  flex-direction: column;
+  animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+#room_shop::backdrop {
+  background: #130e20c4;
+  animation: fadeIn 0.18s ease;
+}
 #room_shop header, #room_shop footer:not([hidden]) {
   display: flex;
   align-items: center;
@@ -23,19 +30,28 @@
   flex-shrink: 0;
   background: #43212a;
 }
+#room_shop header {
+  touch-action: none;
+  border-bottom: 2px solid #2b121c;
+}
+#room_shop footer:not([hidden]) {
+  border-top: 2px solid #2b121c;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
 
-#room_shop h2 { color: #ffe5a7; margin: 0 auto 0 0; font-size: clamp(15px, 4vw, 19px); }
+#room_shop h2 { color: #ffe5a7; margin: 0 auto 0 0; font-size: clamp(15px, 4vw, 18.5px); letter-spacing: -0.02em; }
 #room_shop button {
-  font: bold 14px/1.35 var(--font);
+  font: bold 13.5px/1.35 var(--font);
   min-height: 44px;
   border: 2px solid #773e29;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #ffdf96;
   box-shadow: 0 3px #773e29;
   color: #45232a;
   cursor: pointer;
   padding: 7px 10px;
   touch-action: manipulation;
+  transition: transform 0.1s ease, filter 0.14s ease;
 }
 
 #room_shop header button, #room_shop footer button {
@@ -44,11 +60,13 @@
   border-color: #b9764e;
   box-shadow: none;
   font-size: 13px;
+  min-height: 40px;
+  min-width: 40px;
 }
 
-#room_shop footer button { flex: 1; }
-#room_shop #bar-bill { background: #ffca74; color: #40202c; }
-#room_shop button:is(:hover,:focus-visible) { filter: brightness(1.09); }
+#room_shop footer button { flex: 1; min-height: 42px; }
+#room_shop #bar-bill { background: #ffca74; color: #40202c; border-color: #9e5f2c; }
+#room_shop button:is(:hover,:focus-visible) { filter: brightness(1.08); }
 #room_shop button:active { transform: translateY(2px); }
 #room_shop canvas { display: block; image-rendering: pixelated; }
 .bar-view {
@@ -66,9 +84,13 @@
   border: none;
   background: transparent;
   box-shadow: none;
+  border-radius: 6px;
 }
 
-.bar-view button:is(:hover,:focus-visible) { outline: 2px dashed #ffdb84; }
+.bar-view button:is(:hover,:focus-visible) {
+  outline: 2px dashed #ffdb84;
+  background: rgba(255, 224, 130, 0.12);
+}
 .bar-view [data-object="nam"] { inset: 15% 39% 3%; }
 .bar-view [data-object="window"] { inset: 10% 77% 46% 2%; }
 .bar-view [data-object="vinyl"] { inset: 56% 79% 19% 2%; }
@@ -83,7 +105,7 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #975638 #f1d59c;
-  padding: 16px 18px 20px;
+  padding: 15px 16px 18px;
   min-height: 0;
   touch-action: pan-y;
   outline: none;
@@ -104,10 +126,10 @@
   background: var(--paper-light);
   box-shadow: 0 8px 0 8px var(--paper-light);
 }
-#bar-panel h3 { color: #814021; font-size: 17px; margin: 0; }
-#bar-panel p { margin: 6px 0 14px; }
+#bar-panel h3 { color: #814021; font-size: 16.5px; margin: 0; letter-spacing: -0.02em; }
+#bar-panel p { margin: 6px 0 13px; }
 #bar-panel p:empty { display: none; }
-.bar-options { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bar-options { display: grid; gap: 9px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bar-options button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #bar-panel button[aria-current="true"], #bar-panel button.recommended, #bar-panel button:only-child {
   background: #336055;
@@ -116,15 +138,73 @@
   box-shadow: 0 3px #213f34;
 }
 
-.bar-options small { display: block; font-size: 11px; font-weight: 500; }
-.bar-options canvas { float: left; width: 36px; }
-.bar-receipt { width: min(100%, 25vh, 215px); margin: 0 auto 14px; }
+/* Structured Flexbox Drink Menu Cards */
+.bar-drink-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 6px 9px;
+}
+.bar-drink-btn canvas {
+  flex: none;
+  width: 34px;
+  height: auto;
+}
+.bar-drink-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.bar-drink-name {
+  display: block;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.bar-options small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  opacity: 0.9;
+}
+.bar-receipt { width: min(100%, 25vh, 215px); margin: 0 auto 14px; border-radius: 6px; }
+
+@media (max-width: 619px) {
+  #room_shop {
+    margin: auto auto max(6px, env(safe-area-inset-bottom));
+    border-radius: 16px;
+  }
+  #room_shop[open] {
+    animation: sheetUp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  #room_shop header {
+    padding-top: 13px;
+    position: relative;
+  }
+  #room_shop header::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 4px;
+    background: rgba(255, 229, 167, 0.5);
+    border-radius: 4px;
+  }
+}
+
 @media (max-width: 480px), (max-height: 730px) {
   #room_shop { font-size: 14px; }
-  #room_shop header, #room_shop footer:not([hidden]) { gap: 6px; padding: 6px 8px; }
-  #bar-panel { padding: 12px 10px 15px; }
-  #room_shop button { font-size: 13px; padding: 5px 6px; }
-  .bar-options canvas { width: 28px; }
+  #room_shop header, #room_shop footer:not([hidden]) { gap: 6px; padding: 7px 9px; }
+  #room_shop header { padding-top: 12px; }
+  #room_shop footer:not([hidden]) { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  #bar-panel { padding: 11px 11px 14px; }
+  #room_shop button { font-size: 12.5px; padding: 6px 7px; }
+  .bar-drink-btn { gap: 6px; padding: 5px 7px; }
+  .bar-drink-btn canvas { width: 28px; }
+  .bar-drink-name { font-size: 12px; }
 }
 
 /* Give priority to the full set of choices on short screens. */
@@ -134,13 +214,13 @@
   #bar-panel h3 { font-size: 15px; line-height: 1.3; }
   .bar-options { gap: 7px; }
   .bar-options small { display: none; }
-  .bar-options button.recommended::before { content: "★ "; }
-  .bar-options canvas { width: 24px; }
-  #bar-panel button { padding: 3px 5px; line-height: 1.25; }
+  .bar-drink-btn.recommended .bar-drink-name::before { content: "★ "; }
+  .bar-drink-btn canvas { width: 24px; }
+  #bar-panel button { padding: 4px 6px; line-height: 1.25; }
 }
 
 @media (max-height: 510px) and (max-width: 559px) {
-  #room_shop header, #room_shop footer:not([hidden]) { padding-block: 3px; }
+  #room_shop header, #room_shop footer:not([hidden]) { padding-block: 4px; }
   .bar-view { width: min(100%, max(180px, 200dvh - 754px)); }
 }
 

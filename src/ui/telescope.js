@@ -3,7 +3,7 @@ import { vibrate } from "./hud.js";
 import { lerpRgb, rgbStr, getLunarPhase, getTimeState } from "../render/sky.js";
 import { REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { spawnBurst } from "../game/entities.js";
-import { TELESCOPE_QUOTES } from "../data/content.js";
+import { TELESCOPE_QUOTES, SKY_WISH_LINES, SUNSET_LINES } from "../data/content.js";
 
 let focusBeforeTelescope = null;
 const telescopeOverlay = document.getElementById("telescope-overlay");
@@ -54,20 +54,6 @@ const sunsetClouds = [
 const skyMeteors = [];
 const sunsetBirds = [];
 let skyInteractCount = 0;
-
-const SKY_WISH_LINES = [
-  "✨ Một ngôi sao băng vừa lướt qua! Chúc mọi điều dễ thương sẽ sớm tới với bạn.",
-  "🌠 Bạn vừa gọi thêm một vệt sao băng trên bầu trời đêm nhà Nam!",
-  "💫 Điều ước đã bay lên giữa dải ngân hà lấp lánh rồi đó...",
-  "🌙 Ngắm sao cùng tiếng dế đêm dịu nhẹ thật yên bình phải không?"
-];
-
-const SUNSET_LINES = [
-  "🌇 Từng đàn chim chiều sải cánh bay ngang vầng mặt trời lặn đỏ cam...",
-  "🧡 Nắng cuối ngày nhuộm hồng cả chân trời, nhìn qua kính thiên văn thật dịu mắt.",
-  "🌅 Gió chiều thổi nhẹ qua tán thông xa, mọi mệt mỏi dường như tan theo ánh hoàng hôn.",
-  "✨ Ngắm mặt trời lặn xong nhớ quay lại buổi tối để soi bầu trời sao qua chiếc kính này nha!"
-];
 
 function isNightMode(ts) {
   return ts.nightFactor > 0.55;

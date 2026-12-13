@@ -21,13 +21,12 @@
      - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#08070d`.
      - **Hoạt ảnh & ánh sáng động:** Tên người chơi (`getVisitorName()`) hiển thị trên đầu nhân vật ở cả 2 cảnh; NPC Nam (`namNpc`) tự đi theo người chơi trong phòng và sang ngồi cạnh trên sofa khi chơi cờ; bể cá 3 chú cá bơi + hạt thức ăn vàng rơi xuống nước khi cho ăn; TV hắt ánh sáng động lên thảm theo 3 kênh; cửa sổ đổi trời ngày/đêm.
 
-### Quầy bar (`shop` → `#room_shop`)
+### Quầy bar (`shop` → `#room_shop`) & Vườn đam mê (`crops` → `#passion`)
 
-`openBuildingDialog("shop")` ghi nhận lượt khám phá như trước rồi gọi `openBar`. Hộp thoại gốc của trình duyệt chứa canvas 320×160 từ góc nhìn người ngồi tại quầy. Vòng lặp vườn tạm dừng. Tương tác qua nút, phím Tab/Enter hoặc chạm vật thể. Khi đóng, dừng âm thanh riêng của quầy và xử lý kết thúc 5/5. Hóa đơn có thể dẫn tới góc chưa ghé tiếp theo.
-
-- Dữ liệu hội thoại nằm tại `src/data/bar.js`. Mỗi món có `story` và danh sách cặp lựa chọn/phản hồi. Chỉ chỉnh trong tệp này khi thay nội dung mẫu.
-- `src/ui/bar.js` điều khiển một lượt trò chuyện và gọi `src/render/bar.js` để vẽ. `src/ui/receipt.js` dựng ảnh trực tiếp trên thiết bị. Không gửi ảnh khi chưa có thao tác chia sẻ của khách.
-- Lộ trình v1.4.5 và điều kiện tích hợp Firebase nằm trong [roadmap](roadmap.md).
+- `openBuildingDialog("shop")` ghi nhận lượt khám phá rồi mở `<dialog id="room_shop">` (canvas `320×160`, thực đơn 6 món, nhạc Giáng sinh 8-bit + đĩa lofi, khám phá đồ vật, hóa đơn 0đ PNG).
+- `openBuildingDialog("crops")` ghi nhận lượt khám phá rồi mở `<dialog id="passion">` (canvas `240×184` với 5 luống cây + 1 chậu hạt giống cá nhân, 3 mini-game chụp ảnh Polaroid / vẽ biển pixel `8×8` / đi dạo 3 cung đường, lưu `nam_passion_garden_v1` và xuất ảnh/thẻ PNG qua `src/ui/png.js`).
+- **Toàn bộ nội dung chỉnh sửa** của Quầy bar (`BAR_*`), Vườn đam mê (`GARDEN_*`), Phòng khách, Ngoại cảnh và Liên hệ đã gom tập trung về **`src/data/content.js`** (`src/data/bar.js` và `src/data/garden.js` đã được gộp và xóa). Các mảng nốt nhạc MIDI thô giữ gọn trong `src/data/christmas.js` (và được re-export từ `content.js`).
+- Lộ trình v1.4.5 / Giai đoạn 5 chờ tích hợp Firebase nằm trong [roadmap](roadmap.md).
 
 ## 2. Tọa độ công trình & thực thể
 
@@ -36,8 +35,8 @@
 | ID | Tên hiển thị | Ô `(tx, ty, tw, th)` | Va chạm | Điểm tương tác `(doorX, doorY)` | Vai trò |
 |---|---|---|---:|---|---|
 | `home` | Nhà của Nam | `2, 1, 4, 3` | Có | `128, 144` | Chặng 1: Cổng vào `room_home` gặp NPC Nam |
-| `shop` | Quầy bar | `9, 1, 4, 3` | Có | `352, 144` | Chặng 2 · Gọi nước, trò chuyện, nhận hóa đơn |
-| `crops` | Vườn đam mê | `3, 7, 5, 3` | Không | `176, 206` | Chặng 3: Sở thích + thang mức độ 5 ô |
+| `shop` | Quầy bar | `9, 1, 4, 3` | Có | `352, 144` | Chặng 2 · Gọi nước, trò chuyện, nghe đĩa nhạc, nhận hóa đơn 0đ PNG |
+| `crops` | Vườn đam mê | `3, 7, 5, 3` | Không | `176, 206` | Chặng 3 · Tưới 5 luống cây, 3 mini-game, gieo hạt & nhận thẻ PNG |
 | `board` | Bảng thông báo | `15, 2, 2, 2` | Có | `512, 144` | Chặng 4: Cột mốc cuộc sống |
 | `mail` | Hộp thư | `16, 8, 1, 1` | Có | `528, 306` | Chặng 5: Link Instagram, TikTok, Email |
 | `pond` | Ao sen | `12, 7, 4, 3` | Có | `448, 214` | Tương tác ném sỏi tạo sóng + quote theo khung giờ |

@@ -1,10 +1,22 @@
-import { christmasRecords } from "../data/christmas.js";
+import {
+  D,
+  christmasRecords,
+  BAR_DRINKS as drinks,
+  BAR_MOODS as moods,
+  BAR_CONVERSATIONS as conversations,
+  BAR_THOUGHTS as thoughts,
+  BAR_KEEPSAKES as keepsakes,
+  BAR_WISHES as wishes,
+  BAR_WINDOW_QUOTES as windowQuotes,
+  BAR_CLASSIC_RECORDS as records,
+  BAR_OBJECTS as objects,
+  BAR_RECEIPT_COPY,
+  BAR_COPY
+} from "../data/content.js";
 import { playRecord } from "../core/chiptune.js";
 import { SFX } from "../core/audio.js";
 import { getVisitorName } from "../core/profile.js";
 import { REDUCED_MOTION } from "../data/world.js";
-import { D } from "../data/content.js";
-import { drinks, moods, conversations, thoughts, keepsakes, wishes } from "../data/bar.js";
 import { drawBar, drawDrink } from "../render/bar.js";
 import { getTimeState } from "../render/sky.js";
 import { pngActions } from "./png.js";
@@ -12,6 +24,7 @@ import { makeReceipt } from "./receipt.js";
 import { toggleSound, setAmbientPopOpen } from "./sound-controls.js";
 
 export const barRoom = document.getElementById("room_shop");
+const header = barRoom.querySelector("header");
 const panel = document.getElementById("bar-panel");
 const view = barRoom.querySelector(".bar-view");
 const canvas = view.querySelector("canvas");
@@ -19,11 +32,6 @@ const g = canvas.getContext("2d");
 const sound = document.getElementById("bar-sound");
 const explore = document.getElementById("bar-explore");
 const bill = document.getElementById("bar-bill");
-const records = [
-  ["Lofi bên cửa sổ", [261, 329, 392, 493, 440, 392, 329, 293], 530],
-  ["Indie chiều muộn", [392, 440, 523, 659, 587, 523, 440, 329], 395],
-  ["Vườn pixel", [523, 659, 784, 659, 880, 784, 587, 392], 270]
-];
 
 export function openBar(onLeave, nextId) {
   if (barRoom.open) return;
@@ -36,6 +44,7 @@ export function openBar(onLeave, nextId) {
   let stopMusic;
   let started;
   let receipt;
+  let swipe;
   const wish = wishes[Math.floor(Math.random() * wishes.length)];
   const heard = new Set();
 
@@ -73,6 +82,7 @@ export function openBar(onLeave, nextId) {
     grid.className = "bar-options";
     for (const [label, action] of options) {
       const button = document.createElement("button");
+      button.type = "button";
       button.textContent = label;
       button.onclick = action;
       grid.append(button);
@@ -82,12 +92,12 @@ export function openBar(onLeave, nextId) {
     explore.hidden = !tools;
     bill.hidden = !tools || !state.drink || state.pouring;
     barRoom.querySelector("footer").hidden = explore.hidden && bill.hidden;
-    panel.focus({ preventScroll: true });
+    try { panel.focus({ preventScroll: true }); } catch {}
     return grid;
   }
 
   function welcome() {
-    screen("Nam", "Chào " + visitor + "! Ghế giữa còn trống đấy. Hôm nay Nam mời bạn một ly, ngồi chơi chút nhé?", [
+    screen("Nam", BAR_COPY.welcome(visitor), [
       ["Ngồi xuống", sit]
     ]);
   }
@@ -95,29 +105,39 @@ export function openBar(onLeave, nextId) {
   function sit() {
     state.seated = true;
     resume = sit;
-    screen("Nam", "Hôm nay bạn thế nào?", moods.map(([label, reply, suggestion]) =>
+    screen("Nam", BAR_COPY.sitPrompt, moods.map(([label, reply, suggestion]) =>
       [label, () => menu(reply, suggestion)]
     ));
   }
 
   function menu(reply, suggestion) {
     resume = () => menu(reply, suggestion);
-    const grid = screen("Thực đơn · Nam mời", reply, drinks.map(drink => [drink.name, () => mix(drink)]));
+    const grid = screen(BAR_COPY.menuTitle, reply, drinks.map(drink => [drink.name, () => mix(drink)]));
+    grid.classList.add("bar-drinks-grid");
     for (const [i, button] of Array.from(grid.children).entries()) {
+      const drink = drinks[i];
+      button.classList.add("bar-drink-btn");
+      button.textContent = "";
+
       const icon = document.createElement("canvas");
       icon.width = 44;
       icon.height = 48;
+      icon.setAttribute("aria-hidden", "true");
       const context = icon.getContext("2d");
       context.translate(22, 43);
-      drawDrink(context, drinks[i]);
-      button.prepend(icon);
+      drawDrink(context, drink);
+
+      const meta = document.createElement("span");
+      meta.className = "bar-drink-meta";
+      const nameEl = document.createElement("span");
+      nameEl.className = "bar-drink-name";
+      nameEl.textContent = drink.name;
       const subtitle = document.createElement("small");
-      subtitle.textContent = drinks[i].title;
-      button.append(subtitle);
-      if (i === suggestion) {
-        button.classList.add("recommended");
-        subtitle.textContent = "★ Nam gợi ý";
-      }
+      subtitle.textContent = i === suggestion ? BAR_COPY.recommendedBadge : drink.title;
+      meta.append(nameEl, subtitle);
+
+      button.append(icon, meta);
+      if (i === suggestion) button.classList.add("recommended");
     }
   }
 
@@ -152,7 +172,7 @@ export function openBar(onLeave, nextId) {
 
   function topics() {
     resume = topics;
-    screen("Ngồi thêm một lát", "Bạn còn muốn nghe chuyện gì?", [state.drink, ...conversations].map(topic =>
+    screen(BAR_COPY.topicsTitle, BAR_COPY.topicsPrompt, [state.drink, ...conversations].map(topic =>
       [(heard.has(topic) ? "✓ " : "") + topic.title, () => tell(topic)]
     ));
   }
@@ -166,10 +186,10 @@ export function openBar(onLeave, nextId) {
     };
     const status = document.createElement("p");
     status.setAttribute("role", "status");
-    const actions = pngActions(receipt, status, "quay-bar-cua-nam.png");
+    const actions = pngActions(receipt, status, BAR_RECEIPT_COPY.fileName);
     const options = [["Lưu PNG", actions.download], ["Chia sẻ", actions.share], ["Ngồi thêm", back]];
-    if (nextId) options.push(["Đi tới " + D[nextId].name, () => leave(true)]);
-    const grid = screen("Hóa đơn của " + visitor, state.drink.name + " · Tổng cộng 0 đ", options, false);
+    if (nextId) options.push(["Đi tới " + D[nextId].name + " →", () => leave(true)]);
+    const grid = screen("Hóa đơn của " + visitor, state.drink.name + " · Tổng cộng " + BAR_RECEIPT_COPY.price, options, false);
     receipt.setAttribute("aria-label", state.drink.note + " " + wish);
     receipt.className = "bar-receipt";
     grid.before(receipt);
@@ -183,8 +203,8 @@ export function openBar(onLeave, nextId) {
     const options = titles.map((title, i) => [
       (i === active ? "♫ " : "▶ ") + title, () => listen(shelf[i], classic)
     ]);
-    options.push([classic ? "Giáng sinh 8-bit" : "Đĩa khác", () => showRecords(!classic)]);
-    if (state.playing) options.push(["Dừng nhạc", () => {
+    options.push([classic ? "🎄 Giáng sinh 8-bit" : "💿 Đĩa khác", () => showRecords(!classic)]);
+    if (state.playing) options.push(["⏹ Dừng nhạc", () => {
       stopRecord();
       showRecords(classic);
     }]);
@@ -224,11 +244,6 @@ export function openBar(onLeave, nextId) {
     screen(title, text, [["Quay lại", resume]], false);
   }
 
-  const objects = {
-    vinyl: "Đĩa nhạc", radio: "Radio", photo: "Ảnh kỷ niệm",
-    journal: "Sổ tay", window: "Cửa sổ", cat: "Vuốt Mướp"
-  };
-
   function inspect(id) {
     if (state.pouring) return;
     if (id === "nam") return state.seated ? resume() : sit();
@@ -236,15 +251,9 @@ export function openBar(onLeave, nextId) {
       showRecords();
     } else if (id === "radio") {
       SFX.page();
-      detail("Radio · Lời nhắn ngẫu nhiên", thoughts[Math.floor(Math.random() * thoughts.length)]);
+      detail(BAR_COPY.radioTitle, thoughts[Math.floor(Math.random() * thoughts.length)]);
     } else if (id === "window") {
-      const messages = {
-        morning: "Nắng vừa chạm đến bậc cửa. Cứ bắt đầu ngày mới theo nhịp của bạn.",
-        day: "Bóng cây đang ngắn lại. Nghỉ tay, uống một ngụm nước nhé.",
-        sunset: "Còn kịp nhìn một vệt nắng cuối ngày qua vườn đấy.",
-        night: "Đèn bên kia vườn còn sáng. Hôm nay bạn đã làm đủ rồi."
-      };
-      detail("Ngoài cửa sổ", messages[getTimeState().period]);
+      detail(BAR_COPY.windowTitle, windowQuotes[getTimeState().period]);
     } else {
       if (id === "cat") SFX.meow();
       detail(...keepsakes[id]);
@@ -255,7 +264,7 @@ export function openBar(onLeave, nextId) {
   explore.onclick = () => {
     const options = Object.entries(objects).map(([id, label]) => [label, () => inspect(id)]);
     options.push(["Quay lại", resume]);
-    screen("Khám phá quầy", "Bạn cũng có thể chạm vào đồ vật trong quán.", options, false);
+    screen(BAR_COPY.exploreTitle, BAR_COPY.explorePrompt, options, false);
   };
   for (const button of view.querySelectorAll("button")) {
     button.onclick = () => inspect(button.dataset.object);
@@ -269,6 +278,16 @@ export function openBar(onLeave, nextId) {
   };
   bill.onclick = showBill;
   document.getElementById("bar-exit").onclick = () => leave();
+  header.onpointerdown = e => {
+    swipe = undefined;
+    if (e.target.closest("button")) return;
+    swipe = e.clientY;
+    try { header.setPointerCapture(e.pointerId); } catch {}
+  };
+  header.onpointerup = e => {
+    if (swipe !== undefined && e.clientY - swipe > 65) leave();
+    swipe = undefined;
+  };
   barRoom.onclick = event => {
     if (event.target !== barRoom) return;
     const rect = barRoom.getBoundingClientRect();
@@ -282,10 +301,12 @@ export function openBar(onLeave, nextId) {
 
   // Native close events are queued and can arrive after a new visit has begun.
   function leave(walkNext = false) {
+    if (!barRoom.open) return;
     barRoom.close();
     cancelAnimationFrame(animation);
     panel.replaceChildren();
     for (const button of barRoom.querySelectorAll("button")) button.onclick = null;
+    header.onpointerdown = header.onpointerup = null;
     barRoom.onclick = null;
     barRoom.oncancel = null;
     stopRecord();

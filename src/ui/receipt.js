@@ -1,4 +1,5 @@
 import { drawDrink } from "../render/bar.js";
+import { BAR_RECEIPT_COPY } from "../data/content.js";
 
 export function makeReceipt(name, drink, wish) {
   const canvas = document.createElement("canvas");
@@ -23,7 +24,7 @@ export function makeReceipt(name, drink, wish) {
     g.fillStyle = "#ac7354";
     for (let x = 46; x < 315; x += 9) g.fillRect(x, y, 5, 2);
   }
-  text("QUẦY BAR CỦA NAM", 95, 23);
+  text(BAR_RECEIPT_COPY.header, 95, 23);
   text(new Date().toLocaleDateString("vi-VN"), 120);
   rule(139);
   g.save();
@@ -34,10 +35,10 @@ export function makeReceipt(name, drink, wish) {
   text(drink.name, 262, 18);
   text("Gửi " + name, 292);
   rule(309);
-  ["Một ly nước", "Vài câu chuyện", "Một chút thời gian", "TỔNG CỘNG"].forEach((label, i) => {
+  BAR_RECEIPT_COPY.items.forEach((label, i) => {
     const y = 337 + i * 26;
     text(label, y, 14, 47, "left");
-    text("0 đ", y, 14, 312, "right");
+    text(BAR_RECEIPT_COPY.price, y, 14, 312, "right");
   });
   rule(433);
   let line = "";
@@ -55,6 +56,6 @@ export function makeReceipt(name, drink, wish) {
   const middle = Math.ceil(words.length / 2);
   text(words.slice(0, middle).join(" "), 522, 13);
   text(words.slice(middle).join(" "), 540, 13);
-  text("♥  Cảm ơn đã ghé qua  ♥", 565, 15);
+  text(BAR_RECEIPT_COPY.footer, 565, 15);
   return canvas;
 }

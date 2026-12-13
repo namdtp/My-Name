@@ -258,12 +258,13 @@ export function bindInput() {
   }
 
   btnProgress.addEventListener("click", () => {
-    if (loadingActive || setupOpen) return;
+    if (loadingActive || setupOpen || gardenRoom.open || barRoom.open) return;
     if (progress.visited.length >= QUEST_ORDER.length) {
       openEndingDialog();
     } else {
       const nextId = getNextQuestId();
-      showToast(`Đã ghé ${progress.visited.length}/5 góc · Tiếp theo: ${D[nextId].name} ${D[nextId].por}`, 2600);
+      const left = QUEST_ORDER.length - progress.visited.length;
+      showToast(`🧭 Đã ghé ${progress.visited.length}/5 góc (còn ${left}) · Gợi ý tiếp: ${D[nextId].name} ${D[nextId].por}`, 3000);
     }
   });
 

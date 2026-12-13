@@ -268,26 +268,26 @@
     </section>
   </dialog>
 
-  <dialog id="room_shop" aria-labelledby="bar-title">
+  <dialog id="room_shop" aria-labelledby="bar-title" aria-modal="true">
     <header>
       <h2 id="bar-title">Quầy bar của Nam</h2>
-      <button id="bar-sound" aria-label="Âm thanh"></button>
-      <button id="bar-exit">Ra vườn</button>
+      <button id="bar-sound" type="button" aria-label="Âm thanh"></button>
+      <button id="bar-exit" type="button" aria-label="Rời quầy bar ra vườn">Ra vườn</button>
     </header>
     <div class="bar-view">
       <canvas width="320" height="160" aria-label="Nam đứng sau quầy gỗ trong ánh đèn vàng"></canvas>
-      <button data-object="window" aria-label="Cửa sổ"></button>
-      <button data-object="vinyl" aria-label="Đĩa nhạc"></button>
-      <button data-object="journal" aria-label="Sổ tay"></button>
-      <button data-object="photo" aria-label="Ảnh kỷ niệm"></button>
-      <button data-object="radio" aria-label="Radio"></button>
-      <button data-object="cat" aria-label="Vuốt Mướp"></button>
-      <button data-object="nam" aria-label="Trò chuyện với Nam"></button>
+      <button type="button" data-object="window" aria-label="Cửa sổ"></button>
+      <button type="button" data-object="vinyl" aria-label="Đĩa nhạc"></button>
+      <button type="button" data-object="journal" aria-label="Sổ tay"></button>
+      <button type="button" data-object="photo" aria-label="Ảnh kỷ niệm"></button>
+      <button type="button" data-object="radio" aria-label="Radio"></button>
+      <button type="button" data-object="cat" aria-label="Vuốt Mướp"></button>
+      <button type="button" data-object="nam" aria-label="Trò chuyện với Nam"></button>
     </div>
     <section id="bar-panel" aria-live="polite" tabindex="-1"></section>
     <footer>
-      <button id="bar-explore">Khám phá quầy</button>
-      <button id="bar-bill">Hóa đơn 0đ</button>
+      <button id="bar-explore" type="button">🔍 Khám phá quầy</button>
+      <button id="bar-bill" type="button">🧾 Hóa đơn 0đ</button>
     </footer>
   </dialog>
 

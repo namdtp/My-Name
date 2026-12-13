@@ -19,6 +19,7 @@ import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
 import { getVisitorName } from "../core/profile.js";
 import { ROOM_ACTORS } from "../data/world.js";
+import { BOARDGAME_COPY } from "../data/content.js";
 import { player, spawnBurst, resetNamFollower } from "../game/entities.js";
 
 const overlay = document.getElementById("boardgame-overlay");
@@ -107,28 +108,9 @@ function pieceSvg(piece) {
   return `<svg class="chess-svg ${isW ? "is-w" : "is-b"}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${shapes[k] || ""}</svg>`;
 }
 
-const PIECE_NAMES_VI = {
-  p: "Tốt",
-  n: "Mã",
-  b: "Tượng",
-  r: "Xe",
-  q: "Hậu",
-  k: "Vua"
-};
-
-const NAM_CHESS_REPLY_LINES = [
-  "Tới lượt bạn rồi đó, đi cẩn thận nha!",
-  "Nước vừa rồi thú vị ghê, để Nam đáp lễ chút~",
-  "Ngồi sofa đánh cờ chill thật ha, lượt bạn nè!",
-  "Để xem bạn định giăng bẫy gì tiếp theo nào 😄"
-];
-
-const NAM_CARO_REPLY_LINES = [
-  "Nam đặt một quân O ở đây nha, tới lượt X của bạn!",
-  "Suýt nữa thì quên chặn nước đó luôn 😄 lượt bạn!",
-  "Bàn cờ bắt đầu căng rồi đó nha~ tới bạn!",
-  "Đánh caro trên sofa vui ghê, tới bạn đi tiếp nào!"
-];
+const PIECE_NAMES_VI = BOARDGAME_COPY.pieceNames;
+const NAM_CHESS_REPLY_LINES = BOARDGAME_COPY.chessReplies;
+const NAM_CARO_REPLY_LINES = BOARDGAME_COPY.caroReplies;
 
 function setNamMessage(text) {
   if (namSpeech) namSpeech.textContent = text;

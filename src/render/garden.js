@@ -1,4 +1,4 @@
-import { seeds, inks } from "../data/garden.js";
+import { GARDEN_SEEDS as seeds, GARDEN_INKS as inks } from "../data/content.js";
 
 export const beds = Array.from({ length: 6 }, (_, i) => [44 + i % 3 * 76, i < 3 ? 96 : 154]);
 const dark = "#243e38", wood = "#693f2f", gold = "#ffcf56", cream = "#fff2c8";
@@ -212,27 +212,27 @@ export function scenery(g, period, walk = -1) {
   cottage(g,50,27,false);
   tree(g,16,54);
   tree(g,222,54);
-  for(let i=0;i<70;i++) {
+  for (let i = 0; i < 24; i++) {
     const x = rand(240), y = 52 + rand(11);
-    if (x<10 || x>230 || (x>90 && x<120)) flower(g,x,y,i%2 ? cream : gold,1);
+    if (x < 10 || x > 230 || (x > 90 && x < 120)) flower(g, x, y, i % 2 ? cream : gold, 1);
   }
-  for (let i=0; i<6; i++) {
-    const [x,y] = beds[i];
-    r("#578c3f",x-32,y-7,66,23);
-    r(wood,x-32,y-10,64,22);
-    r("#ffc77f",x-31,y-9,62,17);
-    r("#894731",x-29,y-7,58,12);
-    r("#58362a",x-29,y-7,58,3);
-    for(let j=0;j<28;j++) r(j%2 ? "#bb7040" : "#633624",x-28+rand(55),y-4+rand(9),2);
-    r("#bd6736",x-31,y+7,62,4);
-    for (const dx of [-30,26]) {
-      r(wood,x+dx,y-11,5,25);
-      r("#da9251",x+dx+1,y-11,3,23);
-      r(cream,x+dx+1,y-11,3,2);
+  for (let i = 0; i < 6; i++) {
+    const [x, y] = beds[i];
+    r("#578c3f", x - 32, y - 7, 66, 23);
+    r(wood, x - 32, y - 10, 64, 22);
+    r("#ffc77f", x - 31, y - 9, 62, 17);
+    r("#894731", x - 29, y - 7, 58, 12);
+    r("#58362a", x - 29, y - 7, 58, 3);
+    for (let j = 0; j < 28; j++) r(j % 2 ? "#bb7040" : "#633624", x - 28 + rand(55), y - 4 + rand(9), 2);
+    r("#bd6736", x - 31, y + 7, 62, 4);
+    for (const dx of [-30, 26]) {
+      r(wood, x + dx, y - 11, 5, 25);
+      r("#da9251", x + dx + 1, y - 11, 3, 23);
+      r(cream, x + dx + 1, y - 11, 3, 2);
     }
   }
-  for (let i=0;i<40;i++) flower(g,[4,81,157,235][i%4]+rand(6)-3,63+rand(120),i%3 ? cream : "#ff9671",1);
-  if(night) r("#19235445",0,0,240,184);
+  for (let i = 0; i < 16; i++) flower(g, [4, 81, 157, 235][i % 4] + rand(6) - 3, 66 + rand(114), i % 3 ? cream : "#ff9671", 1);
+  if (night) r("#19235445", 0, 0, 240, 184);
 }
 
 export function paintPixels(g, pixels, x, y, size) {
@@ -274,25 +274,39 @@ export function drawGarden(g, base, data, state, time, night) {
     }
   });
 
-  const blink = time%4 > 3.8;
-  // Nam, straw hat and overalls
-  oval(g,"#578839",139,56,11,3);
-  r(wood,132,45,14,12);
-  r("#72b3ac",131,43,16,9);
-  r("#275876",135,46,8,8);
-  r("#ffd293",131,49,3,4);
-  r("#ffd293",144,49,3,4);
-  r("#412d29",130,29,18,15);
-  r("#ffce92",132,35,14,9);
-  r("#482e29",134,37,2,blink ? 1 : 3);
-  r("#482e29",142,37,2,blink ? 1 : 3);
-  r("#ad5041",138,41,3);
-  r(wood,125,30,28,5);
-  r("#df9249",130,24,18,9);
-  r("#ffdd82",132,22,14,6);
-  r("#a35037",130,28,18,3);
-  r("#ffe295",125,31,28,2);
-  flower(g,146,27,cream,2);
+  const blink = time % 4 > 3.8;
+  // Nam (matches NAM_APPEARANCE: caramel hair, cream shirt, forest-green overalls)
+  oval(g, "#578839", 139, 56, 11, 3);
+  r(wood, 134, 53, 4, 3);
+  r(wood, 140, 53, 4, 3);
+  r("#f7f3d4", 131, 43, 16, 8);
+  r("#1e472d", 133, 44, 12, 10);
+  r("#2f6e44", 134, 45, 10, 8);
+  r("#47965d", 135, 45, 3, 7);
+  r("#38824e", 134, 43, 2, 4);
+  r("#38824e", 142, 43, 2, 4);
+  r("#f5c85b", 134, 46, 2, 2);
+  r("#f5c85b", 142, 46, 2, 2);
+  r("#f9cca4", 130, 48, 3, 4);
+  r("#f9cca4", 145, 48, 3, 4);
+  r("#7d4315", 130, 27, 18, 16);
+  r("#b86b28", 131, 26, 16, 12);
+  r("#b86b28", 133, 25, 12, 3);
+  r("#e09548", 133, 26, 10, 4);
+  r("#e09548", 132, 29, 3, 3);
+  r("#f9cca4", 132, 34, 14, 9);
+  r("#b86b28", 132, 32, 14, 3);
+  r("#b86b28", 135, 34, 3, 2);
+  r("#b86b28", 142, 34, 2, 2);
+  r("#3b2316", 134, 37, 2, blink ? 1 : 3);
+  r("#3b2316", 142, 37, 2, blink ? 1 : 3);
+  r("#f29d79", 133, 40, 2, 1);
+  r("#f29d79", 143, 40, 2, 1);
+  r("#a64d3c", 138, 41, 3, 1);
+  // Playful little garden sprout on top of Nam's hair
+  r("#2a6332", 139, 22, 1, 4);
+  r("#67c259", 140, 21, 3, 2);
+  r("#98f07e", 141, 21, 2, 1);
 
   // Cat, toadstool and watering can
   const pet = state.pet > state.now;
