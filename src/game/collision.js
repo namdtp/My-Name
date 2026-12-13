@@ -87,8 +87,10 @@ export function findNearestInteractive() {
     }
   }
   // 3. Check the 3 garden cats: Sữa, Mực, Husky (radius 32px)
+  // Pond keeps dedicated F/E (desktop) and B/A (mobile) controls when nearby,
+  // so a cat next to a seated/shoreline player should still surface within 32px.
   let nearCat = null;
-  let nearCatDist = bestDist; // A cat can stand next to a door.
+  let nearCatDist = closest?.isPond ? 32 : bestDist;
   for (const cat of pets) {
     const d = Math.hypot(player.x - cat.x, player.y - cat.y);
     if (d <= nearCatDist) {

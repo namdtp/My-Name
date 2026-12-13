@@ -8,8 +8,11 @@ export const flightTime = REDUCED_MOTION ? 0 : 0.42;
 
 export function pondRange() {
   if (currentScene !== "outdoor_farm") return Infinity;
+  const shore = pondDistance(player.x, player.y) + 8;
+  // Ignore seat range when walking behind the parasol along the main Bar avenue.
+  if (player.y < POND.seatY - 16) return shore;
   return Math.min(
-    pondDistance(player.x, player.y) + 8,
+    shore,
     Math.hypot(POND.seats[0] - player.x, POND.seatY - player.y),
     Math.hypot(POND.seats[1] - player.x, POND.seatY - player.y)
   );

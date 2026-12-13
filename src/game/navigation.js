@@ -72,7 +72,7 @@ export function buildRoomWaypoints(fromX, fromY, toX, toY) {
   const hubs = {
     ul: { x: 96,  y: 136 }, // Upper-left aisle (near window/telescope/bookshelf/desk)
     ur: { x: 224, y: 136 }, // Upper-right aisle (near sofa right / aquarium)
-    ll: { x: 96,  y: 206 }, // Lower-left aisle (between coffee table & piano/TV)
+    ll: { x: 96,  y: 206 }, // Lower-left aisle (between coffee table & arcade/TV)
     lr: { x: 226, y: 202 }, // Lower-right aisle (right in front of entryway & TV right)
     en: { x: 242, y: 192 }  // Entryway vestibule mouth
   };

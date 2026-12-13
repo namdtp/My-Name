@@ -2,7 +2,18 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Codex, điều khiển Ao cá trên nhánh `work`)
+## Trạng thái mới nhất — 2026-12-13 (Antigravity, tổng kiểm thử `work` & merge vào `main`)
+
+- **Nhánh hiện tại:** Đã pull `origin/work` đến `8e786c5`, kiểm thử toàn diện toàn bộ tính năng v1.5, sửa 2 lỗi cạnh vùng tương tác Ao cá trên `work`, merge sạch `work` vào `main` và đồng bộ cả `work` lẫn `main` lên GitHub (`feat/firebase-analytics` vẫn tách riêng).
+- **Chỉnh sửa sau kiểm thử (`src/game/pond.js`, `src/game/collision.js`, `src/game/navigation.js`, `README.md`):**
+  - **Không để vùng ghế Ao cá tràn lên lối vào Quầy bar (`pondRange()` trong `src/game/pond.js`):** Chỉ tính khoảng cách tới hai ghế khi nhân vật ở vùng ghế trở xuống (`player.y >= POND.seatY - 16`), tránh việc đi ngang sau lưng ô sọc trước cửa Quầy bar (`y ≈ 172`) bị bật nhầm nút Ao cá `A/B` hoặc phím `E` ném sỏi thay vì vào Quầy bar.
+  - **Vuốt mèo bình thường khi ngồi ghế / đứng sát bờ Ao cá (`findNearestInteractive()` trong `src/game/collision.js`):** Khi công trình gần nhất là Ao cá (`closest?.isPond`), vẫn ưu tiên phát hiện 3 bé mèo Sữa / Mực / Husky trong bán kính `32px` (vì Ao cá đã có phím `F`/`E` trên PC và cặp nút `B`/`A` riêng trên mobile), giúp hiện đúng gợi ý `Space · Vuốt ve mèo ...` (PC) và `Chạm ... để vuốt ve 🐱` (mobile).
+  - Cập nhật chú thích cũ (`piano` → `arcade`) ở `src/game/navigation.js` và đồng bộ mô tả 3 bé mèo, Ao cá mở rộng & hiệu ứng Đập chuột trong `README.md`.
+- **Kết quả kiểm thử toàn diện (0 lỗi console, 0 tràn ngang):**
+  - Kiểm tra cú pháp `node --check` toàn bộ `src/**/*.js` (`SYNTAX_OK`), kiểm tra không có Firebase / ảnh ngoài / thiếu CSS hay `localStorage`/`vibrate` chưa bọc `try/catch`.
+  - Chạy lại trọn bộ **6 kịch bản Playwright** (`qa_full_release.py`, `qa_unified_work.py`, `qa_bar_tarot.py`, `qa_arcade.py`, `qa_mole_fx.py`, `qa_cats.py`) trên **7 viewport** (`1280×800`, `720×520`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`) cùng `prefers-reduced-motion`: 110/110 tuyến đi thông suốt, cả 5 góc + Phòng khách (Cờ/Caro, Tetris, Đập chuột + hiệu ứng búa/chuột/bom, TV, bể cá, kính thiên văn, tủ sách, Todolist) + Quầy bar (6 món, nhạc Giáng sinh 8-bit, 22 lá Tarot/66 thông điệp, Hóa đơn 0đ) + Vườn đam mê + 3 bé mèo Sữa/Mực/Husky + Ao cá (ghế gỗ, `F`/`E` & `B`/`A`) + 3 bí mật + Mini-Ending 5/5 đều **PASS 100%**.
+
+## Bản trước — 2026-12-13 (Codex, điều khiển Ao cá trên nhánh `work`)
 
 - Điện thoại có hai nút tròn bên phải khi gần ao. B cho cá ăn, A ném sỏi. Người chơi vẫn chạm được vào mèo và có thể giữ joystick khi bấm A/B. Rời ao sẽ ẩn B và trả A về thao tác theo vị trí.
 - Trên PC đã bỏ các nút Ao cá. Góc dưới bên phải chỉ hiện lời nhắc nhỏ cho F và E. Khi mèo đến gần, E vẫn ném sỏi và Space dùng để vuốt mèo. Lời nhắc không nhận sự kiện chuột.
