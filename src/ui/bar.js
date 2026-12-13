@@ -1,3 +1,5 @@
+import { christmasRecords } from "../data/christmas.js";
+import { playRecord } from "../core/chiptune.js";
 import { SFX } from "../core/audio.js";
 import { getVisitorName } from "../core/profile.js";
 import { REDUCED_MOTION } from "../data/world.js";
@@ -30,8 +32,7 @@ export function openBar(onLeave, nextId) {
   let resume = welcome;
   let animation;
   let lastDraw = -Infinity;
-  let music;
-  let rain;
+  let stopMusic;
   let started;
   let receipt;
   const wish = wishes[Math.floor(Math.random() * wishes.length)];
@@ -50,9 +51,8 @@ export function openBar(onLeave, nextId) {
   }
 
   function stopRecord() {
-    clearInterval(music);
-    rain?.stop();
-    rain = null;
+    stopMusic?.();
+    stopMusic = null;
     state.playing = false;
   }
 
@@ -175,22 +175,48 @@ export function openBar(onLeave, nextId) {
     panel.append(status);
   }
 
-  function listen(record) {
+  function showRecords(classic = false) {
+    const shelf = classic ? records : christmasRecords;
+    const titles = shelf.map(record => classic ? record[0] : record.title);
+    const active = titles.indexOf(state.playing);
+    const options = titles.map((title, i) => [
+      (i === active ? "♫ " : "▶ ") + title, () => listen(shelf[i], classic)
+    ]);
+    options.push([classic ? "Giáng sinh 8-bit" : "Đĩa khác", () => showRecords(!classic)]);
+    if (state.playing) options.push(["Dừng nhạc", () => {
+      stopRecord();
+      showRecords(classic);
+    }]);
+    options.push(["Quay lại", resume]);
+    const grid = screen(classic ? "Máy phát đĩa" : "Giáng sinh 8-bit",
+      state.playing && active < 0 ? "Đang phát · " + state.playing : "", options, false);
+    if (active >= 0) grid.children[active].setAttribute("aria-current", "true");
+    grid.dataset.records = classic ? "classic" : "christmas";
+  }
+
+  function listen(record, classic) {
     stopRecord();
-    if (record) {
-      if (!SFX.enabled) toggleSound(false);
-      updateSound();
+    if (!SFX.enabled) toggleSound(false);
+    updateSound();
+    const ctx = SFX.getCtx();
+    if (!ctx) return detail("Máy phát đĩa", "Trình duyệt này chưa hỗ trợ phát nhạc.");
+    if (classic) {
       const [title, notes, tempo] = record;
-      if (record === records[0]) rain = SFX.rain();
+      const rain = record === records[0] ? SFX.rain() : null;
       let beat = 0;
       const play = () => SFX.pianoNote(notes[beat++ % notes.length]);
       play();
-      music = setInterval(play, tempo);
-      state.playing = true;
-      detail("Đang phát · " + title, "Nam thích nhạc indie Việt, lofi mưa rơi và nhạc game. Đĩa này sẽ chạy đến khi bạn tắt hoặc rời quầy.");
+      const timer = setInterval(play, tempo);
+      stopMusic = () => {
+        clearInterval(timer);
+        rain?.stop();
+      };
+      state.playing = title;
     } else {
-      resume();
+      stopMusic = playRecord(ctx, record);
+      state.playing = record.title;
     }
+    showRecords(classic);
   }
 
   function detail(title, text) {
@@ -206,10 +232,7 @@ export function openBar(onLeave, nextId) {
     if (state.pouring) return;
     if (id === "nam") return state.seated ? resume() : sit();
     if (id === "vinyl") {
-      const options = records.map(record => ["▶ " + record[0], () => listen(record)]);
-      if (state.playing) options.push(["Dừng nhạc", () => listen(null)]);
-      options.push(["Quay lại", resume]);
-      screen("Máy phát đĩa", "Chọn một đĩa để bật âm thanh trong quán.", options, false);
+      showRecords();
     } else if (id === "radio") {
       SFX.page();
       detail("Radio · Lời nhắn ngẫu nhiên", thoughts[Math.floor(Math.random() * thoughts.length)]);
@@ -240,6 +263,8 @@ export function openBar(onLeave, nextId) {
     stopRecord();
     toggleSound(false);
     updateSound();
+    const shelf = panel.querySelector("[data-records]");
+    if (shelf) showRecords(shelf.dataset.records === "classic");
   };
   bill.onclick = showBill;
   document.getElementById("bar-exit").onclick = () => leave();
