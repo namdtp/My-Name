@@ -355,6 +355,11 @@
   padding: 7px 11px;
   font-size: 12px;
 }
+.arc-foot .arc-sound-btn {
+  min-width: 38px;
+  padding: 7px 8px;
+  line-height: 1;
+}
 .arc-foot .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -386,4 +391,8 @@
   .arc-head { flex-wrap: wrap; row-gap: 6px; }
   .arc-tabs { width: 100%; justify-content: stretch; }
   .arc-tab { flex: 1 1 0; text-align: center; }
+  .arc-foot { padding: 7px 8px max(8px, env(safe-area-inset-bottom)); gap: 4px; }
+  .arc-foot-left { gap: 4px; }
+  .arc-foot .btn { padding: 6px 7px; font-size: 11px; }
+  .arc-foot .arc-sound-btn { min-width: 34px; padding: 6px 5px; }
 }

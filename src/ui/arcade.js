@@ -23,7 +23,7 @@ import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
 import { getVisitorName } from "../core/profile.js";
 import { spawnBurst } from "../game/entities.js";
-import { setAmbientPopOpen } from "./sound-controls.js";
+import { setAmbientPopOpen, syncAudioUi, toggleSound } from "./sound-controls.js";
 
 const SCORE_KEY = "nam_arcade_scores_v1";
 
@@ -47,6 +47,7 @@ const stageOverlay = document.getElementById("arc-stage-overlay");
 const overlayTitle = document.getElementById("arc-ov-title");
 const overlayDesc = document.getElementById("arc-ov-desc");
 const btnOverlayPlay = document.getElementById("arc-ov-play");
+const btnSound = document.getElementById("arc-btn-sound");
 const btnPause = document.getElementById("arc-btn-pause");
 const btnRestart = document.getElementById("arc-btn-restart");
 const btnClose = document.getElementById("arc-btn-close");
@@ -340,15 +341,24 @@ function drawMolePixelSprite(g, cx, baseY, hole, timeSec) {
     g.fillRect(cx - 1, by - 2, 2, 2);
   }
 
-  // Face: eyes (X_X when whacked!), pink nose & cheeks
+  // Face: eyes (>< squeak when whacked!), pink nose & cheeks
   if (hole.state === "hit") {
     g.fillStyle = "#24140d";
-    g.fillRect(cx - 9, by + 11, 5, 2);
-    g.fillRect(cx + 4, by + 11, 5, 2);
-    // Bonk stars!
+    // Squeezed '><' bonked eyes
+    g.fillRect(cx - 10, by + 10, 4, 2);
+    g.fillRect(cx - 7, by + 12, 3, 2);
+    g.fillRect(cx - 10, by + 14, 4, 2);
+    g.fillRect(cx + 6, by + 10, 4, 2);
+    g.fillRect(cx + 4, by + 12, 3, 2);
+    g.fillRect(cx + 6, by + 14, 4, 2);
+    // Spinning dizzy bonk stars above head!
+    const spin = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 24) * 3);
     g.fillStyle = "#ffe45e";
-    g.fillRect(cx - 14, by - 2, 4, 4);
-    g.fillRect(cx + 11, by - 3, 4, 4);
+    g.fillRect(cx - 14 + spin, by - 3, 4, 4);
+    g.fillRect(cx + 10 - spin, by - 4, 4, 4);
+    g.fillStyle = "#ffffff";
+    g.fillRect(cx - 13 + spin, by - 2, 2, 2);
+    g.fillRect(cx + 11 - spin, by - 3, 2, 2);
   } else {
     g.fillStyle = "#1b1218";
     g.fillRect(cx - 8, by + 10, 4, 5);
@@ -366,10 +376,172 @@ function drawMolePixelSprite(g, cx, baseY, hole, timeSec) {
   g.fillStyle = "#ff9ea8";
   g.fillRect(cx - 12, by + 16, 4, 3);
   g.fillRect(cx + 8, by + 16, 4, 3);
-  // Tiny cute teeth
-  g.fillStyle = "#ffffff";
-  g.fillRect(cx - 2, by + 22, 4, 3);
+  // Open squeaking mouth when bonked vs cute teeth when normal
+  if (hole.state === "hit") {
+    g.fillStyle = "#5c1d24";
+    g.fillRect(cx - 3, by + 21, 6, 4);
+    g.fillStyle = "#ff8599";
+    g.fillRect(cx - 2, by + 23, 4, 2);
+  } else {
+    g.fillStyle = "#ffffff";
+    g.fillRect(cx - 2, by + 22, 4, 3);
+  }
 
+  g.restore();
+}
+
+function drawHammerSwing(g, cx, baseY, hammer) {
+  const p = Math.min(1, hammer.t / hammer.dur);
+  const alpha = p > 0.7 ? Math.max(0, 1 - (p - 0.7) / 0.3) : 1;
+
+  // Handle extends LEFT (-x) from pivot: POSITIVE angle raises mallet UP, NEGATIVE smacks DOWN onto mole!
+  let angle;
+  if (REDUCED_MOTION) {
+    angle = -0.06;
+  } else if (p < 0.20) {
+    const k = p / 0.20;
+    angle = 0.68 - k * k * 0.78; // +0.68 (raised high) -> -0.10 (smack impact!)
+  } else if (p < 0.46) {
+    const k = (p - 0.20) / 0.26;
+    angle = -0.10 + k * 0.14; // brief impact crunch + recoil
+  } else {
+    const k = (p - 0.46) / 0.54;
+    angle = 0.04 + k * 0.46; // lift back up while fading out
+  }
+
+  // Comic impact starburst & shockwave ring right at contact moment
+  if (p >= 0.14 && p <= 0.66) {
+    const ip = (p - 0.14) / 0.52;
+    const ringR = 11 + ip * 20;
+    g.save();
+    g.globalAlpha = (1 - ip) * 0.92;
+    g.strokeStyle = hammer.bomb ? "#ff7552" : hammer.hit ? "#fff49e" : "#e8d5ad";
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.ellipse(cx, baseY - 18, ringR, ringR * 0.42, 0, 0, Math.PI * 2);
+    g.stroke();
+
+    if (p < 0.46 && hammer.hit && !hammer.bomb) {
+      // Crisp 8-bit comic 'BONK!' star rays
+      g.fillStyle = "#fff8c4";
+      g.fillRect(cx - 20, baseY - 26, 6, 3);
+      g.fillRect(cx + 14, baseY - 26, 6, 3);
+      g.fillRect(cx - 2, baseY - 39, 4, 6);
+      g.fillRect(cx - 15, baseY - 35, 4, 4);
+      g.fillRect(cx + 11, baseY - 35, 4, 4);
+    }
+    g.restore();
+  }
+
+  // Chunky 16-bit wooden toy arcade mallet pivoting from right side of hole
+  g.save();
+  g.globalAlpha = alpha;
+  g.translate(cx + 26, baseY - 23);
+  g.rotate(angle);
+
+  // Wooden handle (extending left from pivot hand)
+  g.fillStyle = "#24140d";
+  g.fillRect(-30, -4, 32, 8);
+  g.fillStyle = "#c98b49";
+  g.fillRect(-29, -3, 30, 6);
+  g.fillStyle = "#f0be7a";
+  g.fillRect(-28, -3, 28, 2);
+
+  // Cherry-red & gold cylindrical toy mallet head striking down onto mole forehead
+  g.fillStyle = "#24140d";
+  g.fillRect(-38, -20, 18, 26);
+  g.fillStyle = "#cf3a44";
+  g.fillRect(-36, -18, 14, 22);
+  g.fillStyle = "#f2636d";
+  g.fillRect(-35, -17, 5, 20);
+  // Golden end caps on mallet head
+  g.fillStyle = "#ffd859";
+  g.fillRect(-37, -18, 16, 4);
+  g.fillRect(-37, 0, 16, 4);
+  g.fillStyle = "#fff5b8";
+  g.fillRect(-35, -17, 6, 2);
+  g.fillRect(-35, 1, 6, 2);
+
+  g.restore();
+}
+
+function drawBombExplosion(g, cx, baseY, exp) {
+  const p = Math.min(1, exp.t / exp.dur);
+  const ey = baseY - 14;
+
+  g.save();
+  // Expanding fiery blast shockwave ring
+  if (p < 0.62) {
+    const rk = p / 0.62;
+    const rad = 14 + rk * 26;
+    g.globalAlpha = (1 - rk) * 0.92;
+    g.strokeStyle = p < 0.25 ? "#fff6b0" : "#ff6b3d";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.ellipse(cx, ey + 4, rad, rad * 0.62, 0, 0, Math.PI * 2);
+    g.stroke();
+  }
+
+  // Stage 1: Blinding white-yellow core flash + pixel blast spikes
+  if (p < 0.36) {
+    const k = p / 0.36;
+    const rad = Math.round(14 + k * 24);
+    g.fillStyle = "#ffffff";
+    g.globalAlpha = 1 - k * 0.52;
+    g.fillRect(cx - rad, ey - Math.round(rad * 0.32), rad * 2, Math.round(rad * 0.64));
+    g.fillRect(cx - Math.round(rad * 0.32), ey - rad, Math.round(rad * 0.64), rad * 2);
+    g.fillStyle = "#fff59e";
+    g.fillRect(cx - Math.round(rad * 0.72), ey - Math.round(rad * 0.72), Math.round(rad * 1.44), Math.round(rad * 1.44));
+  }
+
+  // Stage 2: Expanding fiery pixel fireball clouds with crisp 16-bit dark rim
+  if (p < 0.78) {
+    const k = p / 0.78;
+    const alpha = p < 0.48 ? 1 : Math.max(0, 1 - (p - 0.48) / 0.30);
+    g.globalAlpha = alpha;
+    const puffs = [
+      { dx: 0,   dy: -4,  r: 20 + k * 14, col: "#ff5138" },
+      { dx: -15, dy: -10, r: 13 + k * 10, col: "#ff8c2b" },
+      { dx: 16,  dy: -8,  r: 13 + k * 10, col: "#ff8c2b" },
+      { dx: -11, dy: 6,   r: 11 + k * 8,  col: "#d92b3a" },
+      { dx: 12,  dy: 7,   r: 11 + k * 8,  col: "#d92b3a" },
+      { dx: 0,   dy: -2,  r: 12 + k * 8,  col: "#ffe054" },
+      { dx: 0,   dy: -2,  r: 7 + k * 3,   col: "#fff8cc" }
+    ];
+    // Crisp dark silhouette behind outer fire clouds
+    g.fillStyle = "#2b1218";
+    for (let i = 0; i < 5; i++) {
+      const pf = puffs[i];
+      const s = Math.round(pf.r) + 4;
+      const px = Math.round(cx + pf.dx * (0.5 + k * 0.8) - s / 2);
+      const py = Math.round(ey + pf.dy * (0.5 + k * 0.8) - s / 2);
+      g.fillRect(px, py, s, s);
+    }
+    for (const pf of puffs) {
+      const s = Math.round(pf.r);
+      const px = Math.round(cx + pf.dx * (0.5 + k * 0.8) - s / 2);
+      const py = Math.round(ey + pf.dy * (0.5 + k * 0.8) - s / 2);
+      g.fillStyle = pf.col;
+      g.fillRect(px, py, s, s);
+    }
+  }
+
+  // Stage 3: Billowing charcoal pixel smoke clouds rising upward
+  if (p > 0.24) {
+    const sk = (p - 0.24) / 0.76;
+    g.globalAlpha = Math.max(0, (1 - sk) * 0.85);
+    const smokes = [
+      { dx: -16, dy: -16 - sk * 18, s: 14 + sk * 8, col: "#3d2a38" },
+      { dx: 14,  dy: -14 - sk * 20, s: 13 + sk * 7, col: "#4f3a4a" },
+      { dx: 0,   dy: -24 - sk * 22, s: 16 + sk * 9, col: "#2b1d29" },
+      { dx: -6,  dy: -8  - sk * 12, s: 12 + sk * 6, col: "#5c4557" }
+    ];
+    for (const sm of smokes) {
+      const s = Math.round(sm.s);
+      g.fillStyle = sm.col;
+      g.fillRect(Math.round(cx + sm.dx - s / 2), Math.round(ey + sm.dy - s / 2), s, s);
+    }
+  }
   g.restore();
 }
 
@@ -380,9 +552,18 @@ function renderMole(timeSec) {
   const h = moleCanvas.height; // 270
   const cell = w / 3; // 90
 
+  g.save();
+  // Damped screen shake when a bomb explodes!
+  if (moleState.shakeTimer > 0 && !REDUCED_MOTION) {
+    const mag = 5.5 * (moleState.shakeTimer / 0.34);
+    const sx = Math.round((Math.random() - 0.5) * 2 * mag);
+    const sy = Math.round((Math.random() - 0.5) * 2 * mag);
+    g.translate(sx, sy);
+  }
+
   // Cozy 16-bit pixel garden lawn backdrop
   g.fillStyle = "#5aa346";
-  g.fillRect(0, 0, w, h);
+  g.fillRect(-8, -8, w + 16, h + 16);
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {
       g.fillStyle = (r + c) % 2 === 0 ? "#67b54e" : "#569c42";
@@ -404,6 +585,13 @@ function renderMole(timeSec) {
     const row = Math.floor(i / 3);
     const cx = col * cell + cell / 2;
     const baseY = row * cell + 68;
+    const hole = moleState.holes[i];
+
+    // Brief charred soot ring around bombed hole
+    if (hole.scorchTimer > 0) {
+      g.fillStyle = `rgba(30, 18, 24, ${(Math.min(1, hole.scorchTimer / 0.75) * 0.52).toFixed(2)})`;
+      g.fillRect(cx - 34, baseY - 12, 68, 30);
+    }
 
     // Back rim of dirt mound
     g.fillStyle = "#4d2c19";
@@ -412,7 +600,7 @@ function renderMole(timeSec) {
     g.fillRect(cx - 23, baseY - 5, 46, 11);
 
     // Draw popping mole / golden mole / bomb
-    drawMolePixelSprite(g, cx, baseY + 1, moleState.holes[i], timeSec);
+    drawMolePixelSprite(g, cx, baseY + 1, hole, timeSec);
 
     // Front lip of earthy soil mound overlapping mole bottom
     g.fillStyle = "#3a1e11";
@@ -429,14 +617,47 @@ function renderMole(timeSec) {
     g.fillText(String(i + 1), col * cell + 8, row * cell + 16);
   }
 
-  // Floating hit popups (+10, +30 ★, 💥 -15)
-  g.font = "bold 13px 'IBM Plex Mono', monospace";
+  // Flying pixel impact sparks / debris
+  for (const sp of moleState.sparks) {
+    const col = sp.hole % 3;
+    const row = Math.floor(sp.hole / 3);
+    const cx = col * cell + cell / 2;
+    const baseY = row * cell + 68;
+    g.globalAlpha = Math.max(0, Math.min(1, sp.life / sp.maxLife * 1.4));
+    g.fillStyle = sp.color;
+    g.fillRect(Math.round(cx + sp.x), Math.round(baseY + sp.y), sp.size, sp.size);
+  }
+  g.globalAlpha = 1;
+
+  // Animated 16-bit wooden mallet swings right over tapped holes
+  for (const hm of moleState.hammers) {
+    const col = hm.hole % 3;
+    const row = Math.floor(hm.hole / 3);
+    drawHammerSwing(g, col * cell + cell / 2, row * cell + 68, hm);
+  }
+
+  // Pixel bomb fireball & smoke explosions (drawn over mallet so blast engulfs strike!)
+  for (const exp of moleState.explosions) {
+    const col = exp.hole % 3;
+    const row = Math.floor(exp.hole / 3);
+    drawBombExplosion(g, col * cell + cell / 2, row * cell + 68, exp);
+  }
+
+  // Brief fiery red blast flash on bomb detonation
+  if (moleState.flashAlpha > 0.01 && !REDUCED_MOTION) {
+    g.fillStyle = `rgba(255, 92, 64, ${moleState.flashAlpha.toFixed(2)})`;
+    g.fillRect(-8, -8, w + 16, h + 16);
+  }
+
+  // Floating hit popups (Chít! +10, Chít! +30 ★, 💥 BÙM! -15, Hụt!)
+  g.font = "bold 12px 'IBM Plex Mono', monospace";
   g.textAlign = "center";
   for (const pop of moleState.popups) {
     const col = pop.hole % 3;
     const row = Math.floor(pop.hole / 3);
     const cx = col * cell + cell / 2;
-    const py = row * cell + 24 - (0.65 - pop.life) * 24;
+    const elapsed = (pop.maxLife || 0.65) - pop.life;
+    const py = row * cell + 26 - elapsed * 24;
     g.globalAlpha = Math.max(0, Math.min(1, pop.life * 2.2));
     g.fillStyle = "#1b1014";
     g.fillText(pop.text, cx + 1, py + 1);
@@ -444,6 +665,7 @@ function renderMole(timeSec) {
     g.fillText(pop.text, cx, py);
   }
   g.globalAlpha = 1;
+  g.restore();
 }
 
 // ---- Main Arcade Frame Loop ----
@@ -571,12 +793,16 @@ function doWhackHole(index) {
   if (moleState.status !== "playing") return;
   const res = whackMoleHole(moleState, index);
   if (res.result === "hit") {
-    if (res.kind === "gold") SFX.secret();
-    else SFX.pick();
-    vibrate(res.kind === "gold" ? 16 : 8);
+    SFX.hammerThud(true);
+    SFX.moleSqueak(res.kind === "gold");
+    vibrate(res.kind === "gold" ? 18 : 10);
   } else if (res.result === "bomb") {
-    SFX.plop();
-    vibrate(24);
+    SFX.hammerThud(true);
+    SFX.bombExplode();
+    vibrate(35);
+  } else if (res.result === "miss") {
+    SFX.hammerThud(false);
+    vibrate(6);
   }
   renderMole(performance.now() / 1000);
   syncStatsAndOverlay();
@@ -672,6 +898,7 @@ export function openArcadeCabinet(initialMode = activeMode) {
   spawnBurst(ROOM_ACTORS.arcade.x, ROOM_ACTORS.arcade.y - 10, ["#6bc7ff", "#ffd859", "#ff5c77", "#5ee0b0"], 12);
 
   switchArcadeMode(initialMode === "mole" ? "mole" : "tetris");
+  syncAudioUi();
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden", "false");
   lastFrameMs = performance.now();
@@ -705,6 +932,7 @@ export function closeArcadeCabinet() {
 if (tabTetris) tabTetris.addEventListener("click", () => switchArcadeMode("tetris"));
 if (tabMole) tabMole.addEventListener("click", () => switchArcadeMode("mole"));
 if (btnOverlayPlay) btnOverlayPlay.addEventListener("click", startOrResumeActive);
+if (btnSound) btnSound.addEventListener("click", () => toggleSound(false));
 if (btnPause) btnPause.addEventListener("click", togglePauseActive);
 if (btnRestart) btnRestart.addEventListener("click", restartActive);
 if (btnClose) btnClose.addEventListener("click", closeArcadeCabinet);

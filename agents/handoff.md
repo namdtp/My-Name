@@ -2,16 +2,21 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Antigravity, nhánh `work` — Máy chơi game thùng Tetris & Đập chuột + Tarot Quầy bar + 1 Module Nội Dung)
+## Trạng thái mới nhất — 2026-12-13 (Antigravity, nhánh `work` — Nâng cấp hiệu ứng Đập chuột: Gõ búa · Chuột kêu · Bom nổ + Máy game thùng + Tarot + 1 Module Nội Dung)
 
-- **Nhánh hiện tại:** `work` (chưa push commit máy game thùng; các commit trước đến `c40643e` đã đồng bộ trên `origin/work`; `feat/firebase-analytics` vẫn tách riêng).
-- **Mới nhất — Đổi đàn Piano góc trái phòng khách thành Máy chơi game thùng (`arcade`):**
+- **Nhánh hiện tại:** `work` (commit trước `7306082` đã đồng bộ trên `origin/work`; bản nâng cấp hiệu ứng Đập chuột đã commit local trên `work`, chưa push; `feat/firebase-analytics` vẫn tách riêng).
+- **Mới nhất — Nâng cấp hiệu ứng âm thanh & hình ảnh cho Đập chuột (`src/core/audio.js`, `src/game/whack-mole.js`, `src/ui/arcade.js`, `index.html`, `styles/arcade.css`, `src/ui/sound-controls.js`):**
+  - **Hiệu ứng gõ búa (`drawHammerSwing` + `SFX.hammerThud`):** Búa đồ chơi pixel đỏ-vàng vung từ trên đập mạnh xuống hố đã chạm kèm vòng sóng va chạm, tia sao `BONK` và tiếng búa gỗ gõ xuống (thân búa trầm + tiếng cộc gỗ bandpass).
+  - **Chuột kêu khi bị gõ (`SFX.moleSqueak` + biểu cảm bị gõ):** Giữ nhịp hit-hold ngắn (`0.18s`) để thấy rõ chuột nhắm tịt mắt `><`, há miệng kêu, sao quay choáng trên đầu, chữ `"Chít! +10"` / `"Chít! +30 ★"` và tiếng chuột kêu `"chít chít!"` 8-bit (bản chuột vàng có thêm hợp âm lấp lánh).
+  - **Bom nổ khi bị gõ (`drawBombExplosion` + `SFX.bombExplode`):** Quả cầu lửa pixel 3 tầng có viền đậm + vòng sóng nổ + tia chớp trắng + tia lửa bắn tung tóe + khói đen bốc lên + vệt cháy sém quanh hố + rung màn hình giảm chấn (`±5.5px`, tự tắt khi `REDUCED_MOTION`) + lóe đỏ + `"💥 BÙM! -15"` cùng tiếng nổ sub-bass & nhiễu lọc Web Audio.
+  - **Nút bật/tắt loa ngay trong máy game (`#arc-btn-sound`):** Đồng bộ 2 chiều với `#btn-sound` ở HUD (vẫn giữ mặc định TẮT theo quy tắc `AGENTS.md`), gọn vừa 1 hàng ngay cả ở màn hình nhỏ `320×568`.
+- **Trước đó — Đổi đàn Piano góc trái phòng khách thành Máy chơi game thùng (`arcade`):**
   - **Đồ họa & điều hướng phòng (`src/render/room-art.js`, `src/render/interior.js`, `src/data/world.js`):** Thay chiếc piano ở góc dưới trái (`x: 25..67, y: 210..266`) bằng máy game thùng 16-bit đỏ anh đào – chàm kèm ghế đôn, màn hình CRT hoạt ảnh gạch rơi, quầng sáng đèn xanh tím và biểu tượng tay cầm khi đứng gần (`ROOM_ACTORS.arcade`).
   - **2 mini-game ES modules thuần (`src/game/tetris.js`, `src/game/whack-mole.js`, `src/ui/arcade.js`, `styles/arcade.css`):**
     - **🧱 Tetris:** Bàn `10×20`, 7 khối gạch chuẩn (7-bag), wall kicks, bóng rơi (ghost piece), ô xem trước khối tiếp theo, tăng cấp độ; hỗ trợ phím mũi tên/`WASD`/`Space`/`P` lẫn 5 nút bấm cảm ứng trên mobile.
     - **🐹 Đập chuột (Whack-a-Mole):** Sân cỏ `3×3` (9 hố) trong `30` giây gồm chuột nâu (`+10`), chuột vàng vương miện (`+30`), bom đỏ (`-15`), combo nhân điểm `×2/×3`, chạm trực tiếp `pointerdown` hoặc phím `1–9`.
     - Lưu kỷ lục hai trò chơi cục bộ trong `localStorage` (`nam_arcade_scores_v1`, bọc `try/catch`); lời thoại tập trung tại `ARCADE_COPY` trong `src/data/content.js`.
-  - **Kiểm thử:** `node --check` + unit check Tetris/Whack-a-Mole + Playwright **6 viewport** (`1280×800`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`): **PASS (0 lỗi, 0 tràn ngang)**.
+  - **Kiểm thử:** `node --check` + unit/audio check + Playwright **6 viewport** (`1280×800`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`): **PASS (0 lỗi, 0 tràn ngang)**.
 - **0. Bốc bài Tarot tại Quầy bar (`src/render/tarot.js`, `src/ui/bar.js`, `src/data/content.js`, `styles/bar.css`):**
   - Thêm bộ **22 lá Ẩn Chính (Major Arcana 0–XXI)** vào `BAR_TAROT_CARDS` trong `src/data/content.js`, mỗi lá có tên song ngữ, bảng màu riêng, từ khóa và **3 thông điệp ngẫu nhiên** (tổng 66 thông điệp) để dễ chỉnh sửa tập trung.
   - Tạo renderer pixel thuần `src/render/tarot.js` vẽ mặt lưng bài mạ vàng (`drawTarotBack`), 22 biểu tượng pixel art 16-bit riêng cho từng lá (`drawTarotFront`), và ảnh lưu niệm `1080×1920` PNG (`makeTarotPrint`) chia sẻ qua `pngActions`.

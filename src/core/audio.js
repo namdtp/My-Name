@@ -157,6 +157,84 @@ export const SFX = (() => {
       } else {
         tone(340, 0.045, "triangle", 0.05, 0, 240);
       }
+    },
+    hammerThud(hit = true) {
+      if (!enabled) return;
+      const ac = ensureCtx();
+      if (!ac) return;
+      // Crisp wooden mallet impact (hollow mallet body + snappy wooden clack)
+      tone(hit ? 520 : 360, 0.038, "triangle", 0.06, 0, hit ? 145 : 115);
+      tone(hit ? 230 : 175, 0.085, "sine", 0.095, 0.002, hit ? 68 : 56);
+      try {
+        const dur = 0.028;
+        const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(hit ? 1350 : 880, ac.currentTime);
+        bp.Q.value = 1.6;
+        const g = ac.createGain();
+        const now = ac.currentTime;
+        g.gain.setValueAtTime(hit ? 0.11 : 0.075, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ac.destination);
+        src.start(now);
+        src.stop(now + dur + 0.01);
+      } catch (_) {}
+    },
+    moleSqueak(isGold = false) {
+      // Adorable 8-bit mouse squeak ("chít chít!") right after mallet strike
+      if (isGold) {
+        tone(1260, 0.06, "sine", 0.055, 0.03, 2120);
+        tone(1520, 0.07, "triangle", 0.045, 0.085, 2320);
+        [988, 1318, 1760].forEach((f, i) => tone(f, 0.11, "triangle", 0.036, 0.11 + i * 0.045));
+      } else {
+        tone(1040, 0.055, "sine", 0.055, 0.032, 1680);
+        tone(1420, 0.065, "triangle", 0.042, 0.082, 1920);
+        tone(1540, 0.055, "sine", 0.032, 0.14, 960);
+      }
+    },
+    bombExplode() {
+      if (!enabled) return;
+      const ac = ensureCtx();
+      if (!ac) return;
+      // Sub-bass boom drop
+      tone(148, 0.34, "sawtooth", 0.07, 0, 34);
+      tone(94, 0.38, "triangle", 0.085, 0.01, 28);
+      // Filtered retro noise burst for crunchy fireball blast
+      try {
+        const dur = 0.44;
+        const len = Math.floor(ac.sampleRate * dur);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.pow(1 - i / len, 1.35);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const filter = ac.createBiquadFilter();
+        filter.type = "lowpass";
+        const now = ac.currentTime;
+        filter.frequency.setValueAtTime(1850, now);
+        filter.frequency.exponentialRampToValueAtTime(120, now + dur);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(ac.destination);
+        src.start(now);
+        src.stop(now + dur + 0.02);
+      } catch (_) {}
     }
   };
 })();
