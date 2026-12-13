@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./styles/audio.css" />
   <link rel="stylesheet" href="./styles/telescope.css" />
   <link rel="stylesheet" href="./styles/board-games.css" />
+  <link rel="stylesheet" href="./styles/arcade.css" />
   <link rel="stylesheet" href="./styles/bar.css" />
   <link rel="stylesheet" href="./styles/garden.css" />
   <link rel="stylesheet" href="./styles/motion.css" />
@@ -247,6 +248,86 @@
           <button id="bg-btn-reset" type="button" class="btn">🔄 Ván mới</button>
         </div>
         <button id="bg-btn-close" type="button" class="btn btn-primary">Đứng dậy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Retro Arcade Cabinet Modal (Tetris & Whack-a-Mole) -->
+  <div id="arcade-overlay" class="arc-overlay" aria-hidden="true">
+    <div id="arcade-modal" class="arc-modal" role="dialog" aria-modal="true" aria-labelledby="arc-title">
+      <div class="arc-head">
+        <div class="arc-title-wrap">
+          <span class="arc-kicker">🕹️ Góc Game · Phòng Nam</span>
+          <h2 id="arc-title" class="arc-title">Máy game thùng</h2>
+        </div>
+        <div class="arc-tabs" role="tablist" aria-label="Chọn trò chơi trên máy thùng">
+          <button id="arc-tab-tetris" type="button" class="arc-tab active" role="tab" aria-selected="true">🧱 Tetris</button>
+          <button id="arc-tab-mole" type="button" class="arc-tab" role="tab" aria-selected="false">🐹 Đập chuột</button>
+        </div>
+      </div>
+      <div class="arc-body">
+        <p id="arc-speech" class="arc-speech">Chọn Tetris hoặc Đập chuột rồi bấm Bắt đầu để giải trí nha!</p>
+        <div class="arc-stats">
+          <div class="arc-stat">
+            <small>Điểm</small>
+            <strong id="arc-stat-score">0</strong>
+          </div>
+          <div class="arc-stat">
+            <small>Kỷ lục</small>
+            <strong id="arc-stat-best">0</strong>
+          </div>
+          <div class="arc-stat">
+            <small id="arc-stat-extra-label">Cấp · Hàng</small>
+            <strong id="arc-stat-extra-val">Lv.1 · 0</strong>
+          </div>
+        </div>
+        <div class="arc-stage-wrap">
+          <div id="arc-tetris-pane" class="arc-tetris-layout">
+            <div class="arc-tetris-row">
+              <canvas id="arc-tetris-canvas" width="180" height="360" aria-label="Bàn chơi Tetris 10x20"></canvas>
+              <div class="arc-side-col">
+                <div class="arc-next-box">
+                  <span>TIẾP THEO</span>
+                  <canvas id="arc-next-canvas" width="60" height="60" aria-label="Khối gạch tiếp theo"></canvas>
+                </div>
+                <div class="arc-key-tips">
+                  ←/→ Di chuyển<br/>↑ Xoay khối<br/>↓ Rơi nhanh<br/>Space Thả
+                </div>
+              </div>
+            </div>
+            <div id="arc-tetris-pad" class="arc-tetris-pad" aria-label="Nút điều khiển Tetris">
+              <button type="button" class="arc-pad-btn" data-act="left" aria-label="Sang trái">◀</button>
+              <button type="button" class="arc-pad-btn" data-act="down" aria-label="Rơi xuống">▼</button>
+              <button type="button" class="arc-pad-btn" data-act="right" aria-label="Sang phải">▶</button>
+              <button type="button" class="arc-pad-btn is-accent" data-act="rotate" aria-label="Xoay khối">↻</button>
+              <button type="button" class="arc-pad-btn is-drop" data-act="drop" aria-label="Thả ngay">⬇</button>
+            </div>
+          </div>
+          <div id="arc-mole-pane" class="arc-mole-pane" hidden>
+            <canvas id="arc-mole-canvas" width="270" height="270" aria-label="Sân đập chuột 9 hố"></canvas>
+            <div class="arc-mole-legend">
+              <span>🐹 +10</span>
+              <span>·</span>
+              <span>👑 +30</span>
+              <span>·</span>
+              <span>💣 -15</span>
+            </div>
+          </div>
+          <div id="arc-stage-overlay" class="arc-stage-overlay">
+            <div class="arc-ov-card">
+              <h3 id="arc-ov-title" class="arc-ov-title">🧱 TETRIS</h3>
+              <p id="arc-ov-desc" class="arc-ov-desc">Xếp kín hàng ngang để ghi điểm!</p>
+              <button id="arc-ov-play" type="button" class="btn btn-primary">▶ Bắt đầu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="arc-foot">
+        <div class="arc-foot-left">
+          <button id="arc-btn-pause" type="button" class="btn" disabled>⏸ Dừng</button>
+          <button id="arc-btn-restart" type="button" class="btn">🔄 Chơi lại</button>
+        </div>
+        <button id="arc-btn-close" type="button" class="btn btn-primary">Rời máy</button>
       </div>
     </div>
   </div>

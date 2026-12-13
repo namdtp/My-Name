@@ -10,6 +10,7 @@ import { ROOM_ACTORS } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
 import { openSofaBoardGame } from "../ui/board-games.js";
+import { openArcadeCabinet } from "../ui/arcade.js";
 import { exitHouseToGarden, enterNamHouse } from "./scene.js";
 import { getTimeState } from "../render/sky.js";
 
@@ -57,7 +58,7 @@ export function interactNearby() {
   const target = findNearestInteractive();
   if (!target) {
     if (currentScene === "room_home") {
-      showToast("🧭 Lại gần Sofa chơi cờ 🛋️, Cho cá ăn 🐠, Tivi 📺, Tủ sách 📚, Todolist 📋 hay Kính thiên văn 🔭 nhé!", 3000);
+      showToast("🧭 Lại gần Sofa chơi cờ 🛋️, Máy game thùng 🕹️, Cho cá ăn 🐠, Tivi 📺, Tủ sách 📚, Todolist 📋 hay Kính thiên văn 🔭 nhé!", 3000);
     } else {
       const nextId = getNextQuestId();
       if (nextId) {
@@ -76,6 +77,8 @@ export function interactNearby() {
     openTelescopeViewer();
   } else if (target.kind === "aquarium") {
     interactAquarium();
+  } else if (target.kind === "arcade") {
+    openArcadeCabinet();
   } else if (target.kind === "sofa") {
     openSofaBoardGame();
   } else if (target.kind === "tv") {

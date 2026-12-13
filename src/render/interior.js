@@ -206,6 +206,59 @@ function drawRoomTvGlow(timeSec, isNearby) {
   }
 }
 
+function drawRoomArcade(timeSec, isNearby) {
+  // Animated retro arcade CRT screen at (x: 42..57, y: 223..245)
+  ctx.fillStyle = "#101a33";
+  ctx.fillRect(42, 223, 15, 22);
+
+  // Stacked mini pixel blocks at bottom of CRT
+  ctx.fillStyle = "#5ee0b0";
+  ctx.fillRect(43, 241, 4, 3);
+  ctx.fillStyle = "#ffd859";
+  ctx.fillRect(47, 241, 4, 3);
+  ctx.fillStyle = "#ff5c77";
+  ctx.fillRect(51, 241, 5, 3);
+  ctx.fillStyle = "#b87aff";
+  ctx.fillRect(45, 238, 6, 3);
+
+  // Falling glowing Tetromino pixel piece inside CRT
+  const step = REDUCED_MOTION ? 2 : Math.floor((timeSec * 3.2) % 7);
+  const fy = 225 + step * 2;
+  const cols = ["#6bc7ff", "#ff8a4c", "#ffd859", "#6ef2a8"];
+  const col = cols[REDUCED_MOTION ? 0 : Math.floor(timeSec * 0.7) % cols.length];
+  ctx.fillStyle = col;
+  ctx.fillRect(47, fy, 6, 2);
+  ctx.fillRect(49, fy - 2, 2, 2);
+
+  // Subtle glass reflection diagonal
+  ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+  ctx.fillRect(43, 224, 2, 6);
+
+  // Blinking marquee LED dot
+  if (!REDUCED_MOTION && Math.floor(timeSec * 3) % 2 === 0) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(44, 214, 1, 1);
+    ctx.fillRect(52, 216, 1, 1);
+  }
+
+  // Bobbing pixel gamepad badge above cabinet when player stands nearby
+  if (isNearby) {
+    const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 5) * 2);
+    ctx.fillStyle = INK_OUTLINE;
+    ctx.fillRect(41, 196 + bob, 16, 11);
+    ctx.fillStyle = "#fff7d6";
+    ctx.fillRect(42, 197 + bob, 14, 9);
+    // Tiny D-pad & red/mint buttons icon
+    ctx.fillStyle = "#35284a";
+    ctx.fillRect(44, 200 + bob, 5, 2);
+    ctx.fillRect(46, 198 + bob, 1, 6);
+    ctx.fillStyle = "#e84a5f";
+    ctx.fillRect(51, 200 + bob, 2, 2);
+    ctx.fillStyle = "#4fa844";
+    ctx.fillRect(53, 199 + bob, 2, 2);
+  }
+}
+
 function drawRoomTelescope(ts, timeSec, isNearby) {
   // Positioned right in front of the living room window (x: 78, y: 112)
   const x = ROOM_ACTORS.telescope.x;
@@ -412,9 +465,10 @@ export function renderRoomHome(ts, timeSec, nearest) {
   // 1. Static living-room cutaway interior
   ctx.drawImage(roomHomeCache, 0, 0);
 
-  // 2. Dynamic real-time window, side desk monitor, animated aquarium & TV glow
+  // 2. Dynamic real-time window, side desk monitor, animated aquarium, arcade CRT & TV glow
   drawRoomWindow(ts, timeSec);
   drawRoomAquarium(timeSec, Boolean(nearest && nearest.kind === "aquarium"));
+  drawRoomArcade(timeSec, Boolean(nearest && nearest.kind === "arcade"));
   drawRoomTvGlow(timeSec, Boolean(nearest && nearest.kind === "tv"));
 
   // 3. Tap destination pulse ring
@@ -508,7 +562,8 @@ export function renderRoomHome(ts, timeSec, nearest) {
   const roomLamps = [
     { x: 203, y: 76,  r: 44, a: lampStrength * 1.15 }, // Standing floor lamp beside sofa!
     { x: 51,  y: 145, r: 30, a: lampStrength * 0.85 }, // Side work desk lamp
-    { x: 233, y: 80,  r: 34, a: 0.14 + ts.nightFactor * 0.18, rgb: "102, 232, 242" } // Aquarium glow
+    { x: 233, y: 80,  r: 34, a: 0.14 + ts.nightFactor * 0.18, rgb: "102, 232, 242" }, // Aquarium glow
+    { x: 54,  y: 234, r: 32, a: 0.13 + ts.nightFactor * 0.22, rgb: "136, 178, 255" }  // Retro arcade CRT glow
   ];
   for (const lp of roomLamps) {
     const fl = REDUCED_MOTION ? 1 : 0.94 + 0.06 * Math.sin(timeSec * 4.2 + lp.x);

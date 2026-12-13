@@ -9,6 +9,7 @@ import { sceneFade, currentScene } from "./scene-state.js";
 import { ambientPopOpen, setAmbientPopOpen } from "../ui/sound-controls.js";
 import { telescopeOpen, closeTelescopeViewer, openTelescopeViewer } from "../ui/telescope.js";
 import { boardGameOpen, closeSofaBoardGame, openSofaBoardGame } from "../ui/board-games.js";
+import { arcadeOpen, openArcadeCabinet, handleArcadeKeydown } from "../ui/arcade.js";
 import {
   dialogOpen,
   closeModal,
@@ -68,6 +69,11 @@ export function bindInput() {
     if (e.key === "Escape" && ambientPopOpen) {
       e.preventDefault();
       setAmbientPopOpen(false);
+      return;
+    }
+
+    if (arcadeOpen) {
+      handleArcadeKeydown(e);
       return;
     }
 
@@ -185,17 +191,22 @@ export function bindInput() {
         walkInRoomTo(ROOM_ACTORS.aquarium.standX, ROOM_ACTORS.aquarium.standY, () => interactAquarium(), 233, 82);
         return;
       }
-      // 7. Tap on Bottom Back-Facing TV -> switch between 3 channels
+      // 7. Tap on Lower-Left Retro Arcade Cabinet -> play Tetris or Whack-a-Mole!
+      if (rx >= 24 && rx <= 70 && ry >= 206 && ry <= 270) {
+        walkInRoomTo(ROOM_ACTORS.arcade.standX, ROOM_ACTORS.arcade.standY, () => openArcadeCabinet(), 48, 236);
+        return;
+      }
+      // 8. Tap on Bottom Back-Facing TV -> switch between 3 channels
       if (rx >= 120 && rx <= 186 && ry >= 218 && ry <= 276) {
         walkInRoomTo(ROOM_ACTORS.tv.standX, ROOM_ACTORS.tv.standY, () => interactTv(), 153, 236);
         return;
       }
-      // 8. Tap on Right Entryway Vestibule welcome mat -> return to garden
+      // 9. Tap on Right Entryway Vestibule welcome mat -> return to garden
       if (rx >= 260 && rx <= 304 && ry >= 166 && ry <= 214) {
         walkInRoomTo(ROOM_ACTORS.exit.standX, ROOM_ACTORS.exit.standY, () => exitHouseToGarden(), 286, 192);
         return;
       }
-      // 9. Tap open floor inside living room (piano & desk are decorative solids)
+      // 10. Tap open floor inside living room (work desk is a decorative solid)
       const tx = Math.max(30, Math.min(286, rx));
       const ty = Math.max(122, Math.min(282, ry));
       const pts = buildRoomWaypoints(player.x, player.y, tx, ty);
@@ -244,7 +255,7 @@ export function bindInput() {
 
   if (btnAvatar) {
     btnAvatar.addEventListener("click", () => {
-      if (loadingActive || dialogOpen || telescopeOpen || boardGameOpen || sceneFade.active) return;
+      if (loadingActive || dialogOpen || telescopeOpen || boardGameOpen || arcadeOpen || sceneFade.active) return;
       SFX.pick();
       openSetupScreen(true);
     });

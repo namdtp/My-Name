@@ -1,0 +1,389 @@
+/* Retro Arcade Cabinet Modal (#arcade-overlay) — Tetris & Đập chuột */
+.arc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  background: rgba(12, 9, 20, 0.78);
+  backdrop-filter: blur(3px);
+  overscroll-behavior: contain;
+}
+.arc-overlay.open {
+  display: flex;
+  animation: fadeIn 0.18s ease;
+}
+.arc-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 94dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 3.5px solid #2b180c;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 2px var(--paper-light),
+    0 6px 0 #2b180c,
+    0 22px 54px rgba(0, 0, 0, 0.65);
+  color: var(--ink);
+  overflow: hidden;
+  animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.arc-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 12px 8px;
+  background: linear-gradient(180deg, #3a2652, #291a3d);
+  border-bottom: 3px solid #2b180c;
+  color: #ffe9a8;
+}
+.arc-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.arc-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ccbde3;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arc-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffe9a8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arc-tabs {
+  flex-shrink: 0;
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  background: rgba(15, 10, 26, 0.48);
+  border: 2px solid #75539e;
+  border-radius: 10px;
+}
+.arc-tab {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  min-height: 32px;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #e6dcf5;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+.arc-tab.active {
+  background: linear-gradient(180deg, #ffdf80, #f0b643);
+  border-color: #2b180c;
+  color: #2b180c;
+  box-shadow: 0 2px 0 rgba(20, 10, 28, 0.45);
+}
+
+.arc-body {
+  padding: 9px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.arc-speech {
+  margin: 0;
+  width: 100%;
+  padding: 6px 10px;
+  background: var(--paper-light);
+  border: 2px solid var(--wood-mid);
+  border-radius: 9px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink);
+  text-align: center;
+}
+
+.arc-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.arc-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 6px;
+  background: #221a36;
+  border: 2px solid #594480;
+  border-radius: 8px;
+  color: #fff6dc;
+}
+.arc-stat small {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #b9abd4;
+  text-transform: uppercase;
+}
+.arc-stat strong {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffe270;
+}
+
+/* Shared CRT Bezel Container */
+.arc-stage-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.arc-tetris-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.arc-tetris-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+}
+#arc-tetris-canvas {
+  width: min(50vw, 176px);
+  height: auto;
+  aspect-ratio: 1 / 2;
+  display: block;
+  background: #10172b;
+  border: 3.5px solid #2b180c;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #69548f, 0 4px 16px rgba(18, 12, 32, 0.45);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.arc-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.arc-next-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: #221a36;
+  border: 2px solid #594480;
+  border-radius: 8px;
+  color: #d7cceb;
+  font-size: 10px;
+  font-weight: 700;
+}
+#arc-next-canvas {
+  width: 60px;
+  height: 60px;
+  display: block;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+.arc-key-tips {
+  padding: 6px 7px;
+  background: var(--paper-light);
+  border: 1.5px dashed var(--wood-mid);
+  border-radius: 7px;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  max-width: 82px;
+}
+
+/* Tactile Mobile Arcade Pad for Tetris */
+.arc-tetris-pad {
+  width: 100%;
+  max-width: 340px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.arc-pad-btn {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 4px 2px;
+  background: linear-gradient(180deg, #ffdf8a, #ebb954);
+  border: 2.5px solid #2b180c;
+  border-radius: 9px;
+  box-shadow: 0 3px 0 #2b180c;
+  color: #2b180c;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s ease;
+}
+.arc-pad-btn.is-accent {
+  background: linear-gradient(180deg, #86e67c, #4da649);
+  color: #0e2e10;
+  border-color: #1e4d1e;
+  box-shadow: 0 3px 0 #1e4d1e;
+}
+.arc-pad-btn.is-drop {
+  background: linear-gradient(180deg, #ff8f99, #d94c5a);
+  color: #fff8f0;
+  border-color: #5c1922;
+  box-shadow: 0 3px 0 #5c1922;
+}
+.arc-pad-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2b180c;
+}
+
+/* Whack-a-Mole 3x3 Lawn Canvas */
+.arc-mole-pane {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+#arc-mole-canvas {
+  width: min(100%, 284px);
+  aspect-ratio: 1 / 1;
+  display: block;
+  border: 3.5px solid #2b180c;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px #8a5630, 0 5px 16px rgba(24, 14, 8, 0.4);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.arc-mole-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* Start / Pause / Game Over Floating Overlay */
+.arc-stage-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(15, 11, 28, 0.68);
+  border-radius: 10px;
+  backdrop-filter: blur(2px);
+  z-index: 2;
+}
+.arc-ov-card {
+  width: min(100%, 256px);
+  padding: 14px 14px 12px;
+  background: linear-gradient(180deg, var(--paper-light), var(--paper));
+  border: 3px solid #2b180c;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px #c28547, 0 6px 0 #2b180c, 0 14px 28px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.arc-ov-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.arc-ov-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.arc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #efd08d, #e4be73);
+  border-top: 2.5px solid var(--wood-mid);
+}
+.arc-foot-left {
+  display: flex;
+  gap: 6px;
+}
+.arc-foot .btn {
+  min-height: 38px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+.arc-foot .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Compact Height Tuning for Instagram IAB (390x680) & Small Phones (320x568) */
+@media (max-height: 700px) {
+  .arc-head { padding: 7px 10px 6px; }
+  .arc-title { font-size: 13px; }
+  .arc-body { padding: 7px 10px 6px; gap: 6px; }
+  .arc-speech { padding: 5px 8px; font-size: 11px; }
+  #arc-tetris-canvas { width: min(44vw, 152px); }
+  #arc-mole-canvas { width: min(100%, 248px); }
+  .arc-pad-btn { min-height: 40px; font-size: 12px; }
+  .arc-foot { padding: 7px 10px max(8px, env(safe-area-inset-bottom)); }
+  .arc-foot .btn { min-height: 36px; padding: 6px 9px; font-size: 11.5px; }
+}
+
+@media (max-width: 619px) {
+  .arc-key-tips { display: none; }
+}
+
+@media (max-height: 600px) {
+  #arc-tetris-canvas { width: 128px; }
+  #arc-mole-canvas { width: 214px; }
+}
+
+@media (max-width: 365px) {
+  .arc-head { flex-wrap: wrap; row-gap: 6px; }
+  .arc-tabs { width: 100%; justify-content: stretch; }
+  .arc-tab { flex: 1 1 0; text-align: center; }
+}

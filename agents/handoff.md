@@ -2,9 +2,16 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Antigravity, nhánh `work` — Bốc bài Tarot tại Quầy bar + Hợp nhất `feat/passion-garden`, 1 Module Nội Dung & UI/UX)
+## Trạng thái mới nhất — 2026-12-13 (Antigravity, nhánh `work` — Máy chơi game thùng Tetris & Đập chuột + Tarot Quầy bar + 1 Module Nội Dung)
 
-- **Nhánh hiện tại:** `work` (đã fast-forward merge toàn bộ `feat/passion-garden` vào `work`, gom 100% nội dung chỉnh sửa về `src/data/content.js`, tối ưu UI/UX và bổ sung tính năng **Bốc bài Tarot trước khi ra về** tại Quầy bar; chưa đẩy lên remote và chưa chạm `feat/firebase-analytics`).
+- **Nhánh hiện tại:** `work` (chưa push commit máy game thùng; các commit trước đến `c40643e` đã đồng bộ trên `origin/work`; `feat/firebase-analytics` vẫn tách riêng).
+- **Mới nhất — Đổi đàn Piano góc trái phòng khách thành Máy chơi game thùng (`arcade`):**
+  - **Đồ họa & điều hướng phòng (`src/render/room-art.js`, `src/render/interior.js`, `src/data/world.js`):** Thay chiếc piano ở góc dưới trái (`x: 25..67, y: 210..266`) bằng máy game thùng 16-bit đỏ anh đào – chàm kèm ghế đôn, màn hình CRT hoạt ảnh gạch rơi, quầng sáng đèn xanh tím và biểu tượng tay cầm khi đứng gần (`ROOM_ACTORS.arcade`).
+  - **2 mini-game ES modules thuần (`src/game/tetris.js`, `src/game/whack-mole.js`, `src/ui/arcade.js`, `styles/arcade.css`):**
+    - **🧱 Tetris:** Bàn `10×20`, 7 khối gạch chuẩn (7-bag), wall kicks, bóng rơi (ghost piece), ô xem trước khối tiếp theo, tăng cấp độ; hỗ trợ phím mũi tên/`WASD`/`Space`/`P` lẫn 5 nút bấm cảm ứng trên mobile.
+    - **🐹 Đập chuột (Whack-a-Mole):** Sân cỏ `3×3` (9 hố) trong `30` giây gồm chuột nâu (`+10`), chuột vàng vương miện (`+30`), bom đỏ (`-15`), combo nhân điểm `×2/×3`, chạm trực tiếp `pointerdown` hoặc phím `1–9`.
+    - Lưu kỷ lục hai trò chơi cục bộ trong `localStorage` (`nam_arcade_scores_v1`, bọc `try/catch`); lời thoại tập trung tại `ARCADE_COPY` trong `src/data/content.js`.
+  - **Kiểm thử:** `node --check` + unit check Tetris/Whack-a-Mole + Playwright **6 viewport** (`1280×800`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`): **PASS (0 lỗi, 0 tràn ngang)**.
 - **0. Bốc bài Tarot tại Quầy bar (`src/render/tarot.js`, `src/ui/bar.js`, `src/data/content.js`, `styles/bar.css`):**
   - Thêm bộ **22 lá Ẩn Chính (Major Arcana 0–XXI)** vào `BAR_TAROT_CARDS` trong `src/data/content.js`, mỗi lá có tên song ngữ, bảng màu riêng, từ khóa và **3 thông điệp ngẫu nhiên** (tổng 66 thông điệp) để dễ chỉnh sửa tập trung.
   - Tạo renderer pixel thuần `src/render/tarot.js` vẽ mặt lưng bài mạ vàng (`drawTarotBack`), 22 biểu tượng pixel art 16-bit riêng cho từng lá (`drawTarotFront`), và ảnh lưu niệm `1080×1920` PNG (`makeTarotPrint`) chia sẻ qua `pngActions`.

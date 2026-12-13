@@ -47,6 +47,7 @@ export const ROOM_ACTORS = {
   todolist:  { x: 157, y: 110, standX: 156, standY: 132 },
   sofa:      { x: 152, y: 114, standX: 152, standY: 136, seatPlayerX: 138, seatNamX: 166, seatY: 114 },
   aquarium:  { x: 233, y: 112, standX: 232, standY: 134 },
+  arcade:    { x: 58,  y: 236, standX: 80,  standY: 232 },
   tv:        { x: 153, y: 244, standX: 153, standY: 214 },
   exit:      { x: 288, y: 192, standX: 286, standY: 192 }
 };
@@ -57,7 +58,7 @@ export const ROOM_SOLIDS = [
   { x0: 110, y0: 92,  x1: 210, y1: 122 }, // Back-wall plush sofa & standing floor lamp
   { x0: 213, y0: 92,  x1: 253, y1: 120 }, // Top-right illuminated aquarium cabinet
   { x0: 24,  y0: 138, x1: 72,  y1: 184 }, // Left tidy work desk & stool
-  { x0: 24,  y0: 210, x1: 74,  y1: 268 }, // Lower-left decorative upright piano & bench
+  { x0: 24,  y0: 210, x1: 68,  y1: 266 }, // Lower-left retro arcade cabinet & stool
   { x0: 124, y0: 158, x1: 182, y1: 188 }, // Center oak coffee table with mini chessboard
   { x0: 92,  y0: 236, x1: 214, y1: 278 }  // Bottom back-facing TV stand & two potted plants
 ];

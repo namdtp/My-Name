@@ -8,7 +8,7 @@ Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16
 - **Quầy bar của Nam (phím `2`):** Ngồi xuống quầy gỗ ánh đèn vàng, chọn tâm trạng, gọi 1 trong 6 món (có gợi ý theo tâm trạng), xem pha chế, trò chuyện, nghe nhạc Giáng sinh 8-bit & đĩa lofi, **bốc bài Tarot (22 lá Ẩn Chính + thông điệp ngẫu nhiên & lưu ảnh PNG)** trước khi về, khám phá đồ vật quanh quầy và tải/chia sẻ **Hóa đơn 0đ PNG**.
 - **Vườn đam mê tương tác (phím `3`):** Chăm 5 luống cây gắn với sở thích & dự định của Nam (chụp ảnh Polaroid góc vườn, vẽ biển pixel `8×8` treo lên nhà kính, đi dạo 3 cung đường, dựng cây xương rồng, mở 3 nụ anh đào) và tự **gieo hạt giống cá nhân** ở chậu thứ 6 để nhận **Thẻ hạt giống PNG `1080×1920`**.
 - **Màn hình Loading & Tạo nhân vật cá nhân hóa:** Tự chọn mũ/phụ kiện (4 kiểu), màu tóc (6), tông da (4), trang phục (6) với bản xem trước pixel 4 hướng và đặt tên hiển thị ngay trên đầu nhân vật; lưu tự động trong `localStorage` và sẵn sàng hook `farm:profile-saved` cho giai đoạn nối Firebase sau.
-- **Phòng khách `Nhà của Nam` (phím `1`):** Nam chủ động đi theo bạn quanh phòng, ngồi **Sofa chơi Cờ Vua / Cờ Caro** cùng Nam, **cho cá ăn**, đổi **3 kênh TV**, đọc **Tủ sách châm ngôn**, xem **Todolist** và ngắm **mặt trời lặn (ban ngày) / bầu trời sao (ban đêm)** qua kính thiên văn ngay cửa sổ.
+- **Phòng khách `Nhà của Nam` (phím `1`):** Nam chủ động đi theo bạn quanh phòng, ngồi **Sofa chơi Cờ Vua / Cờ Caro** cùng Nam, ghé góc trái chơi **Máy game thùng (🧱 Tetris & 🐹 Đập chuột)** lưu kỷ lục, **cho cá ăn**, đổi **3 kênh TV**, đọc **Tủ sách châm ngôn**, xem **Todolist** và ngắm **mặt trời lặn (ban ngày) / bầu trời sao (ban đêm)** qua kính thiên văn ngay cửa sổ.
 - **Tối ưu Mobile Thumb-Zone & âm thanh 8-bit / thiên nhiên:** Khung nhìn `320×320` đo động theo `visualViewport`, chạm bản đồ, joystick + nút `A` gọn gàng cả trên Instagram IAB (`390×680`), hộp thoại Bottom Sheet vuốt xuống để đóng, âm thanh mặc định tắt (`🔇`).
 
 ## Chạy thử
@@ -19,14 +19,14 @@ Từ thư mục chứa `index.html`, chạy `python -m http.server 8765 --bind 0
 
 | Bạn muốn sửa | Tệp phụ trách |
 |---|---|
-| **Toàn bộ nội dung, lời thoại, liên kết, thực đơn bar, 22 lá Tarot, cây vườn, TV, sách, Todolist, ngoại hình** | **[src/data/content.js](src/data/content.js)** (`CONTACT`, `D`, `BAR_*`, `BAR_TAROT_CARDS`, `GARDEN_*`, `BOOK_QUOTES`, `NAM_TODOS`, `TV_CHANNELS`, `SECRETS`, `APPEARANCE_OPTIONS`...) |
+| **Toàn bộ nội dung, lời thoại, liên kết, thực đơn bar, 22 lá Tarot, cây vườn, TV, sách, Todolist, máy game thùng, ngoại hình** | **[src/data/content.js](src/data/content.js)** (`CONTACT`, `D`, `BAR_*`, `BAR_TAROT_CARDS`, `GARDEN_*`, `BOOK_QUOTES`, `NAM_TODOS`, `TV_CHANNELS`, `ARCADE_COPY`, `SECRETS`, `APPEARANCE_OPTIONS`...) |
 | Vị trí nhà, cây, vật cản và nội thất | [src/data/world.js](src/data/world.js) |
 | Bản nhạc chiptune Giáng sinh 8-bit | [src/data/christmas.js](src/data/christmas.js) |
 | Đồ họa & điều khiển Quầy bar, bốc bài Tarot, hóa đơn 0đ | [src/render/bar.js](src/render/bar.js), [src/render/tarot.js](src/render/tarot.js), [src/ui/bar.js](src/ui/bar.js), [src/ui/receipt.js](src/ui/receipt.js) |
 | Đồ họa, mini-game & thẻ PNG Vườn đam mê | [src/render/garden.js](src/render/garden.js), [src/render/garden-cards.js](src/render/garden-cards.js), [src/ui/garden.js](src/ui/garden.js), [src/ui/garden-games.js](src/ui/garden-games.js), [src/core/garden.js](src/core/garden.js) |
 | Bố cục và kiểu hiển thị | [index.html](index.html) và [styles/](styles/) |
-| Tạo nhân vật, HUD, hộp thoại, kính thiên văn, cờ sofa | [src/ui/](src/ui/) · `customizer.js`, `hud.js`, `dialogs.js`, `telescope.js`, `board-games.js` |
-| Di chuyển, va chạm, tương tác | [src/game/](src/game/) · `navigation.js`, `collision.js`, `interactions.js` |
+| Tạo nhân vật, HUD, hộp thoại, kính thiên văn, cờ sofa, máy game thùng | [src/ui/](src/ui/) · `customizer.js`, `hud.js`, `dialogs.js`, `telescope.js`, `board-games.js`, `arcade.js` |
+| Di chuyển, va chạm, tương tác & mini-game phòng khách | [src/game/](src/game/) · `navigation.js`, `collision.js`, `interactions.js`, `chess.js`, `caro.js`, `tetris.js`, `whack-mole.js` |
 | Vẽ ngoại cảnh, nhân vật, phòng | [src/render/](src/render/) · `terrain.js`, `buildings.js`, `character.js`, `room-art.js`, `interior.js` |
 | Âm thanh, lưu tiến trình, camera | [src/core/](src/core/) · `audio.js`, `chiptune.js`, `profile.js`, `layout.js` |
 

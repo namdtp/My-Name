@@ -47,7 +47,7 @@ export const D = {
       </div>
       <div class="item">
         <h3>🧭 Trong phòng &amp; ngoài vườn có gì?</h3>
-        <small>Phòng khách mới bày biện gọn gàng rồi đó! Ngồi <strong>sofa chơi Cờ Vua / Cờ Caro cùng Nam 🛋️</strong>, <strong>cho cá ăn 🐠</strong>, <strong>chuyển kênh Tivi 📺</strong>, đọc <strong>tủ sách 📚</strong>, xem <strong>Todolist 📋</strong> và ngắm hoàng hôn / trời sao qua <strong>kính thiên văn ngay cửa sổ 🔭</strong>!</small>
+        <small>Phòng khách mới bày biện gọn gàng rồi đó! Ngồi <strong>sofa chơi Cờ Vua / Cờ Caro cùng Nam 🛋️</strong>, ghé góc trái chơi <strong>máy game thùng (Tetris &amp; Đập chuột) 🕹️</strong>, <strong>cho cá ăn 🐠</strong>, <strong>chuyển kênh Tivi 📺</strong>, đọc <strong>tủ sách 📚</strong>, xem <strong>Todolist 📋</strong> và ngắm hoàng hôn / trời sao qua <strong>kính thiên văn ngay cửa sổ 🔭</strong>!</small>
       </div>
     `
   },
@@ -256,6 +256,32 @@ export const BOARDGAME_COPY = {
     "Bàn cờ bắt đầu căng rồi đó nha~ tới bạn!",
     "Đánh caro trên sofa vui ghê, tới bạn đi tiếp nào!"
   ]
+};
+
+// Nội dung máy chơi game thùng (Tetris & Đập chuột) ở góc dưới trái phòng Nam
+export const ARCADE_COPY = {
+  kicker: "🕹️ Góc Game Thùng · Phòng của Nam",
+  title: "Máy chơi game của Nam",
+  tetris: {
+    tabLabel: "🧱 Tetris",
+    intro: (name) => `Xếp gạch cổ điển nào ${name}! Xếp kín hàng ngang để ghi điểm & lên cấp nhé 🧱`,
+    playing: "Phím mũi tên / WASD xoay & di chuyển · Space thả nhanh · Chạm nút bên dưới trên điện thoại!",
+    paused: "Đã tạm dừng ván Tetris — nghỉ tay một nhịp rồi chơi tiếp nhé!",
+    over: (score, best) =>
+      score > 0 && score >= best
+        ? `🎉 Kỷ lục mới ${score} điểm! Tay bạn nhanh phết đấy!`
+        : `Hết chỗ xếp rồi! Bạn ghi được ${score} điểm (Kỷ lục: ${best}) — làm ván nữa nha!`
+  },
+  mole: {
+    tabLabel: "🐹 Đập chuột",
+    intro: (name) => `Thử phản xạ 30 giây nào ${name}! Chạm chuột nâu (+10), chuột vàng (+30) và né bom (-15) 🐹`,
+    playing: "Đập trúng liên tiếp để bật Combo ×2, ×3! Cẩn thận đừng đập nhầm bom đỏ nha!",
+    paused: "Đã tạm dừng — bấm Tiếp tục để đập chuột tiếp nhé!",
+    over: (score, best, hits) =>
+      score > 0 && score >= best
+        ? `🏆 Kỷ lục mới ${score} điểm (${hits} cú trúng)! Phản xạ siêu đỉnh luôn!`
+        : `Hết giờ! Bạn đạt ${score} điểm với ${hits} cú trúng (Kỷ lục: ${best}) — chơi lại chứ?`
+  }
 };
 
 // ============================================================================
@@ -936,7 +962,8 @@ export const CONTENT = {
     telescopeQuotes: TELESCOPE_QUOTES,
     skyWishLines: SKY_WISH_LINES,
     sunsetLines: SUNSET_LINES,
-    boardGames: BOARDGAME_COPY
+    boardGames: BOARDGAME_COPY,
+    arcade: ARCADE_COPY
   },
   bar: BAR_CONTENT,
   garden: GARDEN_CONTENT,

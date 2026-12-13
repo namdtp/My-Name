@@ -43,6 +43,7 @@ export function findNearestInteractive() {
       { kind: "telescope", pt: ROOM_ACTORS.telescope, maxR: 30, label: isNight ? "Ngắm bầu trời sao 🔭" : "Ngắm mặt trời lặn 🌇", btnSub: "Ngắm" },
       { kind: "bookshelf", pt: ROOM_ACTORS.bookshelf, maxR: 32, label: "Đọc châm ngôn từ tủ sách 📚",  btnSub: "Đọc"  },
       { kind: "aquarium",  pt: ROOM_ACTORS.aquarium,  maxR: 32, label: "Cho cá ăn 🐠",                 btnSub: "Cho ăn" },
+      { kind: "arcade",    pt: ROOM_ACTORS.arcade,    maxR: 38, label: "Chơi máy game (Tetris / Đập chuột) 🕹️", btnSub: "Chơi" },
       { kind: "tv",        pt: ROOM_ACTORS.tv,        maxR: 40, label: "Chuyển kênh Tivi 📺",          btnSub: "Kênh" },
       { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 28, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   },
       { kind: "nam",       pt: namNpc,                maxR: 44, label: "Nói chuyện với Nam 👋",        btnSub: "Chào" }

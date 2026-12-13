@@ -51,9 +51,10 @@
 | **Bảng Todolist của Nam** (`todolist`) | `(157, 110)` | Treo gọn trên tường xanh sage phía trên Sofa; mở danh sách việc (`NAM_TODOS`) kèm thanh tiến độ và nút `💪 Cổ vũ Nam!` |
 | **Sofa & Bàn trà cờ mini** (`sofa`) | `(152, 114)` | Ngồi xuống sofa cùng Nam (`seatedOnSofa = true`) và mở `#boardgame-overlay` chơi **♟️ Cờ Vua** (`src/game/chess.js`) hoặc **⭕ Cờ Caro** (`src/game/caro.js`) |
 | **Bể cá thủy sinh** (`aquarium`) | `(233, 112)` | Chạm để **cho cá ăn**: thả hạt thức ăn vàng rơi trong bể, 3 chú cá bơi ùa lên mặt nước đớp mồi + bọt khí |
+| **Máy chơi game thùng** (`arcade`) | `(58, 236)` | Thay đàn piano ở góc dưới trái; màn hình CRT chạy gạch pixel động + ánh sáng xanh tím; chạm mở `#arcade-overlay` chọn chơi **🧱 Tetris** (`src/game/tetris.js`) hoặc **🐹 Đập chuột** (`src/game/whack-mole.js`), lưu kỷ lục tại `nam_arcade_scores_v1` |
 | **Màn hình Tivi** (`tv`) | `(153, 244)` | Đặt ở cạnh dưới quay mặt về Sofa (kẹp giữa 2 chậu cây); chạm để chuyển 3 kênh (`TV_CHANNELS`: T1 sắp thua CKTG, We Bare Bears, Vlog 1 triệu gói mè) & đổi màu ánh sáng hắt lên thảm |
 | **Hốc cửa bên phải** (`exit`) | `(288, 192)` | Đi sang phải qua thảm chùi chân hoặc bấm `← Ra vườn` (`#scene-exit-btn`) để quay lại `outdoor_farm` tại `(128, 154)` |
-| **Bàn làm việc & Đàn Piano** | Tường trái (tĩnh) | Đồ nội thất trang trí tạo không gian sống (có va chạm solid, không kích hoạt tương tác) |
+| **Bàn làm việc** | Tường trái (tĩnh) | Đồ nội thất trang trí có màn hình code nhấp nháy nhẹ (có va chạm solid) |
 
 ### Thực thể phụ & Easter Eggs (`outdoor_farm`)
 - **Mèo Mướp (`pet`):** NPC đi dạo dọc đường đất, vuốt ve (bán kính `32px`) → tim bay, âm thanh meo (nếu bật), xoay vòng `PET_LINES` và đi theo người chơi `10s`.

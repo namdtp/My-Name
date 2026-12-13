@@ -479,47 +479,73 @@ function buildRoomHomeCache() {
   g.fillStyle = "#cc925a";
   g.fillRect(65, 156, 8, 9);
 
-  // 12. Left Wall Lower: Decorative Upright Wooden Piano (x: 25..64, y: 210..268 — purely decorative, no interaction)
+  // 12. Left Wall Lower: Cozy 16-bit Retro Arcade Cabinet (x: 25..59, y: 210..266) + Round Stool (x: 60..67)
   g.fillStyle = "rgba(28, 16, 10, 0.30)";
-  g.fillRect(26, 264, 46, 5);
-  // Rich dark mahogany upright body facing right into room
+  g.fillRect(26, 263, 42, 5);
+  // Deep indigo-cherry arcade cabinet side profile facing right into the room
   g.fillStyle = INK_OUTLINE;
-  g.fillRect(25, 210, 39, 57);
-  g.fillStyle = "#592b24";
-  g.fillRect(26, 211, 37, 55);
-  // Top lid shine & music sheet
-  g.fillStyle = "#87483b";
-  g.fillRect(26, 211, 18, 55);
-  g.fillStyle = "#a35e4f";
-  g.fillRect(27, 212, 4, 53);
-  // Sheet music page resting on piano top
-  g.fillStyle = "#fff7e0";
-  g.fillRect(36, 228, 9, 20);
-  g.fillStyle = "#4a382c";
-  g.fillRect(38, 232, 1, 12);
-  g.fillRect(41, 232, 1, 12);
-  // Crisp vertical white & black piano keyboard facing right (x: 47..62, y: 214..263)
+  g.fillRect(25, 210, 34, 56);
+  g.fillStyle = "#35284a"; // Main side housing
+  g.fillRect(26, 211, 32, 54);
+  // Warm cherry-red arcade side trim & racing stripe
+  g.fillStyle = "#c94048";
+  g.fillRect(26, 211, 14, 54);
+  g.fillStyle = "#e85d64";
+  g.fillRect(27, 212, 3, 52);
+  g.fillStyle = "#ffd257"; // Golden retro stripe
+  g.fillRect(36, 212, 2, 52);
+  // Illuminated arcade marquee header bar on top-right overhang
   g.fillStyle = INK_OUTLINE;
-  g.fillRect(47, 213, 16, 51);
-  g.fillStyle = "#fffcf2";
-  g.fillRect(48, 214, 14, 49);
-  g.fillStyle = "#cfc6b4";
-  for (let ky = 217; ky < 263; ky += 3) {
-    g.fillRect(48, ky, 14, 1);
-  }
-  // Classic 2-3 black sharp/flat keys
-  g.fillStyle = "#1d1821";
-  const pianoBlackYs = [216, 219, 225, 228, 231, 237, 240, 246, 249, 252, 258];
-  for (const by of pianoBlackYs) {
-    g.fillRect(48, by, 8, 2);
-  }
-  // Cozy cushioned wooden piano bench beside keyboard (x: 65..74, y: 226..252)
+  g.fillRect(40, 211, 19, 10);
+  g.fillStyle = "#201730";
+  g.fillRect(41, 212, 17, 8);
+  g.fillStyle = "#ff5c77";
+  g.fillRect(43, 214, 3, 4);
+  g.fillStyle = "#ffd859";
+  g.fillRect(47, 214, 3, 4);
+  g.fillStyle = "#5ee0b0";
+  g.fillRect(51, 214, 3, 4);
+  g.fillStyle = "#6bc7ff";
+  g.fillRect(55, 214, 2, 4);
+  // Recessed CRT screen bezel facing right (live animated falling blocks drawn in interior.js!)
   g.fillStyle = INK_OUTLINE;
-  g.fillRect(65, 226, 9, 26);
-  g.fillStyle = "#c96659";
-  g.fillRect(66, 227, 7, 24);
-  g.fillStyle = "#e38476";
-  g.fillRect(67, 228, 3, 22);
+  g.fillRect(41, 222, 17, 24);
+  g.fillStyle = "#162038";
+  g.fillRect(42, 223, 15, 22);
+  // Slanted control deck protruding slightly to the right with joystick & buttons
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(42, 246, 18, 9);
+  g.fillStyle = "#4d3c69";
+  g.fillRect(43, 247, 16, 7);
+  g.fillStyle = "#6c598f";
+  g.fillRect(43, 247, 16, 2);
+  // Ball-top red joystick & 2 colorful arcade buttons (yellow & mint)
+  g.fillStyle = "#d9dce6";
+  g.fillRect(47, 249, 2, 3);
+  g.fillStyle = "#ff4d5a";
+  g.fillRect(46, 247, 4, 3);
+  g.fillStyle = "#ffd859";
+  g.fillRect(52, 250, 2, 2);
+  g.fillStyle = "#62eb9d";
+  g.fillRect(56, 249, 2, 2);
+  // Lower cabinet front panel & glowing red coin return slot
+  g.fillStyle = "#261d36";
+  g.fillRect(42, 255, 16, 10);
+  g.fillStyle = "#45375e";
+  g.fillRect(44, 257, 12, 6);
+  g.fillStyle = "#ff5c66";
+  g.fillRect(46, 259, 3, 2);
+  g.fillStyle = "#ffd859";
+  g.fillRect(51, 259, 2, 2);
+  // Round retro arcade stool right in front of the control deck (x: 60..67, y: 232..246)
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(60, 232, 8, 14);
+  g.fillStyle = "#8a502c";
+  g.fillRect(61, 241, 6, 4);
+  g.fillStyle = "#d95757";
+  g.fillRect(61, 233, 6, 9);
+  g.fillStyle = "#ff8585";
+  g.fillRect(62, 234, 2, 7);
 
   // 13. Bottom Center Facing Sofa: Back-Facing Flat-Screen TV on Oak Console + 2 Lush Potted Plants!
   // Flanking white-pot plants (exact reference symmetry!)

@@ -1,0 +1,739 @@
+import {
+  TETRIS_COLS,
+  TETRIS_ROWS,
+  TETRIS_PIECES,
+  createTetrisState,
+  startTetrisGame,
+  getGhostRow,
+  moveTetris,
+  rotateTetris,
+  hardDropTetris,
+  stepTetris
+} from "../game/tetris.js";
+import {
+  MOLE_ROUND_SEC,
+  createMoleState,
+  startMoleRound,
+  stepMole,
+  whackMoleHole
+} from "../game/whack-mole.js";
+import { ARCADE_COPY } from "../data/content.js";
+import { ROOM_ACTORS, REDUCED_MOTION } from "../data/world.js";
+import { SFX } from "../core/audio.js";
+import { vibrate } from "./hud.js";
+import { getVisitorName } from "../core/profile.js";
+import { spawnBurst } from "../game/entities.js";
+import { setAmbientPopOpen } from "./sound-controls.js";
+
+const SCORE_KEY = "nam_arcade_scores_v1";
+
+const overlay = document.getElementById("arcade-overlay");
+const tabTetris = document.getElementById("arc-tab-tetris");
+const tabMole = document.getElementById("arc-tab-mole");
+const speechEl = document.getElementById("arc-speech");
+const statScore = document.getElementById("arc-stat-score");
+const statBest = document.getElementById("arc-stat-best");
+const statExtraLabel = document.getElementById("arc-stat-extra-label");
+const statExtraVal = document.getElementById("arc-stat-extra-val");
+const tetrisPane = document.getElementById("arc-tetris-pane");
+const molePane = document.getElementById("arc-mole-pane");
+const tetrisCanvas = document.getElementById("arc-tetris-canvas");
+const tetrisCtx = tetrisCanvas ? tetrisCanvas.getContext("2d") : null;
+const nextCanvas = document.getElementById("arc-next-canvas");
+const nextCtx = nextCanvas ? nextCanvas.getContext("2d") : null;
+const moleCanvas = document.getElementById("arc-mole-canvas");
+const moleCtx = moleCanvas ? moleCanvas.getContext("2d") : null;
+const stageOverlay = document.getElementById("arc-stage-overlay");
+const overlayTitle = document.getElementById("arc-ov-title");
+const overlayDesc = document.getElementById("arc-ov-desc");
+const btnOverlayPlay = document.getElementById("arc-ov-play");
+const btnPause = document.getElementById("arc-btn-pause");
+const btnRestart = document.getElementById("arc-btn-restart");
+const btnClose = document.getElementById("arc-btn-close");
+const tetrisPad = document.getElementById("arc-tetris-pad");
+
+export let arcadeOpen = false;
+
+let activeMode = "tetris"; // "tetris" | "mole"
+const tetrisState = createTetrisState();
+const moleState = createMoleState();
+let bestScores = loadScores();
+let rafId = null;
+let lastFrameMs = 0;
+let focusBeforeOpen = null;
+
+function loadScores() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SCORE_KEY) || "{}");
+    return {
+      tetris: Number.isFinite(raw.tetris) ? Math.max(0, Math.floor(raw.tetris)) : 0,
+      mole: Number.isFinite(raw.mole) ? Math.max(0, Math.floor(raw.mole)) : 0
+    };
+  } catch {
+    return { tetris: 0, mole: 0 };
+  }
+}
+
+function saveScores() {
+  try {
+    localStorage.setItem(SCORE_KEY, JSON.stringify(bestScores));
+  } catch {}
+}
+
+function updateBest(mode, score) {
+  if (score > bestScores[mode]) {
+    bestScores[mode] = score;
+    saveScores();
+    return true;
+  }
+  return false;
+}
+
+function setSpeech(text) {
+  if (speechEl) speechEl.textContent = text;
+}
+
+function getActiveState() {
+  return activeMode === "tetris" ? tetrisState : moleState;
+}
+
+function syncStatsAndOverlay() {
+  const st = getActiveState();
+  if (activeMode === "tetris") {
+    updateBest("tetris", tetrisState.score);
+    if (statScore) statScore.textContent = String(tetrisState.score);
+    if (statBest) statBest.textContent = String(bestScores.tetris);
+    if (statExtraLabel) statExtraLabel.textContent = "Cấp · Hàng";
+    if (statExtraVal) statExtraVal.textContent = `Lv.${tetrisState.level} · ${tetrisState.lines}`;
+  } else {
+    updateBest("mole", moleState.score);
+    if (statScore) statScore.textContent = String(moleState.score);
+    if (statBest) statBest.textContent = String(bestScores.mole);
+    if (statExtraLabel) statExtraLabel.textContent = moleState.combo >= 3 ? "Combo · Giờ" : "Thời gian";
+    const secStr = `${Math.ceil(moleState.timeLeft)}s`;
+    if (statExtraVal) {
+      statExtraVal.textContent = moleState.combo >= 3 ? `×${1 + Math.min(2, Math.floor((moleState.combo - 1) / 3))} · ${secStr}` : secStr;
+    }
+  }
+
+  if (btnPause) {
+    const canToggle = st.status === "playing" || st.status === "paused";
+    btnPause.disabled = !canToggle;
+    btnPause.textContent = st.status === "paused" ? "▶ Tiếp" : "⏸ Dừng";
+  }
+
+  if (stageOverlay) {
+    const showOv = st.status !== "playing";
+    stageOverlay.hidden = !showOv;
+    if (showOv) {
+      if (st.status === "idle") {
+        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? "🧱 TETRIS" : "🐹 ĐẬP CHUỘT";
+        if (overlayDesc) {
+          overlayDesc.textContent = activeMode === "tetris"
+            ? "Xếp kín hàng ngang để ghi điểm!"
+            : `Phản xạ ${MOLE_ROUND_SEC}s · Né bom đỏ!`;
+        }
+        if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Bắt đầu";
+      } else if (st.status === "paused") {
+        if (overlayTitle) overlayTitle.textContent = "⏸ TẠM DỪNG";
+        if (overlayDesc) overlayDesc.textContent = "Nghỉ tay một nhịp rồi chơi tiếp nhé!";
+        if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Tiếp tục";
+      } else if (st.status === "over") {
+        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? "GAME OVER" : "HẾT GIỜ!";
+        if (overlayDesc) {
+          overlayDesc.textContent = activeMode === "tetris"
+            ? `Điểm: ${tetrisState.score} · Kỷ lục: ${bestScores.tetris}`
+            : `Điểm: ${moleState.score} (${moleState.hits} trúng) · Kỷ lục: ${bestScores.mole}`;
+        }
+        if (btnOverlayPlay) btnOverlayPlay.textContent = "🔄 Chơi lại";
+      }
+    }
+  }
+}
+
+// ---- Crisp 16-bit Pixel Tetris Renderer ----
+function drawBevelCell(g, x, y, size, pieceDef, alpha = 1) {
+  g.save();
+  g.globalAlpha = alpha;
+  g.fillStyle = "#121524";
+  g.fillRect(x, y, size, size);
+  g.fillStyle = pieceDef.color;
+  g.fillRect(x + 1, y + 1, size - 2, size - 2);
+  g.fillStyle = pieceDef.hi;
+  g.fillRect(x + 1, y + 1, size - 2, 3);
+  g.fillRect(x + 1, y + 1, 3, size - 2);
+  g.fillStyle = pieceDef.shade;
+  g.fillRect(x + 1, y + size - 4, size - 2, 3);
+  g.fillRect(x + size - 4, y + 1, 3, size - 2);
+  g.restore();
+}
+
+function renderTetris() {
+  if (!tetrisCtx || !tetrisCanvas) return;
+  const g = tetrisCtx;
+  const cell = tetrisCanvas.width / TETRIS_COLS; // 18px
+
+  // Deep retro CRT playfield
+  g.fillStyle = "#10172b";
+  g.fillRect(0, 0, tetrisCanvas.width, tetrisCanvas.height);
+
+  // Subtle pixel grid
+  g.fillStyle = "rgba(120, 152, 224, 0.09)";
+  for (let c = 1; c < TETRIS_COLS; c++) g.fillRect(c * cell, 0, 1, tetrisCanvas.height);
+  for (let r = 1; r < TETRIS_ROWS; r++) g.fillRect(0, r * cell, tetrisCanvas.width, 1);
+
+  // Placed board blocks
+  for (let r = 0; r < TETRIS_ROWS; r++) {
+    for (let c = 0; c < TETRIS_COLS; c++) {
+      const key = tetrisState.board[r][c];
+      if (key && TETRIS_PIECES[key]) {
+        drawBevelCell(g, c * cell, r * cell, cell, TETRIS_PIECES[key]);
+      }
+    }
+  }
+
+  // Ghost landing guide & active falling piece
+  if (tetrisState.current) {
+    const pieceDef = TETRIS_PIECES[tetrisState.current.key];
+    const ghostRow = getGhostRow(tetrisState);
+    const { shape, row, col } = tetrisState.current;
+
+    if (ghostRow > row) {
+      for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[r].length; c++) {
+          if (!shape[r][c]) continue;
+          const gx = (col + c) * cell;
+          const gy = (ghostRow + r) * cell;
+          if (gy >= 0) {
+            g.strokeStyle = pieceDef.color;
+            g.globalAlpha = 0.42;
+            g.lineWidth = 2;
+            g.strokeRect(gx + 2, gy + 2, cell - 4, cell - 4);
+            g.globalAlpha = 1;
+          }
+        }
+      }
+    }
+
+    for (let r = 0; r < shape.length; r++) {
+      for (let c = 0; c < shape[r].length; c++) {
+        if (!shape[r][c]) continue;
+        const px = (col + c) * cell;
+        const py = (row + r) * cell;
+        if (py >= -cell) drawBevelCell(g, px, py, cell, pieceDef);
+      }
+    }
+  }
+
+  // Brief golden-white line clear sparkle flash
+  if (tetrisState.flashTimer > 0 && !REDUCED_MOTION) {
+    g.fillStyle = `rgba(255, 245, 190, ${(tetrisState.flashTimer * 1.4).toFixed(2)})`;
+    g.fillRect(0, 0, tetrisCanvas.width, tetrisCanvas.height);
+  }
+
+  // Next piece mini preview
+  if (nextCtx && nextCanvas) {
+    nextCtx.fillStyle = "#10172b";
+    nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+    const nextDef = TETRIS_PIECES[tetrisState.nextKey];
+    if (nextDef) {
+      const sh = nextDef.shape;
+      const mini = 12;
+      // Compute bounding box of active cells to center cleanly
+      let minR = 4, maxR = 0, minC = 4, maxC = 0;
+      for (let r = 0; r < sh.length; r++) {
+        for (let c = 0; c < sh[r].length; c++) {
+          if (sh[r][c]) {
+            if (r < minR) minR = r;
+            if (r > maxR) maxR = r;
+            if (c < minC) minC = c;
+            if (c > maxC) maxC = c;
+          }
+        }
+      }
+      const pw = (maxC - minC + 1) * mini;
+      const ph = (maxR - minR + 1) * mini;
+      const ox = Math.floor((nextCanvas.width - pw) / 2);
+      const oy = Math.floor((nextCanvas.height - ph) / 2);
+      for (let r = minR; r <= maxR; r++) {
+        for (let c = minC; c <= maxC; c++) {
+          if (sh[r][c]) {
+            drawBevelCell(nextCtx, ox + (c - minC) * mini, oy + (r - minR) * mini, mini, nextDef);
+          }
+        }
+      }
+    }
+  }
+}
+
+// ---- Crisp 16-bit Pixel Whack-a-Mole Renderer (270x270, 3x3 holes) ----
+function drawMolePixelSprite(g, cx, baseY, hole, timeSec) {
+  const pop = hole.pop;
+  if (pop <= 0.02) return;
+
+  const h = Math.round(34 * pop);
+  const topY = baseY - h;
+
+  g.save();
+  g.beginPath();
+  g.rect(cx - 28, baseY - 46, 56, 48);
+  g.clip();
+
+  if (hole.kind === "bomb") {
+    // Classic pixel retro bomb with flickering spark
+    const squash = hole.state === "hit" ? 6 : 0;
+    g.fillStyle = "#1d1421";
+    g.fillRect(cx - 15, topY + 6 + squash, 30, 26 - squash);
+    g.fillStyle = hole.state === "hit" ? "#ff5c5c" : "#3a354a";
+    g.fillRect(cx - 13, topY + 8 + squash, 26, 22 - squash);
+    g.fillStyle = "#696182";
+    g.fillRect(cx - 10, topY + 10 + squash, 7, 6);
+    // Fuse & glowing red spark
+    g.fillStyle = "#d9a252";
+    g.fillRect(cx - 2, topY + 1 + squash, 4, 6);
+    const sparkOn = REDUCED_MOTION || Math.floor(timeSec * 12) % 2 === 0;
+    g.fillStyle = sparkOn ? "#ff4d5a" : "#ffe054";
+    g.fillRect(cx - 4, topY - 4 + squash, 8, 6);
+    g.fillStyle = "#fff7cc";
+    g.fillRect(cx - 2, topY - 2 + squash, 4, 2);
+    // Danger skull/X icon on bomb belly
+    g.fillStyle = "#ff6673";
+    g.fillRect(cx - 5, topY + 16 + squash, 3, 3);
+    g.fillRect(cx + 2, topY + 16 + squash, 3, 3);
+    g.fillRect(cx - 2, topY + 19 + squash, 4, 3);
+    g.restore();
+    return;
+  }
+
+  const isGold = hole.kind === "gold";
+  const body = isGold ? "#f5b82e" : "#8f5934";
+  const hi = isGold ? "#ffe47a" : "#b87849";
+  const muzzle = isGold ? "#fff4c2" : "#f2cf9d";
+  const squash = hole.state === "hit" ? 8 : 0;
+  const by = topY + squash;
+
+  // Outline & plump rounded pixel mole body
+  g.fillStyle = "#24140d";
+  g.fillRect(cx - 16, by + 4, 32, 30 - squash);
+  g.fillRect(cx - 13, by + 1, 26, 4);
+  g.fillStyle = body;
+  g.fillRect(cx - 14, by + 5, 28, 28 - squash);
+  g.fillRect(cx - 11, by + 2, 22, 4);
+  g.fillStyle = hi;
+  g.fillRect(cx - 11, by + 4, 10, 6);
+
+  // Tiny round ears
+  g.fillStyle = "#24140d";
+  g.fillRect(cx - 18, by + 5, 4, 6);
+  g.fillRect(cx + 14, by + 5, 4, 6);
+  g.fillStyle = body;
+  g.fillRect(cx - 17, by + 6, 3, 4);
+  g.fillRect(cx + 14, by + 6, 3, 4);
+
+  // Cute golden crown on bonus golden mole!
+  if (isGold) {
+    g.fillStyle = "#24140d";
+    g.fillRect(cx - 9, by - 5, 18, 7);
+    g.fillStyle = "#ffe866";
+    g.fillRect(cx - 8, by - 4, 16, 5);
+    g.fillStyle = "#ff5c77";
+    g.fillRect(cx - 1, by - 2, 2, 2);
+  }
+
+  // Face: eyes (X_X when whacked!), pink nose & cheeks
+  if (hole.state === "hit") {
+    g.fillStyle = "#24140d";
+    g.fillRect(cx - 9, by + 11, 5, 2);
+    g.fillRect(cx + 4, by + 11, 5, 2);
+    // Bonk stars!
+    g.fillStyle = "#ffe45e";
+    g.fillRect(cx - 14, by - 2, 4, 4);
+    g.fillRect(cx + 11, by - 3, 4, 4);
+  } else {
+    g.fillStyle = "#1b1218";
+    g.fillRect(cx - 8, by + 10, 4, 5);
+    g.fillRect(cx + 4, by + 10, 4, 5);
+    g.fillStyle = "#ffffff";
+    g.fillRect(cx - 7, by + 11, 2, 2);
+    g.fillRect(cx + 5, by + 11, 2, 2);
+  }
+
+  // Snout & rosy blush
+  g.fillStyle = muzzle;
+  g.fillRect(cx - 7, by + 17, 14, 8);
+  g.fillStyle = "#ff7d8f";
+  g.fillRect(cx - 3, by + 16, 6, 4);
+  g.fillStyle = "#ff9ea8";
+  g.fillRect(cx - 12, by + 16, 4, 3);
+  g.fillRect(cx + 8, by + 16, 4, 3);
+  // Tiny cute teeth
+  g.fillStyle = "#ffffff";
+  g.fillRect(cx - 2, by + 22, 4, 3);
+
+  g.restore();
+}
+
+function renderMole(timeSec) {
+  if (!moleCtx || !moleCanvas) return;
+  const g = moleCtx;
+  const w = moleCanvas.width; // 270
+  const h = moleCanvas.height; // 270
+  const cell = w / 3; // 90
+
+  // Cozy 16-bit pixel garden lawn backdrop
+  g.fillStyle = "#5aa346";
+  g.fillRect(0, 0, w, h);
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      g.fillStyle = (r + c) % 2 === 0 ? "#67b54e" : "#569c42";
+      g.fillRect(c * cell + 3, r * cell + 3, cell - 6, cell - 6);
+    }
+  }
+  // Decorative pixel grass tufts
+  g.fillStyle = "#8ce063";
+  for (let i = 0; i < 18; i++) {
+    const tx = 10 + ((i * 53) % (w - 20));
+    const ty = 10 + ((i * 37) % (h - 20));
+    g.fillRect(tx, ty, 3, 2);
+    g.fillRect(tx + 2, ty - 2, 2, 2);
+  }
+
+  // 3x3 Earth mounds & holes
+  for (let i = 0; i < 9; i++) {
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    const cx = col * cell + cell / 2;
+    const baseY = row * cell + 68;
+
+    // Back rim of dirt mound
+    g.fillStyle = "#4d2c19";
+    g.fillRect(cx - 28, baseY - 8, 56, 16);
+    g.fillStyle = "#26150e"; // Deep dark burrow interior
+    g.fillRect(cx - 23, baseY - 5, 46, 11);
+
+    // Draw popping mole / golden mole / bomb
+    drawMolePixelSprite(g, cx, baseY + 1, moleState.holes[i], timeSec);
+
+    // Front lip of earthy soil mound overlapping mole bottom
+    g.fillStyle = "#3a1e11";
+    g.fillRect(cx - 30, baseY + 3, 60, 12);
+    g.fillStyle = "#8c5430";
+    g.fillRect(cx - 28, baseY + 4, 56, 9);
+    g.fillStyle = "#b57445";
+    g.fillRect(cx - 24, baseY + 5, 48, 3);
+
+    // Subtle hole number hint (1..9) for keyboard speedrunners
+    g.fillStyle = "rgba(255, 244, 206, 0.55)";
+    g.font = "bold 9px 'IBM Plex Mono', monospace";
+    g.textAlign = "left";
+    g.fillText(String(i + 1), col * cell + 8, row * cell + 16);
+  }
+
+  // Floating hit popups (+10, +30 ★, 💥 -15)
+  g.font = "bold 13px 'IBM Plex Mono', monospace";
+  g.textAlign = "center";
+  for (const pop of moleState.popups) {
+    const col = pop.hole % 3;
+    const row = Math.floor(pop.hole / 3);
+    const cx = col * cell + cell / 2;
+    const py = row * cell + 24 - (0.65 - pop.life) * 24;
+    g.globalAlpha = Math.max(0, Math.min(1, pop.life * 2.2));
+    g.fillStyle = "#1b1014";
+    g.fillText(pop.text, cx + 1, py + 1);
+    g.fillStyle = pop.color;
+    g.fillText(pop.text, cx, py);
+  }
+  g.globalAlpha = 1;
+}
+
+// ---- Main Arcade Frame Loop ----
+function tick(now) {
+  if (!arcadeOpen) return;
+  rafId = requestAnimationFrame(tick);
+  const dtMs = Math.min(50, Math.max(0, now - lastFrameMs));
+  lastFrameMs = now;
+
+  if (activeMode === "tetris") {
+    const res = stepTetris(tetrisState, dtMs);
+    if (res.cleared > 0) {
+      SFX.secret();
+      vibrate(14);
+    } else if (res.locked) {
+      SFX.pieceMove(false);
+    }
+    if (res.over) {
+      SFX.close();
+      vibrate(25);
+      updateBest("tetris", tetrisState.score);
+      setSpeech(ARCADE_COPY.tetris.over(tetrisState.score, bestScores.tetris));
+    }
+    renderTetris();
+  } else {
+    const res = stepMole(moleState, dtMs / 1000);
+    if (res.finished) {
+      SFX.fanfare();
+      vibrate(25);
+      updateBest("mole", moleState.score);
+      setSpeech(ARCADE_COPY.mole.over(moleState.score, bestScores.mole, moleState.hits));
+    }
+    renderMole(now / 1000);
+  }
+  syncStatsAndOverlay();
+}
+
+// ---- Actions & Controls ----
+function startOrResumeActive() {
+  const st = getActiveState();
+  if (st.status === "paused") {
+    st.status = "playing";
+    SFX.pick();
+    setSpeech(activeMode === "tetris" ? ARCADE_COPY.tetris.playing : ARCADE_COPY.mole.playing);
+  } else {
+    restartActive();
+    return;
+  }
+  syncStatsAndOverlay();
+}
+
+function restartActive() {
+  SFX.open();
+  vibrate(10);
+  if (activeMode === "tetris") {
+    startTetrisGame(tetrisState);
+    setSpeech(ARCADE_COPY.tetris.playing);
+    renderTetris();
+  } else {
+    startMoleRound(moleState);
+    setSpeech(ARCADE_COPY.mole.playing);
+    renderMole(performance.now() / 1000);
+  }
+  syncStatsAndOverlay();
+}
+
+function togglePauseActive() {
+  const st = getActiveState();
+  if (st.status === "playing") {
+    st.status = "paused";
+    SFX.pick();
+    setSpeech(activeMode === "tetris" ? ARCADE_COPY.tetris.paused : ARCADE_COPY.mole.paused);
+  } else if (st.status === "paused") {
+    st.status = "playing";
+    SFX.pick();
+    setSpeech(activeMode === "tetris" ? ARCADE_COPY.tetris.playing : ARCADE_COPY.mole.playing);
+  }
+  syncStatsAndOverlay();
+}
+
+function doTetrisAction(action) {
+  if (activeMode !== "tetris") return;
+  if (tetrisState.status === "idle" || tetrisState.status === "over") {
+    restartActive();
+    return;
+  }
+  if (tetrisState.status !== "playing") return;
+
+  let res = { locked: false, cleared: 0, over: false };
+  if (action === "left") {
+    const r = moveTetris(tetrisState, -1, 0);
+    if (r.moved) SFX.pick();
+  } else if (action === "right") {
+    const r = moveTetris(tetrisState, 1, 0);
+    if (r.moved) SFX.pick();
+  } else if (action === "down") {
+    res = moveTetris(tetrisState, 0, 1);
+  } else if (action === "rotate") {
+    if (rotateTetris(tetrisState)) {
+      SFX.pick();
+      vibrate(6);
+    }
+  } else if (action === "drop") {
+    res = hardDropTetris(tetrisState);
+    vibrate(10);
+  }
+
+  if (res.cleared > 0) {
+    SFX.secret();
+    vibrate(14);
+  } else if (res.locked) {
+    SFX.pieceMove(false);
+  }
+  if (res.over) {
+    SFX.close();
+    updateBest("tetris", tetrisState.score);
+    setSpeech(ARCADE_COPY.tetris.over(tetrisState.score, bestScores.tetris));
+  }
+  renderTetris();
+  syncStatsAndOverlay();
+}
+
+function doWhackHole(index) {
+  if (activeMode !== "mole") return;
+  if (moleState.status !== "playing") return;
+  const res = whackMoleHole(moleState, index);
+  if (res.result === "hit") {
+    if (res.kind === "gold") SFX.secret();
+    else SFX.pick();
+    vibrate(res.kind === "gold" ? 16 : 8);
+  } else if (res.result === "bomb") {
+    SFX.plop();
+    vibrate(24);
+  }
+  renderMole(performance.now() / 1000);
+  syncStatsAndOverlay();
+}
+
+export function switchArcadeMode(mode) {
+  if (mode !== "tetris" && mode !== "mole") return;
+  // Auto-pause the previous game if switching mid-session
+  if (tetrisState.status === "playing") tetrisState.status = "paused";
+  if (moleState.status === "playing") moleState.status = "paused";
+
+  activeMode = mode;
+  SFX.pick();
+  const isTetris = mode === "tetris";
+  if (tabTetris) {
+    tabTetris.classList.toggle("active", isTetris);
+    tabTetris.setAttribute("aria-selected", String(isTetris));
+  }
+  if (tabMole) {
+    tabMole.classList.toggle("active", !isTetris);
+    tabMole.setAttribute("aria-selected", String(!isTetris));
+  }
+  if (tetrisPane) tetrisPane.hidden = !isTetris;
+  if (molePane) molePane.hidden = isTetris;
+
+  const st = getActiveState();
+  const visitor = getVisitorName();
+  if (st.status === "idle") {
+    setSpeech(isTetris ? ARCADE_COPY.tetris.intro(visitor) : ARCADE_COPY.mole.intro(visitor));
+  } else if (st.status === "paused") {
+    setSpeech(isTetris ? ARCADE_COPY.tetris.paused : ARCADE_COPY.mole.paused);
+  }
+
+  if (isTetris) renderTetris();
+  else renderMole(performance.now() / 1000);
+  syncStatsAndOverlay();
+}
+
+export function handleArcadeKeydown(e) {
+  if (!arcadeOpen) return false;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    closeArcadeCabinet();
+    return true;
+  }
+  const k = e.key.toLowerCase();
+  if (k === "p") {
+    e.preventDefault();
+    togglePauseActive();
+    return true;
+  }
+  if (activeMode === "tetris") {
+    if (k === "arrowleft" || k === "a") {
+      e.preventDefault();
+      doTetrisAction("left");
+      return true;
+    }
+    if (k === "arrowright" || k === "d") {
+      e.preventDefault();
+      doTetrisAction("right");
+      return true;
+    }
+    if (k === "arrowdown" || k === "s") {
+      e.preventDefault();
+      doTetrisAction("down");
+      return true;
+    }
+    if (k === "arrowup" || k === "w" || k === "x") {
+      e.preventDefault();
+      doTetrisAction("rotate");
+      return true;
+    }
+    if (e.key === " ") {
+      e.preventDefault();
+      doTetrisAction("drop");
+      return true;
+    }
+  } else if (activeMode === "mole" && k >= "1" && k <= "9") {
+    e.preventDefault();
+    doWhackHole(Number(k) - 1);
+    return true;
+  }
+  return false;
+}
+
+export function openArcadeCabinet(initialMode = activeMode) {
+  if (!overlay) return;
+  setAmbientPopOpen(false);
+  focusBeforeOpen = document.activeElement;
+  arcadeOpen = true;
+  SFX.open();
+  vibrate(14);
+  spawnBurst(ROOM_ACTORS.arcade.x, ROOM_ACTORS.arcade.y - 10, ["#6bc7ff", "#ffd859", "#ff5c77", "#5ee0b0"], 12);
+
+  switchArcadeMode(initialMode === "mole" ? "mole" : "tetris");
+  overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden", "false");
+  lastFrameMs = performance.now();
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(tick);
+
+  setTimeout(() => {
+    try {
+      if (btnOverlayPlay && !stageOverlay.hidden) btnOverlayPlay.focus({ preventScroll: true });
+      else if (btnClose) btnClose.focus({ preventScroll: true });
+    } catch {}
+  }, 25);
+}
+
+export function closeArcadeCabinet() {
+  if (!arcadeOpen || !overlay) return;
+  if (tetrisState.status === "playing") tetrisState.status = "paused";
+  if (moleState.status === "playing") moleState.status = "paused";
+  arcadeOpen = false;
+  cancelAnimationFrame(rafId);
+  rafId = null;
+  overlay.classList.remove("open");
+  overlay.setAttribute("aria-hidden", "true");
+  SFX.close();
+  if (focusBeforeOpen && typeof focusBeforeOpen.focus === "function") {
+    try { focusBeforeOpen.focus({ preventScroll: true }); } catch {}
+  }
+}
+
+// ---- Wire DOM Listeners ----
+if (tabTetris) tabTetris.addEventListener("click", () => switchArcadeMode("tetris"));
+if (tabMole) tabMole.addEventListener("click", () => switchArcadeMode("mole"));
+if (btnOverlayPlay) btnOverlayPlay.addEventListener("click", startOrResumeActive);
+if (btnPause) btnPause.addEventListener("click", togglePauseActive);
+if (btnRestart) btnRestart.addEventListener("click", restartActive);
+if (btnClose) btnClose.addEventListener("click", closeArcadeCabinet);
+
+if (overlay) {
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeArcadeCabinet();
+  });
+}
+
+if (tetrisPad) {
+  tetrisPad.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    e.preventDefault();
+    doTetrisAction(btn.dataset.act);
+  });
+}
+
+if (moleCanvas) {
+  moleCanvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (moleState.status === "idle" || moleState.status === "over") {
+      restartActive();
+      return;
+    }
+    const rect = moleCanvas.getBoundingClientRect();
+    const col = Math.max(0, Math.min(2, Math.floor(((e.clientX - rect.left) / rect.width) * 3)));
+    const row = Math.max(0, Math.min(2, Math.floor(((e.clientY - rect.top) / rect.height) * 3)));
+    doWhackHole(row * 3 + col);
+  });
+}
