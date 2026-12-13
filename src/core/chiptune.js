@@ -6,12 +6,13 @@ const chords = {
 };
 
 // Keep the music behind the dialogue and leave game effects unchanged.
-const recordGain = 0.05;
+const recordGain = 0.05 * 10 ** (3 / 20); // +3 dB above the ambient mix
+const tempoScale = 0.85;
 
 // Render one mono loop. The audio clock keeps time even when animation stalls.
 export function renderRecord(ctx, song) {
   const rate = 22050;
-  const beat = rate * 60 / song.bpm;
+  const beat = rate * 60 / (song.bpm * tempoScale);
   const buffer = ctx.createBuffer(1, Math.round(song.bars.length * song.beats * beat), rate);
   const samples = buffer.getChannelData(0);
 
