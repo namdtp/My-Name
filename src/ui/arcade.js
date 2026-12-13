@@ -98,8 +98,13 @@ function getActiveState() {
   return activeMode === "tetris" ? tetrisState : moleState;
 }
 
+let lastStats;
 function syncStatsAndOverlay() {
   const st = getActiveState();
+  const stats = [activeMode, st.status, st.score, st.lines, st.level, st.combo, st.hits,
+    activeMode === "mole" ? Math.ceil(st.timeLeft) : 0, bestScores[activeMode]];
+  if (lastStats && stats.every((value, i) => value === lastStats[i])) return;
+  lastStats = stats;
   if (activeMode === "tetris") {
     updateBest("tetris", tetrisState.score);
     if (statScore) statScore.textContent = String(tetrisState.score);
@@ -674,6 +679,7 @@ function tick(now) {
   rafId = requestAnimationFrame(tick);
   const dtMs = Math.min(50, Math.max(0, now - lastFrameMs));
   lastFrameMs = now;
+  if (getActiveState().status !== "playing") return;
 
   if (activeMode === "tetris") {
     const res = stepTetris(tetrisState, dtMs);

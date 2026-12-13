@@ -1,3 +1,4 @@
+import { drawDestination } from "./feedback.js";
 import { findNearestInteractive, getNextQuestId } from "../game/collision.js";
 import { btnAction, btnActionSub, hintLine } from "../ui/hud.js";
 import { isUiBlocking } from "../ui/overlays.js";
@@ -14,18 +15,25 @@ import { drawSecretItem, drawPet } from "./animals.js";
 import { drawPlayer } from "./avatars.js";
 import { lerp } from "./sky.js";
 
+// Include overhanging roofs, tree crowns and quest markers at viewport edges.
+function visible(b) {
+  const x = b.tx * TILE;
+  return x - 16 < camera.x + camera.w && x + b.tw * TILE + 16 > camera.x;
+}
+
 export function renderGame(ts, timeSec) {
   const nearest = findNearestInteractive();
   const nextQuestId = getNextQuestId();
 
-  // Update Action A button & live hint bar
-  btnAction.classList.toggle("ready", Boolean(nearest && !isUiBlocking()));
-  btnActionSub.textContent = nearest ? nearest.btnSub : "Khám phá";
-  if (nearest && !isUiBlocking()) {
-    hintLine.textContent = isMobileView ? `Bấm A · ${nearest.label}` : `Bấm E / Space · ${nearest.label}`;
-    hintLine.classList.add("visible");
-  } else {
-    hintLine.classList.remove("visible");
+  // Avoid rewriting the live region (and retriggering screen readers) every frame.
+  const ready = Boolean(nearest && !isUiBlocking());
+  const action = nearest?.btnSub ?? "Khám phá";
+  if (btnActionSub.textContent !== action) btnActionSub.textContent = action;
+  btnAction.classList.toggle("ready", ready);
+  hintLine.classList.toggle("visible", ready);
+  if (ready) {
+    const hint = (isMobileView ? "Bấm A · " : "Bấm E / Space · ") + nearest.label;
+    if (hintLine.textContent !== hint) hintLine.textContent = hint;
   }
 
   if (currentScene === "room_home") {
@@ -44,20 +52,9 @@ export function renderGame(ts, timeSec) {
   // 1. Static ground layer
   ctx.drawImage(mapCache, 0, 0);
 
-  // 2. Tap destination pulse ring
-  if (player.tapPulse) {
-    const p = player.tapPulse;
-    const r = 4 + (0.45 - p.life) * 28;
-    ctx.strokeStyle = `rgba(255, 240, 140, ${(p.life * 2).toFixed(2)})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // 3. Draw walkable Crops & Pond beneath Y-sorted actors
+  // 2. Draw walkable Crops & Pond beneath Y-sorted actors
   for (const b of BUILDINGS) {
-    if (b.id === "crops" || b.isPond) {
+    if ((b.id === "crops" || b.isPond) && visible(b)) {
       const isNear = Boolean(nearest && nearest.building && nearest.building.id === b.id);
       drawBuilding(b, ts, timeSec, isNear, b.id === nextQuestId);
     }
@@ -73,10 +70,13 @@ export function renderGame(ts, timeSec) {
     ctx.stroke();
   }
 
+  // 3. Keep the route visible over water and crops.
+  drawDestination(ctx, player, timeSec);
+
   // 4. Y-sorted drawables (buildings, trees, secrets, pet, player)
   const drawables = [];
   for (const b of BUILDINGS) {
-    if (b.id === "crops" || b.isPond) continue;
+    if (b.id === "crops" || b.isPond || !visible(b)) continue;
     const isNear = Boolean(nearest && nearest.building && nearest.building.id === b.id);
     drawables.push({
       y: (b.ty + b.th) * TILE,
@@ -84,8 +84,9 @@ export function renderGame(ts, timeSec) {
     });
   }
   for (const t of TREES) {
+    if (t.x + 40 < camera.x || t.x - 40 > camera.x + camera.w) continue;
     const yOff = t.kind === "oak" ? 4 : t.kind === "bush" ? 2 : 3;
-    drawables.push({ y: t.y + yOff, draw: () => drawTree(t) });
+    drawables.push({ y: t.y + yOff, draw: () => drawTree(t, timeSec) });
   }
   for (const s of SECRETS) {
     drawables.push({ y: s.y, draw: () => drawSecretItem(s, timeSec) });

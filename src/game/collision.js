@@ -79,15 +79,9 @@ export function findNearestInteractive() {
       closest = b;
     }
   }
-  if (closest) {
-    if (closest.isPond) {
-      return { kind: "pond", building: closest, label: "Ngắm Ao sen & ném sỏi", btnSub: "Ngắm" };
-    }
-    return { kind: "building", building: closest, label: `Vào ${D[closest.id].name}`, btnSub: "Vào" };
-  }
   // 3. Check the 3 garden cats: Sữa, Mực, Husky (radius 32px)
   let nearCat = null;
-  let nearCatDist = 32;
+  let nearCatDist = bestDist; // A cat can stand next to a door.
   for (const cat of pets) {
     const d = Math.hypot(player.x - cat.x, player.y - cat.y);
     if (d <= nearCatDist) {
@@ -97,6 +91,12 @@ export function findNearestInteractive() {
   }
   if (nearCat) {
     return { kind: "pet", pet: nearCat, label: `Vuốt ve mèo ${nearCat.name} 🐱`, btnSub: "Vuốt" };
+  }
+  if (closest) {
+    if (closest.isPond) {
+      return { kind: "pond", building: closest, label: "Ngắm Ao sen & ném sỏi", btnSub: "Ngắm" };
+    }
+    return { kind: "building", building: closest, label: `Vào ${D[closest.id].name}`, btnSub: "Vào" };
   }
   return null;
 }

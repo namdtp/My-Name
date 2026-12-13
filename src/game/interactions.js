@@ -53,9 +53,8 @@ export function collectSecret(secret) {
   refreshHud();
 }
 
-export function interactNearby() {
+export function interactNearby(target = findNearestInteractive()) {
   if (isUiBlocking()) return;
-  const target = findNearestInteractive();
   if (!target) {
     if (currentScene === "room_home") {
       showToast("🧭 Lại gần Sofa chơi cờ 🛋️, Máy game thùng 🕹️, Cho cá ăn 🐠, Tivi 📺, Tủ sách 📚, Todolist 📋 hay Kính thiên văn 🔭 nhé!", 3000);

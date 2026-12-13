@@ -166,19 +166,19 @@ export function drawPet(cat, timeSec, nearPet) {
 
   // Miniature pixel nameplate so Sữa, Mực, and Husky are recognizable at a glance
   if (cat.name) {
-    ctx.font = "bold 7px 'IBM Plex Mono', monospace";
+    ctx.font = "bold 8px 'IBM Plex Mono', monospace";
     const tw = Math.ceil(ctx.measureText(cat.name).width);
     const pw = tw + 6;
     const px = Math.round(x - pw / 2);
-    const py = y - 27;
+    const py = y - 29;
     ctx.fillStyle = "rgba(22, 14, 24, 0.82)";
-    ctx.fillRect(px - 1, py - 1, pw + 2, 10);
+    ctx.fillRect(px - 1, py - 1, pw + 2, 12);
     ctx.fillStyle = pal.tagBg;
-    ctx.fillRect(px, py, pw, 8);
+    ctx.fillRect(px, py, pw, 10);
     ctx.fillStyle = pal.tagText;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(cat.name, x, py + 4.5);
+    ctx.fillText(cat.name, x, py + 5.5);
     ctx.textAlign = "start";
     ctx.textBaseline = "alphabetic";
   }

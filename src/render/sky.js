@@ -30,8 +30,11 @@ export function rgbStr(c, a = 1) {
   return a < 1 ? `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})` : `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
+let cachedTime;
 export function getTimeState() {
-  const now = new Date();
+  const second = Math.floor(Date.now() / 1000);
+  if (cachedTime?.second === second) return cachedTime;
+  const now = new Date(second * 1000);
   const h = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
   let s0 = SKY_STOPS[0];
   let s1 = SKY_STOPS[SKY_STOPS.length - 1];
@@ -55,7 +58,8 @@ export function getTimeState() {
   ];
   const nightFactor = h < 5.5 ? 1 : h < 7 ? (7 - h) / 1.5 : h < 17.5 ? 0 : h < 19.5 ? (h - 17.5) / 2 : 1;
   const period = h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : h >= 17 && h < 19.5 ? "sunset" : "night";
-  return { now, h, top, mid, bot, ambient, nightFactor, period };
+  cachedTime = { second, now, h, top, mid, bot, ambient, nightFactor, period };
+  return cachedTime;
 }
 
 export function getLunarPhase(date) {
@@ -96,8 +100,10 @@ let shootingStar = null;
 
 export function resizeBgCanvas() {
   const scale = 4; // Crisp low-res pixel art sky scaled up
-  bgCanvas.width = Math.max(160, Math.ceil(window.innerWidth / scale));
-  bgCanvas.height = Math.max(120, Math.ceil(window.innerHeight / scale));
+  const w = Math.max(160, Math.ceil(window.innerWidth / scale));
+  const h = Math.max(120, Math.ceil(window.innerHeight / scale));
+  if (bgCanvas.width !== w) bgCanvas.width = w;
+  if (bgCanvas.height !== h) bgCanvas.height = h;
 }
 
 export function drawBackdrop(ts, dt, timeSec) {

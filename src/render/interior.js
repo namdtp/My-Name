@@ -1,3 +1,4 @@
+import { drawDestination } from "./feedback.js";
 import { ctx } from "../core/canvas.js";
 import { REDUCED_MOTION, ROOM_ACTORS, ROOM_W, ROOM_H } from "../data/world.js";
 import { INK_OUTLINE } from "./terrain.js";
@@ -471,16 +472,7 @@ export function renderRoomHome(ts, timeSec, nearest) {
   drawRoomArcade(timeSec, Boolean(nearest && nearest.kind === "arcade"));
   drawRoomTvGlow(timeSec, Boolean(nearest && nearest.kind === "tv"));
 
-  // 3. Tap destination pulse ring
-  if (player.tapPulse) {
-    const p = player.tapPulse;
-    const r = 4 + (0.45 - p.life) * 24;
-    ctx.strokeStyle = `rgba(255, 240, 150, ${(p.life * 2).toFixed(2)})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
+  drawDestination(ctx, player, timeSec);
 
   // Nearby badges on wall interactive props (Bookshelf, Todolist)
   if (nearest && nearest.kind === "bookshelf") {

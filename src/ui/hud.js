@@ -43,13 +43,13 @@ export function refreshHud() {
   btnProgress.title = complete ? "Bấm để xem lại Lá Thư Bí Mật" : `Đã ghé ${count}/5 góc`;
 }
 
-let lastClockSec = -1;
+let lastClockMinute = -1;
 const DAYS_VI = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
 export function updateClockHud(ts) {
-  const sec = ts.now.getSeconds();
-  if (sec === lastClockSec) return;
-  lastClockSec = sec;
+  const minute = Math.floor(ts.now.getTime() / 60000);
+  if (minute === lastClockMinute) return;
+  lastClockMinute = minute;
   const hh = String(ts.now.getHours()).padStart(2, "0");
   const mm = String(ts.now.getMinutes()).padStart(2, "0");
   const icon = ts.period === "morning" ? "🌅" : ts.period === "day" ? "☀️" : ts.period === "sunset" ? "🌇" : "🌙";

@@ -242,7 +242,7 @@ export function paintPixels(g, pixels, x, y, size) {
   });
 }
 
-export function drawGarden(g, base, data, state, time, night) {
+export function drawBeds(g, base, data, state) {
   const r = brush(g);
   g.drawImage(base,0,0);
   if (data.pixels.some(Boolean)) {
@@ -273,7 +273,11 @@ export function drawGarden(g, base, data, state, time, night) {
       }
     }
   });
+}
 
+export function drawGarden(g, layer, state, time, night) {
+  g.drawImage(layer, 0, 0);
+  const r = brush(g);
   const blink = time % 4 > 3.8;
   // Nam (matches NAM_APPEARANCE: caramel hair, cream shirt, forest-green overalls)
   oval(g, "#578839", 139, 56, 11, 3);

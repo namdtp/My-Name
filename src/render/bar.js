@@ -57,7 +57,7 @@ export function drawDrink(g, drink, fill = 1) {
   }
 }
 
-function drawWindow(g, time) {
+function drawWindow(g) {
   const sky = getTimeState();
   rect(g, ink, 7, 16, 68, 76);
   rect(g, "#b26241", 10, 19, 62, 70);
@@ -68,7 +68,6 @@ function drawWindow(g, time) {
     const y = 59 + Math.round(Math.sin(i * 1.3) * 5);
     rect(g, sky.nightFactor > 0.5 ? "#224251" : "#46745b", x - 2, y, 4, 85 - y);
     rect(g, "#273945", x - 2, y + 9, 4, 76 - y);
-    rect(g, "#ffed9699", x, 49 + (i * 17 + time * 4) % 30, 1, 2);
   }
   rect(g, ink, 39, 22, 4, 64);
   rect(g, ink, 13, 48, 56, 3);
@@ -106,7 +105,7 @@ function drawLamp(g, x, y) {
   for (let i = 0; i < 6; i++) rect(g, i === 5 ? honey : "#215154", x - 4 - 2*i, y - 9 + i*2, 8 + i*4, 2);
 }
 
-export function drawBar(g, { drink, fill, time, playing, petting, seated, pouring }) {
+function paintBackdrop(g) {
   const box = (...args) => rect(g, ...args);
   box("#472437", 0, 0, 320, 160);
   for (let i = 0; i < 20; i++) {
@@ -115,7 +114,7 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   }
   box(ink, 0, 0, 320, 9);
   box("#b5653f", 0, 8, 320, 2);
-  drawWindow(g, time);
+  drawWindow(g);
   drawShelves(g);
   // Gilded landscape photograph and tabletop radio.
   box(ink, 251, 18, 56, 38);
@@ -140,10 +139,30 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   box(honey, 92, 74, 12, 2);
   box("#c47e53", 71, 83, 37, 13);
   box("#ffebbf", 82, 88, 13, 8);
-  for (let i = 0; i < 4; i++) box("#fff3d582", 88 + Math.sin(time*3+i)*2, 87-(time*8+i*4)%17, 2, 3);
   drawLamp(g, 80, 25);
   drawLamp(g, 240, 25);
   box(ink, 132, 14, 56, 19);
+}
+
+// Cache the wooden walls, shelves, lamps and changing sky at native resolution.
+const backdrop = document.createElement("canvas");
+backdrop.width = 320;
+backdrop.height = 160;
+let backdropMinute = -1;
+
+export function drawBar(g, { drink, fill, time, playing, petting, seated, pouring }) {
+  const minute = Math.floor(getTimeState().second / 60);
+  if (minute !== backdropMinute) {
+    paintBackdrop(backdrop.getContext("2d"));
+    backdropMinute = minute;
+  }
+  g.drawImage(backdrop, 0, 0);
+  const box = (...args) => rect(g, ...args);
+  for (let i = 0; i < 14; i++) {
+    const x = 15 + i * 4;
+    if (x !== 39) box("#ffed9699", x, 51 + (i * 17 + time * 4) % 28, 1, 2);
+  }
+  for (let i = 0; i < 4; i++) box("#fff3d582", 88 + Math.sin(time*3+i)*2, 87-(time*8+i*4)%17, 2, 3);
   g.font = "bold 11px 'IBM Plex Mono', monospace";
   g.textAlign = "center";
   g.fillStyle = "#ffd585";

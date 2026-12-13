@@ -1,3 +1,4 @@
+import { frameLimiter } from "../core/frame-rate.js";
 import {
   D,
   christmasRecords,
@@ -32,6 +33,8 @@ const panel = document.getElementById("bar-panel");
 const view = barRoom.querySelector(".bar-view");
 const canvas = view.querySelector("canvas");
 const g = canvas.getContext("2d");
+g.setTransform(2, 0, 0, 2, 0, 0);
+g.imageSmoothingEnabled = false;
 const sound = document.getElementById("bar-sound");
 const explore = document.getElementById("bar-explore");
 const bill = document.getElementById("bar-bill");
@@ -43,7 +46,7 @@ export function openBar(onLeave, nextId) {
   const state = { seated: false, drink: null, fill: 0, pouring: false, playing: false, petting: false };
   let resume = welcome;
   let animation;
-  let lastDraw = -Infinity;
+  const shouldDraw = frameLimiter(30);
   let stopMusic;
   let started;
   let receipt;
@@ -56,8 +59,7 @@ export function openBar(onLeave, nextId) {
   function render(now) {
     if (!barRoom.open) return;
     animation = requestAnimationFrame(render);
-    if (view.hidden || now - lastDraw < 1000 / 30) return;
-    lastDraw = now;
+    if (view.hidden || !shouldDraw(now)) return;
     if (state.pouring) {
       state.fill = Math.min(1, (now - started) / 1800);
       if (state.fill >= 1) serve();

@@ -238,9 +238,10 @@ export function bindInput() {
     }
     if (tappedCat) {
       player.target = {
-        x: tappedCat.x,
-        y: tappedCat.y + 12,
-        onArrive: () => interactNearby()
+        // Keep following the chosen cat even as it moves past another interaction.
+        get x() { return tappedCat.x; },
+        get y() { return tappedCat.y + 12; },
+        onArrive: () => interactNearby({ kind: "pet", pet: tappedCat })
       };
       player.tapPulse = { x: tappedCat.x, y: tappedCat.y, life: 0.45 };
       return;
@@ -253,7 +254,7 @@ export function bindInput() {
       const y1 = y0 + b.th * TILE;
       if (wx >= x0 - 6 && wx <= x1 + 6 && wy >= y0 - 12 && wy <= y1 + 8) {
         const pts = buildOutdoorWaypoints(player.x, player.y, b.doorX, b.doorY, b.id);
-        setTargetWaypoints(pts, () => (b.isPond ? interactNearby() : b.id === "home" ? enterNamHouse() : openBuildingDialog(b.id)));
+        setTargetWaypoints(pts, () => (b.isPond ? interactNearby({ kind: "pond" }) : b.id === "home" ? enterNamHouse() : openBuildingDialog(b.id)));
         return;
       }
     }

@@ -164,6 +164,7 @@
 
 /* Game viewport frame (dynamically measured in JS) */
 .stage-wrap {
+  contain: size;
   order: 2;
   position: relative;
   display: flex;
@@ -189,19 +190,20 @@
 
 #game {
   display: block;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  image-rendering: auto;
   touch-action: none;
   cursor: pointer;
 }
 
-/* Live toast notification inside game frame */
+/* Anchor to the stage so a greeting can sit outside the playable area. */
 .toast {
   position: absolute;
   left: 50%;
-  top: 8px;
+  top: calc(50% - var(--map-height) / 2 + 8px);
   transform: translateX(-50%) translateY(-14px);
-  max-width: min(calc(100% - 16px), 420px);
+  width: max-content;
+  max-width: min(calc(100% - 24px), 460px);
+  text-wrap: balance;
   padding: 5px 11px;
   background: rgba(250, 232, 182, 0.96);
   border: 2.5px solid var(--wood);
@@ -228,20 +230,53 @@
   left: 50%;
   bottom: 8px;
   transform: translateX(-50%);
-  padding: 4px 10px;
-  background: rgba(29, 17, 9, 0.84);
-  border: 1.5px solid rgba(246, 223, 164, 0.55);
-  border-radius: 999px;
-  color: #fff6dc;
-  font-size: 11.5px;
-  line-height: 1.25;
-  white-space: nowrap;
   max-width: calc(100% - 16px);
-  overflow: hidden;
-  text-overflow: ellipsis;
   pointer-events: none;
   z-index: 5;
   opacity: 0;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.18s ease, translate 0.18s ease;
+  translate: 0 4px;
+  border: 1.5px solid #fada90;
+  border-radius: 16px;
+  color: #fff6dc;
+  font-size: 11.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #19382ef5;
+  box-shadow: 0 2px 0 #32201375;
+  padding: 6px 12px;
+  font-weight: 600;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  width: max-content;
 }
-.hint-line.visible { opacity: 1; }
+.hint-line.visible { opacity: 1; translate: 0 0; }
+.stage-wrap.toast-above .game-frame { top: var(--map-offset); }
+.stage-wrap.toast-above .game-frame + .toast {
+  top: auto;
+  bottom: calc(50% + var(--map-height) / 2 + 14px - var(--map-offset));
+}
+.hint-line::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: #ffdc68;
+  transform: rotate(45deg);
+}
+.hud-pips i.f { animation: stamp 380ms ease-out; }
+@keyframes stamp {
+  45% { transform: translateY(-3px) scale(1.25); }
+}
+@media (min-width: 720px) {
+  .hud { max-width: 872px; }
+  .pill { min-height: 36px; font-size: 13px; }
+  .hud-right .pill-btn { min-width: 36px; }
+}
+@media (max-width: 355px) {
+  .hud-top { column-gap: 3px; }
+  .hud-right { gap: 4px; }
+  .pill { gap: 3px; padding-inline: 5px; }
+}

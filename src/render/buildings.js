@@ -81,7 +81,7 @@ function buildPondRimCache() {
 
 const POND_RIM_CACHE = buildPondRimCache();
 
-export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
+function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
   const x = b.tx * TILE;
   const y = b.ty * TILE;
   const w = b.tw * TILE;
@@ -106,17 +106,6 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + w - 27, y + 19, 6, 3);
     ctx.fillStyle = "#5c291e";
     ctx.fillRect(x + w - 30, y + 1, 16, 2);
-    if (!REDUCED_MOTION) {
-      for (let s = 0; s < 3; s++) {
-        const p = ((timeSec * 0.48 + s * 0.33) % 1);
-        const sx = Math.floor(x + w - 24 + Math.sin(p * 5 + s) * 4);
-        const sy = Math.floor(y - 3 - p * 20);
-        const sz = 4 + Math.floor(p * 4);
-        ctx.fillStyle = `rgba(255, 250, 238, ${((1 - p) * 0.58).toFixed(2)})`;
-        ctx.fillRect(sx, sy, sz, sz - 1);
-      }
-    }
-
     // Cottage body outline + cream plaster walls + stone foundation
     ctx.fillStyle = INK_OUTLINE;
     ctx.fillRect(x + 6, y + 34, w - 12, h - 32);
@@ -620,6 +609,59 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.drawImage(POND_RIM_CACHE, x, y);
   }
 
+}
+
+// Cache each facade at native pixel resolution. Keep water, smoke, highlights
+// and progress markers live. Only the latest lighting/door variant is retained.
+const facades = new Map();
+const cropFrames = new Map();
+
+export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
+  const x = b.tx * TILE;
+  const y = b.ty * TILE;
+  const w = b.tw * TILE;
+  const h = b.th * TILE;
+  const night = ts.nightFactor;
+
+  if (b.isPond) {
+    paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget);
+  } else {
+    const crops = b.id === "crops";
+    const cache = crops ? cropFrames : facades;
+    // The eight diagonals of the flower bed each sway by -1, 0 or 1 pixel.
+    let key = b.id;
+    if (crops) {
+      key = 0;
+      if (!REDUCED_MOTION) {
+        for (let i = 0; i < 8; i++) key = key * 3 + 1 + Math.round(Math.sin(timeSec * 2 + i));
+      }
+    }
+    const variant = crops ? 0 : (night > 0.28 ? 2 : night > 0.25 ? 1 : 0)
+      + (isNearby ? 4 : 0) + (isQuestTarget ? 8 : 0);
+    let item = cache.get(key);
+    const pad = 16;
+    if (!item || item.variant !== variant) {
+      const image = makeOffscreen(w + pad * 2, h + pad * 2);
+      const g = image.getContext("2d");
+      g.translate(pad - x, pad - y);
+      paintBuilding(g, b, ts, timeSec, isNearby, isQuestTarget);
+      item = { image, variant };
+      cache.set(key, item);
+    }
+    ctx.drawImage(item.image, x - pad, y - pad);
+  }
+
+  if (b.id === "home" && !REDUCED_MOTION) {
+    for (let s = 0; s < 3; s++) {
+      const p = ((timeSec * 0.48 + s * 0.33) % 1);
+      const sx = Math.floor(x + w - 24 + Math.sin(p * 5 + s) * 4);
+      const sy = Math.floor(y - 3 - p * 20);
+      const sz = 4 + Math.floor(p * 4);
+      ctx.fillStyle = `rgba(255, 250, 238, ${((1 - p) * 0.58).toFixed(2)})`;
+      ctx.fillRect(sx, sy, sz, sz - 1);
+    }
+  }
+
   // Crisp 16-bit golden pixel corner brackets when player is in interaction range
   if (isNearby) {
     const pulse = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 6) * 1);
@@ -686,9 +728,23 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
   }
 }
 
-export function drawTree(t) {
+export function drawTree(t, timeSec) {
   if (t.kind === "oak") {
     ctx.drawImage(SPRITES.oak, Math.round(t.x - 38), Math.round(t.y - 68));
+    if (REDUCED_MOTION) return;
+    // Stagger two drifting leaves without allocating persistent particles.
+    for (let i = 0; i < 2; i++) {
+      const phase = (timeSec / 6 + i * 0.5) % 1;
+      if (phase > 0.72) continue;
+      const x = Math.round(t.x - 19 + i * 34 + phase * 21 + Math.sin(phase * 13) * 6);
+      const y = Math.round(t.y - 34 + phase * 66);
+      ctx.globalAlpha = Math.min(1, phase * 12, (0.72 - phase) * 10);
+      ctx.fillStyle = "#5a702b";
+      ctx.fillRect(x, y, 4, 2);
+      ctx.fillStyle = "#e7d755";
+      ctx.fillRect(x + (Math.sin(phase * 19) > 0 ? 0 : 2), y - 1, 2, 2);
+    }
+    ctx.globalAlpha = 1;
   } else if (t.kind === "bush") {
     ctx.drawImage(SPRITES.bush, Math.round(t.x - 14), Math.round(t.y - 16));
   } else {

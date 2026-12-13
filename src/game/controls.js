@@ -23,8 +23,8 @@ export function resetControls() {
 }
 
 export function bindJoystick() {
+  let rect;
   function updateJoyFromPointer(clientX, clientY) {
-    const rect = joyEl.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     const maxR = rect.width * 0.36;
@@ -49,6 +49,7 @@ export function bindJoystick() {
 
   joyEl.addEventListener("pointerdown", (e) => {
     if (isUiBlocking()) return;
+    rect = joyEl.getBoundingClientRect();
     joy.active = true;
     joy.id = e.pointerId;
     joyEl.classList.add("active");
@@ -65,4 +66,6 @@ export function bindJoystick() {
   }
   joyEl.addEventListener("pointerup", releaseJoy);
   joyEl.addEventListener("pointercancel", releaseJoy);
+  joyEl.addEventListener("lostpointercapture", releaseJoy);
+  window.addEventListener("resize", resetJoystick);
 }

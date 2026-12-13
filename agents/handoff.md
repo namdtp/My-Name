@@ -2,7 +2,17 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Antigravity, nhánh `work` — 3 bé mèo Sữa · Mực · Husky + Hiệu ứng Đập chuột + Máy game thùng + Tarot + 1 Module Nội Dung)
+## Trạng thái mới nhất — 2026-12-13 (Codex, nhánh `work`)
+
+- Đã kéo `work` đến `0b795f9`. Nhánh này chứa toàn bộ `feat/passion-garden` và 5 commit tiếp theo.
+- `src/core/layout.js` giữ tọa độ logic 320×320 hoặc 640×384, dùng bộ đệm tối đa 2× cho bản đồ và 2× cho Quầy bar. Vẽ sprite theo pixel gốc, lọc khi hiển thị. HUD gọn hơn, thông báo nằm trên bản đồ khi đủ chỗ, Tarot xếp ngang trên màn hình thấp.
+- `src/render/feedback.js` vẽ đường chấm và đích đến ở vườn lẫn trong nhà. Thêm lá rơi, phản hồi khi chọn và hỗ trợ giảm chuyển động. Chạm mèo đang đi sẽ theo đúng bé đã chọn. Nút tương tác xét khoảng cách khi mèo đứng sát cửa.
+- `src/core/frame-rate.js` điều tiết nhịp vẽ bầu trời, Quầy bar và Vườn đam mê. Tái sử dụng lớp công trình, phông quán và luống cây. Ngừng vẽ bản đồ sau máy game, trò chơi bàn và các hộp thoại toàn màn hình. HUD và bảng điểm chỉ cập nhật khi đổi dữ liệu.
+- So với `0b795f9`, đo trên Chromium ở 390×680 và 1280×800, mỗi cảnh 50 khung hình. Số lần gọi `fillRect` trung bình trên canvas của từng cảnh giảm khoảng 62% ở bản đồ, 43% ở quán và 90–91% ở vườn. Lúc máy game chờ, số thay đổi danh sách nút DOM trong 50 khung giảm từ 460 xuống 0. Các số này đo công việc lặp, không đại diện cho mức tăng FPS.
+- Đã kiểm tra cú pháp 52 module và Playwright trên 6 kích thước từ 320×568 đến 1280×800, có chế độ giảm chuyển động và mô phỏng cảm ứng. Đạt các luồng di chuyển, đổi kích thước, tưới cây, 6 đồ uống, Tarot, máy game, 5/5, 3 mèo, ao sen và 3 bí mật. Cả 66 thông điệp Tarot vừa khung trên 320×568, 375×667 và 390×680 với font dự phòng trong bài kiểm tra.
+- Tiếp theo nên thử trong Instagram WebView trên thiết bị thật, nhất là máy Android cấu hình thấp và khi tải xong IBM Plex Mono.
+
+## Bản trước — 2026-12-13 (Antigravity, nhánh `work` — 3 bé mèo Sữa · Mực · Husky + Hiệu ứng Đập chuột + Máy game thùng + Tarot + 1 Module Nội Dung)
 
 - **Nhánh hiện tại:** `work` (đã đồng bộ các bản nâng cấp hiệu ứng Đập chuột và 3 bé mèo Sữa · Mực · Husky lên `origin/work`; `feat/firebase-analytics` vẫn tách riêng).
 - **Mới nhất — 3 bé mèo trong vườn (`src/game/entities.js`, `update.js`, `collision.js`, `input.js`, `interactions.js`, `src/render/animals.js`, `render.js`, `bar.js`, `garden.js`, `src/data/content.js`, `src/core/audio.js`):**

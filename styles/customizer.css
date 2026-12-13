@@ -344,5 +344,5 @@
   #preview-canvas { width: 84px; height: 84px; }
   .swatch { width: 28px; height: 28px; }
   .setup-foot { padding: 9px 14px max(11px, env(safe-area-inset-bottom)); }
-  .game-frame.in-room .toast { top: 46px; }
+  .game-frame.in-room + .toast { top: calc(50% - var(--map-height) / 2 + 46px); }
 }

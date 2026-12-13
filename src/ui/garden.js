@@ -1,3 +1,4 @@
+import { frameLimiter } from "../core/frame-rate.js";
 import {
   D,
   GARDEN_PLANTS as plants,
@@ -10,7 +11,7 @@ import { REDUCED_MOTION } from "../data/world.js";
 import { loadGarden, saveGarden } from "../core/garden.js";
 import { getVisitorName } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
-import { drawGarden, scenery, beds } from "../render/garden.js";
+import { drawBeds, drawGarden, scenery, beds } from "../render/garden.js";
 import { seedCard } from "../render/garden-cards.js";
 import { getTimeState } from "../render/sky.js";
 import { toggleSound, setAmbientPopOpen } from "./sound-controls.js";
@@ -47,28 +48,38 @@ export function openGarden(onLeave, nextId) {
   const base = scene.cloneNode();
   scenery(base.getContext("2d"), period);
   const g = scene.getContext("2d");
-  let frame, last = -Infinity, viewfinder, timer, wateringAt, selected, swipe;
+  const layer = scene.cloneNode();
+  const layerCtx = layer.getContext("2d");
+  let bedsDirty = true;
+  const shouldDraw = frameLimiter(24);
+  let frame, viewfinder, timer, wateringAt, selected, swipe;
   let stored = true;
   let melody;
   let pending;
   const ui = { screen, tool, scene, exportImage, name, data, save, back: home };
 
   function save() {
+    bedsDirty = true;
     stored = saveGarden();
   }
 
   function draw(now) {
     if (!gardenRoom.open) return;
     frame = requestAnimationFrame(draw);
-    if ((plots.hidden && !viewfinder) || now - last < 1000 / 24) return;
-    last = now;
+    if ((plots.hidden && !viewfinder) || !shouldDraw(now)) return;
     if (state.water >= 0) state.growth = Math.min(1, Math.max(0, (now - wateringAt) / 850));
     state.now = now;
-    drawGarden(g, base, data, state, REDUCED_MOTION ? 0 : now / 1000, period === "night");
+    // Rebuild the six beds only when the garden changes or a plant is growing.
+    if (bedsDirty || state.water >= 0) {
+      drawBeds(layerCtx, base, data, state);
+      bedsDirty = false;
+    }
+    drawGarden(g, layer, state, REDUCED_MOTION ? 0 : now / 1000, period === "night");
     viewfinder?.();
   }
 
   function screen(title, message, options, showScene = true) {
+    bedsDirty = true;
     viewfinder = null;
     plots.hidden = !showScene;
     plots.inert = state.water >= 0;
