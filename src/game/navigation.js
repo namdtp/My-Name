@@ -27,27 +27,41 @@ export function setTargetWaypoints(points, onArrive) {
 }
 
 export function buildOutdoorWaypoints(fromX, fromY, toX, toY, targetId) {
-  if (isSegmentClear(fromX, fromY, toX, toY)) {
+  const steps = Math.ceil(Math.hypot(toX - fromX, toY - fromY) / 4);
+  if (isSegmentClear(fromX, fromY, toX, toY, steps)) {
     return [{ x: toX, y: toY }];
   }
-  const pts = [];
-  // Step out around bottom-right mailbox/pond cleanly when starting near mail
-  if (fromX > 495 && fromY > 235) {
-    pts.push({ x: 566, y: 306 }, { x: 566, y: 160 });
-  } else if (fromY > 185) {
-    pts.push({ x: fromX < 380 ? 292 : 566, y: 160 });
-  } else if (fromY < 154) {
-    pts.push({ x: fromX, y: 160 });
+  // Prefer a clear path around the shore. The south path goes below the
+  // mailbox, so the fallen star and both chairs remain reachable from either side.
+  const nw = { x: 329, y: 171 }, ne = { x: 565, y: 171 };
+  const sw = { x: 329, y: 318 }, se = { x: 565, y: 318 };
+  const end = { x: toX, y: toY };
+  const routes = [
+    [nw], [ne], [sw], [se], [sw,nw], [nw,sw], [ne,se], [se,ne],
+    [sw,se], [se,sw], [nw,ne], [ne,nw]
+  ];
+  let best, shortest = Infinity;
+  for (const route of routes) {
+    let x = fromX, y = fromY, length = 0;
+    for (const pt of [...route, end]) {
+      const distance = Math.hypot(pt.x-x, pt.y-y);
+      length += distance;
+      if (length >= shortest || !isSegmentClear(x, y, pt.x, pt.y, Math.ceil(distance / 4))) {
+        length = Infinity;
+        break;
+      }
+      x = pt.x;
+      y = pt.y;
+    }
+    if (length < shortest) {
+      best = [...route, end];
+      shortest = length;
+    }
   }
-
-  if (targetId === "mail") {
-    pts.push({ x: 566, y: 160 }, { x: 566, y: 306 }, { x: toX, y: toY });
-  } else if (targetId === "crops") {
-    pts.push({ x: 292, y: 160 }, { x: 292, y: 206 }, { x: toX, y: toY });
-  } else {
-    pts.push({ x: toX, y: 160 }, { x: toX, y: toY });
-  }
-  return pts;
+  if (best) return best;
+  // Approach the main path from the narrow lanes between buildings.
+  const lane = { x: fromX, y: 160 };
+  return targetId === "mail" ? [lane, ne, se, end] : [lane, { x: toX, y: 160 }, end];
 }
 
 export function buildRoomWaypoints(fromX, fromY, toX, toY) {

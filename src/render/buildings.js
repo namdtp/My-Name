@@ -1,85 +1,8 @@
 import { makeOffscreen, INK_OUTLINE, SPRITES } from "./terrain.js";
 import { TILE, REDUCED_MOTION } from "../data/world.js";
 import { ctx } from "../core/canvas.js";
-import { lerpRgb, rgbStr } from "./sky.js";
+import { drawPond } from "./pond.js";
 import { progress } from "../core/profile.js";
-
-// Pre-rendered organic stone-rimmed pond frame (transparent water basin interior)
-function buildPondRimCache() {
-  const w = 128;
-  const h = 96;
-  const c = makeOffscreen(w, h);
-  const g = c.getContext("2d");
-  const cx = 64;
-  const cy = 48;
-
-  // Helper for organic pond contour radius
-  function pondNorm(px, py) {
-    const dx = (px - cx) / 53;
-    const dy = (py - cy) / 36;
-    const ang = Math.atan2(dy, dx);
-    const wob = Math.sin(ang * 3 + 0.7) * 0.055 + Math.cos(ang * 5 - 0.4) * 0.035;
-    return Math.hypot(dx, dy) + wob;
-  }
-
-  // Subtle dark water-edge shadow inside north & west rim
-  for (let py = 0; py < h; py += 2) {
-    for (let px = 0; px < w; px += 2) {
-      const d = pondNorm(px + 1, py + 1);
-      if (d <= 0.96 && d > 0.8 && py < cy + 8) {
-        g.fillStyle = "rgba(14, 42, 56, 0.34)";
-        g.fillRect(px, py, 2, 2);
-      } else if (d > 0.95 && d <= 1.15) {
-        // Outer mossy earth bank around stone rim
-        const edge = d > 1.09;
-        g.fillStyle = edge ? "rgba(22, 48, 22, 0.35)" : "#386b30";
-        g.fillRect(px, py, 2, 2);
-      }
-    }
-  }
-
-  // Hand-placed 16-bit river stones around perimeter
-  const stoneCount = 26;
-  for (let i = 0; i < stoneCount; i++) {
-    const ang = (i / stoneCount) * Math.PI * 2;
-    const wob = Math.sin(ang * 3 + 0.7) * 0.055 + Math.cos(ang * 5 - 0.4) * 0.035;
-    const rMul = 1.01 - wob;
-    const sx = Math.round(cx + Math.cos(ang) * 53 * rMul);
-    const sy = Math.round(cy + Math.sin(ang) * 36 * rMul);
-    const rw = 10 + (i % 3) * 3;
-    const rh = 7 + ((i + 1) % 2) * 3;
-    const x0 = sx - (rw >> 1);
-    const y0 = sy - (rh >> 1);
-    g.fillStyle = INK_OUTLINE;
-    g.fillRect(x0 - 1, y0 - 1, rw + 2, rh + 2);
-    g.fillStyle = i % 2 === 0 ? "#6e7874" : "#7e867c";
-    g.fillRect(x0, y0, rw, rh);
-    g.fillStyle = "#adb5aa";
-    g.fillRect(x0 + 1, y0, rw - 2, Math.max(2, rh - 3));
-    g.fillStyle = "#d9dfd4";
-    g.fillRect(x0 + 2, y0 + 1, Math.max(2, rw - 5), 2);
-    g.fillStyle = "#4b5452";
-    g.fillRect(x0, y0 + rh - 2, rw, 2);
-  }
-
-  // Cattail reeds on top-left and bottom-right banks
-  const reeds = [[14, 24], [19, 20], [108, 72], [113, 68]];
-  for (const [rx, ry] of reeds) {
-    g.fillStyle = INK_OUTLINE;
-    g.fillRect(rx - 1, ry - 11, 4, 15);
-    g.fillStyle = "#3b8236";
-    g.fillRect(rx, ry - 6, 2, 10);
-    g.fillRect(rx - 3, ry - 2, 3, 2);
-    g.fillRect(rx + 2, ry - 4, 3, 2);
-    g.fillStyle = "#7a4424";
-    g.fillRect(rx - 1, ry - 11, 4, 5);
-    g.fillStyle = "#a86438";
-    g.fillRect(rx, ry - 10, 2, 3);
-  }
-  return c;
-}
-
-const POND_RIM_CACHE = buildPondRimCache();
 
 function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
   const x = b.tx * TILE;
@@ -517,98 +440,7 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + 1, y + 10, 7, 9);
     ctx.fillStyle = night > 0.25 ? "#ffe37a" : "#c7d4d9";
     ctx.fillRect(x + 2, y + 12, 5, 5);
-  } else if (b.id === "pond") {
-    // Organic curved water basin synchronized with real-time sky
-    const waterDeep = lerpRgb([36, 108, 148], ts.top, 0.32 + night * 0.48);
-    const waterMid = lerpRgb([58, 152, 194], ts.top, 0.34 + night * 0.45);
-    const waterLit = lerpRgb([96, 188, 222], ts.mid, 0.28 + night * 0.45);
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(x + 64, y + 48, 55, 37, 0, 0, Math.PI * 2);
-    ctx.clip();
-
-    ctx.fillStyle = rgbStr(waterDeep);
-    ctx.fillRect(x + 6, y + 8, w - 12, h - 16);
-    ctx.fillStyle = rgbStr(waterMid);
-    ctx.beginPath();
-    ctx.ellipse(x + 66, y + 51, 49, 31, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = rgbStr(waterLit);
-    ctx.beginPath();
-    ctx.ellipse(x + 68, y + 53, 32, 19, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Gentle animated pixel shimmer waves
-    ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
-    for (let i = 0; i < 5; i++) {
-      const wx = x + 22 + i * 20 + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.7 + i * 1.3) * 3);
-      const wy = y + 24 + (i % 3) * 20;
-      ctx.fillRect(Math.floor(wx), wy, 10, 2);
-    }
-
-    // Twinkling night star reflections in water
-    if (night > 0.32) {
-      for (let i = 0; i < 5; i++) {
-        const tw = REDUCED_MOTION ? 0.7 : 0.45 + 0.55 * Math.sin(timeSec * 3 + i * 1.7);
-        ctx.fillStyle = `rgba(255, 248, 196, ${(night * tw * 0.75).toFixed(2)})`;
-        ctx.fillRect(x + 28 + i * 17, y + 26 + ((i * 23) % 44), 2, 2);
-      }
-    }
-
-    // Swimming koi fish with dark underwater shadow & wiggling tail
-    for (let k = 0; k < 2; k++) {
-      const ang = (REDUCED_MOTION ? 0.5 : timeSec * (0.65 + k * 0.22)) + k * 3.1;
-      const kx = Math.floor(x + w * 0.5 + Math.cos(ang) * 26);
-      const ky = Math.floor(y + h * 0.5 + Math.sin(ang * 1.35) * 16);
-      const tail = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 8 + k * 2) * 1.5);
-      ctx.fillStyle = "rgba(12, 34, 48, 0.28)";
-      ctx.fillRect(kx - 1, ky + 3, 9, 3);
-      ctx.fillStyle = k === 0 ? "#ff8438" : "#fff5e6";
-      ctx.fillRect(kx, ky, 7, 4);
-      ctx.fillRect(kx - 3, ky + 1 + tail, 3, 2);
-      ctx.fillStyle = k === 0 ? "#fff2d6" : "#e84a38";
-      ctx.fillRect(kx + 2, ky, 3, 2);
-    }
-
-    // Detailed notched lotus pads & layered pink lotus flowers
-    const pads = [
-      { px: x + 24, py: y + 54, flower: true },
-      { px: x + 84, py: y + 24, flower: true },
-      { px: x + 66, py: y + 64, flower: false }
-    ];
-    for (const pad of pads) {
-      const dy = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 1.6 + pad.px) * 1);
-      // Underside water shadow
-      ctx.fillStyle = "rgba(14, 46, 54, 0.35)";
-      ctx.fillRect(pad.px, pad.py + 3 + dy, 16, 10);
-      // Pad outline + leaf tones
-      ctx.fillStyle = "#184724";
-      ctx.fillRect(pad.px - 1, pad.py - 1 + dy, 16, 12);
-      ctx.fillStyle = "#359446";
-      ctx.fillRect(pad.px, pad.py + dy, 14, 10);
-      ctx.fillStyle = "#5bc45c";
-      ctx.fillRect(pad.px + 2, pad.py + 1 + dy, 8, 4);
-      // Characteristic lily pad notch
-      ctx.fillStyle = rgbStr(waterMid);
-      ctx.fillRect(pad.px + 10, pad.py + 4 + dy, 5, 2);
-      if (pad.flower) {
-        ctx.fillStyle = "#8a2949";
-        ctx.fillRect(pad.px + 2, pad.py - 4 + dy, 10, 8);
-        ctx.fillStyle = "#ff85ad";
-        ctx.fillRect(pad.px + 3, pad.py - 3 + dy, 8, 6);
-        ctx.fillStyle = "#ffc4da";
-        ctx.fillRect(pad.px + 4, pad.py - 3 + dy, 6, 3);
-        ctx.fillStyle = "#ffe566";
-        ctx.fillRect(pad.px + 5, pad.py - 1 + dy, 4, 2);
-      }
-    }
-    ctx.restore();
-
-    // Stamp pre-rendered organic stone border & cattails on top
-    ctx.drawImage(POND_RIM_CACHE, x, y);
   }
-
 }
 
 // Cache each facade at native pixel resolution. Keep water, smoke, highlights
@@ -624,7 +456,7 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
   const night = ts.nightFactor;
 
   if (b.isPond) {
-    paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget);
+    drawPond(ctx, ts, timeSec);
   } else {
     const crops = b.id === "crops";
     const cache = crops ? cropFrames : facades;
@@ -663,7 +495,7 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
   }
 
   // Crisp 16-bit golden pixel corner brackets when player is in interaction range
-  if (isNearby) {
+  if (isNearby && !b.isPond) {
     const pulse = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 6) * 1);
     const bx0 = x - 1 - pulse;
     const by0 = y - 1 - pulse;

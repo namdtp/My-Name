@@ -2,7 +2,16 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Codex, nhánh `work`)
+## Trạng thái mới nhất — 2026-12-13 (Codex, Ao cá trên nhánh `work`)
+
+- Dời cả hai ghế và ô che lên 18 px, sang trái 4 px để chừa một dải cỏ trước bờ đá. Đã căn lại đèn, vùng chạm và khung cảnh cận, kiểm tra lại 6 kích thước và 132 tuyến đi.
+- Mở rộng Ao cá từ 128×96 lên 160×112 px. Thêm hai ghế gỗ, ô sọc, hoa và cỏ ven bờ. Chạm vào ao, ô hoặc từng ghế, hoặc đứng gần bờ và bấm A/E để mở cảnh cận.
+- Trong “Chiếc ghế bên cạnh”, nhân vật có thể cho cả đàn cá ăn hoặc thả sỏi để cá cam đáp lại bằng bong bóng. Lời mở đầu thay đổi theo giờ. Sửa nội dung ở `POND_COPY` và `POND_QUOTES` trong `src/data/content.js`, bố cục ở `src/data/world.js`, đồ họa ở `src/render/pond.js` và tương tác ở `src/ui/pond.js`.
+- Giữ nguyên tiến độ 5/5 và khóa lưu `pondCount`. Chỉnh đường đi quanh bờ, điểm dừng của Mực và Husky, lối tới hộp thư và hạt sao.
+- Playwright trên Chromium đã kiểm tra sáu kích thước từ 320×568 đến 1280×800, hai ghế, cả hai lựa chọn, đóng hộp thoại, chế độ giảm chuyển động và cảnh đêm. Mô phỏng 132 tuyến đi giữa 12 điểm đều tới đích. Đã kiểm tra lại kết thúc 5/5, ba mèo, ba bí mật và Quầy bar.
+- Bước tiếp theo là thử thao tác chạm trong Instagram WebView trên điện thoại thật.
+
+## Bản trước — 2026-12-13 (Codex, tối ưu giao diện và hiệu năng trên nhánh `work`)
 
 - Đã kéo `work` đến `0b795f9`. Nhánh này chứa toàn bộ `feat/passion-garden` và 5 commit tiếp theo.
 - `src/core/layout.js` giữ tọa độ logic 320×320 hoặc 640×384, dùng bộ đệm tối đa 2× cho bản đồ và 2× cho Quầy bar. Vẽ sprite theo pixel gốc, lọc khi hiển thị. HUD gọn hơn, thông báo nằm trên bản đồ khi đủ chỗ, Tarot xếp ngang trên màn hình thấp.

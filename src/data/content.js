@@ -8,7 +8,7 @@
 // Mục lục nhanh:
 //   1. Thông tin cá nhân & Liên hệ (CONTACT)
 //   2. 5 góc khu vườn, hành trình & Lá Thư Bí Mật (D, QUEST_ORDER, ENDING_COPY)
-//   3. Màn hình tải & Ngoại cảnh (LOADING_STEPS, PET_LINES, POND_QUOTES, SECRETS)
+//   3. Màn hình tải & Ngoại cảnh (LOADING_STEPS, PET_LINES, POND_QUOTES, POND_COPY, SECRETS)
 //   4. Phòng khách của Nam (BOOK_QUOTES, NAM_TODOS, TV_CHANNELS, AQUARIUM_LINES,
 //      TELESCOPE_QUOTES, SKY_WISH_LINES, SUNSET_LINES, BOARDGAME_COPY)
 //   5. Quầy bar của Nam (BAR_CONTENT, BAR_DRINKS, BAR_MOODS, BAR_CONVERSATIONS, ...)
@@ -119,7 +119,7 @@ export const ENDING_COPY = {
 };
 
 // ============================================================================
-// 3. MÀN HÌNH TẢI & NGOẠI CẢNH (3 CHÚ MÈO SỮA · MỰC · HUSKY, AO SEN, 3 BÍ MẬT)
+// 3. MÀN HÌNH TẢI & NGOẠI CẢNH (3 CHÚ MÈO SỮA · MỰC · HUSKY, AO CÁ, 3 BÍ MẬT)
 // ============================================================================
 export const LOADING_STEPS = {
   reduced: [{ pct: 100, msg: "Sẵn sàng rồi!", delay: 90 }],
@@ -148,7 +148,7 @@ export const PET_DIALOGS = {
   ],
   husky: [
     "Husky: Meo gâu~ Mình là mèo xám tên Husky! Mắt xanh cực ngầu nhưng hơi ngáo tí thôi 🐺",
-    "Husky: Mình thích nằm cạnh vườn hoa với Ao sen ngắm cá koi lượn qua lượn lại lắm!",
+    "Husky: Mình thích nằm cạnh vườn hoa và ngắm cá koi bơi trong Ao cá!",
     "Husky: Chạy đi chạy đi! Bạn đi đâu là Husky lon ton chạy theo tới đó luôn 🐾",
     "Husky: Gừ rừ~ Sữa hiền nhất vườn, Mực ngầu nhất vườn, còn Husky là đứa năng động nhất!"
   ]
@@ -157,18 +157,35 @@ export const PET_DIALOGS = {
 // Giữ alias PET_LINES trỏ về Sữa để tương thích ngược
 export const PET_LINES = PET_DIALOGS.sua;
 
-// Câu quote chill khi tương tác với Ao sen theo khung giờ thật
+// Ao cá · Chiếc ghế bên cạnh
 export const POND_QUOTES = {
-  morning: "🌅 Bạn ném một viên sỏi nhỏ xuống ao. Sương sớm tan nhẹ, cá koi lượn quanh lá sen xanh mướt.",
-  day:     "☀️ Mặt nước lăn tăn phản chiếu mây trôi. Ngồi đây thở sâu một nhịp thấy ngày dài dịu hẳn đi.",
-  sunset:  "🌇 Nắng hoàng hôn nhuộm vàng mặt ao sen. Khoảnh khắc đẹp nhất trong ngày ở khu vườn nhỏ này!",
-  night:   "🌙 Mặt ao in bóng trăng và sao lấp lánh, vài chú đom đóm bay khẽ qua cánh sen..."
+  morning: "Sương còn đọng trên mép ô.",
+  day: "Bóng chiếc ô đung đưa trên mặt nước.",
+  sunset: "Vệt nắng cuối ngày vắt ngang ao.",
+  night: "Đom đóm lập lòe bên đám lau."
+};
+
+export const POND_COPY = {
+  title: "Ao cá",
+  hint: "Ngồi nghỉ bên Ao cá",
+  action: "Ngồi",
+  scene: "Hai chiếc ghế gỗ dưới ô sọc bên ao cá koi.",
+  opening: period => POND_QUOTES[period] + " Một chú cá cam ngoi lên sát bờ, nhìn về phía bạn.",
+  thought: "“Ghế bên cạnh còn trống. Cậu ngồi cùng tớ nhé?”",
+  feed: "Cho cá ăn",
+  stone: "Thả viên sỏi",
+  fed: "Bạn rắc vài hạt thức ăn. Cá cam dẫn cả đàn đến, tranh nhau đớp từng hạt.",
+  company: "“Ơ, tớ chỉ mời một cậu thôi mà!”",
+  splash: "Tõm! Cá cam lặn mất. Một lát sau, nó ngoi lên, thổi một vòng bong bóng nhỏ.",
+  reply: "“À, ra là cậu cũng biết đáp lời.”",
+  goodbye: "Hẹn mai nhé",
+  exit: "Rời ao"
 };
 
 // 3 vật phẩm bí mật (Easter eggs) rải quanh bản đồ
 export const SECRETS = [
   { id: "clover", name: "Cỏ bốn lá",     icon: "🍀", x: 76,  y: 332, color: "#6df278", note: "Chúc bạn hôm nay gặp toàn chuyện dễ thương!" },
-  { id: "star",   name: "Hạt sao rơi",   icon: "⭐", x: 438, y: 344, color: "#ffe26a", note: "Một hạt sao nhỏ lạc xuống bên bờ ao sen." },
+  { id: "star",   name: "Hạt sao rơi",   icon: "⭐", x: 438, y: 344, color: "#ffe26a", note: "Một hạt sao nhỏ lạc xuống bên bờ ao cá." },
   { id: "key",    name: "Chìa khóa đồng", icon: "🔑", x: 588, y: 162, color: "#ffb85c", note: "Chiếc chìa khóa cũ giấu sau bảng thông báo!" }
 ];
 
@@ -970,6 +987,7 @@ export const CONTENT = {
     petLines: PET_LINES,
     petDialogs: PET_DIALOGS,
     pondQuotes: POND_QUOTES,
+    pond: POND_COPY,
     secrets: SECRETS
   },
   room: {

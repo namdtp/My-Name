@@ -15,7 +15,7 @@
    - Khi ở `outdoor_farm`: đọc `new Date()` qua `getTimeState()`, vẽ bầu trời 14 dải màu, mặt trời/pha trăng (`getLunarPhase()`), sao băng, mây trôi mượt, chim, núi đồi, cối xay gió, nhà xa và đom đóm đêm.
    - Khi ở `room_home`: tự chuyển sang nền tối ấm kiểu *Eastward* (`#0b0912` → `#181120`) kèm quầng sáng trung tâm và hạt bụi ấm.
 4. **Lớp thế giới game (`#game`) — 2 cảnh chuyển mượt (`transitionToScene`)**
-   - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao sen bờ đá cong (`POND_RIM_CACHE`), 5 công trình, 3 bé mèo Sữa / Mực / Husky, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
+   - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao cá bờ đá cong (`POND_RIM_CACHE`), 5 công trình, 3 bé mèo Sữa / Mực / Husky, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
    - **`room_home` (`320 × 320 px` cutaway phòng khách top-down):** Offscreen cache `roomHomeCache` (tường sau xanh lá sage, sàn gỗ mật ong sọc dọc, hốc lối vào bên phải có thảm chevron & móc treo áo vàng, tủ sách đứng góc trái, cửa sổ có rèm, sofa 3 chỗ + đèn cây đứng + cụm tranh & Todolist, bể cá góc trên phải, thảm kem sọc tua rua, bàn làm việc + đàn piano trang trí dọc tường trái, Tivi quay mặt về phía Sofa ở cạnh dưới kẹp giữa 2 chậu cây sứ trắng).
      - Mobile (`320×320`): khóa camera `(0, 0)` hiển thị trọn căn phòng 1:1.
      - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#08070d`.
@@ -39,7 +39,7 @@
 | `crops` | Vườn đam mê | `3, 7, 5, 3` | Không | `176, 206` | Chặng 3 · Tưới 5 luống cây, 3 mini-game, gieo hạt & nhận thẻ PNG |
 | `board` | Bảng thông báo | `15, 2, 2, 2` | Có | `512, 144` | Chặng 4: Cột mốc cuộc sống |
 | `mail` | Hộp thư | `16, 8, 1, 1` | Có | `528, 306` | Chặng 5: Link Instagram, TikTok, Email |
-| `pond` | Ao sen | `12, 7, 4, 3` | Có | `448, 214` | Tương tác ném sỏi tạo sóng + quote theo khung giờ |
+| `pond` | Ao cá | `11, 6, 5, 3.5` | Theo đường bờ | `448, 190` hoặc hai ghế | Ngồi dưới ô, cho cá ăn hoặc thả sỏi |
 
 ### Trong phòng `room_home` (`ROOM_ACTORS`, tọa độ `320×320`)
 
@@ -57,19 +57,20 @@
 | **Bàn làm việc** | Tường trái (tĩnh) | Đồ nội thất trang trí có màn hình code nhấp nháy nhẹ (có va chạm solid) |
 
 ### Thực thể phụ & Easter Eggs (`outdoor_farm`)
+- **Ao cá** dùng chung cấu hình `POND` trong `src/data/world.js` và bộ vẽ `src/render/pond.js` cho bản đồ lẫn cảnh cận. Hai ghế đặt tại `(329, 200)` và `(361, 200)`. Hộp thoại `#pond` trong `src/ui/pond.js` hiển thị lời thoại theo giờ và hai lựa chọn. Vòng lặp chính tạm dừng bản đồ, chỉ vẽ cảnh cận tối đa 30 lần mỗi giây. Mỗi lượt mở tăng `pondCount` một lần và không ảnh hưởng đến 5 chặng.
 - **3 bé mèo (`pets` — Sữa mèo mướp, Mực mèo đen, Husky mèo xám):** mỗi bé có waypoint, giọng meo (`pitch`) và lời thoại riêng trong `PET_DIALOGS`; vuốt ve (bán kính `32px`, chọn bé gần nhất) → tim bay, âm thanh meo (nếu bật), đi theo người chơi `10s`. `pet` vẫn là alias của `pets[0]`.
 - **3 Vật phẩm bí mật (`SECRETS`):** `clover` `(76, 332)`, `star` `(438, 344)`, `key` `(588, 162)` — tự nhặt khi đi ngang (`18px`) hoặc chạm/bấm `A` (`26px`).
 
 ## 3. Luồng hành trình, Điều hướng & Mini-Ending
 
 1. **Quest Flow (`QUEST_ORDER`):** `["home", "shop", "crops", "board", "mail"]`.
-   - `buildOutdoorWaypoints()` tự định tuyến qua các trục đường trống `(292, 160)`, `(566, 160)`, `(566, 306)` giúp chạm công trình không bị vướng ao sen hay hộp thư.
+   - `buildOutdoorWaypoints()` tự định tuyến qua các điểm trên hai lối đi ở `y = 171` và `y = 318` giúp chạm công trình không bị vướng ao cá hay hộp thư.
    - Bấm chặng tiếp theo hoặc lối tắt công trình ngoài trời khi đang trong `room_home` sẽ tự fade ra vườn rồi đi thẳng tới mục tiêu.
 2. **Mini-Ending:** Đóng hộp thoại góc thứ `5/5` lần đầu → pháo hoa pixel + nhạc fanfare (nếu bật) + **Lá Thư Bí Mật Của Nam** chào đúng tên người chơi (kèm mật thư thưởng nếu đủ `3/3` bí mật).
 
 ## 4. Hợp đồng dữ liệu nội dung, Lưu trữ & Hook Firebase tương lai
 
-- **Nội dung dễ cá nhân hóa** trong `src/data/content.js`: `D`, `PET_LINES`, `POND_QUOTES`, `TELESCOPE_QUOTES`, `BOOK_QUOTES`, `NAM_TODOS`, `SECRETS`, `APPEARANCE_OPTIONS`, `NAM_APPEARANCE`.
+- **Nội dung dễ cá nhân hóa** trong `src/data/content.js`: `D`, `PET_LINES`, `POND_QUOTES`, `POND_COPY`, `TELESCOPE_QUOTES`, `BOOK_QUOTES`, `NAM_TODOS`, `SECRETS`, `APPEARANCE_OPTIONS`, `NAM_APPEARANCE`.
 - **Lưu trạng thái `localStorage`:**
   - Key: `nam_garden_v2_state` (tự động migrate đọc lại từ `minh_farm_v1_1_state` nếu có, bọc `try/catch`).
   - Schema: `{ visited, secrets, seenWelcome, seenEnding, petCount, pondCount, visitorName, profileSaved, appearance: { hat, hair, skin, outfit } }`.

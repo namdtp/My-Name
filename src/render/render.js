@@ -1,3 +1,4 @@
+import { drawFireflies } from "./sky.js";
 import { drawDestination } from "./feedback.js";
 import { findNearestInteractive, getNextQuestId } from "../game/collision.js";
 import { btnAction, btnActionSub, hintLine } from "../ui/hud.js";
@@ -6,19 +7,19 @@ import { isMobileView, camera } from "../core/layout.js";
 import { currentScene, sceneFade } from "../game/scene-state.js";
 import { renderRoomHome } from "./interior.js";
 import { ctx } from "../core/canvas.js";
-import { mapCache, INK_OUTLINE } from "./terrain.js";
-import { player, ripples, pets, pebbles, particles } from "../game/entities.js";
+import { mapCache } from "./terrain.js";
+import { player, pets, particles } from "../game/entities.js";
 import { BUILDINGS, TILE, TREES, WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
 import { drawBuilding, drawTree } from "./buildings.js";
 import { SECRETS } from "../data/content.js";
 import { drawSecretItem, drawPet } from "./animals.js";
 import { drawPlayer } from "./avatars.js";
-import { lerp } from "./sky.js";
 
 // Include overhanging roofs, tree crowns and quest markers at viewport edges.
 function visible(b) {
   const x = b.tx * TILE;
-  return x - 16 < camera.x + camera.w && x + b.tw * TILE + 16 > camera.x;
+  const left = b.isPond ? x - 48 : x - 16;
+  return left < camera.x + camera.w && x + b.tw * TILE + 16 > camera.x;
 }
 
 export function renderGame(ts, timeSec) {
@@ -52,22 +53,12 @@ export function renderGame(ts, timeSec) {
   // 1. Static ground layer
   ctx.drawImage(mapCache, 0, 0);
 
-  // 2. Draw walkable Crops & Pond beneath Y-sorted actors
+  // 2. Draw the crops and pond beneath Y-sorted actors
   for (const b of BUILDINGS) {
     if ((b.id === "crops" || b.isPond) && visible(b)) {
       const isNear = Boolean(nearest && nearest.building && nearest.building.id === b.id);
       drawBuilding(b, ts, timeSec, isNear, b.id === nextQuestId);
     }
-  }
-
-  // Water ripples on pond
-  for (const rp of ripples) {
-    if (rp.r <= 0) continue;
-    ctx.strokeStyle = `rgba(235, 250, 255, ${Math.max(0, rp.life * 0.75).toFixed(2)})`;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-    ctx.stroke();
   }
 
   // 3. Keep the route visible over water and crops.
@@ -106,16 +97,7 @@ export function renderGame(ts, timeSec) {
   drawables.sort((a, b) => a.y - b.y);
   for (const item of drawables) item.draw();
 
-  // 5. Flying pebbles & particles
-  for (const pb of pebbles) {
-    const px = lerp(pb.sx, pb.tx, pb.t);
-    const py = lerp(pb.sy, pb.ty, pb.t) - Math.sin(pb.t * Math.PI) * 28;
-    ctx.fillStyle = INK_OUTLINE;
-    ctx.fillRect(Math.round(px - 3), Math.round(py - 3), 6, 6);
-    ctx.fillStyle = "#e3dfd2";
-    ctx.fillRect(Math.round(px - 2), Math.round(py - 2), 4, 4);
-  }
-
+  // 5. Particles
   for (const p of particles) {
     const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
     ctx.globalAlpha = alpha;
@@ -209,19 +191,7 @@ export function renderGame(ts, timeSec) {
   }
 
   // 7. Farm fireflies with soft halos around pond & garden at night
-  if (ts.nightFactor > 0.35) {
-    for (let i = 0; i < 14; i++) {
-      const baseX = i < 7 ? 402 + (i * 22) % 108 : 96 + (i * 29) % 162;
-      const baseY = i < 7 ? 222 + (i * 19) % 94 : 226 + (i * 17) % 92;
-      const fx = Math.round(baseX + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.4 + i) * 10));
-      const fy = Math.round(baseY + (REDUCED_MOTION ? 0 : Math.cos(timeSec * 1.8 + i) * 7));
-      const glow = REDUCED_MOTION ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 2.5 + i));
-      ctx.fillStyle = `rgba(255, 224, 96, ${(ts.nightFactor * glow * 0.28).toFixed(2)})`;
-      ctx.fillRect(fx - 3, fy - 3, 8, 8);
-      ctx.fillStyle = `rgba(255, 248, 160, ${(ts.nightFactor * glow).toFixed(2)})`;
-      ctx.fillRect(fx, fy, 2, 2);
-    }
-  }
+  drawFireflies(ctx, ts, timeSec);
 
   ctx.restore();
 

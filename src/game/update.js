@@ -2,7 +2,7 @@ import { sceneFade, currentScene } from "./scene-state.js";
 import { applySceneSwitch, exitHouseToGarden } from "./scene.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { keys, joy } from "./controls.js";
-import { player, spawnDust, pets, namNpc, roomState, particles, pebbles, ripples, spawnBurst } from "./entities.js";
+import { player, spawnDust, pets, namNpc, roomState, particles } from "./entities.js";
 import { isBlocked } from "./collision.js";
 import { isSegmentClear } from "./navigation.js";
 import { SFX } from "../core/audio.js";
@@ -285,7 +285,7 @@ export function updateGame(dt) {
     }
   }
 
-  // Update particles, ripples, pebbles, tap pulse
+  // Update particles and tap pulse
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx * dt;
@@ -293,25 +293,6 @@ export function updateGame(dt) {
     if (p.gravity) p.vy += p.gravity * dt;
     p.life -= dt;
     if (p.life <= 0) particles.splice(i, 1);
-  }
-
-  for (let i = pebbles.length - 1; i >= 0; i--) {
-    const pb = pebbles[i];
-    pb.t += dt * 2.1;
-    if (pb.t >= 1) {
-      SFX.plop();
-      ripples.push({ x: pb.tx, y: pb.ty, r: 2, life: 1.0 });
-      ripples.push({ x: pb.tx, y: pb.ty, r: 0, life: 1.25 });
-      spawnBurst(pb.tx, pb.ty, ["#d4f3ff", "#ffffff"], 7);
-      pebbles.splice(i, 1);
-    }
-  }
-
-  for (let i = ripples.length - 1; i >= 0; i--) {
-    const rp = ripples[i];
-    rp.r += dt * 22;
-    rp.life -= dt * 0.9;
-    if (rp.life <= 0) ripples.splice(i, 1);
   }
 
   if (player.tapPulse) {

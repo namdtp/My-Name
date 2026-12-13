@@ -1,18 +1,18 @@
 import { progress, saveProgress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
 import { vibrate, showToast, refreshHud } from "../ui/hud.js";
-import { spawnBurst, pets, spawnHearts, tossPebbleToPond, roomState } from "./entities.js";
+import { spawnBurst, pets, spawnHearts, roomState } from "./entities.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
-import { D, PET_LINES, PET_DIALOGS, POND_QUOTES, TV_CHANNELS, AQUARIUM_LINES } from "../data/content.js";
+import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES } from "../data/content.js";
 import { ROOM_ACTORS } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
 import { openSofaBoardGame } from "../ui/board-games.js";
 import { openArcadeCabinet } from "../ui/arcade.js";
 import { exitHouseToGarden, enterNamHouse } from "./scene.js";
-import { getTimeState } from "../render/sky.js";
+import { openPond } from "../ui/pond.js";
 
 export function interactAquarium() {
   const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
@@ -109,8 +109,6 @@ export function interactNearby(target = findNearestInteractive()) {
     progress.pondCount += 1;
     saveProgress();
     vibrate(12);
-    tossPebbleToPond();
-    const ts = getTimeState();
-    showToast(POND_QUOTES[ts.period], 4200);
+    openPond(target.seat);
   }
 }

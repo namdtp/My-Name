@@ -326,3 +326,20 @@ export function drawBackdrop(ts, dt, timeSec) {
     }
   }
 }
+
+// The first seven lights hover over the pond, the others over the garden.
+export function drawFireflies(ctx, ts, timeSec, count = 14) {
+  if (ts.nightFactor > 0.35) {
+    for (let i = 0; i < count; i++) {
+      const baseX = i < 7 ? 402 + (i * 22) % 108 : 96 + (i * 29) % 162;
+      const baseY = i < 7 ? 222 + (i * 19) % 94 : 226 + (i * 17) % 92;
+      const fx = Math.round(baseX + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.4 + i) * 10));
+      const fy = Math.round(baseY + (REDUCED_MOTION ? 0 : Math.cos(timeSec * 1.8 + i) * 7));
+      const glow = REDUCED_MOTION ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 2.5 + i));
+      ctx.fillStyle = `rgba(255, 224, 96, ${(ts.nightFactor * glow * 0.28).toFixed(2)})`;
+      ctx.fillRect(fx - 3, fy - 3, 8, 8);
+      ctx.fillStyle = `rgba(255, 248, 160, ${(ts.nightFactor * glow).toFixed(2)})`;
+      ctx.fillRect(fx, fy, 2, 2);
+    }
+  }
+}

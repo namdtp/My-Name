@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="./styles/board-games.css" />
   <link rel="stylesheet" href="./styles/arcade.css" />
   <link rel="stylesheet" href="./styles/bar.css" />
+  <link rel="stylesheet" href="./styles/pond.css" />
   <link rel="stylesheet" href="./styles/garden.css" />
   <link rel="stylesheet" href="./styles/motion.css" />
 </head>
@@ -332,6 +333,22 @@
       </div>
     </div>
   </div>
+
+  <dialog id="pond" aria-labelledby="pond-title" aria-modal="true">
+    <header>
+      <h2 id="pond-title"></h2>
+      <button type="button" id="pond-exit"></button>
+    </header>
+    <canvas width="464" height="360" role="img"></canvas>
+    <section aria-live="polite" aria-atomic="true">
+      <p id="pond-story"></p>
+      <p id="pond-thought"></p>
+    </section>
+    <footer>
+      <button type="button" id="pond-first" autofocus></button>
+      <button type="button" id="pond-second"></button>
+    </footer>
+  </dialog>
 
   <dialog id="passion" aria-labelledby="passion-title" aria-modal="true">
     <header>

@@ -7,13 +7,31 @@ export const STORAGE_KEY = "nam_garden_v2_state";
 export const LEGACY_STORAGE_KEY = "minh_farm_v1_1_state";
 export const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// All pond coordinates use the outdoor map's logical pixels.
+export const POND = {
+  id: "pond", tx: 11, ty: 6, tw: 5, th: 3.5, solid: true, isPond: true,
+  doorX: 448, doorY: 190, cx: 432, cy: 248, rx: 71, ry: 45,
+  seats: [329, 361], seatY: 200
+};
+
+export function atParasol(x, y) {
+  const mid = (POND.seats[0] + POND.seats[1]) / 2;
+  return Math.abs(x - mid) <= 40 && y >= POND.seatY - 63 && y <= POND.seatY + 8;
+}
+
+export function pondDistance(x, y) {
+  const dx = x - POND.cx, dy = y - POND.cy;
+  const radius = Math.hypot(dx / POND.rx, dy / POND.ry);
+  return radius <= 1 ? 0 : Math.hypot(dx, dy) * (1 - 1 / radius);
+}
+
 export const BUILDINGS = [
   { id: "home",  tx: 2,  ty: 1, tw: 4, th: 3, solid: true,  doorX: 128, doorY: 144 },
   { id: "shop",  tx: 9,  ty: 1, tw: 4, th: 3, solid: true,  doorX: 352, doorY: 144 },
   { id: "board", tx: 15, ty: 2, tw: 2, th: 2, solid: true,  doorX: 512, doorY: 144 },
   { id: "crops", tx: 3,  ty: 7, tw: 5, th: 3, solid: false, doorX: 176, doorY: 206 },
   { id: "mail",  tx: 16, ty: 8, tw: 1, th: 1, solid: true,  doorX: 528, doorY: 306 },
-  { id: "pond",  tx: 12, ty: 7, tw: 4, th: 3, solid: true,  doorX: 448, doorY: 214, isPond: true }
+  POND
 ];
 
 export const TREES = [

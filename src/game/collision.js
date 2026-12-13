@@ -1,6 +1,6 @@
-import { ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS } from "../data/world.js";
+import { POND, pondDistance, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS } from "../data/world.js";
 import { currentScene } from "./scene-state.js";
-import { QUEST_ORDER, SECRETS, D } from "../data/content.js";
+import { POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { player, pets, namNpc } from "./entities.js";
 import { getTimeState } from "../render/sky.js";
@@ -21,6 +21,10 @@ export function isBlocked(nx, ny) {
   if (nx < 16 || nx > WORLD_W - 16 || ny < 36 || ny > WORLD_H - 14) return true;
   for (const b of BUILDINGS) {
     if (!b.solid) continue;
+    if (b.isPond) {
+      if (pondDistance(nx, ny) < 5) return true;
+      continue;
+    }
     const x0 = b.tx * TILE + 6;
     const y0 = b.ty * TILE + 12;
     const x1 = (b.tx + b.tw) * TILE - 6;
@@ -69,11 +73,15 @@ export function findNearestInteractive() {
       return { kind: "secret", item: s, label: `Nhặt ${s.name}`, btnSub: "Nhặt" };
     }
   }
-  // 2. Check the 5 buildings (radius 30px around door/entrance)
+  // 2. The whole shoreline and both seats are interactive.
   let closest = null;
   let bestDist = 32;
   for (const b of BUILDINGS) {
-    const d = Math.hypot(player.x - b.doorX, player.y - b.doorY);
+    const d = b.isPond
+      ? Math.min(pondDistance(player.x, player.y) + 8,
+          Math.hypot(POND.seats[0] - player.x, POND.seatY - player.y),
+          Math.hypot(POND.seats[1] - player.x, POND.seatY - player.y))
+      : Math.hypot(player.x - b.doorX, player.y - b.doorY);
     if (d < bestDist) {
       bestDist = d;
       closest = b;
@@ -94,7 +102,8 @@ export function findNearestInteractive() {
   }
   if (closest) {
     if (closest.isPond) {
-      return { kind: "pond", building: closest, label: "Ngắm Ao sen & ném sỏi", btnSub: "Ngắm" };
+      const seat = Math.abs(player.x - POND.seats[0]) < Math.abs(player.x - POND.seats[1]) ? 0 : 1;
+      return { kind: "pond", seat, building: closest, label: POND_COPY.hint, btnSub: POND_COPY.action };
     }
     return { kind: "building", building: closest, label: `Vào ${D[closest.id].name}`, btnSub: "Vào" };
   }

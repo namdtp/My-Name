@@ -1,5 +1,5 @@
 import { setCurrentScene, currentScene, sceneFade } from "./scene-state.js";
-import { player, particles, pebbles, ripples, roomState, resetNamFollower } from "./entities.js";
+import { player, particles, roomState, resetNamFollower } from "./entities.js";
 import { gameFrame, sceneExitBtn, refreshHud, vibrate, showToast } from "../ui/hud.js";
 import { camera, isMobileView } from "../core/layout.js";
 import { WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
@@ -17,8 +17,6 @@ export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
   player.moving = false;
   player.seatedOnSofa = false;
   particles.length = 0;
-  pebbles.length = 0;
-  ripples.length = 0;
   roomState.aquariumPellets.length = 0;
 
   const inRoom = currentScene === "room_home";

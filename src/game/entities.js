@@ -1,4 +1,4 @@
-import { REDUCED_MOTION, BUILDINGS, TILE } from "../data/world.js";
+import { REDUCED_MOTION } from "../data/world.js";
 
 export const player = {
   x: 298,
@@ -65,8 +65,8 @@ export const pets = [
     name: "Mực",
     coat: "black", // Mèo đen mắt vàng
     pitch: 0.85,
-    x: 374,
-    y: 166,
+    x: 412,
+    y: 162,
     dir: -1,
     state: "idle",
     timer: 1.8,
@@ -77,7 +77,7 @@ export const pets = [
     heartTimer: 0,
     lineIdx: 0,
     waypoints: [
-      [342, 162], [388, 168], [454, 164], [496, 172], [372, 202]
+      [394, 153], [410, 166], [454, 164], [496, 172], [465, 182]
     ]
   },
   {
@@ -90,14 +90,14 @@ export const pets = [
     dir: 1,
     state: "walk",
     timer: 2.0,
-    targetX: 344,
-    targetY: 246,
+    targetX: 338,
+    targetY: 265,
     followTimer: 0,
     walkPhase: 2.6,
     heartTimer: 0,
     lineIdx: 0,
     waypoints: [
-      [274, 232], [312, 246], [354, 238], [332, 294], [282, 298]
+      [274, 232], [312, 246], [341, 267], [332, 294], [282, 298]
     ]
   }
 ];
@@ -105,8 +105,6 @@ export const pets = [
 export const pet = pets[0];
 
 export const particles = [];
-export const ripples = [];
-export const pebbles = [];
 
 export function spawnDust(x, y) {
   if (REDUCED_MOTION) return;
@@ -177,18 +175,5 @@ export function launchCelebrationFireworks() {
   const palette = ["#ffe066", "#ff758f", "#7bf1a8", "#70d6ff", "#ffffff"];
   spots.forEach(([fx, fy], idx) => {
     setTimeout(() => spawnBurst(fx, fy, palette, 22), idx * 180);
-  });
-}
-
-export function tossPebbleToPond() {
-  const pond = BUILDINGS.find((b) => b.isPond);
-  const targetX = pond.tx * TILE + 36 + Math.random() * 54;
-  const targetY = pond.ty * TILE + 32 + Math.random() * 34;
-  pebbles.push({
-    sx: player.x,
-    sy: player.y - 6,
-    tx: targetX,
-    ty: targetY,
-    t: 0
   });
 }

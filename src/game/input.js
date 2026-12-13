@@ -42,8 +42,9 @@ import {
 import { gameCanvas } from "../core/canvas.js";
 import { camera } from "../core/layout.js";
 import { getRoomDrawOffset } from "../render/interior.js";
-import { ROOM_ACTORS, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
+import { atParasol, pondDistance, POND, ROOM_ACTORS, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
 import { gardenRoom } from "../ui/garden.js";
+import { pondRoom } from "../ui/pond.js";
 import { barRoom } from "../ui/bar.js";
 import { progress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
@@ -64,7 +65,7 @@ function openShortcut(id) {
 
 export function bindInput() {
   window.addEventListener("keydown", (e) => {
-    if (gardenRoom.open || barRoom.open || loadingActive || sceneFade.active) return;
+    if (gardenRoom.open || barRoom.open || pondRoom.open || loadingActive || sceneFade.active) return;
 
     if (e.key === "Escape" && ambientPopOpen) {
       e.preventDefault();
@@ -221,8 +222,7 @@ export function bindInput() {
     // 1. Tap on secret item
     for (const s of SECRETS) {
       if (!progress.secrets.includes(s.id) && Math.hypot(wx - s.x, wy - s.y) <= 22) {
-        player.target = { x: s.x, y: s.y, onArrive: () => collectSecret(s) };
-        player.tapPulse = { x: s.x, y: s.y, life: 0.45 };
+        setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, s.x, s.y, s.id), () => collectSecret(s));
         return;
       }
     }
@@ -246,19 +246,31 @@ export function bindInput() {
       player.tapPulse = { x: tappedCat.x, y: tappedCat.y, life: 0.45 };
       return;
     }
-    // 3. Tap on any building or pond
+    // 3. Route to the selected chair or the north bank.
+    const chair = atParasol(wx, wy);
+    if (chair || pondDistance(wx, wy) <= 9) {
+      const seat = wx < (POND.seats[0] + POND.seats[1]) / 2 ? 0 : 1;
+      const tx = chair ? POND.seats[seat] : POND.doorX;
+      const ty = chair ? POND.seatY : POND.doorY;
+      const arrive = () => interactNearby({ kind: "pond", seat });
+      if (Math.hypot(player.x - tx, player.y - ty) < 20 || (!chair && pondDistance(player.x, player.y) < 24)) arrive();
+      else setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, tx, ty, "pond"), arrive);
+      return;
+    }
+    // 4. Other buildings
     for (const b of BUILDINGS) {
+      if (b.isPond) continue;
       const x0 = b.tx * TILE;
       const y0 = b.ty * TILE;
       const x1 = x0 + b.tw * TILE;
       const y1 = y0 + b.th * TILE;
       if (wx >= x0 - 6 && wx <= x1 + 6 && wy >= y0 - 12 && wy <= y1 + 8) {
         const pts = buildOutdoorWaypoints(player.x, player.y, b.doorX, b.doorY, b.id);
-        setTargetWaypoints(pts, () => (b.isPond ? interactNearby({ kind: "pond" }) : b.id === "home" ? enterNamHouse() : openBuildingDialog(b.id)));
+        setTargetWaypoints(pts, () => (b.id === "home" ? enterNamHouse() : openBuildingDialog(b.id)));
         return;
       }
     }
-    // 4. Tap open ground -> walk there
+    // 5. Tap open ground -> walk there
     player.target = { x: wx, y: wy, onArrive: null };
     player.tapPulse = { x: wx, y: wy, life: 0.45 };
   });
@@ -279,7 +291,7 @@ export function bindInput() {
   }
 
   btnProgress.addEventListener("click", () => {
-    if (loadingActive || setupOpen || gardenRoom.open || barRoom.open) return;
+    if (loadingActive || setupOpen || gardenRoom.open || barRoom.open || pondRoom.open) return;
     if (progress.visited.length >= QUEST_ORDER.length) {
       openEndingDialog();
     } else {

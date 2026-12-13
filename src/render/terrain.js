@@ -267,16 +267,16 @@ function buildStaticMap() {
     // Main upper avenue connecting home -> shop -> board
     { x1: 118, y1: 158, x2: 526, y2: 158, r: 18 },
     // Vertical spine from avenue through plaza down toward pond/mailbox
-    { x1: 298, y1: 158, x2: 298, y2: 304, r: 17 },
+    { x1: 298, y1: 158, x2: 298, y2: 318, r: 17 },
     // Branch left to crops entrance
     { x1: 168, y1: 206, x2: 298, y2: 206, r: 14 },
     // Lower shore path from spine past pond to mailbox
-    { x1: 298, y1: 304, x2: 534, y2: 304, r: 15 },
+    { x1: 298, y1: 318, x2: 534, y2: 314, r: 15 },
     // Little spurs up to home door, shop entrance, board, and pond overlook
     { x1: 128, y1: 132, x2: 128, y2: 158, r: 13 },
     { x1: 318, y1: 132, x2: 342, y2: 158, r: 15 },
     { x1: 512, y1: 132, x2: 512, y2: 158, r: 12 },
-    { x1: 448, y1: 158, x2: 448, y2: 226, r: 11 }
+    { x1: 448, y1: 158, x2: 448, y2: 203, r: 11 }
   ];
 
   for (let py = 0; py < WORLD_H; py += 2) {
@@ -418,7 +418,7 @@ function buildStaticMap() {
     [54, 146], [76, 196], [56, 266], [88, 356], [202, 344],
     [258, 342], [268, 256], [344, 242], [356, 336], [492, 346],
     [564, 206], [566, 264], [574, 118], [464, 106], [210, 122],
-    [268, 118], [418, 126], [346, 194], [116, 186]
+    [268, 118], [418, 126], [320, 240], [116, 186]
   ];
   flowerSpots.forEach(([fx, fy], idx) => {
     const [petal, center] = flowerPalettes[idx % flowerPalettes.length];
@@ -437,6 +437,8 @@ function buildStaticMap() {
   });
 
   // 6. Outlined wooden signpost near spawn plaza
+  mctx.save();
+  mctx.translate(-56, 0);
   mctx.fillStyle = "rgba(18, 40, 20, 0.3)";
   mctx.fillRect(322, 191, 14, 4);
   mctx.fillStyle = INK_OUTLINE;
@@ -451,22 +453,7 @@ function buildStaticMap() {
   mctx.fillStyle = "#5c3317";
   mctx.fillRect(321, 179, 14, 2);
 
-  // 7. Cozy little wooden bench overlooking pond (decorative, non-blocking)
-  const bx = 342;
-  const by = 266;
-  mctx.fillStyle = "rgba(18, 40, 20, 0.3)";
-  mctx.fillRect(bx - 1, by + 11, 26, 4);
-  mctx.fillStyle = INK_OUTLINE;
-  mctx.fillRect(bx, by, 24, 12);
-  mctx.fillStyle = "#8c542b";
-  mctx.fillRect(bx + 2, by + 2, 20, 4);
-  mctx.fillStyle = "#bf8049";
-  mctx.fillRect(bx + 2, by + 2, 20, 2);
-  mctx.fillStyle = "#6e3e1e";
-  mctx.fillRect(bx + 2, by + 7, 20, 3);
-  mctx.fillStyle = "#4d2a14";
-  mctx.fillRect(bx + 3, by + 10, 3, 3);
-  mctx.fillRect(bx + 18, by + 10, 3, 3);
+  mctx.restore();
 }
 
 buildStaticMap();

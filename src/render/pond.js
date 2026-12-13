@@ -1,0 +1,339 @@
+import { POND, TILE, REDUCED_MOTION } from "../data/world.js";
+import { makeOffscreen, INK_OUTLINE, mapCache } from "./terrain.js";
+import { drawCharacterSprite } from "./character.js";
+import { drawFireflies, lerpRgb, rgbStr, lerp } from "./sky.js";
+
+// Pre-rendered organic stone-rimmed pond frame (transparent water basin interior)
+function buildPondRimCache() {
+  const w = POND.tw * TILE;
+  const h = POND.th * TILE;
+  const c = makeOffscreen(w, h);
+  const g = c.getContext("2d");
+  const cx = w / 2;
+  const cy = h / 2;
+
+  // Helper for organic pond contour radius
+  function pondNorm(px, py) {
+    const dx = (px - cx) / POND.rx;
+    const dy = (py - cy) / POND.ry;
+    const ang = Math.atan2(dy, dx);
+    const wob = Math.sin(ang * 3 + 0.7) * 0.055 + Math.cos(ang * 5 - 0.4) * 0.035;
+    return Math.hypot(dx, dy) + wob;
+  }
+
+  // Subtle dark water-edge shadow inside north & west rim
+  for (let py = 0; py < h; py += 2) {
+    for (let px = 0; px < w; px += 2) {
+      const d = pondNorm(px + 1, py + 1);
+      if (d <= 0.96 && d > 0.8 && py < cy + 8) {
+        g.fillStyle = "rgba(14, 42, 56, 0.34)";
+        g.fillRect(px, py, 2, 2);
+      } else if (d > 0.95 && d <= 1.15) {
+        // Outer mossy earth bank around stone rim
+        const edge = d > 1.09;
+        g.fillStyle = edge ? "rgba(22, 48, 22, 0.35)" : "#386b30";
+        g.fillRect(px, py, 2, 2);
+      }
+    }
+  }
+
+  // Hand-placed 16-bit river stones around perimeter
+  const stoneCount = 36;
+  for (let i = 0; i < stoneCount; i++) {
+    const ang = (i / stoneCount) * Math.PI * 2;
+    const wob = Math.sin(ang * 3 + 0.7) * 0.055 + Math.cos(ang * 5 - 0.4) * 0.035;
+    const rMul = 1 - wob;
+    const sx = Math.round(cx + Math.cos(ang) * POND.rx * rMul);
+    const sy = Math.round(cy + Math.sin(ang) * POND.ry * rMul);
+    const rw = 10 + (i % 3) * 3;
+    const rh = 7 + ((i + 1) % 2) * 3;
+    const x0 = sx - (rw >> 1);
+    const y0 = sy - (rh >> 1);
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(x0 - 1, y0 - 1, rw + 2, rh + 2);
+    g.fillStyle = i % 2 === 0 ? "#6e7874" : "#7e867c";
+    g.fillRect(x0, y0, rw, rh);
+    g.fillStyle = "#adb5aa";
+    g.fillRect(x0 + 1, y0, rw - 2, Math.max(2, rh - 3));
+    g.fillStyle = "#d9dfd4";
+    g.fillRect(x0 + 2, y0 + 1, Math.max(2, rw - 5), 2);
+    g.fillStyle = "#4b5452";
+    g.fillRect(x0, y0 + rh - 2, rw, 2);
+  }
+
+  // Cattail reeds on top-left and bottom-right banks
+  const reeds = [[9, 69], [13, 74], [132, 24], [139, 29], [143, 35], [126, 94], [131, 96]];
+  for (const [rx, ry] of reeds) {
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(rx - 1, ry - 11, 4, 15);
+    g.fillStyle = "#3b8236";
+    g.fillRect(rx, ry - 6, 2, 10);
+    g.fillRect(rx - 3, ry - 2, 3, 2);
+    g.fillRect(rx + 2, ry - 4, 3, 2);
+    g.fillStyle = "#7a4424";
+    g.fillRect(rx - 1, ry - 11, 4, 5);
+    g.fillStyle = "#a86438";
+    g.fillRect(rx, ry - 10, 2, 3);
+  }
+  return c;
+}
+
+const POND_RIM_CACHE = buildPondRimCache();
+
+export function drawPond(ctx, ts, timeSec, visit) {
+  const x = POND.tx * TILE, y = POND.ty * TILE;
+  const w = POND.tw * TILE, h = POND.th * TILE;
+  const night = ts.nightFactor;
+  // Organic curved water basin synchronized with real-time sky
+  const waterDeep = lerpRgb([36, 108, 148], ts.top, 0.32 + night * 0.48);
+  const waterMid = lerpRgb([58, 152, 194], ts.top, 0.34 + night * 0.45);
+  const waterLit = lerpRgb([96, 188, 222], ts.mid, 0.28 + night * 0.45);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(POND.cx, POND.cy, POND.rx + 3, POND.ry + 2, 0, 0, Math.PI * 2);
+  ctx.clip();
+
+  ctx.fillStyle = rgbStr(waterDeep);
+  ctx.fillRect(x + 6, y + 8, w - 12, h - 16);
+  ctx.fillStyle = rgbStr(waterMid);
+  ctx.beginPath();
+  ctx.ellipse(POND.cx + 2, POND.cy + 3, 65, 39, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = rgbStr(waterLit);
+  ctx.beginPath();
+  ctx.ellipse(POND.cx + 4, POND.cy + 4, 46, 26, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Gentle animated pixel shimmer waves
+  ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+  for (let i = 0; i < 5; i++) {
+    const wx = x + 22 + i * 26 + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.7 + i * 1.3) * 3);
+    const wy = y + 30 + (i % 3) * 23;
+    ctx.fillRect(Math.floor(wx), wy, 10, 2);
+  }
+
+  // Twinkling night star reflections in water
+  if (night > 0.32) {
+    for (let i = 0; i < 5; i++) {
+      const tw = REDUCED_MOTION ? 0.7 : 0.45 + 0.55 * Math.sin(timeSec * 3 + i * 1.7);
+      ctx.fillStyle = `rgba(255, 248, 196, ${(night * tw * 0.75).toFixed(2)})`;
+      ctx.fillRect(x + 28 + i * 25, y + 32 + ((i * 23) % 44), 2, 2);
+    }
+  }
+
+  drawKoi(ctx, timeSec, visit);
+
+  // Detailed notched lotus pads & layered pink lotus flowers
+  const pads = [
+    { px: x + 24, py: y + 70, flower: true },
+    { px: x + 103, py: y + 23, flower: true },
+    { px: x + 116, py: y + 74, flower: false }
+  ];
+  for (const pad of pads) {
+    const dy = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 1.6 + pad.px) * 1);
+    // Underside water shadow
+    ctx.fillStyle = "rgba(14, 46, 54, 0.35)";
+    ctx.fillRect(pad.px, pad.py + 3 + dy, 16, 10);
+    // Pad outline + leaf tones
+    ctx.fillStyle = "#184724";
+    ctx.fillRect(pad.px - 1, pad.py - 1 + dy, 16, 12);
+    ctx.fillStyle = "#359446";
+    ctx.fillRect(pad.px, pad.py + dy, 14, 10);
+    ctx.fillStyle = "#5bc45c";
+    ctx.fillRect(pad.px + 2, pad.py + 1 + dy, 8, 4);
+    // Characteristic lily pad notch
+    ctx.fillStyle = rgbStr(waterMid);
+    ctx.fillRect(pad.px + 10, pad.py + 4 + dy, 5, 2);
+    if (pad.flower) {
+      ctx.fillStyle = "#8a2949";
+      ctx.fillRect(pad.px + 2, pad.py - 4 + dy, 10, 8);
+      ctx.fillStyle = "#ff85ad";
+      ctx.fillRect(pad.px + 3, pad.py - 3 + dy, 8, 6);
+      ctx.fillStyle = "#ffc4da";
+      ctx.fillRect(pad.px + 4, pad.py - 3 + dy, 6, 3);
+      ctx.fillStyle = "#ffe566";
+      ctx.fillRect(pad.px + 5, pad.py - 1 + dy, 4, 2);
+    }
+  }
+  ctx.restore();
+
+  ctx.drawImage(POND_RIM_CACHE, x, y);
+  ctx.drawImage(patio, viewX, viewY);
+  if (night > 0.32) {
+    const lampX = (POND.seats[0] + POND.seats[1]) / 2;
+    const lampY = POND.seatY - 25;
+    const glow = ctx.createRadialGradient(lampX, lampY, 2, lampX, lampY, 38);
+    glow.addColorStop(0, "rgba(255, 199, 95, " + night * 0.58 + ")");
+    glow.addColorStop(1, "rgba(255, 184, 77, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(lampX - 38, lampY - 38, 76, 76);
+    ctx.fillStyle = "#ffcb5e";
+    ctx.fillRect(lampX - 3, lampY - 5, 7, 8);
+    ctx.fillStyle = "#ffface";
+    ctx.fillRect(lampX - 1, lampY - 4, 3, 6);
+  }
+  if (visit) {
+    drawCharacterSprite(ctx, visit.x, POND.seatY, {
+      seated: true, shadowColor: null, appearance: visit.appearance
+    });
+    drawToss(ctx, visit);
+  }
+}
+
+// A close-up uses exactly the same landscape and furniture as the world.
+const viewX = 294, viewY = 129, viewW = 232, viewH = 180;
+const patio = makeOffscreen(viewW, viewH);
+function paintPatio(g) {
+  g.translate(-viewX, -viewY);
+  const box = (c, x, y, w, h) => {
+    g.fillStyle = c;
+    g.fillRect(x, y, w, h);
+  };
+  const wood = "#512d1f", shade = "rgba(19,51,32,.35)";
+  // Shore grasses with pale seed heads, reeds and small blue irises.
+  for (const [x,y] of [[321,222],[346,256],[358,269],[375,283],[401,298],
+                        [463,299],[484,288],[506,268],[505,236],[483,208],[405,205]]) {
+    box(shade,x-9,y-2,19,5);
+    for (let i=-3; i<=3; i++) {
+      const h = 5 + (x + i*i*5) % 10;
+      const dx = x + i*2, tip = dx + Math.sign(i)*2;
+      box("#205038",dx,y-h,2,h);
+      box("#57993b",tip,y-h-3,2,6);
+      box("#acd955",tip,y-h-3,2,2);
+      if (i === 1 && x%2) {
+        box("#534494",dx-2,y-h-6,6,4);
+        box("#bdabff",dx,y-h-8,2,5);
+        box("#fff4b6",dx,y-h-4,2,2);
+      }
+    }
+  }
+  const mid = (POND.seats[0] + POND.seats[1])/2;
+  g.translate(0, POND.seatY);
+  const floor = 6;
+  box(shade,mid-37,floor-8,74,11);
+  box(shade,mid-30,floor-13,60,5);
+  box(wood,mid-2,-36,5,42);
+  box("#f7bf79",mid-1,-36,2,40);
+  box(wood,mid-6,floor-3,13,4);
+  for (const x of POND.seats) {
+    for (const side of [-10,7]) {
+      box(wood,x+side,floor-15,4,17);
+      box("#be7141",x+side+1,floor-9,2,9);
+    }
+    box(wood,x-11,floor-22,22,15);
+    for (let j=0;j<3;j++) {
+      box("#b36536",x-9,floor-20+j*4,18,3);
+      box("#ffbf6a",x-9,floor-20+j*4,18,1);
+    }
+    box(wood,x-12,floor-9,24,7);
+    box("#da8041",x-10,floor-7,20,3);
+    box("#ffd98a",x-10,floor-7,20,1);
+    for (const side of [-12,8]) {
+      box(wood,x+side,floor-12,4,8);
+      box("#ffcb72",x+side,floor-12,4,2);
+    }
+  }
+  // Scalloped canvas with five alternating panels and a brass finial.
+  box(wood,mid-2,-63,5,6);
+  box("#ffcc65",mid-1,-62,3,3);
+  const widths = [6,14,20,25,29,32,34,36,38,39,39];
+  widths.forEach((r,i) => {
+    const y=-59+i*2;
+    box(wood,mid-r-2,y,2*r+4,4);
+  });
+  widths.forEach((r,i) => {
+    const y=-59+i*2;
+    for (let j=0;j<5;j++) {
+      const left = Math.round(-r+j*2*r/5);
+      const right = Math.round(-r+(j+1)*2*r/5);
+      const color = j%2 ? ["#fffbd6","#fff0b9","#edc785"] : ["#ff9b66","#ed5c43","#c63f37"];
+      box(color[i<3?0:i<9?1:2],mid+left,y+2,right-left,2);
+    }
+  });
+  for (let j=0;j<5;j++) {
+    const x=mid-40+j*16;
+    box(wood,x,-37,16,5);
+    box(wood,x+2,-32,12,2);
+    box(j%2 ? "#f9dfa6" : "#c84336",x+1,-37,14,3);
+    box(j%2 ? "#e6b674" : "#a53030",x+3,-34,10,2);
+  }
+}
+paintPatio(patio.getContext("2d"));
+
+const landing = { x: 407, y: 242 };
+function drawKoi(g, time, visit) {
+  const t = REDUCED_MOTION ? 0 : time;
+  const age = visit?.elapsed ?? 0;
+  for (let i=0; i<3; i++) {
+    const a = t*(0.55+i*0.12) + i*2.1;
+    let x = POND.cx + Math.cos(a)*(41-i*5);
+    let y = POND.cy + Math.sin(a)*20;
+    let facing = Math.sin(a) > 0 ? -1 : 1;
+    if (visit) {
+      // The orange koi greets the visitor, dives at the splash and comes back.
+      const feeding = visit.action === "feed";
+      if (!i && visit.action === "stone" && age >= 0.42 && age < 1.32) continue;
+      const approach = !i ? 1 : feeding ? Math.min(1,age/1.6) : 0;
+      x = lerp(x, landing.x + [-10,10,4][i] + Math.cos(t*2+i)*2, approach);
+      y = lerp(y, landing.y + [-3,-5,10][i] + Math.sin(t*2+i)*2, approach);
+      if (approach > 0.5) facing = i ? -1 : 1;
+    }
+    g.save();
+    g.translate(Math.round(x),Math.round(y));
+    g.scale(facing,1);
+    const color = ["#ff7933","#fff9df","#ffc737"][i];
+    const tail = Math.round(Math.sin(t*7+i)*1.5);
+    g.fillStyle = "#10385655";
+    g.fillRect(-6,3,12,3);
+    g.fillStyle = color;
+    g.fillRect(-8,tail-2,3,5);
+    g.fillRect(-6,-1,12,3);
+    g.fillRect(-4,-2,9,5);
+    g.fillStyle = i === 1 ? "#ef533a" : "#fff7cc";
+    g.fillRect(-2,-2,3,4);
+    g.fillRect(2,-2,2,1);
+    g.fillStyle = "#422423";
+    g.fillRect(3,-1,1,1);
+    g.restore();
+  }
+}
+
+function drawToss(g, {action, elapsed, x}) {
+  if (!action) return;
+  const food = action === "feed";
+  const t = Math.min(1,elapsed/0.42);
+  const px = Math.round(lerp(x+8,landing.x,t));
+  const py = Math.round(lerp(POND.seatY-8,landing.y,t)-Math.sin(t*Math.PI)*26);
+  if (food && elapsed < 2.4) {
+    for (let i=0; i<6 && elapsed < 2.4-i*0.2; i++) {
+      g.fillStyle = i%2 ? "#ffe680" : "#aa5425";
+      g.fillRect(px+(i%3-1)*5,py+(i*7%11)-5,2,2);
+    }
+  } else if (t < 1) {
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(px-2,py-2,5,5);
+    g.fillStyle = "#ddd5c2";
+    g.fillRect(px-1,py-1,3,3);
+  }
+  for (const start of food ? [0.42] : [0.42,0.65,1.52,1.82]) {
+    const u = (elapsed-start)/1.25;
+    if (u<0 || u>1) continue;
+    const r = 2+u*(start>1 ? 10 : 21);
+    g.strokeStyle = "rgba(230,255,255,"+(1-u)+")";
+    g.beginPath();
+    g.ellipse(landing.x,landing.y,r,r*0.62,0,0,2*Math.PI);
+    g.stroke();
+  }
+}
+
+export function drawPondVisit(g, ts, time, visit) {
+  g.setTransform(2,0,0,2,-viewX*2,-viewY*2);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(mapCache,viewX,viewY,viewW,viewH,viewX,viewY,viewW,viewH);
+  drawPond(g,ts,time,visit);
+  const [r,green,b,a] = ts.ambient;
+  g.fillStyle = `rgba(${r},${green},${b},${a})`;
+  g.fillRect(viewX,viewY,viewW,viewH);
+  drawFireflies(g, ts, time, 7);
+}
