@@ -23,10 +23,27 @@ Xem chi tiết quy chuẩn tại [`visual-direction.md`](./visual-direction.md):
 - [x] **Hệ thống chuyển cảnh & Màn hình nội thất 1 (`room_home` — Nhà của Nam):** Không gian studio/gác mái cắt lát `320×320` trên nền tối kiểu *Eastward* (cảm hứng Ảnh 2) với **NPC Nam** ngồi bàn làm việc chào bằng tên người chơi, kính thiên văn ngắm trời theo giờ thực, gương đổi nhân vật và lối cửa gạch nắng đi ra vườn.
 - [x] **Tự động tránh vật cản (`buildOutdoorWaypoints`):** Đi nhanh giữa 5 góc không bị kẹt quanh ao sen hay hộp thư.
 
-### Giai đoạn kế tiếp (`v1.4` — 2 màn hình nội thất còn lại & tinh chỉnh nội dung thật)
-- [ ] **Mở rộng thêm 2 màn hình nội thất (`SCENES`):**
-  1. `room_shop` — Quán nhỏ / Góc yêu thích (từ cửa Góc yêu thích).
-  2. `room_secret` — Tầng hầm / Xưởng bí mật (cảm hứng Ảnh 1) trưng bày Easter eggs & Lá Thư Bí Mật.
+### Quầy bar của Nam · v1.4.0–v1.4.4
+
+- [x] **v1.4.0** — Biển BAR, quầy gỗ, Nam pha chế, ghế giữa và cửa sổ theo thời gian thật. Giữ ID `shop` trong tiến trình 5 góc.
+- [x] **v1.4.1** — Sáu lựa chọn, một ly mỗi lượt. Đồ uống có màu, dáng ly và lời pha chế riêng.
+- [x] **v1.4.2** — Chọn tâm trạng, gợi ý món, câu chuyện theo ly và các nhánh trả lời. Nội dung mẫu nằm ở `src/data/bar.js`.
+- [x] **v1.4.3** — Máy đĩa, radio, sổ tay, ảnh, cửa sổ và Mướp. Âm thanh dùng Web Audio.
+- [x] **v1.4.4** — Hóa đơn 0 đồng có tên, đồ uống và lời nhắn. Lưu PNG 1080×1920 hoặc chia sẻ tệp qua Web Share trên trình duyệt hỗ trợ.
+
+### v1.4.5 · Khách quen — chờ Firebase lưu trữ
+
+Chỉ triển khai sau khi có lưu trữ Firebase cho từng khách. Hiện tại đơn nước, tâm trạng và hội thoại chỉ tồn tại trong lượt ghé quầy. Tiến trình khám phá 5 góc tiếp tục dùng cơ chế lưu hiện có.
+
+- [ ] Dùng Firebase Auth (có thể đăng nhập ẩn danh) và Firestore theo UID. Tách hồ sơ khách quen khỏi dữ liệu phân tích. Chỉ chủ UID được đọc và cập nhật hồ sơ của mình.
+- [ ] Gắn mã ổn định cho đồ uống và câu chuyện. Lưu số lượt ghé, lần gần nhất, món lần trước, số lần gọi mỗi món, chuyện đã nghe và phần thưởng đã mở. Không cần lưu câu trả lời hay tâm trạng.
+- [ ] Tính một lượt khi Nam phục vụ xong ly đầu tiên. Dùng mã lượt duy nhất và giao dịch để không đếm trùng khi gửi lại, mở lại hóa đơn hoặc mạng chập chờn.
+- [ ] Lượt 1 chào khách mới. Lượt 2 hỏi có muốn dùng món cũ. Lượt 3 mở chuyện riêng. Lượt 5 mở đồ uống bí mật. Lượt 10 tặng thư khách quen. Khách vẫn tự chọn món khác.
+- [ ] Kiểm thử mất mạng, thử lại cùng mã lượt, hai tab, chuyển tài khoản, quyền đọc chéo và các mốc 1/2/3/5/10. Nếu Firebase chưa sẵn sàng, vẫn cho chơi trọn luồng v1.4.4.
+
+### Các hạng mục tiếp theo
+
+- [ ] `room_secret` — Tầng hầm / Xưởng bí mật trưng bày Easter eggs & Lá Thư Bí Mật.
 - [ ] **Cá nhân hóa nội dung thật:** Cập nhật đường dẫn Instagram/TikTok/Email thật và các cột mốc cá nhân của Nam trong `D`, `PET_LINES`, `SECRETS`.
 - [ ] **Mùa & thời tiết theo ngày thật + kiểm thử thiết bị thật:** Bật GitHub Pages để test trực tiếp trong trình duyệt tích hợp Instagram (iOS & Android).
 

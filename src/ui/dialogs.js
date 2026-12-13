@@ -6,6 +6,7 @@ import { progress, saveProgress, getVisitorName, escapeHtml } from "../core/prof
 import { getNextQuestId } from "../game/collision.js";
 import { spawnBurst, spawnHearts, namNpc, launchCelebrationFireworks } from "../game/entities.js";
 import { currentScene } from "../game/scene-state.js";
+import { openBar } from "./bar.js";
 
 const overlay = document.getElementById("overlay");
 const dialogEl = document.getElementById("dialog");
@@ -102,6 +103,10 @@ export function closeModal() {
   if (lastFocusEl && typeof lastFocusEl.focus === "function") {
     try { lastFocusEl.focus({ preventScroll: true }); } catch (_) {}
   }
+  finishVisit();
+}
+
+function finishVisit() {
   if (pendingEndingAfterClose) {
     pendingEndingAfterClose = false;
     triggerMiniEnding();
@@ -161,6 +166,11 @@ export function openBuildingDialog(id) {
     pendingEndingAfterClose = true;
   }
   refreshHud();
+
+  if (id === "shop") {
+    openBar(finishVisit, getNextQuestId());
+    return;
+  }
 
   const visitorName = getVisitorName();
   const safeName = escapeHtml(visitorName);

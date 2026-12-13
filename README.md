@@ -1,9 +1,10 @@
-# 🌿 Khu Vườn Của Nam (v1.3.1)
+# 🌿 Khu Vườn Của Nam (v1.4.4)
 
 Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16-bit (*Stardew Valley* / *Eastward*) dùng ES modules và CSS theo chức năng — tối ưu cho trình duyệt tích hợp Instagram (mobile dọc) và máy tính, không framework, không build, không ảnh ngoài.
 
-## Tính năng nổi bật (v1.3.1)
+## Tính năng nổi bật (v1.4.4)
 
+- **Quầy bar của Nam** — Chạm vào tòa nhà có biển BAR hoặc bấm phím `2`. Ngồi xuống, chọn tâm trạng và gọi một trong sáu món. Chạm đồ vật để nghe nhạc, xem ảnh hoặc đọc sổ. Sau khi nhận ly, chọn **Hóa đơn 0đ** để lưu ảnh PNG hoặc chia sẻ qua hệ thống. Nếu trình duyệt không hỗ trợ chia sẻ tệp, hãy lưu ảnh rồi chọn ảnh trong Instagram Story.
 - **Màn hình Loading & Tạo nhân vật cá nhân hóa:**
   - Tự chọn mũ/phụ kiện (4 kiểu), màu tóc (6), tông da (4), trang phục (6) với bản xem trước pixel sống động 4 hướng & phối ngẫu nhiên.
   - Để lại tên (`"Bạn muốn để lại tên gì?"`) để Nam chào đúng tên bạn khi trò chuyện; lưu tự động trong `localStorage` và sẵn sàng hook `farm:profile-saved` cho giai đoạn nối Firebase sau.
@@ -24,6 +25,8 @@ Từ thư mục chứa `index.html`, chạy `python -m http.server 8765 --bind 0
 
 | Bạn muốn sửa | Tệp phụ trách |
 |---|---|
+| Thực đơn, tâm trạng, lời thoại và câu chuyện mẫu | [src/data/bar.js](src/data/bar.js) |
+| Đồ họa quầy, điều khiển và hóa đơn | [src/render/bar.js](src/render/bar.js), [src/ui/bar.js](src/ui/bar.js), [src/ui/receipt.js](src/ui/receipt.js) |
 | Liên kết Instagram, TikTok, email | [src/data/content.js](src/data/content.js) · `CONTACT` dùng chung cho hộp thư và thư kết thúc |
 | Lời thoại, công việc, châm ngôn, vật phẩm, ngoại hình | [src/data/content.js](src/data/content.js) · `D`, `NAM_TODOS`, `BOOK_QUOTES`, `SECRETS`, `APPEARANCE_OPTIONS` |
 | Vị trí nhà, cây, vật cản và nội thất | [src/data/world.js](src/data/world.js) |
@@ -37,10 +40,12 @@ Từ thư mục chứa `index.html`, chạy `python -m http.server 8765 --bind 0
 
 ## Các nhánh trong repo
 
-- `main` — Bản game **v1.3.1** hoàn chỉnh (chưa tích hợp Firebase).
+- `main` — Nhánh phát hành game (chưa tích hợp Firebase).
 - `feat/firebase-analytics` — Backend Firebase Firestore theo dõi IP & phễu Stage (đã lưu sẵn cho phase sau).
 
 ## Làm việc cùng các hệ thống AI khác
 
 Xem [`AGENTS.md`](./AGENTS.md) và thư mục [`agents/`](./agents/) để nắm kiến trúc, quy ước thiết kế, lộ trình và nhật ký bàn giao mới nhất.
 
+
+Khách quen v1.4.5 chờ Firebase. Xem [lộ trình và các mốc mở khóa](agents/roadmap.md).

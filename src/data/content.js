@@ -9,7 +9,7 @@ export const D = {
     name: "Nhà của Nam",
     por: "🏡",
     title: "Chào bạn đã ghé nhà Nam!",
-    clue: "Bước ra cửa vườn rồi rẽ phải sẽ thấy <strong>Góc yêu thích</strong> — ghé xem Nam đang nghe gì, ăn gì nhé!",
+    clue: "Bước ra cửa vườn rồi rẽ phải sẽ thấy <strong>Quầy bar</strong> — Nam mời bạn một ly nhé!",
     html: (safeName) => `
       <p class="tw">Chào ${safeName}! Mình là Nam — chủ nhân của khu vườn nhỏ này. Rất vui khi thấy ${safeName} ghé tận góc làm việc của mình!</p>
       <div class="item">
@@ -23,25 +23,8 @@ export const D = {
     `
   },
   shop: {
-    name: "Góc yêu thích",
-    por: "☕",
-    title: "Quán nhỏ những thứ Nam mê",
-    clue: "Đi xuống phía dưới bên trái sẽ thấy <strong>Vườn đam mê</strong> — nơi Nam trồng mấy sở thích tủ của mình!",
-    html: `
-      <p class="tw">Chỗ này lưu lại mấy thứ giúp Nam nạp lại năng lượng mỗi ngày.</p>
-      <div class="item">
-        <h3>🎧 Đang nghe gần đây</h3>
-        <small>Nhạc lofi mưa rơi, indie Việt nhẹ nhàng và soundtrack Stardew Valley.</small>
-      </div>
-      <div class="item">
-        <h3>🎮 Đang chơi</h3>
-        <small>Stardew Valley, Eastward, mấy game indie pixel nhẹ nhàng và lâu lâu rủ bạn làm vài ván co-op.</small>
-      </div>
-      <div class="item">
-        <h3>🍜 Món ăn chân ái</h3>
-        <small><span class="tag">Cà phê sữa đá</span><span class="tag">Bún bò</span><span class="tag">Matcha đá</span><span class="tag">Bánh mì ốp la</span></small>
-      </div>
-    `
+    name: "Quầy bar",
+    por: "🍹"
   },
   crops: {
     name: "Vườn đam mê",

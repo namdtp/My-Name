@@ -38,17 +38,16 @@ Chủ dự án dự kiến xây tổng cộng **1 màn hình chính ngoài trờ
 - Bản đồ `640×384` (lưới `20×12`), giữ nguyên hệ tọa độ `BUILDINGS`, `doorX/doorY`, `SECRETS` và toàn bộ hành trình 5 góc + Mèo Mướp + Ao sen + Mini-Ending.
 - Nâng cấp toàn diện địa hình hữu cơ, viền vách đá + rừng thông 16-bit, cây cổ thụ có bóng râm, Ao sen bờ đá cong, kiến trúc 5 công trình có mái ngói/đèn/chi tiết hiên, nhân vật tùy chỉnh & Mèo Mướp viền tối, ánh sáng nắng xiên + quầng đèn đêm, HUD 16-bit gọn.
 
-### Bước B — 3 Màn hình nội thất bổ sung (`room_home` đã hoàn thành; `room_shop` & `room_secret` kế tiếp)
+### Bước B — 3 Màn hình nội thất bổ sung (đã có `room_home` và `room_shop`, kế tiếp là `room_secret`)
 Khi bước vào các cánh cửa / cầu thang từ ngoài khu vườn (hoặc chuyển phòng), màn hình fade tối mượt (`~0.25s`), nền ngoài chuyển sang nền tối ấm `#0b0912` kiểu Ảnh 1 & 2 để ánh sáng trong phòng nổi bật:
 
 1. **Màn hình 1 — Phòng Studio / Gác mái (`room_home`, cảm hứng Ảnh 2) — *Đã hoàn thành*:**
    - Lối vào từ cửa **Nhà của Nam** (`home`).
    - Không gian cắt lát vuông `320×320` (vừa khít mobile 1:1, căn giữa trên nền tối ở desktop): sàn gỗ lát ván, thảm xanh & thảm hồng viền kem, mái nghiêng có đường ống đồng/ngọc & 6 bóng đèn Edison hai bên, cửa sổ đổi ngày/đêm nhìn ra vườn, vệt nắng xiên ấm.
    - Thực thể tương tác: **NPC Nam** ngồi bàn máy tính/radio (quay mặt chào bằng tên người chơi), **kính thiên văn** (quote ngắm trời theo khung giờ thực), **gương đứng** (mở lại màn hình chỉnh nhân vật), cửa gạch nắng phía dưới & nút `← Ra vườn` quay lại `outdoor_farm`.
-2. **Màn hình 2 — Quán Nhỏ / Góc Yêu Thích (`room_shop`, kết hợp Ảnh 1 & 2):**
-   - Lối vào từ cửa **Góc yêu thích** (`shop`).
-   - Không gian quán cà phê / góc chill nội thất ấm áp: quầy pha cà phê pour-over, góc đĩa nhạc/radio lofi, góc chơi game retro/TV nhỏ, bàn ghế gỗ có ánh đèn treo.
-   - Mỗi vật thể tương tác mở mẩu chuyện riêng (đang nghe, đang chơi, món ăn chân ái).
+2. **Màn hình 2 — Quầy bar của Nam (`room_shop`)**
+   - Biển BAR ngoài vườn. Góc nhìn từ ghế khách, Nam đứng giữa hai kệ chai dưới đèn vàng, cửa sổ bên trái và Mướp ngủ bên phải.
+   - Đồ vật trong tranh có thể chạm trực tiếp hoặc chọn qua nút Khám phá quầy. Lời thoại nằm bên dưới khung cảnh, hóa đơn dọc dùng lại hình ly đã chọn.
 3. **Màn hình 3 — Tầng Hầm / Xưởng Bí Mật (`room_secret`, cảm hứng Ảnh 1):**
    - Lối vào qua cầu thang gỗ ẩn (từ trong nhà hoặc góc bí mật trên bản đồ).
    - Không gian tầng hầm cắt lát trên nền tối: cầu thang gỗ hắt ánh sáng ấm góc dưới trái, cửa sổ hẹp phía trên đổ tia nắng thẳng có bóng song cửa, kệ lọ/hộp, tranh treo tường, bàn ghi chép.

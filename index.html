@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./styles/audio.css" />
   <link rel="stylesheet" href="./styles/telescope.css" />
   <link rel="stylesheet" href="./styles/board-games.css" />
+  <link rel="stylesheet" href="./styles/bar.css" />
   <link rel="stylesheet" href="./styles/motion.css" />
 </head>
 <body>
@@ -248,6 +249,29 @@
       </div>
     </div>
   </div>
+
+  <dialog id="room_shop" aria-labelledby="bar-title">
+    <header>
+      <h2 id="bar-title">Quầy bar của Nam</h2>
+      <button id="bar-sound" aria-label="Âm thanh"></button>
+      <button id="bar-exit">Ra vườn</button>
+    </header>
+    <div class="bar-view">
+      <canvas width="320" height="160" aria-label="Nam đứng sau quầy gỗ trong ánh đèn vàng"></canvas>
+      <button data-object="window" aria-label="Cửa sổ"></button>
+      <button data-object="vinyl" aria-label="Đĩa nhạc"></button>
+      <button data-object="journal" aria-label="Sổ tay"></button>
+      <button data-object="photo" aria-label="Ảnh kỷ niệm"></button>
+      <button data-object="radio" aria-label="Radio"></button>
+      <button data-object="cat" aria-label="Vuốt Mướp"></button>
+      <button data-object="nam" aria-label="Trò chuyện với Nam"></button>
+    </div>
+    <section id="bar-panel" aria-live="polite" tabindex="-1"></section>
+    <footer>
+      <button id="bar-explore">Khám phá quầy</button>
+      <button id="bar-bill">Hóa đơn 0đ</button>
+    </footer>
+  </dialog>
 
   <script type="module" src="./src/main.js"></script>
 </body>

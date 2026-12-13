@@ -1,0 +1,210 @@
+import { NAM_APPEARANCE } from "../data/content.js";
+import { drawCharacterSprite } from "./character.js";
+import { getTimeState, rgbStr } from "./sky.js";
+
+const ink = "#281626";
+const honey = "#f9c173";
+
+function rect(g, color, x, y, w, h) {
+  g.fillStyle = color;
+  g.fillRect(Math.round(x), Math.round(y), w, h);
+}
+
+function disc(g, color, x, y, radius) {
+  for (let row = -radius; row <= radius; row++) {
+    const half = Math.round(Math.sqrt(radius * radius - row * row));
+    rect(g, color, x - half, y + row, 2 * half + 1, 1);
+  }
+}
+
+export function drawDrink(g, drink, fill = 1) {
+  // Origin at the middle of the coaster, in pixel units.
+  const box = (...args) => rect(g, ...args);
+  const { glass, color } = drink;
+  const stem = glass === "stem";
+  const height = glass === "tall" ? 28 : 21;
+  const bottom = stem ? -10 : -2;
+  box("#603340", -16, -1, 32, 4);
+  box(honey, -14, -2, 28, 3);
+  if (stem) {
+    box("#ffebd2", -1, -12, 3, 12);
+    box("#ffebd2", -7, -2, 15, 2);
+  }
+  if (glass === "mug") {
+    box("#ffe0a2", 9, -20, 10, 14);
+    box("#854233", 11, -17, 5, 8);
+  }
+  for (let i = 0; i < height; i++) {
+    const w = stem ? 3 + Math.floor(i / 2) : glass === "round" ? 9 + Math.round(Math.sin(i / 6) * 3) : 10;
+    box("#ffedcd", -w, bottom - i, w * 2, 1);
+    if (i > 0) {
+      box(i < fill * (height - 2) ? color : "#b89588", 2 - w, bottom - i, 2 * w - 4, 1);
+      box("#ffffff77", 3 - w, bottom - i, 2, 1);
+    }
+  }
+  const rim = bottom - height;
+  if (fill >= 1) {
+    if (glass === "mug") {
+      for (let i = -1; i <= 1; i++) disc(g, "#fff2cb", i * 5, rim - (i ? 0 : 3), 4);
+    } else {
+      box("#ffe794", 3, rim - 9, 2, 14);
+      box("#ffffff96", -5, rim + 3, 5, 4);
+      box("#ffffff96", 1, rim + 6, 5, 4);
+      disc(g, "#ffbf46", -8, rim, 5);
+      disc(g, "#fff0a2", -8, rim, 3);
+      box("#86c660", -7, rim - 7, 7, 3);
+    }
+  }
+}
+
+function drawWindow(g, time) {
+  const sky = getTimeState();
+  rect(g, ink, 7, 16, 68, 76);
+  rect(g, "#b26241", 10, 19, 62, 70);
+  for (let i = 0; i < 3; i++) rect(g, rgbStr([sky.top, sky.mid, sky.bot][i]), 13, 22 + 16 * i, 56, 17);
+  disc(g, "#fff0ad", 53, 36, 7);
+  for (let i = 0; i < 14; i++) {
+    const x = 15 + i * 4;
+    const y = 59 + Math.round(Math.sin(i * 1.3) * 5);
+    rect(g, sky.nightFactor > 0.5 ? "#224251" : "#46745b", x - 2, y, 4, 85 - y);
+    rect(g, "#273945", x - 2, y + 9, 4, 76 - y);
+    rect(g, "#ffed9699", x, 49 + (i * 17 + time * 4) % 30, 1, 2);
+  }
+  rect(g, ink, 39, 22, 4, 64);
+  rect(g, ink, 13, 48, 56, 3);
+  rect(g, honey, 6, 88, 70, 2);
+}
+
+function drawShelves(g) {
+  const colors = ["#6fbb99", "#e79739", "#c85960", "#96a2be", "#ad7499"];
+  for (const x of [84, 190]) {
+    rect(g, "#321c2a", x, 25, 46, 65);
+    for (const y of [52, 81]) {
+      for (let i = 0; i < 5; i++) {
+        const left = x + 3 + i * 8;
+        const height = 9 + (i * 7 + y + x) % 9;
+        const color = colors[(i + x + y) % colors.length];
+        rect(g, color, left, y - height, 6, height);
+        rect(g, color, left + 2, y - height - 5, 2, 5);
+        rect(g, honey, left + 1, y - height - 6, 4, 2);
+        rect(g, "#fff1bf", left + 1, y - 7, 4, 4);
+        rect(g, "#ffffff66", left, y - height, 1, height);
+      }
+      rect(g, "#a75a39", x - 2, y, 50, 5);
+      rect(g, honey, x - 2, y, 50, 1);
+    }
+  }
+}
+
+function drawLamp(g, x, y) {
+  rect(g, ink, x - 1, 0, 3, y);
+  const light = g.createRadialGradient(x, y, 2, x, y, 42);
+  light.addColorStop(0, "#ffb33e90");
+  light.addColorStop(1, "#ff930000");
+  rect(g, light, x - 42, y - 42, 84, 84);
+  disc(g, "#fff0a2", x, y + 2, 5);
+  for (let i = 0; i < 6; i++) rect(g, i === 5 ? honey : "#215154", x - 4 - 2*i, y - 9 + i*2, 8 + i*4, 2);
+}
+
+export function drawBar(g, { drink, fill, time, playing, petting, seated, pouring }) {
+  const box = (...args) => rect(g, ...args);
+  box("#472437", 0, 0, 320, 160);
+  for (let i = 0; i < 20; i++) {
+    box(i % 2 ? "#753d39" : "#693334", i * 16, 6, 15, 101);
+    box("#88493b", i * 16, 7, 1, 96);
+  }
+  box(ink, 0, 0, 320, 9);
+  box("#b5653f", 0, 8, 320, 2);
+  drawWindow(g, time);
+  drawShelves(g);
+  // Gilded landscape photograph and tabletop radio.
+  box(ink, 251, 18, 56, 38);
+  box(honey, 254, 21, 50, 32);
+  box("#e88964", 257, 24, 44, 26);
+  disc(g, "#ffe7a2", 287, 34, 6);
+  for (let i = 0; i < 11; i++) {
+    const h = 6 + Math.round(4 * Math.sin(i * .85));
+    box("#385054", 257 + i * 4, 50 - h, 4, h);
+  }
+  box(ink, 255, 64, 48, 29);
+  box("#cb7541", 257, 66, 44, 24);
+  for (let i = 0; i < 7; i++) box("#582b30", 260 + i*3, 70, 2, 16);
+  box("#ffdc79", 282, 70, 16, 5);
+  disc(g, ink, 290, 82, 4);
+  box("#bc6d40", 0, 92, 320, 6);
+  // Espresso machine.
+  box(ink, 67, 66, 45, 34);
+  box("#37726c", 69, 68, 41, 13);
+  box("#91b88a", 69, 68, 41, 2);
+  disc(g, "#ffdc9c", 78, 75, 4);
+  box(honey, 92, 74, 12, 2);
+  box("#c47e53", 71, 83, 37, 13);
+  box("#ffebbf", 82, 88, 13, 8);
+  for (let i = 0; i < 4; i++) box("#fff3d582", 88 + Math.sin(time*3+i)*2, 87-(time*8+i*4)%17, 2, 3);
+  drawLamp(g, 80, 25);
+  drawLamp(g, 240, 25);
+  box(ink, 132, 14, 56, 19);
+  g.font = "bold 12px monospace";
+  g.textAlign = "center";
+  g.fillStyle = "#ffd585";
+  g.fillText("• BAR •", 160, 28);
+  g.save();
+  g.translate(160, 103);
+  g.scale(2, 2);
+  drawCharacterSprite(g, 0, 0, { appearance: NAM_APPEARANCE, bob: Math.round(Math.sin(time*2)), armSwing: pouring ? Math.round(3*Math.sin(time*12)) : 0 });
+  g.restore();
+  // Polished walnut counter, brass rail and stools.
+  box(ink, 0, 99, 320, 61);
+  box("#a45635", 0, 101, 320, 28);
+  for (let i = 0; i < 28; i++) box("#c6724088", (i*47)%310, 102+(i*7)%26, 9+i%20, 1);
+  box("#ffbc65", 0, 128, 320, 3);
+  for (let x = 0; x < 320; x += 16) box("#67302b", x, 134, 14, 26);
+  box("#b97239", 0, 151, 320, 2);
+  for (const x of [62, 160, 258]) {
+    if (seated && x === 160) continue;
+    box(ink, x-18, 142, 36, 18);
+    box("#b4463d", x-16, 144, 32, 9);
+    box("#ff9961", x-13, 144, 26, 2);
+  }
+  // Record player, open notebook and sleeping tabby.
+  box(ink, 13, 99, 47, 22);
+  box("#c97d40", 15, 101, 43, 16);
+  disc(g, "#201e30", 34, 104, 13);
+  disc(g, "#ba4845", 34, 104, 5);
+  box("#fff1b8", 34 + Math.cos(time * 4)*8, 104 + Math.sin(time * 4)*8, 2, 2);
+  box("#f7d297", 48, 98, 3, 12);
+  if (playing) {
+    g.fillStyle = "#fff2aa";
+    g.fillText("♫", 53, 88 + 2*Math.sin(time*4));
+  }
+  box("#583037", 84, 107, 37, 16);
+  box("#ffe3a8", 86, 105, 33, 16);
+  for (let i = 0; i < 3; i++) box("#ac6846", 90, 109 + i*4, 10, 1);
+  box("#bf7943", 102, 105, 2, 16);
+  box("#bf4540", 110, 105, 3, 10);
+  const y = petting ? 99 : 105;
+  disc(g, "#ea8938", 272, 106, 14);
+  box("#ffbb66", 274, y-10, 21, 19);
+  for (const x of [274, 290]) {
+    box("#e58237", x, y-15, 5, 6);
+    box(ink, x===274?278:287, y, 4, petting ? 3 : 1);
+  }
+  box("#aa4733", 283, y+3, 3, 2);
+  if (petting) {
+    g.fillStyle = "#ffaea3";
+    g.fillText("♥", 281, 80);
+  }
+  if (drink) {
+    g.save();
+    g.translate(203 - Math.round(fill*43), 113 + Math.round(fill*8));
+    if (pouring) {
+      box(drink.color, -1, -48, 3, 36);
+      box("#30313f", -3, -54, 12, 8);
+      box("#c5d7d7", 3, -64, 16, 17);
+      box("#71859a", 5, -61, 10, 12);
+      box("#ffedc9", 6, -61, 3, 12);
+    }
+    drawDrink(g, drink, fill);
+    g.restore();
+  }
+}

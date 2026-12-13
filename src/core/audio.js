@@ -96,6 +96,29 @@ export const SFX = (() => {
       tone(620, 0.12, "triangle", 0.065, 0, 880);
       tone(880, 0.16, "triangle", 0.055, 0.1, 520);
     },
+    pour() {
+      for (let i = 0; i < 10; i++) {
+        tone(290 + i * 19, 0.09, "sine", 0.023, i * 0.055, 460 + i * 21);
+      }
+      tone(1760, 0.18, "sine", 0.025, 0.48);
+      tone(2093, 0.22, "sine", 0.019, 0.58);
+    },
+    rain() {
+      if (!enabled || !ensureCtx()) return null;
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() - 0.5) * 0.04;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 1800;
+      source.connect(filter);
+      filter.connect(ctx.destination);
+      source.start();
+      return source;
+    },
     plop() {
       tone(360, 0.08, "sine", 0.06, 0, 180);
       tone(220, 0.12, "sine", 0.05, 0.07, 480);

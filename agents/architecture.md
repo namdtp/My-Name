@@ -1,4 +1,4 @@
-# Kiến Trúc Kỹ Thuật — Khu Vườn Của Nam (v1.3.1)
+# Kiến Trúc Kỹ Thuật — Khu Vườn Của Nam (v1.4.4)
 
 [`index.html`](../index.html) tải CSS từ `styles/` và khởi chạy [`src/main.js`](../src/main.js). Mỗi khung hình gọi `updateGame` trong `src/game/update.js` rồi `renderGame` trong `src/render/render.js`. Xem [bảng tra cứu tệp theo chức năng](../README.md#chỉnh-sửa-theo-chức-năng).
 
@@ -21,6 +21,14 @@
      - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#08070d`.
      - **Hoạt ảnh & ánh sáng động:** Tên người chơi (`getVisitorName()`) hiển thị trên đầu nhân vật ở cả 2 cảnh; NPC Nam (`namNpc`) tự đi theo người chơi trong phòng và sang ngồi cạnh trên sofa khi chơi cờ; bể cá 3 chú cá bơi + hạt thức ăn vàng rơi xuống nước khi cho ăn; TV hắt ánh sáng động lên thảm theo 3 kênh; cửa sổ đổi trời ngày/đêm.
 
+### Quầy bar (`shop` → `#room_shop`)
+
+`openBuildingDialog("shop")` ghi nhận lượt khám phá như trước rồi gọi `openBar`. Hộp thoại gốc của trình duyệt chứa canvas 320×160 từ góc nhìn người ngồi tại quầy. Vòng lặp vườn tạm dừng. Tương tác qua nút, phím Tab/Enter hoặc chạm vật thể. Khi đóng, dừng âm thanh riêng của quầy và xử lý kết thúc 5/5. Hóa đơn có thể dẫn tới góc chưa ghé tiếp theo.
+
+- Dữ liệu hội thoại nằm tại `src/data/bar.js`. Mỗi món có `story` và danh sách cặp lựa chọn/phản hồi. Chỉ chỉnh trong tệp này khi thay nội dung mẫu.
+- `src/ui/bar.js` điều khiển một lượt trò chuyện và gọi `src/render/bar.js` để vẽ. `src/ui/receipt.js` dựng ảnh trực tiếp trên thiết bị. Không gửi ảnh khi chưa có thao tác chia sẻ của khách.
+- Lộ trình v1.4.5 và điều kiện tích hợp Firebase nằm trong [roadmap](roadmap.md).
+
 ## 2. Tọa độ công trình & thực thể
 
 ### Ngoại cảnh (`outdoor_farm`)
@@ -28,7 +36,7 @@
 | ID | Tên hiển thị | Ô `(tx, ty, tw, th)` | Va chạm | Điểm tương tác `(doorX, doorY)` | Vai trò |
 |---|---|---|---:|---|---|
 | `home` | Nhà của Nam | `2, 1, 4, 3` | Có | `128, 144` | Chặng 1: Cổng vào `room_home` gặp NPC Nam |
-| `shop` | Góc yêu thích | `9, 1, 4, 3` | Có | `352, 144` | Chặng 2: Đang nghe, chơi, món ăn |
+| `shop` | Quầy bar | `9, 1, 4, 3` | Có | `352, 144` | Chặng 2 · Gọi nước, trò chuyện, nhận hóa đơn |
 | `crops` | Vườn đam mê | `3, 7, 5, 3` | Không | `176, 206` | Chặng 3: Sở thích + thang mức độ 5 ô |
 | `board` | Bảng thông báo | `15, 2, 2, 2` | Có | `512, 144` | Chặng 4: Cột mốc cuộc sống |
 | `mail` | Hộp thư | `16, 8, 1, 1` | Có | `528, 306` | Chặng 5: Link Instagram, TikTok, Email |

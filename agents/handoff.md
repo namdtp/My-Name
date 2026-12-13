@@ -2,7 +2,14 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-12 (Codex, nhánh `work`)
+## Trạng thái mới nhất — 2026-12-12 (Codex, `work`, v1.4.4)
+
+- Đổi `shop` thành Quầy bar. Nhấn 2 hoặc chạm biển BAR. Trải nghiệm từ ghế khách gồm 4 tâm trạng, 6 lựa chọn, pha chế, hội thoại, đồ vật, nhạc và hóa đơn 0 đồng. Chỉnh lời thoại mẫu tại `src/data/bar.js`.
+- Kiểm tra Chromium ở 1280×800, 390×844, 390×680, 375×667, 360×740. Đã thử tất cả các món, phản hồi, vật thể, đóng/mở liên tiếp, đi tiếp từ hóa đơn, luồng 5/5 kể cả khi ghé quầy cuối cùng. Đã kiểm tra logic mèo, ao, 3 vật phẩm tại vị trí đặt sẵn.
+- Xác nhận tải PNG 1080×1920, mô phỏng Web Share nhận tệp và thử trường hợp trình duyệt thiếu hỗ trợ. Cần kiểm thử chia sẻ trên điện thoại thật, đặc biệt qua Instagram.
+- v1.4.5 khách quen chờ Firebase, xem [roadmap](roadmap.md). Bản này chỉ lưu tiến trình 5 góc theo cơ chế sẵn có.
+
+## Bản trước — 2026-12-12 (Codex, nhánh `work`)
 
 - Đã bỏ hai thanh điều hướng nhanh và bộ đếm bí mật đi kèm. Desktop dùng phím 1–5, mobile dùng joystick, nút A và chạm bản đồ.
 - Chromium 1280×800 đạt 5/5 và mở thư. Đã thử mèo, ao và ba vật phẩm bằng cách đặt nhân vật tại điểm tương tác. Trên 390×844, 390×680, 375×667 và 360×740, điều khiển nằm trong màn hình và chạm quán mở đúng hộp thoại. Không ghi nhận lỗi JS.

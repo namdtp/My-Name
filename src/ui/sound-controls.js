@@ -44,17 +44,19 @@ export function setAmbientPopOpen(nextOpen) {
   if (btnAmbient) btnAmbient.setAttribute("aria-expanded", String(ambientPopOpen));
 }
 
-btnSound.addEventListener("click", () => {
+export function toggleSound(announce = true) {
   const on = SFX.toggle();
   if (on) {
     AMBIENT.start();
-    showToast("🔊 Đã bật âm thanh 8-bit & tiếng thiên nhiên (lá, dế, ếch, mèo)!", 2600);
+    if (announce) showToast("🔊 Đã bật âm thanh 8-bit & tiếng thiên nhiên (lá, dế, ếch, mèo)!", 2600);
   } else {
     AMBIENT.stop();
-    showToast("🔇 Đã tắt toàn bộ âm thanh", 1800);
+    if (announce) showToast("🔇 Đã tắt toàn bộ âm thanh", 1800);
   }
   syncAudioUi();
-});
+}
+
+btnSound.addEventListener("click", () => toggleSound());
 
 if (btnAmbient) {
   btnAmbient.addEventListener("click", (e) => {

@@ -299,22 +299,19 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + 58, y + 57, 10, 3);
     ctx.fillRect(x + 74, y + 57, 6, 2);
 
-    // Roof wooden emblem with steaming coffee cup
+    // Lit bar sign
+    ctx.save();
     ctx.fillStyle = INK_OUTLINE;
-    ctx.fillRect(x + w / 2 - 12, y + 12, 24, 15);
-    ctx.fillStyle = "#d9a966";
-    ctx.fillRect(x + w / 2 - 10, y + 14, 20, 11);
-    ctx.fillStyle = "#fff8e8";
-    ctx.fillRect(x + w / 2 - 6, y + 17, 10, 7);
-    ctx.fillRect(x + w / 2 + 4, y + 18, 3, 4);
-    ctx.fillStyle = "#5c3317";
-    ctx.fillRect(x + w / 2 - 4, y + 18, 6, 2);
-    if (!REDUCED_MOTION) {
-      const st = Math.round(Math.sin(timeSec * 3.5) * 1);
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
-      ctx.fillRect(x + w / 2 - 3 + st, y + 14, 2, 2);
-      ctx.fillRect(x + w / 2 + 1 - st, y + 13, 2, 2);
-    }
+    ctx.fillRect(x + w / 2 - 24, y + 11, 48, 17);
+    ctx.fillStyle = "#ae6438";
+    ctx.fillRect(x + w / 2 - 22, y + 13, 44, 13);
+    ctx.fillStyle = "#392031";
+    ctx.fillRect(x + w / 2 - 21, y + 14, 42, 11);
+    ctx.fillStyle = "#ffe593";
+    ctx.textAlign = "center";
+    ctx.font = "bold 10px monospace";
+    ctx.fillText("• BAR •", x + w / 2, y + 23);
+    ctx.restore();
 
     // Little chalkboard menu A-frame & potted plant beside café entrance
     ctx.fillStyle = INK_OUTLINE;

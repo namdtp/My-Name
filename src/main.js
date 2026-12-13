@@ -8,12 +8,17 @@ import { bindInput } from "./game/input.js";
 import { renderHudAvatar } from "./render/avatars.js";
 import { syncAudioUi } from "./ui/sound-controls.js";
 import { resizeLayout } from "./core/layout.js";
+import { barRoom } from "./ui/bar.js";
 
 // Main loop
 let lastTs = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - lastTs) / 1000);
   lastTs = now;
+  if (barRoom.open) {
+    requestAnimationFrame(frame);
+    return;
+  }
   const timeSec = now / 1000;
   const ts = getTimeState();
   updateClockHud(ts);
