@@ -4,6 +4,107 @@
 
 ## Trạng thái mới nhất — 2026-12-13 (Codex, `feat/passion-garden`)
 
+**Tiếp tục phát triển trên `feat/passion-garden`** để có cả Quầy bar và Vườn đam mê tương tác. Bản game đã đẩy lên GitHub ở [`34d1f56`](https://github.com/namdtp/My-Name/commit/34d1f56). `main` vẫn là nhánh mặc định. Chưa hợp nhất tính năng vườn vào `work` hay `main`. Các mục “Bản trước” bên dưới là nhật ký theo thời điểm, kể cả các kế hoạch đã hoàn thành sau đó.
+
+### 1. Các nhánh đã đối chiếu với GitHub
+
+Kho [namdtp/My-Name](https://github.com/namdtp/My-Name) có 5 nhánh tại thời điểm bàn giao. Các mã dưới đây là mốc đối chiếu, có thể thay đổi sau lần đẩy tiếp theo.
+
+| Nhánh | Commit | Quan hệ và phạm vi |
+| --- | --- | --- |
+| [`main`](https://github.com/namdtp/My-Name/tree/main) | `d11fca1` | Đã tách mô-đun, có phòng khách, trò chơi sofa và kính thiên văn. Đã bỏ thanh hướng dẫn `quest-wrap`. |
+| [`work`](https://github.com/namdtp/My-Name/tree/work) | `559305f` | Chứa toàn bộ `main` và thêm 7 commit. Đã bỏ hai thanh điều hướng nhanh, thêm Quầy bar, nhạc Giáng sinh và chế độ dọc. Vườn vẫn là danh sách sở thích. |
+| [`feat/passion-garden`](https://github.com/namdtp/My-Name/tree/feat/passion-garden) | `34d1f56` | Tách trực tiếp từ `559305f`, thêm 1 commit. Đây là bản game đầy đủ nhất trong 5 nhánh. |
+| [`feat/firebase-analytics`](https://github.com/namdtp/My-Name/tree/feat/firebase-analytics) | `9e51f32` | Tách từ `729a8ad`. Có mã theo dõi lượt ghé và các chặng, demo, quy tắc Firestore, kiểm thử và `docs/firebase-setup-guide.md`. Chưa tích hợp vào ba nhánh game trên. |
+| [`chore/env-setup`](https://github.com/namdtp/My-Name/tree/chore/env-setup) | `8a25dd9` | Tách từ `f77744f`, chỉ bổ sung `.agents/environment.json` cho môi trường phát triển. |
+
+**Khi nhận việc**, kiểm tra thay đổi chưa lưu trước khi chuyển nhánh. Bản clone trong môi trường Codex chỉ cấu hình fetch `main` mặc định. Dùng lệnh sau để lấy đủ nhánh mà không đổi cấu hình Git lâu dài. Nếu máy đã có nhánh local, `git switch` sẽ chọn lại nhánh đó.
+
+```bash
+git status -sb
+git remote -v
+git ls-remote --symref origin HEAD "refs/heads/*"
+git fetch --no-tags origin "refs/heads/*:refs/remotes/origin/*"
+git branch -avv
+git switch feat/passion-garden
+git log -1 --oneline
+git log --oneline origin/main..origin/feat/passion-garden
+```
+
+Nếu đây là lần đầu lấy nhánh và Git không tự tạo nhánh local, dùng `git switch -c feat/passion-garden origin/feat/passion-garden`. Để cập nhật nhánh đang làm việc khi cây làm việc sạch, dùng `git pull --ff-only origin feat/passion-garden`. Nếu lịch sử đã phân kỳ, xem các commit hai phía trước khi quyết định cách hợp nhất.
+
+### 2. Chạy thử và phân biệt phiên bản
+
+Từ thư mục chứa `index.html` (máy Windows của Nam dùng `D:\Game\My-Name`), chạy `python -m http.server 8765 --bind 0.0.0.0` để thử trong LAN tin cậy. Nếu chỉ kiểm tra trên máy tính, thay địa chỉ bind bằng `127.0.0.1`. Không cần bundler, cài npm hay Firebase.
+
+- Trên máy tính mở `http://localhost:8765/`. Điện thoại cùng Wi-Fi dùng IPv4 hiện tại của máy chủ, ví dụ `http://192.168.1.12:8765/` nếu IP chưa đổi. Địa chỉ khác nhau có vùng lưu trình duyệt riêng.
+- Nếu timeout, kiểm tra IP, mạng Wi-Fi riêng tư, tiến trình lắng nghe TCP 8765, quy tắc tường lửa Private/LocalSubnet và VPN. Trước đây máy chủ đã nhận `GET / 200` từ LAN nhưng người dùng vẫn báo timeout. Chưa xác định nguyên nhân cuối cùng.
+- Sau khi chuyển nhánh, tải lại bằng `Ctrl+F5`. Phím `2` mở Quầy bar, phím `3` mở vườn sáu luống. Nếu thấy danh sách sở thích, đối chiếu nhánh, commit và thư mục đang phục vụ. Điện thoại dùng joystick, nút A hoặc chạm công trình.
+
+### 3. Kiến trúc và luồng điều khiển
+
+Đọc [AGENTS.md](../AGENTS.md), [quy ước](conventions.md), [kiến trúc nền](architecture.md) và [định hướng hình ảnh](visual-direction.md). Tài liệu kiến trúc v1.4.4 mô tả nền game và Quầy bar. Phần dưới bổ sung các thay đổi đến `34d1f56`.
+
+| Khi cần sửa | Tệp và trách nhiệm |
+| --- | --- |
+| Khởi động, giao diện | [index.html](../index.html) khai báo canvas, HUD, điều khiển, hộp thoại và CSS theo tính năng. [src/main.js](../src/main.js) khởi tạo chế độ dọc, input, nhân vật, âm thanh, layout và màn chào. Mã chạy bằng ES modules gốc của trình duyệt. |
+| Cấu hình, nội dung | [world.js](../src/data/world.js) định nghĩa kích thước, công trình, vị trí tương tác và khóa lưu chung. [content.js](../src/data/content.js) chứa `D`, `QUEST_ORDER`, hồ sơ, liên hệ, bí mật và nội dung phòng. Giữ nguyên ID khi đổi tên hiển thị. |
+| Bản đồ và chuyển cảnh | [layout.js](../src/core/layout.js) quản lý camera. Ngoại cảnh 640×384, vùng nhìn điện thoại 320×320, nhà 320×320. [scene-state.js](../src/game/scene-state.js) giữ `currentScene` và `sceneFade`. [scene.js](../src/game/scene.js) chuyển giữa `outdoor_farm` và `room_home`. |
+| Điều khiển và di chuyển | Trong `src/game/`, `input.js` nhận phím và chạm, `controls.js` xử lý joystick, `navigation.js` chọn điểm đi, `collision.js` kiểm tra va chạm và mục tiêu, `interactions.js` xử lý tương tác. `entities.js` giữ nhân vật và hiệu ứng. |
+| Vòng lặp và hình ảnh | `requestAnimationFrame` giới hạn `dt` ở 0,05 giây. [update.js](../src/game/update.js) cập nhật game, [render.js](../src/render/render.js) phối cảnh từ các mô-đun bầu trời, địa hình, nhà, nhân vật và động vật trong `src/render/`. |
+| Hộp thoại và tiến trình | [dialogs.js](../src/ui/dialogs.js) điều phối lượt ghé và kết thúc. [overlays.js](../src/ui/overlays.js) chặn thao tác xuyên giao diện. `hud.js`, `customizer.js`, `telescope.js`, `board-games.js` quản lý các màn riêng. Luật cờ nằm trong `src/game/chess.js` và `caro.js`. |
+| Âm thanh và điện thoại | [audio.js](../src/core/audio.js) cung cấp `SFX` và `AMBIENT`, [sound-controls.js](../src/ui/sound-controls.js) đồng bộ loa. [portrait.js](../src/ui/portrait.js) thử khóa dọc sau lần bấm đầu trên thiết bị cảm ứng cạnh ngắn ≤550 px. Khi không khóa được, `#portrait-guide` nhắc xoay dọc và giữ bước hiện tại. |
+
+**Luồng 5 góc.** `QUEST_ORDER` gợi ý `home → shop → crops → board → mail`. Khách có thể đi khác thứ tự. `openBuildingDialog(id)` ghi nhận lần ghé đầu, lưu tiến trình, cập nhật HUD rồi mở giao diện phù hợp. `getNextQuestId()` chọn góc chưa ghé đầu tiên. Khi vừa đạt 5/5, `finishVisit()` mở Lá Thư Bí Mật sau khi đóng giao diện. Không bắt buộc hoàn tất mini game hay gieo hạt để tính chặng.
+
+**Hai giao diện riêng.** `shop` mở `<dialog id="room_shop">`, `crops` mở `<dialog id="passion">`. Cả hai có canvas và vòng vẽ riêng, giữ nguyên `currentScene`. Vòng lặp bản đồ tạm ngừng cập nhật khi một trong hai hộp thoại hoặc hướng dẫn xoay dọc đang mở. Khi đóng, dọn vòng vẽ, bộ hẹn giờ và âm thanh riêng, gọi hàm kết thúc lượt. Nút đi tiếp phát `bar:next` hoặc `garden:next` cho `input.js` gọi `walkToBuilding()`.
+
+### 4. Phần đã triển khai và nơi chỉnh sửa
+
+**Quầy bar · phím 2**
+
+- [Dữ liệu](../src/data/bar.js) gồm 4 tâm trạng, 5 đồ uống và lựa chọn “Nam chọn cho bạn”, câu chuyện, phản hồi, đồ vật, lời nhắn và lời chúc. [Điều khiển](../src/ui/bar.js), [vẽ quầy](../src/render/bar.js) và [bố cục](../styles/bar.css) tách riêng. Khách chọn món, xem pha chế, trò chuyện, khám phá đĩa nhạc, radio, ảnh, sổ tay, cửa sổ, Mướp và nhận [hóa đơn 0 đồng](../src/ui/receipt.js).
+- Màn hình thấp thu gọn cảnh quầy. Khi nội dung dài, chỉ khung nội dung cuộn, hai câu trả lời bám đáy. Đã bỏ cả thanh điều hướng nhanh desktop lẫn mobile.
+- [Bản nhạc](../src/data/christmas.js) chứa nốt, hợp âm, BPM của *Silent Night* và *It's Beginning to Look a Lot Like Christmas*. [Bộ tổng hợp](../src/core/chiptune.js) dựng vòng lặp Web Audio mono 22.050 Hz. Mức chốt ở `559305f` là `recordGain = 0.05 * 10 ** (3 / 20)`, `tempoScale = 0.85`. So với `91223cb`, nhạc tăng 3 dB, chậm 15%, giữ cao độ, dài lần lượt 65,16 và 72,79 giây. Ba đĩa cũ ở “Đĩa khác”. Chọn bài có thể bật loa đang tắt. Đổi bài, dừng, tắt loa hoặc rời quầy đều dừng đĩa cũ.
+
+**Vườn đam mê · phím 3**
+
+- [Dữ liệu](../src/data/garden.js) chứa `plants`, `dreams`, `walks`, `seeds` và `inks`. [Điều khiển](../src/ui/garden.js) quản lý chọn luống, tưới, nhật ký, gieo hạt, loa và thoát. [Cảnh vườn](../src/render/garden.js) vẽ canvas 240×184 theo giờ, nhà kính, Nam, Mướp, ong, bướm, nấm, cây lớn, bình tưới và đom đóm ban đêm. [CSS](../styles/garden.css) bố trí các nút chạm và bảng thao tác.
+- [Mini game](../src/ui/garden-games.js) gồm kéo khung ngắm chụp cảnh trong game ở luống hướng dương, vẽ biển 8×8 treo tại nhà kính ở luống tulip, chọn một trong ba chuyến đi ở luống bạc hà. Xương rồng cho dựng cây, anh đào mở ba dự định. Bộ đếm tưới 5 cây độc lập với 5 góc bản đồ.
+- Chậu thứ sáu cho chọn 1 trong 6 hạt, nhập tối đa 80 ký tự, gieo rồi tưới để lưu. Chỉ giữ một hạt cá nhân, có xác nhận xóa để gieo lại. [Tạo ảnh](../src/render/garden-cards.js) xuất ảnh chụp 960×888, tranh 800×800 và thẻ hạt giống 1080×1920. [png.js](../src/ui/png.js) dùng chung với hóa đơn, hỗ trợ tải PNG và Web Share khi trình duyệt cho phép.
+
+### 5. Dữ liệu và việc còn lại
+
+| Phạm vi | Nơi lưu | Lưu ý |
+| --- | --- | --- |
+| Hồ sơ và bản đồ | [profile.js](../src/core/profile.js) · `nam_garden_v2_state` | Đọc dự phòng `minh_farm_v1_1_state`. Lưu tên, ngoại hình, trạng thái chào và kết thúc, góc đã ghé, bí mật, số lần tương tác mèo và ao. |
+| Vườn | [garden.js](../src/core/garden.js) · `nam_passion_garden_v1` | `watered`, `straight`, `buds`, `pixels`, `seed` (loại, tên, ngày, lời nhắn). Dữ liệu dùng chung trên cùng trình duyệt và cùng origin, không tách theo tên khách. Khi không ghi được, chỉ giữ trong bộ nhớ trang. |
+| Quầy bar | Bộ nhớ của lượt ghé | Không lưu đơn nước, tâm trạng hoặc hội thoại sau khi đóng. Trạng thái đã ghé `shop` vẫn thuộc tiến trình chung. |
+
+- **Nội dung cần Nam duyệt.** Soát lời kể mẫu của Quầy bar và Vườn đam mê, ước mơ, `CONTACT`, `NAM_TODOS` và liên kết thật trước khi phát hành.
+- **Firebase đang chờ.** `emitProfileSavedHook()` cung cấp `window.NAM_GARDEN_PROFILE`, `window.FarmProfileHook` và sự kiện `farm:profile-saved`. Hiện chưa gửi hồ sơ hoặc hạt giống lên Firestore. Xem [roadmap](roadmap.md) cho khách quen Quầy bar và giai đoạn 5 của vườn. Tách dữ liệu cá nhân khỏi phân tích lượt ghé. Chỉ công khai hoa và lời ước khi khách đồng ý, không tự động nhập các hạt cũ vào vườn chung.
+
+### 6. Kiểm thử và các mốc thay đổi
+
+Kết quả sau được ghi nhận trong các lượt triển khai trước. Các kịch bản Playwright chạy ngoài repo, chưa có bộ kiểm thử giao diện đi kèm nhánh này.
+
+- Chromium với phông dự phòng ở 1280×800, 390×844, 390×680, 375×667, 360×740 và 320×568. Đã thử tương tác từng luống, ba mini game, gieo và xóa hạt, tải lại, chặn ghi, vuốt đóng, thoát giữa lúc tưới, tải PNG, mô phỏng chia sẻ và phương án tải thay thế.
+- Đã thử sáu lựa chọn đồ uống, đổi và dừng nhạc, nội dung dài, hóa đơn, đi từ quầy sang vườn, mở thư khi quầy hoặc vườn là chặng cuối. Mèo, ao và ba bí mật đã thử bằng cách đặt nhân vật tại điểm tương tác.
+- **Cần thử trên máy thật** với phông IBM Plex Mono, loa điện thoại, bàn phím khi nhập điều ước, vùng an toàn, xoay dọc và chia sẻ tệp từ Instagram. Kiểm tra lại sau mỗi thay đổi ở `input.js`, `dialogs.js` hoặc `main.js`.
+
+| Mốc Git | Thay đổi |
+| --- | --- |
+| `c178ae1` | Tách game thành ES modules và CSS theo chức năng. |
+| `1058ae4`, `05a789c` | Sofa cờ vua và caro, phòng khách, Nam đi theo, TV và kính thiên văn ngày đêm. |
+| `d11fca1`, `e051533` | Lần lượt bỏ thanh hướng dẫn hành trình và hai thanh điều hướng nhanh. |
+| `4c055af`, `4fa4ba0` | Quầy bar v1.4.4, hóa đơn, giao diện dọc và cuộn nội dung. |
+| `0237b3f`, `b77e528`, `91223cb`, `559305f` | Thêm hai đĩa Giáng sinh, làm mềm âm sắc, hạ về mức nền, sau đó tăng 3 dB và giảm tốc độ 15%. |
+| `34d1f56` | Vườn đam mê giai đoạn 0–4, tách tiện ích PNG dùng chung và ghi lộ trình giai đoạn 5. |
+
+---
+
+## Bản trước — 2026-12-13 (Codex, `feat/passion-garden`)
+
 - Tách từ `work` ở `559305f`. Gõ 3 hoặc chạm luống cây. Hộp thoại Vườn đam mê thay danh sách sở thích, vẫn tính một chặng ngay khi ghé. Lời kể trong `src/data/garden.js` là bản mẫu cần Nam duyệt.
 - Tưới 5 cây, chụp ảnh, vẽ biển 8×8, đi dạo 3 nơi, dựng xương rồng, mở nụ anh đào. Chậu thứ sáu lưu một hạt cá nhân trên trình duyệt, có thể xóa và gieo lại. Tranh, hạt và trạng thái cây dùng khóa `nam_passion_garden_v1` độc lập với tiến trình bản đồ. Không gửi dữ liệu lên mạng. Thẻ 1080×1920 và hóa đơn dùng chung `src/ui/png.js`.
 - Đã thử Chromium 1280×800, 390×844, 390×680, 375×667, 360×740, 320×568 với phông dự phòng. Đã kiểm tra trò chơi, tải PNG, mô phỏng Web Share, tải lại, xóa, chặn lưu, đóng giữa khi tưới, vuốt, vườn ở chặng 5/5, Quầy bar và các bí mật. Cần thử bàn phím và chia sẻ trên Instagram bằng máy thật.
