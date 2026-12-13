@@ -19,7 +19,7 @@ import {
   openEndingDialog,
   dlgBody
 } from "../ui/dialogs.js";
-import { keys, bindJoystick } from "./controls.js";
+import { keys, bindJoystick, bindTouchAction } from "./controls.js";
 import { player, pets, namNpc } from "./entities.js";
 import { interactNearby, collectSecret, interactAquarium, interactTv } from "./interactions.js";
 import { QUEST_ORDER, SECRETS, D, POND_QUOTES } from "../data/content.js";
@@ -66,7 +66,7 @@ function openShortcut(id) {
 }
 
 export function bindInput() {
-  bindPondActions(action => interactNearby({ kind: "pond", action }));
+  bindPondActions(() => interactNearby({ kind: "pond", action: "feed" }));
   window.addEventListener("keydown", (e) => {
     if (gardenRoom.open || barRoom.open || loadingActive || sceneFade.active) return;
 
@@ -121,10 +121,11 @@ export function bindInput() {
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) {
       keys[k] = true;
       player.target = null;
-    } else if (k === "f" && isNearPond() && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      interactNearby({ kind: "pond", action: "feed" });
+    } else if ((k === "f" || k === "e") && isNearPond() && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      interactNearby({ kind: "pond", action: k === "f" ? "feed" : "stone" });
     } else if (k === "e" || k === "enter" || k === " ") {
-      if (k !== "e" && e.target.closest?.("#pond-actions")) return;
+      if (k !== "e" && e.target.closest?.("#btn-feed, #btn-action")) return;
       e.preventDefault();
       interactNearby();
     } else if (["1", "2", "3", "4", "5"].includes(k)) {
@@ -140,9 +141,9 @@ export function bindInput() {
   bindJoystick();
 
   // Action A button (supports multi-touch alongside joystick!)
-  btnAction.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    interactNearby();
+  bindTouchAction(btnAction, () => {
+    if (isNearPond()) interactNearby({ kind: "pond", action: "stone" });
+    else interactNearby();
   });
 
   // Tap / click directly on game canvas (scene-aware!)

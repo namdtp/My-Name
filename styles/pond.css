@@ -1,65 +1,47 @@
-#pond-actions:not([hidden]) {
-  display: flex;
-  gap: 9px;
+/* B joins A at the right edge without shifting the joystick or A. */
+#btn-feed[hidden] { display: none; }
+#btn-feed {
+  margin-left: auto;
+  margin-right: 12px;
+  translate: 0 10px;
+  background: radial-gradient(circle at 35% 30%, #91f5d8, #2ca993);
+  color: #0c3932;
+  border-color: #135447;
+  box-shadow: 0 5px 0 #103f36, 0 0 18px #62efcf70;
 }
-#pond-actions button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 5px 12px;
-  cursor: pointer;
-  touch-action: manipulation;
-  font: bold 14px/1.2 var(--font);
-  color: #fff7cf;
-  background: linear-gradient(#2b776b, #18564e);
-  border: 2px solid #153934;
-  border-radius: 9px;
-  box-shadow: inset 0 2px #ffffff40, 0 3px #112f2a, 0 4px 8px #23140b40;
+#btn-feed, #btn-feed:not([hidden]) + #btn-action {
+  padding: 0;
+  white-space: nowrap;
+  animation: none;
 }
-#pond-actions #pond-stone {
-  background: linear-gradient(#ffe9b0, #edbd6c);
-  border-color: #5c3317;
-  box-shadow: inset 0 2px #fffae6, 0 3px #44220e, 0 4px 8px #23140b40;
-  color: #45230f;
+#btn-feed:active, #btn-feed:not([hidden]) + #btn-action:active {
+  box-shadow: 0 1px 0 #173821;
 }
-#pond-actions button:active { transform: translateY(2px); }
-#pond-actions button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-#pond-actions kbd {
-  padding: 2px 5px;
-  border: 1px solid currentColor;
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  font: inherit;
+@media (max-width: 355px) and (min-height: 701px) {
+  #btn-feed, #btn-feed:not([hidden]) + #btn-action {
+    width: 68px;
+    height: 68px;
+  }
+  #btn-feed { margin-right: 8px; }
+  #btn-feed .btn-sub, #btn-feed:not([hidden]) + #btn-action .btn-sub { font-size: 9px; }
 }
-.mobile-controls #pond-actions kbd { display: none; }
-.stage-wrap #pond-stone:not([aria-keyshortcuts]) kbd { display: none; }
-.stage-wrap #pond-stone { min-width: 114px; }
 
-/* Outside the map whenever there is room under the desktop frame. */
-.stage-wrap #pond-actions {
+/* Desktop shortcuts are passive so clicks still reach the map. */
+#pond-hint {
   position: absolute;
-  top: min(calc(50% + var(--map-height) / 2 + 20px + var(--map-offset)), calc(100% - 54px));
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #10251ed9;
+  color: #fff5d6;
+  font: 500 12px/1.5 var(--font);
+  text-align: right;
+  pointer-events: none;
   z-index: 5;
 }
-/* Leave the bottom of the map free for other interaction hints. */
-@media (max-height: 730px) {
-  .stage-wrap #pond-actions {
-    top: auto;
-    left: 8px;
-    flex-direction: column;
-  }
-  .stage-wrap #pond-actions button { padding-inline: 7px; }
+#pond-hint kbd {
+  color: #ffe28a;
+  font: 700 1em var(--font);
 }
-.mobile-controls #pond-actions {
-  flex-direction: column;
-  width: min(114px, calc(100% - 226px));
-}
-.mobile-controls #pond-actions button {
-  padding-inline: 3px;
-  font-size: clamp(11px, 3.3vw, 13px);
-}
-@media (max-height: 700px) and (max-width: 619px) {
-  .mobile-controls #pond-actions { width: min(114px, calc(100% - 198px)); }
-}
+#pond-nearby:not(:empty) { display: block; }

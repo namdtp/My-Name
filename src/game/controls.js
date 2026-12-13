@@ -22,6 +22,18 @@ export function resetControls() {
   resetJoystick();
 }
 
+// A secondary touch may never produce a click while the joystick is held.
+export function bindTouchAction(button, onPress) {
+  button.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    onPress();
+  });
+  button.addEventListener("click", event => {
+    // Keyboard and assistive activation have no preceding pointer press.
+    if (event.detail === 0) onPress();
+  });
+}
+
 export function bindJoystick() {
   let rect;
   function updateJoyFromPointer(clientX, clientY) {

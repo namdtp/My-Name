@@ -168,6 +168,7 @@ export const POND_QUOTES = {
 export const POND_COPY = {
   title: "Ao cá",
   hint: "Ném sỏi xuống Ao cá",
+  petHint: name => `Chạm ${name} để vuốt ve 🐱`,
   action: "Ném sỏi",
   feed: "Cho cá ăn",
   stone: "Ném sỏi"

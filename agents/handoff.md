@@ -2,7 +2,13 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Codex, tương tác tự do tại Ao cá trên nhánh `work`)
+## Trạng thái mới nhất — 2026-12-13 (Codex, điều khiển Ao cá trên nhánh `work`)
+
+- Điện thoại có hai nút tròn bên phải khi gần ao. B cho cá ăn, A ném sỏi. Người chơi vẫn chạm được vào mèo và có thể giữ joystick khi bấm A/B. Rời ao sẽ ẩn B và trả A về thao tác theo vị trí.
+- Trên PC đã bỏ các nút Ao cá. Góc dưới bên phải chỉ hiện lời nhắc nhỏ cho F và E. Khi mèo đến gần, E vẫn ném sỏi và Space dùng để vuốt mèo. Lời nhắc không nhận sự kiện chuột.
+- Đã kiểm tra bằng Chromium với kích thước từ 320×568 đến 1280×800, gồm các lần chạm liên tiếp, giữ joystick, chuyển ghế và di chuyển ra khỏi ao. Cần kiểm tra thêm đa chạm trong Instagram WebView trên điện thoại thật.
+
+## Bản trước — 2026-12-13 (Codex, tương tác tự do tại Ao cá trên nhánh `work`)
 
 - Bỏ cảnh cận và hộp thoại Ao cá. Khi nhân vật ở gần bờ hoặc ghế, người chơi có thể bấm “Cho cá ăn” và “Ném sỏi” liên tiếp ngay trên bản đồ. Chạm nước để chọn điểm ném. Chạm một trong hai ghế để ngồi, di chuyển để đứng dậy.
 - `src/game/pond.js` quản lý từng lần ném. `src/render/pond.js` vẽ đường bay, nước bắn, gợn sóng và phản ứng của cá. `src/ui/pond.js` điều khiển hai nút. Mỗi thao tác cho ăn hoặc ném sỏi tăng `pondCount`, giữ nguyên tiến độ 5/5.

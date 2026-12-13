@@ -1,3 +1,4 @@
+import { isNearPond } from "../game/pond.js";
 import { syncPondActions } from "../ui/pond.js";
 import { drawPondTosses } from "./pond.js";
 import { drawFireflies } from "./sky.js";
@@ -13,7 +14,7 @@ import { mapCache } from "./terrain.js";
 import { player, pets, particles } from "../game/entities.js";
 import { BUILDINGS, TILE, TREES, WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
 import { drawBuilding, drawTree } from "./buildings.js";
-import { SECRETS } from "../data/content.js";
+import { SECRETS, POND_COPY } from "../data/content.js";
 import { drawSecretItem, drawPet } from "./animals.js";
 import { drawPlayer } from "./avatars.js";
 
@@ -31,14 +32,18 @@ export function renderGame(ts, timeSec) {
   // Avoid rewriting the live region (and retriggering screen readers) every frame.
   const blocked = isUiBlocking();
   const atPond = nearest?.kind === "pond";
-  syncPondActions(blocked, atPond);
+  const pondControls = !blocked && isNearPond();
+  syncPondActions(pondControls, atPond ? null : nearest);
   const ready = Boolean(nearest && !blocked);
-  const action = nearest?.btnSub ?? "Khám phá";
+  const action = pondControls ? POND_COPY.stone : nearest?.btnSub ?? "Khám phá";
   if (btnActionSub.textContent !== action) btnActionSub.textContent = action;
   btnAction.classList.toggle("ready", ready);
-  hintLine.classList.toggle("visible", ready && !atPond);
-  if (ready && !atPond) {
-    const hint = (isMobileView ? "Bấm A · " : "Bấm E / Space · ") + nearest.label;
+  const showHint = ready && !atPond && (!pondControls || isMobileView);
+  hintLine.classList.toggle("visible", showHint);
+  if (showHint) {
+    const hint = pondControls && nearest.kind === "pet"
+      ? POND_COPY.petHint(nearest.pet.name)
+      : (pondControls ? "Chạm · " : isMobileView ? "Bấm A · " : "Bấm E / Space · ") + nearest.label;
     if (hintLine.textContent !== hint) hintLine.textContent = hint;
   }
 

@@ -1,32 +1,25 @@
 import { POND_COPY as copy } from "../data/content.js";
-import { isNearPond } from "../game/pond.js";
+import { bindTouchAction } from "../game/controls.js";
 import { isMobileView } from "../core/layout.js";
 
-const group = document.getElementById("pond-actions");
-const feed = document.getElementById("pond-feed");
-const stone = document.getElementById("pond-stone");
-const controls = document.querySelector(".mobile-controls");
-const actionButton = document.getElementById("btn-action");
-const stage = document.getElementById("stage-wrap");
+const hint = document.getElementById("pond-hint");
+const nearby = document.getElementById("pond-nearby");
+const mobileFeed = document.getElementById("btn-feed");
 
-export function bindPondActions(onAction) {
-  group.setAttribute("aria-label", copy.title);
-  feed.querySelector("span").textContent = copy.feed;
-  stone.querySelector("span").textContent = copy.stone;
-  feed.onclick = () => onAction("feed");
-  stone.onclick = () => onAction("stone");
+export function bindPondActions(onFeed) {
+  mobileFeed.querySelector(".btn-sub").textContent = copy.feed;
+  document.getElementById("pond-feed-label").textContent = copy.feed;
+  document.getElementById("pond-stone-label").textContent = copy.stone;
+  bindTouchAction(mobileFeed, onFeed);
 }
 
-// Keep the same buttons in reach while a cat walks past or the camera pans.
-export function syncPondActions(blocked, primary) {
-  const show = !blocked && isNearPond();
-  if (show) {
-    const parent = isMobileView ? controls : stage;
-    if (group.parentElement !== parent) parent.insertBefore(group, isMobileView ? actionButton : null);
-    if (stone.hasAttribute("aria-keyshortcuts") !== primary) {
-      if (primary) stone.setAttribute("aria-keyshortcuts", "E");
-      else stone.removeAttribute("aria-keyshortcuts");
-    }
+export function syncPondActions(show, otherTarget) {
+  const hideFeed = !show || !isMobileView;
+  const hideHint = !show || isMobileView;
+  if (mobileFeed.hidden !== hideFeed) mobileFeed.hidden = hideFeed;
+  if (hint.hidden !== hideHint) hint.hidden = hideHint;
+  if (!hideHint) {
+    const extra = otherTarget ? "Space · " + otherTarget.label : "";
+    if (nearby.textContent !== extra) nearby.textContent = extra;
   }
-  if (group.hidden !== !show) group.hidden = !show;
 }

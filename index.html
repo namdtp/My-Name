@@ -148,6 +148,12 @@
         <div id="hint-line" class="hint-line" aria-live="polite"></div>
       </div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <aside id="pond-hint" role="status" hidden>
+        <kbd>F</kbd> <span id="pond-feed-label"></span>
+        <span aria-hidden="true"> · </span>
+        <kbd>E</kbd> <span id="pond-stone-label"></span>
+        <span id="pond-nearby"></span>
+      </aside>
     </section>
 
     <div class="mobile-controls" aria-label="Điều khiển cảm ứng">
@@ -158,11 +164,11 @@
         <span class="joy-dir r" aria-hidden="true">▶</span>
         <div id="joy-knob" class="joy-knob"></div>
       </div>
-      <div id="pond-actions" role="group" hidden>
-        <button type="button" id="pond-feed" aria-keyshortcuts="F"><kbd>F</kbd><span></span></button>
-        <button type="button" id="pond-stone" aria-keyshortcuts="E"><kbd>E</kbd><span></span></button>
-      </div>
-      <button id="btn-action" type="button" class="action-btn" aria-label="Tương tác với công trình gần nhất">
+      <button type="button" id="btn-feed" class="action-btn ready" hidden>
+        <span class="btn-key">B</span>
+        <span class="btn-sub"></span>
+      </button>
+      <button id="btn-action" type="button" class="action-btn">
         <span class="btn-key">A</span>
         <span id="btn-action-sub" class="btn-sub">Khám phá</span>
       </button>
