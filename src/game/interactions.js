@@ -6,7 +6,7 @@ import { spawnBurst, pets, spawnHearts, roomState, setNamRoomSpeech } from "./en
 import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
-import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, ROOM_TOASTS, POND_COPY } from "../data/content.js";
+import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_SCENE_LINES, AQUARIUM_LINES, NAM_ROOM_REACTIONS, ROOM_TOASTS, POND_QUOTES, POND_STORIES } from "../data/content.js";
 import { ROOM_ACTORS } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
@@ -14,11 +14,60 @@ import { openSofaBoardGame } from "../ui/board-games.js";
 import { openArcadeCabinet } from "../ui/arcade.js";
 import { exitHouseToGarden, enterNamHouse } from "./scene.js";
 import { isNearPond, tossToPond } from "./pond.js";
+import { getTimeState } from "../render/sky.js";
 
-const seenPondReact = { feed: false, stone: false };
+const pondStoryState = {
+  introShown: false,
+  feedIdx: 0,
+  stoneIdx: 0,
+  seatIdx: 0,
+  lastAction: null,
+  lastShownAt: 0
+};
+
+export function tellPondSeatStory() {
+  const now = performance.now();
+  if (!pondStoryState.introShown) {
+    pondStoryState.introShown = true;
+    pondStoryState.lastAction = "seat";
+    pondStoryState.lastShownAt = now;
+    showToast(POND_STORIES.intro, 5600);
+    return;
+  }
+  const seatPool = [POND_QUOTES[getTimeState().period], ...POND_STORIES.seat];
+  const story = seatPool[pondStoryState.seatIdx % seatPool.length];
+  pondStoryState.seatIdx += 1;
+  pondStoryState.lastAction = "seat";
+  pondStoryState.lastShownAt = now;
+  showToast(story, 4800);
+}
+
+function tellPondActionStory(action) {
+  const now = performance.now();
+  if (!pondStoryState.introShown) {
+    pondStoryState.introShown = true;
+    pondStoryState.lastAction = action;
+    pondStoryState.lastShownAt = now;
+    showToast(POND_STORIES.intro, 5600);
+    return;
+  }
+  // Avoid flickering stories during rapid spam clicks, while always switching on action change
+  if (action === pondStoryState.lastAction && now - pondStoryState.lastShownAt < 900) {
+    return;
+  }
+  const pool = action === "feed" ? POND_STORIES.feed : POND_STORIES.stone;
+  const idxKey = action === "feed" ? "feedIdx" : "stoneIdx";
+  const story = pool[pondStoryState[idxKey] % pool.length];
+  pondStoryState[idxKey] += 1;
+  pondStoryState.lastAction = action;
+  pondStoryState.lastShownAt = now;
+  showToast(story, 4800);
+}
 
 export function interactAquarium() {
-  const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
+  const idx = roomState.aquariumFeedCount;
+  const sceneLine = AQUARIUM_SCENE_LINES[idx % AQUARIUM_SCENE_LINES.length];
+  const namLine = AQUARIUM_LINES[idx % AQUARIUM_LINES.length];
   roomState.aquariumFeedCount += 1;
   roomState.aquariumFeedAt = performance.now();
   // Drop visible golden fish food pellets inside the aquarium tank (x: 218..246, y: 69)
@@ -33,8 +82,8 @@ export function interactAquarium() {
   SFX.plop();
   vibrate(10);
   spawnBurst(ROOM_ACTORS.aquarium.x, ROOM_ACTORS.aquarium.y - 34, ["#7ce8ff", "#ffffff", "#ffe159", "#ff8c42"], 12);
-  setNamRoomSpeech(NAM_ROOM_REACTIONS.aquarium, 3.2);
-  showToast(line, 3600);
+  setNamRoomSpeech(namLine, 3.6);
+  showToast(`${sceneLine} · Nam: “${namLine}”`, 4200);
 }
 
 export function interactTv() {
@@ -44,7 +93,7 @@ export function interactTv() {
   vibrate(8);
   spawnBurst(ROOM_ACTORS.tv.x, ROOM_ACTORS.tv.y - 24, ["#99d2ff", "#ffe26a", "#ff8fa3"], 8);
   setNamRoomSpeech(NAM_ROOM_REACTIONS.tv, 3.0);
-  showToast(`📺 ${ch.name} — ${ch.desc}`, 4400);
+  showToast(`📺 Đang chiếu: ${ch.name} · Nam: “${ch.comment}”`, 4600);
 }
 
 export function collectSecret(secret) {
@@ -58,7 +107,7 @@ export function collectSecret(secret) {
   SFX.secret();
   vibrate(25);
   spawnBurst(secret.x, secret.y, [secret.color, "#ffffff", "#ffe26a"], 16);
-  showToast(`${secret.icon} Nhặt được ${secret.name} · ${progress.secrets.length}/3 — ${secret.note}`, 4200);
+  showToast(`${secret.icon} Nhặt được ${secret.name} (${progress.secrets.length}/3) · Nam: “${secret.note}”`, 4400);
   refreshHud();
 }
 
@@ -124,7 +173,7 @@ export function interactNearby(target = findNearestInteractive()) {
     SFX.meow(cat.pitch || 1);
     vibrate(15);
     spawnHearts(cat.x, cat.y);
-    showToast(`${cat.name}: ${line}`, 4200);
+    showToast(`${cat.name}: ${line}`, 4400);
   } else if (target.kind === "pond") {
     if (!isNearPond()) return;
     const action = target.action ?? "stone";
@@ -135,13 +184,7 @@ export function interactNearby(target = findNearestInteractive()) {
       action,
       pondCount: progress.pondCount
     });
-    if (action === "feed" && !seenPondReact.feed) {
-      seenPondReact.feed = true;
-      showToast(POND_COPY.firstFeedToast, 2400);
-    } else if (action === "stone" && !seenPondReact.stone) {
-      seenPondReact.stone = true;
-      showToast(POND_COPY.firstStoneToast, 2400);
-    }
+    tellPondActionStory(action);
     vibrate(12);
   }
 }

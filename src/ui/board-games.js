@@ -65,7 +65,7 @@ function saveBoardScores() {
 function syncScoreBadge() {
   if (!scoreBadge) return;
   const s = boardScores[activeMode] || { win: 0, lose: 0, draw: 0 };
-  scoreBadge.textContent = `Sốp ${s.win}–${s.lose} Nam`;
+  scoreBadge.textContent = `Bạn ${s.win}–${s.lose} Nam`;
 }
 
 function recordMatchOutcome(mode, outcome) {
@@ -221,7 +221,7 @@ function renderChessBoard() {
 
   // Update status badge (keep explicit chess rules: Chiếu, Chiếu hết, Hòa)
   if (chessState.status === "checkmate_w") {
-    setStatusText("🎉 Sốp thắng (Chiếu hết!)", "win");
+    setStatusText("🎉 Bạn thắng (Chiếu hết!)", "win");
   } else if (chessState.status === "checkmate_b") {
     setStatusText("🏆 Nam thắng (Chiếu hết)", "lose");
   } else if (chessState.status === "stalemate") {
@@ -233,7 +233,7 @@ function renderChessBoard() {
   } else if (chessState.status === "check") {
     setStatusText(chessState.turn === "w" ? "⚠️ Đang bị chiếu!" : "⚡ Chiếu vua Nam!", "warn");
   } else {
-    setStatusText(chessState.turn === "w" ? "⬜ Lượt sốp (Trắng)" : "⬛ Lượt Nam (Đen)", "turn");
+    setStatusText(chessState.turn === "w" ? "⬜ Lượt bạn (Trắng)" : "⬛ Lượt Nam (Đen)", "turn");
   }
 
   if (btnUndo) btnUndo.disabled = aiThinking || chessState.history.length === 0;
@@ -344,7 +344,7 @@ function renderCaroBoard() {
   boardStage.innerHTML = html;
 
   if (caroState.winner === "X") {
-    setStatusText("🎉 Sốp thắng 5 liên tiếp!", "win");
+    setStatusText("🎉 Bạn thắng 5 liên tiếp!", "win");
   } else if (caroState.winner === "O") {
     setStatusText("🏆 Nam thắng 5 liên tiếp", "lose");
   } else if (caroState.winner === "draw") {
@@ -352,7 +352,7 @@ function renderCaroBoard() {
   } else if (aiThinking) {
     setStatusText("🤔 Nam đang ngó bàn…", "wait");
   } else {
-    setStatusText("✕ Lượt sốp (X) · 5 quân thắng", "turn");
+    setStatusText("✕ Lượt bạn (X) · 5 quân thắng", "turn");
   }
 
   if (btnUndo) btnUndo.disabled = aiThinking || caroState.history.length === 0;

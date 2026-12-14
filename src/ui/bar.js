@@ -300,7 +300,7 @@ export function openBar(onLeave, nextId) {
 
     const note = document.createElement("small");
     note.className = "bar-tarot-note";
-    note.textContent = BAR_TAROT_COPY.cardFooter;
+    note.textContent = `— Dành riêng cho ${visitor} trước khi rời quầy`;
 
     info.append(kw, quote, note);
     showcase.append(frontCanvas, info);

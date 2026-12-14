@@ -229,6 +229,12 @@
   top: auto;
   bottom: calc(50% + var(--map-height) / 2 + 14px - var(--map-offset));
 }
+@media (max-width: 619px) {
+  .stage-wrap.toast-above .game-frame + .toast {
+    top: 2px;
+    bottom: auto;
+  }
+}
 .hud-pips i.f { animation: stamp 380ms ease-out; }
 @keyframes stamp {
   45% { transform: translateY(-3px) scale(1.25); }

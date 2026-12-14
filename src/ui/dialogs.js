@@ -14,7 +14,7 @@ import {
 import { vibrate, refreshHud, showToast } from "./hud.js";
 import { progress, saveProgress, getVisitorName, escapeHtml } from "../core/profile.js";
 import { getNextQuestId } from "../game/collision.js";
-import { spawnBurst, spawnHearts, namNpc, launchCelebrationFireworks } from "../game/entities.js";
+import { spawnBurst, spawnHearts, namNpc, setNamRoomSpeech, launchCelebrationFireworks } from "../game/entities.js";
 import { currentScene } from "../game/scene-state.js";
 import { openGarden } from "./garden.js";
 import { openBar } from "./bar.js";
@@ -228,7 +228,7 @@ export function openBuildingDialog(id) {
   if (nextId) {
     clueHtml = `
       <div class="clue-box">
-        🧭 <strong>Ghé thử chỗ này khum?</strong> ${info.clue}
+        🧭 <strong>Gợi ý tiếp theo:</strong> ${info.clue}
         <div class="clue-actions">
           <button type="button" class="btn btn-primary" data-walk-next="${nextId}">Đi tới ${D[nextId].name} ${D[nextId].por} →</button>
         </div>
@@ -237,7 +237,7 @@ export function openBuildingDialog(id) {
   } else {
     clueHtml = `
       <div class="clue-box">
-        🎉 <strong>Đủ 5 góc rồi!</strong> ${pendingEndingAfterClose ? "Đóng khung này để mở lá thư Nam gửi sốp nha!" : "Sốp cứ chơi tiếp nha."}
+        🎉 <strong>Đã khám phá đủ 5/5 góc!</strong> ${pendingEndingAfterClose ? "Đóng khung này để mở Lá thư cuối từ Nam." : "Bạn có thể tiếp tục tự do dạo chơi trong vườn."}
       </div>
     `;
   }
@@ -246,9 +246,17 @@ export function openBuildingDialog(id) {
     ? '<div id="mailbox-ext-slot" class="ext-slot" data-ext-slot="mailbox"></div>'
     : "";
 
+  const kickerLabel = id === "home"
+    ? "Nam · Phòng khách"
+    : id === "board"
+      ? "Bảng thông báo · Ghi chú của Nam"
+      : id === "mail"
+        ? "Hộp thư · Nhắn cho Nam"
+        : info.name;
+
   openModal({
     por: id === "home" ? "👋" : info.por,
-    kicker: id === "home" ? "Nam · Nhà của Nam" : info.name,
+    kicker: kickerLabel,
     title: titleText,
     html: bodyHtml + extSlotHtml + clueHtml,
     meta: `Đã ghé ${progress.visited.length}/5 góc · Tìm thấy ${progress.secrets.length}/3 bí mật`
@@ -276,7 +284,9 @@ export function openBookshelfDialog(isFlip = false) {
   spawnBurst(ROOM_ACTORS.bookshelf.x, ROOM_ACTORS.bookshelf.y - 24, ["#ffe26a", "#fff7d6", "#ff9e7d"], 10);
 
   const authorHtml = q.author ? `<div class="quote-author">— ${escapeHtml(q.author)}</div>` : "";
-  const introHtml = isFlip ? "" : `<p>${escapeHtml(BOOKSHELF_COPY.intro)}</p>`;
+  const introHtml = isFlip
+    ? ""
+    : `<div class="nam-quote-bar"><span class="nam-quote-badge">Nam</span><p>${escapeHtml(BOOKSHELF_COPY.intro)}</p></div>`;
 
   openModal({
     por: "📚",
@@ -287,6 +297,7 @@ export function openBookshelfDialog(isFlip = false) {
     html: `
       ${introHtml}
       <div class="quote-card">
+        <div class="quote-page-label">${escapeHtml(BOOKSHELF_COPY.pageLabel)}</div>
         <div class="quote-mark" aria-hidden="true">“</div>
         <p class="quote-text tw">${escapeHtml(q.text)}</p>
         ${authorHtml}
@@ -305,7 +316,7 @@ export function openBookshelfDialog(isFlip = false) {
   }
 }
 
-// ---- Mảnh giấy trên tường: Mấy việc của toi ----
+// ---- Mảnh giấy trên tường: Danh sách việc của Nam ----
 export function openTodolistDialog() {
   SFX.open();
   vibrate(12);
@@ -324,6 +335,7 @@ export function openTodolistDialog() {
     title: TODOLIST_COPY.title,
     meta: `Đã xong ${doneCount}/${NAM_TODOS.length} việc (${pct}%)`,
     html: `
+      <p class="todo-note">${escapeHtml(TODOLIST_COPY.note)}</p>
       <div class="todo-summary">
         <span>Tiến độ: ${doneCount}/${NAM_TODOS.length}</span>
         <div class="todo-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
@@ -341,7 +353,8 @@ export function openTodolistDialog() {
       SFX.pick();
       vibrate(15);
       spawnHearts(namNpc.x, namNpc.y - 16);
-      showToast(TODOLIST_COPY.cheerToast, 3400);
+      setNamRoomSpeech(TODOLIST_COPY.cheerBubble, 3.4);
+      showToast(TODOLIST_COPY.cheerToast, 3600);
       btnCheer.textContent = TODOLIST_COPY.cheeredBtn;
     });
   }

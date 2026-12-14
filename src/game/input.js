@@ -21,8 +21,8 @@ import {
 } from "../ui/dialogs.js";
 import { keys, bindJoystick, bindTouchAction } from "./controls.js";
 import { player, pets, namNpc } from "./entities.js";
-import { interactNearby, collectSecret, interactAquarium, interactTv } from "./interactions.js";
-import { QUEST_ORDER, SECRETS, D, POND_QUOTES } from "../data/content.js";
+import { interactNearby, collectSecret, interactAquarium, interactTv, tellPondSeatStory } from "./interactions.js";
+import { QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import {
   walkToNamInside,
   buildRoomWaypoints,
@@ -44,7 +44,6 @@ import { camera } from "../core/layout.js";
 import { getRoomDrawOffset } from "../render/interior.js";
 import { bindPondActions } from "../ui/pond.js";
 import { isNearPond, sitByPond } from "./pond.js";
-import { getTimeState } from "../render/sky.js";
 import { atParasol, pondDistance, POND, ROOM_ACTORS, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
 import { gardenRoom } from "../ui/garden.js";
 import { barRoom } from "../ui/bar.js";
@@ -262,7 +261,7 @@ export function bindInput() {
       const arrive = () => {
         if (!chair) return interactNearby({ kind: "pond", aim: { x: wx, y: wy } });
         sitByPond(seat);
-        showToast(POND_QUOTES[getTimeState().period], 2200);
+        tellPondSeatStory();
       };
       if (chair ? Math.hypot(player.x - tx, player.y - ty) < 6 : isNearPond()) arrive();
       else setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, tx, ty, "pond"), arrive);

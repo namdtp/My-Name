@@ -214,16 +214,19 @@
     <div id="sky-modal" class="sky-modal" role="dialog" aria-modal="true" aria-labelledby="sky-title">
       <div class="sky-head">
         <div>
-          <h2 id="sky-title" class="sky-title">🔭 Kính thiên văn nhà Nam</h2>
-          <div id="sky-sub" class="sky-sub">Bầu trời sao lấp lánh</div>
+          <h2 id="sky-title" class="sky-title">🔭 Kính thiên văn · Phòng khách</h2>
+          <div id="sky-sub" class="sky-sub">Ban đêm · Bầu trời sao qua kính thiên văn</div>
         </div>
       </div>
       <div class="sky-stage">
-        <canvas id="sky-canvas" width="320" height="240" aria-label="Bầu trời đêm đầy sao lấp lánh qua kính thiên văn"></canvas>
-        <p id="sky-caption" class="sky-caption">Chạm vào bầu trời để gọi một ngôi sao băng nhé ✨</p>
+        <canvas id="sky-canvas" width="320" height="240" aria-label="Bầu trời qua kính thiên văn"></canvas>
+        <div id="sky-caption" class="sky-caption">
+          <span class="sky-nam-badge">Nam</span>
+          <p id="sky-caption-text" class="sky-caption-text">Mấy hôm đầu óc nhiều chuyện quá, toi hay bật jazz. Nhìn trời lúc ấy cũng hợp ha.</p>
+        </div>
       </div>
       <div class="sky-foot">
-        <span class="sky-hint">✨ Chạm vào bầu trời để ước một điều.</span>
+        <span class="sky-hint">✨ Chạm bầu trời để gọi sao băng.</span>
         <div class="sky-actions">
           <button id="btn-sky-wish" type="button" class="btn btn-primary">🌠 Sao băng</button>
           <button id="btn-sky-close" type="button" class="btn">Quay lại</button>
@@ -237,8 +240,8 @@
     <div id="boardgame-modal" class="bg-modal" role="dialog" aria-modal="true" aria-labelledby="bg-title">
       <div class="bg-head">
         <div class="bg-title-wrap">
-          <span class="bg-kicker">🛋️ Sofa · Phòng của Nam</span>
-          <h2 id="bg-title" class="bg-title">Một ván với toi khum?</h2>
+          <span class="bg-kicker">🛋️ Sofa · Phòng khách</span>
+          <h2 id="bg-title" class="bg-title">Cờ vua &amp; Caro cùng Nam</h2>
         </div>
         <div class="bg-tabs" role="tablist" aria-label="Chọn trò chơi trên sofa">
           <button id="bg-tab-chess" type="button" class="bg-tab active" role="tab" aria-selected="true">♟️ Cờ vua</button>
@@ -248,11 +251,11 @@
       <div class="bg-body">
         <div class="bg-nam-box">
           <span class="bg-nam-badge">Nam</span>
-          <p id="bg-nam-speech" class="bg-nam-speech">Hồi bé toi chơi cả Trắng lẫn Đen. Nay có sốp rồi, toi chỉ lo một bên thôi :))</p>
+          <p id="bg-nam-speech" class="bg-nam-speech">Một ván với toi khum? Hồi bé toi chơi cả Trắng lẫn Đen — nay có sốp rồi, toi chỉ lo một bên thôi :))</p>
         </div>
         <div class="bg-status-row">
-          <div id="bg-status-pill" class="bg-status-pill">⬜ Lượt sốp (Trắng)</div>
-          <div id="bg-score-badge" class="bg-score-badge" title="Tỷ số đối đầu với Nam">Sốp 0–0 Nam</div>
+          <div id="bg-status-pill" class="bg-status-pill">⬜ Lượt bạn (Trắng)</div>
+          <div id="bg-score-badge" class="bg-score-badge" title="Tỷ số đối đầu với Nam">Bạn 0–0 Nam</div>
         </div>
         <div id="bg-stage" class="bg-stage"></div>
       </div>
@@ -272,7 +275,7 @@
     <div id="arcade-modal" class="arc-modal" role="dialog" aria-modal="true" aria-labelledby="arc-title">
       <div class="arc-head">
         <div class="arc-title-wrap">
-          <span class="arc-kicker">🕹️ Máy game thùng</span>
+          <span class="arc-kicker">🕹️ Máy game thùng · Phòng khách</span>
           <h2 id="arc-title" class="arc-title">Máy game của Nam</h2>
         </div>
         <div class="arc-tabs" role="tablist" aria-label="Chọn trò chơi trên máy thùng">
@@ -281,7 +284,10 @@
         </div>
       </div>
       <div class="arc-body">
-        <p id="arc-speech" class="arc-speech">Hôm nay toi rảnh. Mà đã đặt lịch chơi game thì toi cũng tập trung hết sức nhá nhá nhá :v</p>
+        <div class="arc-speech-box">
+          <span class="arc-nam-badge">Nam</span>
+          <p id="arc-speech" class="arc-speech">Hôm nay toi rảnh. Mà đã đặt lịch chơi game thì toi cũng tập trung hết sức nhá nhá nhá :v</p>
+        </div>
         <div class="arc-stats">
           <div class="arc-stat">
             <small>Điểm</small>

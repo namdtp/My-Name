@@ -10,7 +10,7 @@ const telescopeOverlay = document.getElementById("telescope-overlay");
 const skyCanvas = document.getElementById("sky-canvas");
 const skyCtx = skyCanvas ? skyCanvas.getContext("2d") : null;
 const skySub = document.getElementById("sky-sub");
-const skyCaption = document.getElementById("sky-caption");
+const skyCaption = document.getElementById("sky-caption-text") || document.getElementById("sky-caption");
 const skyHint = telescopeOverlay ? telescopeOverlay.querySelector(".sky-hint") : null;
 const btnSkyWish = document.getElementById("btn-sky-wish");
 const btnSkyClose = document.getElementById("btn-sky-close");
@@ -381,10 +381,10 @@ export function openTelescopeViewer() {
   );
 
   if (skySub) {
-    skySub.textContent = night ? "Ban đêm · Nhìn lên trời sao" : "Ban ngày · Nhìn qua cửa sổ";
+    skySub.textContent = night ? "Ban đêm · Bầu trời sao qua kính thiên văn" : "Ban ngày · Hoàng hôn nhìn qua cửa sổ";
   }
   if (skyHint) {
-    skyHint.textContent = night ? "✨ Chạm vào bầu trời để ước một điều." : "🕊️ Chạm vào bầu trời để gọi đàn chim.";
+    skyHint.textContent = night ? "✨ Chạm bầu trời để gọi sao băng." : "🕊️ Chạm bầu trời để gọi đàn chim.";
   }
   if (btnSkyWish) {
     btnSkyWish.textContent = night ? "🌠 Sao băng" : "🕊️ Đàn chim";

@@ -1,12 +1,12 @@
 import { pondTosses } from "./pond.js";
 import { setCurrentScene, currentScene, sceneFade } from "./scene-state.js";
-import { player, particles, roomState, resetNamFollower } from "./entities.js";
+import { player, particles, roomState, resetNamFollower, setNamRoomSpeech } from "./entities.js";
 import { gameFrame, sceneExitBtn, refreshHud, vibrate, showToast } from "../ui/hud.js";
 import { camera, isMobileView } from "../core/layout.js";
 import { WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
 import { AMBIENT, SFX } from "../core/audio.js";
 import { resetControls } from "./controls.js";
-import { ROOM_TOASTS } from "../data/content.js";
+import { ROOM_TOASTS, NAM_ROOM_REACTIONS } from "../data/content.js";
 import { progress } from "../core/profile.js";
 
 // ---- Scene Transition Helpers (outdoor_farm <-> room_home) ----
@@ -71,8 +71,9 @@ export function enterNamHouse(afterEnter = null) {
     if (afterEnter) {
       afterEnter();
     } else {
-      const msg = progress.visited.includes("home") ? ROOM_TOASTS.enterReturn : ROOM_TOASTS.enterFirst;
-      showToast(msg, 2800);
+      const visitedHome = progress.visited.includes("home");
+      setNamRoomSpeech(visitedHome ? NAM_ROOM_REACTIONS.enterReturn : NAM_ROOM_REACTIONS.enterFirst, 3.8);
+      showToast(visitedHome ? ROOM_TOASTS.enterReturn : ROOM_TOASTS.enterFirst, 3200);
     }
   });
 }

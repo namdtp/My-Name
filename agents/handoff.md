@@ -2,7 +2,26 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-14 (Antigravity, gộp `main` vào `work` & đưa Bản thoại 01 vào game trên nhánh `work`)
+## Trạng thái mới nhất — 2026-12-14 (Antigravity, tách thoại Nam vs mô tả trong nhà, ngôi kể mèo, chuyện Ao cá & giữ nguyên Tarot bản cũ trên nhánh `work`)
+
+- **Nhánh hiện tại:** `work` (100% tĩnh, chưa gắn Firebase; chưa push lên `origin/work` cho tới khi chủ dự án yêu cầu).
+- **4 nhóm chỉnh sửa chính (`src/data/content.js`, `src/game/scene.js`, `src/game/interactions.js`, `src/game/input.js`, `src/ui/dialogs.js`, `src/ui/telescope.js`, `src/ui/arcade.js`, `src/ui/board-games.js`, `src/ui/bar.js`, `index.html`, `styles/dialogs.css`, `styles/room.css`, `styles/telescope.css`, `styles/arcade.css`, `styles/hud.css`):**
+  1. **Tách rạch ròi lời thoại của Nam với mô tả đồ vật / cảnh / chỉ dẫn trong nhà:**
+     - **Vào phòng khách (`scene.js` + `ROOM_TOASTS`):** Toast hệ thống chuyển sang mô tả trung tính (`🏡 Đã vào phòng khách nhà Nam...`), còn lời chào của Nam hiện trực tiếp qua bóng thoại pixel trên đầu Nam (`setNamRoomSpeech`).
+     - **Bể cá, Tivi & 3 Bí mật (`interactions.js`):** Tách rõ mô tả cảnh/kênh bên trái với `Nam: “...”` bên phải (`AQUARIUM_SCENE_LINES` + `AQUARIUM_LINES` đồng bộ bóng thoại đầu Nam; `TV_CHANNELS` tách `desc` và `comment`).
+     - **Tủ sách, Bảng việc, Bảng thông báo, Hộp thư (`dialogs.js`, `dialogs.css`, `room.css`):** Gắn thanh thoại có badge `Nam` (`.nam-quote-bar` / `.nam-quote-badge`) cho lời Nam nói, tách khỏi nhãn trang ghi chú kẹp trong sách (`.quote-page-label`), tiêu đề/mô tả đồ vật trung tính (`Tủ sách của Nam`, `Danh sách việc của Nam` + `.todo-note`), và hộp điều hướng `.clue-box` (`Gợi ý tiếp theo:`).
+     - **Kính thiên văn, Máy game thùng & Sofa (`index.html`, `telescope.js`, `arcade.js`, `board-games.js`, `telescope.css`, `arcade.css`):** Gắn badge `Nam` cho khung thoại `#sky-caption` và `.arc-speech-box` đồng nhất với Sofa; tiêu đề, trạng thái lượt (`Lượt bạn`), tỷ số (`Bạn 0–0 Nam`), hướng dẫn và overlay máy game giữ trung tính.
+  2. **Đổi chủ ngữ lời thoại mèo đúng vai kể của mèo:** Viết lại toàn bộ 15 câu trong `PET_DIALOGS` (`sua`, `muc`, `husky`), cùng `BAR_KEEPSAKES.cat` và `GARDEN_DISCOVERIES.cat` sang ngôi kể thứ nhất của từng bé mèo (gọi Nam là `anh Nam`, giữ nguyên tính cách và chi tiết thật — không còn lẫn `"toi nuôi"`).
+  3. **Giữ nguyên bộ thông điệp Tarot bản gốc:** Khôi phục nguyên văn `BAR_TAROT_COPY`, toàn bộ 22 lá / 66 thông điệp `BAR_TAROT_CARDS` từ bản cũ (`211e603`) và dòng chân thẻ `— Dành riêng cho {visitor} trước khi rời quầy` trong `src/ui/bar.js`.
+  4. **Bổ sung chuỗi câu chuyện cho Ao cá (`POND_STORIES`, `POND_QUOTES`, `interactions.js`, `input.js`, `hud.css`):**
+     - Lần tương tác đầu tiên với Ao cá (ngồi ghế, cho cá ăn `F`/`B` hoặc ném sỏi `E`/`A`) kể câu chuyện ký ức ao cá của bà (`POND_STORIES.intro`).
+     - Các lượt tiếp theo luân phiên kể chuỗi câu chuyện riêng cho **Ngồi ghế dưới ô** (`POND_QUOTES[period]` + 3 kỷ niệm `POND_STORIES.seat`), **Cho cá ăn** (4 câu `POND_STORIES.feed`) và **Ném sỏi** (4 câu `POND_STORIES.stone`), có giãn nhịp `900ms` chống nháy khi bấm nhanh và không chặn thao tác lặp.
+     - Neo toast mobile `.stage-wrap.toast-above` ở `top: 2px` (`@media (max-width: 619px)` trong `styles/hud.css`) để toast câu chuyện nhiều dòng không đè lên thanh HUD trên Instagram IAB `390×680`.
+- **Kết quả kiểm thử:**
+  - `node --check` toàn bộ `src/**/*.js` đạt 100%, không có mã mạng/Firebase trên `work`.
+  - Chạy trọn **5 bộ Playwright** (`qa_dialogue_pond_tarot.py`, `qa_room_nam_polite.py`, `qa_frontend_polish.py`, `qa_full_release.py`, `qa_arcade.py`) trên **7 viewport** (`1280×800`, `720×520`, `390×844`, `390×680`, `375×667`, `360×740`, `320×568`): **PASS 100% (0 lỗi console, 0 tràn ngang, 0 đè HUD)** và đã kiểm tra trực quan toàn bộ ảnh chụp Ao cá, Tủ sách, Bảng việc, Kính thiên văn, Máy game, Tarot bản cũ trên PC & Mobile.
+
+## Bản trước — 2026-12-14 (Antigravity, gộp `main` vào `work` & đưa Bản thoại 01 vào game trên nhánh `work`)
 
 - **Nhánh hiện tại:** `work` (đã gộp toàn bộ cải tiến frontend mới nhất từ `main` `7623912` vào `work` tại `211e603`, giữ 100% tĩnh không gắn mã Firebase).
 - **Kiểm tra & đưa trọn bộ Bản thoại 01 (`docs/ux-writing-v1.md`) vào game:**

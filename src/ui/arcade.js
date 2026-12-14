@@ -138,19 +138,19 @@ function syncStatsAndOverlay() {
         if (overlayDesc) {
           overlayDesc.textContent = activeMode === "tetris"
             ? "Xoay và xếp khối cho kín hàng để ghi điểm."
-            : "Chuột ló đầu ở ô nào, chạm ngay ô đó!";
+            : "Chuột ló đầu ở ô nào, chạm ngay ô đó — tránh bom đỏ.";
         }
         if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Bắt đầu";
       } else if (st.status === "paused") {
         if (overlayTitle) overlayTitle.textContent = "⏸ TẠM DỪNG";
-        if (overlayDesc) overlayDesc.textContent = "Nghỉ tay một nhịp rồi chơi tiếp nha!";
+        if (overlayDesc) overlayDesc.textContent = "Trò chơi đang tạm dừng.";
         if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Chơi tiếp";
       } else if (st.status === "over") {
         if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? "HẾT CHỖ RỒI!" : "HẾT GIỜ!";
         if (overlayDesc) {
           overlayDesc.textContent = activeMode === "tetris"
-            ? `Sốp được ${tetrisState.score} điểm · Kỷ lục: ${bestScores.tetris}`
-            : `Sốp được ${moleState.score} điểm (${moleState.hits} trúng) · Kỷ lục: ${bestScores.mole}`;
+            ? `Điểm: ${tetrisState.score} · Kỷ lục: ${bestScores.tetris}`
+            : `Điểm: ${moleState.score} (${moleState.hits} trúng) · Kỷ lục: ${bestScores.mole}`;
         }
         if (btnOverlayPlay) btnOverlayPlay.textContent = "🔄 Chơi lại";
       }
