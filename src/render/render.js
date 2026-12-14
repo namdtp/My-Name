@@ -4,7 +4,7 @@ import { drawPondTosses } from "./pond.js";
 import { drawFireflies } from "./sky.js";
 import { drawDestination } from "./feedback.js";
 import { findNearestInteractive, getNextQuestId } from "../game/collision.js";
-import { btnAction, btnActionSub, hintLine } from "../ui/hud.js";
+import { btnAction, btnActionSub } from "../ui/hud.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { isMobileView, camera } from "../core/layout.js";
 import { currentScene, sceneFade } from "../game/scene-state.js";
@@ -29,7 +29,7 @@ export function renderGame(ts, timeSec) {
   const nearest = findNearestInteractive();
   const nextQuestId = getNextQuestId();
 
-  // Avoid rewriting the live region (and retriggering screen readers) every frame.
+  // Keep mobile action button label and pond controls synced without rewriting DOM every frame.
   const blocked = isUiBlocking();
   const atPond = nearest?.kind === "pond";
   const pondControls = !blocked && isNearPond();
@@ -38,14 +38,6 @@ export function renderGame(ts, timeSec) {
   const action = pondControls ? POND_COPY.stone : nearest?.btnSub ?? "Khám phá";
   if (btnActionSub.textContent !== action) btnActionSub.textContent = action;
   btnAction.classList.toggle("ready", ready);
-  const showHint = ready && !atPond && (!pondControls || isMobileView);
-  hintLine.classList.toggle("visible", showHint);
-  if (showHint) {
-    const hint = pondControls && nearest.kind === "pet"
-      ? POND_COPY.petHint(nearest.pet.name)
-      : (pondControls ? "Chạm · " : isMobileView ? "Bấm A · " : "Bấm E / Space · ") + nearest.label;
-    if (hintLine.textContent !== hint) hintLine.textContent = hint;
-  }
 
   if (currentScene === "room_home") {
     renderRoomHome(ts, timeSec, nearest);

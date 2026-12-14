@@ -7,7 +7,6 @@ export const btnProgress = document.getElementById("btn-progress");
 
 export const btnAvatar = document.getElementById("btn-avatar");
 const toastEl = document.getElementById("toast");
-export const hintLine = document.getElementById("hint-line");
 export const btnAction = document.getElementById("btn-action");
 export const btnActionSub = document.getElementById("btn-action-sub");
 
