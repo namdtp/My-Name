@@ -423,6 +423,30 @@ function drawNamNpc(timeSec, isNearby) {
   ctx.textAlign = "start";
   ctx.textBaseline = "alphabetic";
 
+  // Live cozy reaction bubble above Nam when player interacts with room furniture
+  if (!onSofa && namNpc.speech && namNpc.speechTimer > 0) {
+    ctx.font = "600 7.5px 'IBM Plex Mono', monospace";
+    const stw = Math.ceil(ctx.measureText(namNpc.speech).width);
+    const spw = Math.min(180, stw + 10);
+    const spx = Math.max(10, Math.min(ROOM_W - spw - 10, Math.round(x - spw / 2)));
+    const spy = Math.max(12, py - 18);
+    const fade = Math.min(1, namNpc.speechTimer * 2.2);
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = INK_OUTLINE;
+    ctx.fillRect(spx - 1, spy - 1, spw + 2, 15);
+    ctx.fillStyle = "#fff9e4";
+    ctx.fillRect(spx, spy, spw, 13);
+    ctx.fillStyle = "#3c2312";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(namNpc.speech, spx + spw / 2, spy + 7, spw - 6);
+    ctx.textAlign = "start";
+    ctx.textBaseline = "alphabetic";
+    ctx.restore();
+    return;
+  }
+
   // Golden quest marker '!' if home is not visited yet, or chat bubble when nearby
   const needHome = !onSofa && !progress.visited.includes("home");
   if (needHome || (!onSofa && isNearby)) {

@@ -18,6 +18,7 @@ import {
 } from "../data/content.js";
 import { playRecord } from "../core/chiptune.js";
 import { SFX } from "../core/audio.js";
+import { emitGardenEvent } from "../core/hooks.js";
 import { getVisitorName } from "../core/profile.js";
 import { REDUCED_MOTION } from "../data/world.js";
 import { drawBar, drawDrink } from "../render/bar.js";
@@ -169,6 +170,10 @@ export function openBar(onLeave, nextId) {
     state.pouring = false;
     state.fill = 1;
     SFX.pianoArpeggio();
+    emitGardenEvent("garden:bar-served", {
+      drinkName: state.drink?.name || "",
+      surprise: Boolean(state.drink?.surprise)
+    });
     const pool = [...drinks, ...conversations];
     const first = state.drink.surprise ? pool[Math.floor(Math.random() * pool.length)] : state.drink;
     tell(first);

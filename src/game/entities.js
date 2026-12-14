@@ -28,8 +28,16 @@ export const namNpc = {
   dir: "right",
   walkPhase: 0,
   moving: false,
-  trail: []
+  trail: [],
+  speech: null,
+  speechTimer: 0
 };
+
+export function setNamRoomSpeech(text, durationSec = 3.4) {
+  if (!text) return;
+  namNpc.speech = String(text);
+  namNpc.speechTimer = durationSec;
+}
 
 export function resetNamFollower(x = 218, y = 186, dir = "right") {
   namNpc.x = x;
@@ -38,6 +46,8 @@ export function resetNamFollower(x = 218, y = 186, dir = "right") {
   namNpc.walkPhase = 0;
   namNpc.moving = false;
   namNpc.trail.length = 0;
+  namNpc.speech = null;
+  namNpc.speechTimer = 0;
 }
 
 export const pets = [

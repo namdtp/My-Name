@@ -96,7 +96,7 @@ export function renderGame(ts, timeSec) {
     const isNearCat = Boolean(nearest && nearest.kind === "pet" && nearest.pet === cat);
     drawables.push({
       y: cat.y + 4,
-      draw: () => drawPet(cat, timeSec, isNearCat)
+      draw: () => drawPet(cat, timeSec, isNearCat, ts.nightFactor)
     });
   }
   drawables.push({

@@ -17,12 +17,13 @@ import {
   stepMole,
   whackMoleHole
 } from "../game/whack-mole.js";
-import { ARCADE_COPY } from "../data/content.js";
+import { ARCADE_COPY, NAM_ROOM_REACTIONS } from "../data/content.js";
 import { ROOM_ACTORS, REDUCED_MOTION } from "../data/world.js";
 import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
 import { getVisitorName } from "../core/profile.js";
-import { spawnBurst } from "../game/entities.js";
+import { spawnBurst, setNamRoomSpeech } from "../game/entities.js";
+import { emitGardenEvent } from "../core/hooks.js";
 import { setAmbientPopOpen, syncAudioUi, toggleSound } from "./sound-controls.js";
 
 const SCORE_KEY = "nam_arcade_scores_v1";
@@ -692,7 +693,14 @@ function tick(now) {
     if (res.over) {
       SFX.close();
       vibrate(25);
-      updateBest("tetris", tetrisState.score);
+      const isNewBest = updateBest("tetris", tetrisState.score);
+      if (isNewBest && tetrisState.score > 0) setNamRoomSpeech(NAM_ROOM_REACTIONS.arcadeRecord, 4.2);
+      emitGardenEvent("garden:arcade-score", {
+        game: "tetris",
+        score: tetrisState.score,
+        best: bestScores.tetris,
+        isNewBest
+      });
       setSpeech(ARCADE_COPY.tetris.over(tetrisState.score, bestScores.tetris));
     }
     renderTetris();
@@ -701,7 +709,15 @@ function tick(now) {
     if (res.finished) {
       SFX.fanfare();
       vibrate(25);
-      updateBest("mole", moleState.score);
+      const isNewBest = updateBest("mole", moleState.score);
+      if (isNewBest && moleState.score > 0) setNamRoomSpeech(NAM_ROOM_REACTIONS.arcadeRecord, 4.2);
+      emitGardenEvent("garden:arcade-score", {
+        game: "mole",
+        score: moleState.score,
+        best: bestScores.mole,
+        hits: moleState.hits,
+        isNewBest
+      });
       setSpeech(ARCADE_COPY.mole.over(moleState.score, bestScores.mole, moleState.hits));
     }
     renderMole(now / 1000);
@@ -956,6 +972,57 @@ if (tetrisPad) {
     e.preventDefault();
     doTetrisAction(btn.dataset.act);
   });
+}
+
+if (tetrisCanvas) {
+  const swipe = { active: false, id: null, startX: 0, startY: 0, lastX: 0, lastY: 0, startTime: 0, moved: false };
+  tetrisCanvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (tetrisState.status === "idle" || tetrisState.status === "over") {
+      restartActive();
+      return;
+    }
+    if (tetrisState.status !== "playing") return;
+    swipe.active = true;
+    swipe.id = e.pointerId;
+    swipe.startX = swipe.lastX = e.clientX;
+    swipe.startY = swipe.lastY = e.clientY;
+    swipe.startTime = performance.now();
+    swipe.moved = false;
+    try { tetrisCanvas.setPointerCapture(e.pointerId); } catch {}
+  });
+  tetrisCanvas.addEventListener("pointermove", (e) => {
+    if (!swipe.active || e.pointerId !== swipe.id || tetrisState.status !== "playing") return;
+    const dx = e.clientX - swipe.lastX;
+    const dy = e.clientY - swipe.lastY;
+    if (Math.abs(dx) >= 22) {
+      const steps = Math.trunc(dx / 22);
+      for (let i = 0; i < Math.abs(steps); i++) {
+        doTetrisAction(steps > 0 ? "right" : "left");
+      }
+      swipe.lastX += steps * 22;
+      swipe.moved = true;
+    } else if (dy >= 26) {
+      doTetrisAction("down");
+      swipe.lastY += 26;
+      swipe.moved = true;
+    }
+  });
+  const endSwipe = (e) => {
+    if (!swipe.active || e.pointerId !== swipe.id) return;
+    swipe.active = false;
+    if (tetrisState.status !== "playing") return;
+    const totalDx = e.clientX - swipe.startX;
+    const totalDy = e.clientY - swipe.startY;
+    const elapsed = performance.now() - swipe.startTime;
+    if (!swipe.moved && Math.hypot(totalDx, totalDy) < 14) {
+      doTetrisAction("rotate");
+    } else if (totalDy >= 44 && Math.abs(totalDx) < 36 && elapsed < 260) {
+      doTetrisAction("drop");
+    }
+  };
+  tetrisCanvas.addEventListener("pointerup", endSwipe);
+  tetrisCanvas.addEventListener("pointercancel", () => { swipe.active = false; });
 }
 
 if (moleCanvas) {

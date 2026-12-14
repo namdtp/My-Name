@@ -1,5 +1,6 @@
 import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, D, SECRETS } from "../data/content.js";
 import { STORAGE_KEY, LEGACY_STORAGE_KEY } from "../data/world.js";
+import { emitGardenEvent } from "./hooks.js";
 
 export function sanitizeAppearance(raw) {
   const src = raw && typeof raw === "object" ? raw : {};
@@ -86,4 +87,5 @@ export function emitProfileSavedHook(source = "setup") {
   try {
     window.dispatchEvent(new CustomEvent("farm:profile-saved", { detail: payload }));
   } catch (_) {}
+  emitGardenEvent("garden:profile-saved", payload);
 }

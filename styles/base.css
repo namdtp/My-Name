@@ -86,3 +86,7 @@ html, body {
     max(10px, env(safe-area-inset-left));
   gap: 6px;
 }
+
+.ext-slot:empty {
+  display: none;
+}

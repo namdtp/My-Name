@@ -12,6 +12,7 @@ import { vibrate, refreshHud, showToast } from "./hud.js";
 import { APPEARANCE_OPTIONS, LOADING_STEPS } from "../data/content.js";
 import { renderHudAvatar } from "../render/avatars.js";
 import { isMobileView } from "../core/layout.js";
+import { mountExtensions, emitGardenEvent } from "../core/hooks.js";
 
 let previousFocus = null;
 const previewCanvas = document.getElementById("preview-canvas");
@@ -179,6 +180,7 @@ export function initCustomizerUi() {
       renderHudAvatar();
       refreshHud();
       emitProfileSavedHook(isEdit ? "edit" : "setup");
+      emitGardenEvent("garden:setup-submit", { isEdit });
       SFX.open();
       vibrate(15);
       closeSetupScreen(true);
@@ -191,6 +193,9 @@ export function initCustomizerUi() {
       }
     });
   }
+
+  const setupExtSlot = document.getElementById("setup-ext-slot");
+  if (setupExtSlot) mountExtensions("setup", setupExtSlot, { form: setupForm });
 }
 
 export function openSetupScreen(allowCancel = false) {
@@ -203,6 +208,7 @@ export function openSetupScreen(allowCancel = false) {
   if (visitorNameInput) visitorNameInput.value = progress.visitorName || "";
   if (btnSetupCancel) btnSetupCancel.hidden = !allowCancel;
   syncSetupControls();
+  emitGardenEvent("garden:setup-open", { allowCancel });
   setupScreen.classList.add("open");
   setupScreen.setAttribute("aria-hidden", "false");
   renderSetupPreview(performance.now() / 1000);

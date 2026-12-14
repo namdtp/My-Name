@@ -1,11 +1,12 @@
 import { progress, saveProgress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
+import { emitGardenEvent } from "../core/hooks.js";
 import { vibrate, showToast, refreshHud } from "../ui/hud.js";
-import { spawnBurst, pets, spawnHearts, roomState } from "./entities.js";
+import { spawnBurst, pets, spawnHearts, roomState, setNamRoomSpeech } from "./entities.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
-import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES } from "../data/content.js";
+import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS } from "../data/content.js";
 import { ROOM_ACTORS } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
@@ -30,6 +31,7 @@ export function interactAquarium() {
   SFX.plop();
   vibrate(10);
   spawnBurst(ROOM_ACTORS.aquarium.x, ROOM_ACTORS.aquarium.y - 34, ["#7ce8ff", "#ffffff", "#ffe159", "#ff8c42"], 12);
+  setNamRoomSpeech(NAM_ROOM_REACTIONS.aquarium, 3.2);
   showToast(line, 3600);
 }
 
@@ -39,6 +41,7 @@ export function interactTv() {
   SFX.pick();
   vibrate(8);
   spawnBurst(ROOM_ACTORS.tv.x, ROOM_ACTORS.tv.y - 24, ["#99d2ff", "#ffe26a", "#ff8fa3"], 8);
+  setNamRoomSpeech(NAM_ROOM_REACTIONS.tv, 3.0);
   showToast(`📺 ${ch.name} — ${ch.desc}`, 4400);
 }
 
@@ -46,6 +49,10 @@ export function collectSecret(secret) {
   if (progress.secrets.includes(secret.id)) return;
   progress.secrets.push(secret.id);
   saveProgress();
+  emitGardenEvent("garden:secret-collect", {
+    secretId: secret.id,
+    secretsCount: progress.secrets.length
+  });
   SFX.secret();
   vibrate(25);
   spawnBurst(secret.x, secret.y, [secret.color, "#ffffff", "#ffe26a"], 16);
@@ -69,16 +76,21 @@ export function interactNearby(target = findNearestInteractive()) {
   if (target.kind === "nam") {
     openBuildingDialog("home");
   } else if (target.kind === "todolist") {
+    setNamRoomSpeech(NAM_ROOM_REACTIONS.todolist, 3.0);
     openTodolistDialog();
   } else if (target.kind === "bookshelf") {
+    setNamRoomSpeech(NAM_ROOM_REACTIONS.bookshelf, 3.0);
     openBookshelfDialog();
   } else if (target.kind === "telescope") {
+    setNamRoomSpeech(NAM_ROOM_REACTIONS.telescope, 3.0);
     openTelescopeViewer();
   } else if (target.kind === "aquarium") {
     interactAquarium();
   } else if (target.kind === "arcade") {
+    setNamRoomSpeech(NAM_ROOM_REACTIONS.arcade, 3.0);
     openArcadeCabinet();
   } else if (target.kind === "sofa") {
+    setNamRoomSpeech(NAM_ROOM_REACTIONS.sofa, 3.0);
     openSofaBoardGame();
   } else if (target.kind === "tv") {
     interactTv();
@@ -99,17 +111,28 @@ export function interactNearby(target = findNearestInteractive()) {
     cat.lineIdx += 1;
     progress.petCount += 1;
     saveProgress();
+    cat.state = "idle";
     cat.followTimer = 10;
-    cat.heartTimer = 1.2;
+    cat.heartTimer = 1.6;
+    emitGardenEvent("garden:pet-cat", {
+      catId: cat.id,
+      catName: cat.name,
+      petCount: progress.petCount
+    });
     SFX.meow(cat.pitch || 1);
     vibrate(15);
     spawnHearts(cat.x, cat.y);
     showToast(line, 4000);
   } else if (target.kind === "pond") {
     if (!isNearPond()) return;
-    tossToPond(target.action ?? "stone", target.aim);
+    const action = target.action ?? "stone";
+    tossToPond(action, target.aim);
     progress.pondCount += 1;
     saveProgress();
+    emitGardenEvent("garden:pond-action", {
+      action,
+      pondCount: progress.pondCount
+    });
     vibrate(12);
   }
 }

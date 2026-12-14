@@ -101,6 +101,7 @@
             <input id="visitor-name-input" class="name-input" type="text" maxlength="24" autocomplete="nickname" placeholder="Nhập tên hoặc biệt danh..." />
           </div>
         </div>
+        <div id="setup-ext-slot" class="ext-slot" data-ext-slot="setup"></div>
       </div>
       <div class="setup-foot">
         <span class="setup-foot-note">Có thể bấm ảnh đại diện để đổi lại sau</span>
@@ -250,11 +251,15 @@
           <span class="bg-nam-badge">Nam</span>
           <p id="bg-nam-speech" class="bg-nam-speech">Ngồi sofa làm ván cờ với mình nha! Bạn đi trước ♟️</p>
         </div>
-        <div id="bg-status-pill" class="bg-status-pill">⬜ Lượt bạn (Trắng)</div>
+        <div class="bg-status-row">
+          <div id="bg-status-pill" class="bg-status-pill">⬜ Lượt bạn (Trắng)</div>
+          <div id="bg-score-badge" class="bg-score-badge" title="Tỷ số đối đầu với Nam">Bạn 0–0 Nam</div>
+        </div>
         <div id="bg-stage" class="bg-stage"></div>
       </div>
       <div class="bg-foot">
         <div class="bg-foot-left">
+          <button id="bg-btn-sound" type="button" class="btn bg-sound-btn" aria-pressed="false" aria-label="Bật hoặc tắt âm thanh cờ" title="Âm thanh">🔇</button>
           <button id="bg-btn-undo" type="button" class="btn" disabled>↩ Đi lại</button>
           <button id="bg-btn-reset" type="button" class="btn">🔄 Ván mới</button>
         </div>

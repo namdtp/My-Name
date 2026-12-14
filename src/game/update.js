@@ -12,8 +12,10 @@ import { progress } from "../core/profile.js";
 import { collectSecret } from "./interactions.js";
 import { camera, isMobileView } from "../core/layout.js";
 import { WORLD_W, WORLD_H, ROOM_ACTORS } from "../data/world.js";
+import { emitGardenEvent } from "../core/hooks.js";
 
 let dustCooldown = 0;
+let firstMoveEmitted = false;
 
 function updateNamFollower(dt) {
   if (player.seatedOnSofa) {
@@ -171,6 +173,10 @@ export function updateGame(dt) {
 
       player.moving = moved;
       if (moved) {
+        if (!firstMoveEmitted && currentScene !== "room_home") {
+          firstMoveEmitted = true;
+          emitGardenEvent("garden:first-move", { x: Math.round(player.x), y: Math.round(player.y) });
+        }
         player.walkPhase += dt;
         SFX.step();
         dustCooldown -= dt;
@@ -200,9 +206,13 @@ export function updateGame(dt) {
     player.moving = false;
   }
 
-  // Update Nam follower & sinking aquarium fish pellets inside room_home
+  // Update Nam follower, speech timer & sinking aquarium fish pellets inside room_home
   if (currentScene === "room_home") {
     updateNamFollower(dt);
+    if (namNpc.speechTimer > 0) {
+      namNpc.speechTimer = Math.max(0, namNpc.speechTimer - dt);
+      if (namNpc.speechTimer === 0) namNpc.speech = null;
+    }
     for (let i = roomState.aquariumPellets.length - 1; i >= 0; i--) {
       const pel = roomState.aquariumPellets[i];
       pel.y += dt * pel.vy;
@@ -238,11 +248,18 @@ export function updateGame(dt) {
           cat.state = "idle";
         }
       } else {
+        // Wake a napping cat gently when the player walks right up to it
+        if (cat.state === "nap" && player.moving && Math.hypot(player.x - cat.x, player.y - cat.y) < 34) {
+          cat.state = "idle";
+          cat.dir = player.x >= cat.x ? 1 : -1;
+          cat.timer = 1.6;
+        }
         cat.timer -= dt;
         if (cat.timer <= 0) {
           if (cat.state === "walk") {
-            cat.state = "idle";
-            cat.timer = 1.6 + Math.random() * 2.4;
+            const takeNap = Math.random() < (cat.id === "sua" ? 0.42 : 0.3);
+            cat.state = takeNap ? "nap" : "idle";
+            cat.timer = takeNap ? 3.8 + Math.random() * 3.2 : 1.6 + Math.random() * 2.2;
           } else {
             cat.state = "walk";
             cat.timer = 2.4 + Math.random() * 2.2;

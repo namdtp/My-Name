@@ -2,7 +2,28 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Antigravity, tổng kiểm thử `work` & merge vào `main`)
+## Trạng thái mới nhất — 2026-12-14 (Antigravity, cải tiến Frontend trên nhánh `main` & cầu nối sẵn sàng nối backend)
+
+- **Nhánh hiện tại:** `main` (giữ nguyên 100% tĩnh, không chứa mã Firebase hay lời gọi mạng theo quy tắc `AGENTS.md`). Nhánh backend Spark-safe **`feat/firebase-v2`** (`fc48ee0`) đã push riêng lên GitHub.
+- **3 nhóm cải tiến chính trên `main`:**
+  1. **Tối ưu UI/UX Mobile & Instagram IAB (`src/ui/dialogs.js`, `styles/dialogs.css`, `src/ui/arcade.js`, `src/ui/sound-controls.js`, `styles/board-games.css`, `index.html`):**
+     - Chuyển listener kết thúc chữ chạy `.tw` trong hộp thoại từ `pointerdown` sang `click` để không gây giật bố cục làm hụt thao tác bấm nút/link sớm trên màn hình cảm ứng.
+     - Nâng cấp vuốt đóng Bottom Sheet theo cả khoảng kéo lẫn vận tốc (`dy > 76 || (dy > 40 && velocity > 0.45)`), làm mờ nền theo độ kéo và làm nổi thanh nắm `.dialog.is-dragging .sheet-handle span`.
+     - Thêm điều khiển vuốt/chạm trực tiếp trên khung Tetris (`#arc-tetris-canvas`): kéo ngang dịch khối, chạm xoay, vuốt nhanh xuống thả cứng, kéo chậm thả mềm.
+     - Bổ sung nút loa (`#bg-btn-sound`, mặc định TẮT, đồng bộ 2 chiều với `#btn-sound` và `#arc-btn-sound`) cùng responsive chân hộp thoại gọn gàng cho `320×568` trong modal Cờ Vua / Cờ Caro.
+  2. **Phòng khách sống động hơn & hoạt ảnh 3 bé mèo (`src/game/entities.js`, `src/game/interactions.js`, `src/game/update.js`, `src/render/interior.js`, `src/render/animals.js`, `src/render/render.js`, `src/ui/board-games.js`, `src/data/content.js`):**
+     - Thêm bóng thoại phản ứng pixel phía trên Nam trong `room_home` (`setNamRoomSpeech`, nội dung tập trung tại `NAM_ROOM_REACTIONS` trong `src/data/content.js`) khi khách cho cá ăn, chuyển kênh TV, mở tủ sách, xem kính thiên văn, lập kỷ lục máy game hoặc xong ván cờ.
+     - Thêm bảng tỷ số đối đầu lưu cục bộ (`Bạn X–Y Nam`, khóa `nam_board_scores_v1` bọc `try/catch`) trong góc Sofa Cờ Vua / Cờ Caro.
+     - Nâng cấp hoạt ảnh 3 bé mèo Sữa, Mực, Husky trong `drawPet()`: dáng cuộn tròn ngủ gật kèm chữ `z` nổi có viền đậm, tự tỉnh dậy khi người chơi đi sát (`< 34px`) hoặc vuốt ve, mắt cười `^ ^` + má hồng + vẫy đuôi nhanh khi vừa được vuốt, và ánh sáng mắt nhẹ ban đêm cho Mực (vàng hổ phách) & Husky (xanh băng).
+  3. **Cầu nối sự kiện & vị trí mở rộng UI sẵn sàng gắn backend (`src/core/hooks.js`, `src/main.js`, `src/core/profile.js`, `src/ui/customizer.js`, `src/ui/dialogs.js`, `src/ui/bar.js`, `styles/base.css`, `index.html`, `src/data/content.js`):**
+     - Thêm module tĩnh `src/core/hooks.js` và API `window.NamGardenBridge` (`on`, `emit`, `registerExtension`, `getRecentEvents`, `getSnapshot`) phát các sự kiện hành trình chuẩn hóa (`garden:boot`, `garden:setup-open`, `garden:setup-submit`, `garden:profile-saved`, `garden:first-move`, `garden:corner-visit`, `garden:completed-all`, `garden:outbound-click`, `garden:bar-served`, `garden:pet-cat`, `garden:pond-action`, `garden:secret-collect`, `garden:boardgame-finish`, `garden:arcade-score`).
+     - Đặt sẵn 2 vùng chứa mở rộng rỗng tự ẩn bằng `.ext-slot:empty { display: none; }` (`#setup-ext-slot` ở màn hình chọn tên và `#mailbox-ext-slot` ở Hộp thư) cùng thuộc tính `data-outbound` trên các link ra ngoài để nhánh backend cắm vào không xung đột.
+- **Kết quả kiểm thử:**
+  - `node --check` toàn bộ `src/**/*.js` (`SYNTAX_OK`), kiểm tra không có `fetch(`/Firebase/Firestore/`/api/` trên `main`.
+  - Chạy trọn 3 bộ Playwright (`qa_frontend_polish.py`, `qa_full_release.py`, `qa_arcade.py`) trên 7 viewport (`1280×800`, `720×520`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`) + `prefers-reduced-motion`: **PASS 100% (0 lỗi console, 0 tràn ngang)** và đã duyệt trực quan ảnh chụp mèo ngủ/cười, bóng thoại Nam và modal cờ ở `1280×800`, `390×680`, `320×568`.
+- **Bước tiếp theo:** Push `main` khi chủ dự án duyệt; khi chuyển sang Phase 2 có thể rebase `feat/firebase-v2` lên `main` để cắm trực tiếp vào `window.NamGardenBridge` và 2 slot `#setup-ext-slot` / `#mailbox-ext-slot`.
+
+## Bản trước — 2026-12-13 (Antigravity, tổng kiểm thử `work` & merge vào `main`)
 
 - **Nhánh hiện tại:** Đã pull `origin/work` đến `8e786c5`, kiểm thử toàn diện toàn bộ tính năng v1.5, sửa 2 lỗi cạnh vùng tương tác Ao cá trên `work`, merge sạch `work` vào `main` và đồng bộ cả `work` lẫn `main` lên GitHub (`feat/firebase-analytics` vẫn tách riêng).
 - **Chỉnh sửa sau kiểm thử (`src/game/pond.js`, `src/game/collision.js`, `src/game/navigation.js`, `README.md`):**
