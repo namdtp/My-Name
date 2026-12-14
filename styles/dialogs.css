@@ -61,6 +61,11 @@
   height: 5px;
   border-radius: 999px;
   background: rgba(92, 51, 23, 0.42);
+  transition: width 0.14s ease, background-color 0.14s ease;
+}
+.dialog.is-dragging .sheet-handle span {
+  width: 58px;
+  background: rgba(92, 51, 23, 0.72);
 }
 
 .dialog-head {

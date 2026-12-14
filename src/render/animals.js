@@ -60,14 +60,19 @@ const CAT_PALETTES = {
   }
 };
 
-export function drawPet(cat, timeSec, nearPet) {
+export function drawPet(cat, timeSec, nearPet, nightFactor = 0) {
   const pal = CAT_PALETTES[cat.coat] || CAT_PALETTES.tabby;
   const x = Math.round(cat.x);
   const y = Math.round(cat.y);
   const phaseOff = cat.id === "muc" ? 1.8 : cat.id === "husky" ? 3.5 : 0;
+  const isNapping = cat.state === "nap";
+  const isHappy = cat.heartTimer > 0;
   const step = cat.state === "walk" && !REDUCED_MOTION ? Math.round(Math.sin(cat.walkPhase * 12) * 1.5) : 0;
-  const tailWag = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 6 + phaseOff) * 2);
-  const hx = x + cat.dir * 5;
+  const wagSpeed = isHappy ? 12 : isNapping ? 1.8 : 6;
+  const tailWag = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * wagSpeed + phaseOff) * (isNapping ? 1 : 2));
+  const breath = isNapping && !REDUCED_MOTION ? Math.round(Math.sin(timeSec * 2.4 + phaseOff) * 0.6) : 0;
+  const hy = isNapping ? y + 3 + breath : y;
+  const hx = x + cat.dir * (isNapping ? 4 : 5);
 
   // Ground shadow
   ctx.fillStyle = "rgba(18, 36, 18, 0.3)";
@@ -75,94 +80,149 @@ export function drawPet(cat, timeSec, nearPet) {
 
   // Curled outlined tail
   ctx.fillStyle = INK_OUTLINE;
-  ctx.fillRect(x - cat.dir * 9, y - 7 + tailWag, 6, 5);
-  ctx.fillRect(x - cat.dir * 10, y - 10 + tailWag, 4, 4);
-  ctx.fillStyle = pal.tail;
-  ctx.fillRect(x - cat.dir * 8, y - 6 + tailWag, 4, 3);
-  ctx.fillStyle = pal.tailTip;
-  ctx.fillRect(x - cat.dir * 9, y - 9 + tailWag, 2, 3);
+  if (isNapping) {
+    ctx.fillRect(x - cat.dir * 8, y - 3 + tailWag, 6, 4);
+    ctx.fillStyle = pal.tail;
+    ctx.fillRect(x - cat.dir * 7, y - 2 + tailWag, 4, 2);
+  } else {
+    ctx.fillRect(x - cat.dir * 9, y - 7 + tailWag, 6, 5);
+    ctx.fillRect(x - cat.dir * 10, y - 10 + tailWag, 4, 4);
+    ctx.fillStyle = pal.tail;
+    ctx.fillRect(x - cat.dir * 8, y - 6 + tailWag, 4, 3);
+    ctx.fillStyle = pal.tailTip;
+    ctx.fillRect(x - cat.dir * 9, y - 9 + tailWag, 2, 3);
+  }
 
   // Body & head dark pixel outlines
   ctx.fillStyle = INK_OUTLINE;
-  ctx.fillRect(x - 7, y - 8, 14, 9);
-  ctx.fillRect(hx - 6, y - 14, 12, 9);
-  ctx.fillRect(hx - 6, y - 16, 4, 3);
-  ctx.fillRect(hx + 2, y - 16, 4, 3);
+  if (isNapping) {
+    ctx.fillRect(x - 7, y - 5 + breath, 14, 7);
+  } else {
+    ctx.fillRect(x - 7, y - 8, 14, 9);
+  }
+  ctx.fillRect(hx - 6, hy - 14, 12, 9);
+  ctx.fillRect(hx - 6, hy - 16, 4, 3);
+  ctx.fillRect(hx + 2, hy - 16, 4, 3);
 
   // Body coat, back sheen & tabby/saddle markings
+  const bodyTop = isNapping ? y - 4 + breath : y - 7;
+  const bodyH = isNapping ? 5 : 7;
   ctx.fillStyle = pal.body;
-  ctx.fillRect(x - 6, y - 7, 12, 7);
+  ctx.fillRect(x - 6, bodyTop, 12, bodyH);
   ctx.fillStyle = pal.bodyHi;
-  ctx.fillRect(x - 5, y - 7, 10, 2);
+  ctx.fillRect(x - 5, bodyTop, 10, 2);
   if (cat.coat === "tabby") {
     // Classic Vietnamese mèo mướp dark tabby stripes
     ctx.fillStyle = pal.stripe;
-    ctx.fillRect(x - 4, y - 7, 2, 4);
-    ctx.fillRect(x, y - 7, 2, 5);
-    ctx.fillRect(x + 3, y - 7, 2, 3);
+    ctx.fillRect(x - 4, bodyTop, 2, Math.min(4, bodyH));
+    ctx.fillRect(x, bodyTop, 2, Math.min(5, bodyH));
+    ctx.fillRect(x + 3, bodyTop, 2, Math.min(3, bodyH));
   } else if (cat.coat === "gray_husky") {
     // Husky darker gray saddle & snowy white belly stripe
     ctx.fillStyle = pal.stripe;
-    ctx.fillRect(x - 4, y - 7, 7, 2);
+    ctx.fillRect(x - 4, bodyTop, 7, 2);
     ctx.fillStyle = pal.paw;
-    ctx.fillRect(x - 4, y - 2, 8, 2);
+    ctx.fillRect(x - 4, bodyTop + bodyH - 2, 8, 2);
   }
 
-  // Paws
-  ctx.fillStyle = INK_OUTLINE;
-  ctx.fillRect(x - 6, y + step, 5, 3);
-  ctx.fillRect(x + 1, y - step, 5, 3);
-  ctx.fillStyle = pal.paw;
-  ctx.fillRect(x - 5, y + step, 3, 2);
-  ctx.fillRect(x + 2, y - step, 3, 2);
+  // Paws (tucked cleanly when napping)
+  if (!isNapping) {
+    ctx.fillStyle = INK_OUTLINE;
+    ctx.fillRect(x - 6, y + step, 5, 3);
+    ctx.fillRect(x + 1, y - step, 5, 3);
+    ctx.fillStyle = pal.paw;
+    ctx.fillRect(x - 5, y + step, 3, 2);
+    ctx.fillRect(x + 2, y - step, 3, 2);
+  } else {
+    ctx.fillStyle = pal.paw;
+    ctx.fillRect(x - 4, y, 3, 2);
+    ctx.fillRect(x + 2, y, 3, 2);
+  }
 
   // Head & pointy ears
   ctx.fillStyle = pal.head;
-  ctx.fillRect(hx - 5, y - 13, 10, 7);
+  ctx.fillRect(hx - 5, hy - 13, 10, 7);
   ctx.fillStyle = pal.ear;
-  ctx.fillRect(hx - 5, y - 15, 3, 2);
-  ctx.fillRect(hx + 2, y - 15, 3, 2);
+  ctx.fillRect(hx - 5, hy - 15, 3, 2);
+  ctx.fillRect(hx + 2, hy - 15, 3, 2);
   ctx.fillStyle = pal.earInner;
-  ctx.fillRect(hx - 4, y - 14, 1, 1);
-  ctx.fillRect(hx + 3, y - 14, 1, 1);
+  ctx.fillRect(hx - 4, hy - 14, 1, 1);
+  ctx.fillRect(hx + 3, hy - 14, 1, 1);
 
   if (cat.coat === "tabby") {
     // Tabby forehead 'M' stripes on Sữa
     ctx.fillStyle = pal.stripe;
-    ctx.fillRect(hx - 2, y - 13, 1, 2);
-    ctx.fillRect(hx, y - 13, 1, 2);
-    ctx.fillRect(hx + 2, y - 13, 1, 2);
+    ctx.fillRect(hx - 2, hy - 13, 1, 2);
+    ctx.fillRect(hx, hy - 13, 1, 2);
+    ctx.fillRect(hx + 2, hy - 13, 1, 2);
   } else if (cat.coat === "gray_husky") {
     // White Husky facial mask & forehead blaze
     ctx.fillStyle = pal.muzzle;
-    ctx.fillRect(hx - 4, y - 10, 8, 4);
-    ctx.fillRect(hx - 1, y - 12, 2, 2);
+    ctx.fillRect(hx - 4, hy - 10, 8, 4);
+    ctx.fillRect(hx - 1, hy - 12, 2, 2);
   }
 
   // Muzzle
   ctx.fillStyle = pal.muzzle;
-  ctx.fillRect(hx - 2, y - 8, 4, 2);
+  ctx.fillRect(hx - 2, hy - 8, 4, 2);
 
-  // Eyes (bright amber for Mực, icy-blue for Husky, expressive dark-sparkle for Sữa)
-  if (pal.eyeBg) {
+  // Eyes: sleeping slits when napping, happy '^ ^' + rosy blush when just petted, or glowing at night for Mực/Husky
+  if (isNapping) {
+    ctx.fillStyle = pal.eyeBg || pal.eyePupil;
+    ctx.fillRect(hx - 3, hy - 10, 2, 1);
+    ctx.fillRect(hx + 1, hy - 10, 2, 1);
+  } else if (isHappy) {
+    ctx.fillStyle = pal.eyeBg || pal.eyePupil;
+    // Symmetrical 3px pixel '^  ^' smiling eyes
+    ctx.fillRect(hx - 3, hy - 11, 1, 1);
+    ctx.fillRect(hx - 4, hy - 10, 1, 1);
+    ctx.fillRect(hx - 2, hy - 10, 1, 1);
+    ctx.fillRect(hx + 2, hy - 11, 1, 1);
+    ctx.fillRect(hx + 1, hy - 10, 1, 1);
+    ctx.fillRect(hx + 3, hy - 10, 1, 1);
+    // Subtle rosy cheek blush while purring
+    ctx.fillStyle = "#ff8fa3";
+    ctx.fillRect(hx - 4, hy - 9, 1, 1);
+    ctx.fillRect(hx + 3, hy - 9, 1, 1);
+  } else if (pal.eyeBg) {
+    if (nightFactor > 0.45) {
+      ctx.fillStyle = cat.coat === "black" ? "rgba(255, 214, 77, 0.42)" : "rgba(82, 206, 247, 0.36)";
+      ctx.fillRect(hx - 4, hy - 12, 4, 4);
+      ctx.fillRect(hx, hy - 12, 4, 4);
+    }
     ctx.fillStyle = pal.eyeBg;
-    ctx.fillRect(hx - 3, y - 11, 2, 2);
-    ctx.fillRect(hx + 1, y - 11, 2, 2);
+    ctx.fillRect(hx - 3, hy - 11, 2, 2);
+    ctx.fillRect(hx + 1, hy - 11, 2, 2);
     ctx.fillStyle = pal.eyePupil;
-    ctx.fillRect(hx - 2, y - 11, 1, 2);
-    ctx.fillRect(hx + 2, y - 11, 1, 2);
+    ctx.fillRect(hx - 2, hy - 11, 1, 2);
+    ctx.fillRect(hx + 2, hy - 11, 1, 2);
   } else {
     ctx.fillStyle = pal.eyePupil;
-    ctx.fillRect(hx - 3, y - 11, 2, 2);
-    ctx.fillRect(hx + 1, y - 11, 2, 2);
+    ctx.fillRect(hx - 3, hy - 11, 2, 2);
+    ctx.fillRect(hx + 1, hy - 11, 2, 2);
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(hx - 3, y - 11, 1, 1);
-    ctx.fillRect(hx + 1, y - 11, 1, 1);
+    ctx.fillRect(hx - 3, hy - 11, 1, 1);
+    ctx.fillRect(hx + 1, hy - 11, 1, 1);
   }
 
   // Cute pink nose
   ctx.fillStyle = pal.nose;
-  ctx.fillRect(hx - 1, y - 9, 2, 1);
+  ctx.fillRect(hx - 1, hy - 9, 2, 1);
+
+  // Floating pixel 'z' with dark shadow when napping
+  if (isNapping && !REDUCED_MOTION) {
+    const zCycle = (timeSec * 0.9 + phaseOff) % 1;
+    const zx = hx + cat.dir * 5 + Math.round(zCycle * 4);
+    const zy = hy - 14 - Math.round(zCycle * 7);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.25, Math.sin(zCycle * Math.PI));
+    ctx.font = "bold 7px 'IBM Plex Mono', monospace";
+    ctx.fillStyle = INK_OUTLINE;
+    ctx.fillText("z", zx + 1, zy + 1);
+    ctx.fillStyle = "#fff9df";
+    ctx.fillText("z", zx, zy);
+    ctx.restore();
+  }
 
   // Miniature pixel nameplate so Sữa, Mực, and Husky are recognizable at a glance
   if (cat.name) {
@@ -170,7 +230,7 @@ export function drawPet(cat, timeSec, nearPet) {
     const tw = Math.ceil(ctx.measureText(cat.name).width);
     const pw = tw + 6;
     const px = Math.round(x - pw / 2);
-    const py = y - 29;
+    const py = hy - 29;
     ctx.fillStyle = "rgba(22, 14, 24, 0.82)";
     ctx.fillRect(px - 1, py - 1, pw + 2, 12);
     ctx.fillStyle = pal.tagBg;
@@ -186,12 +246,12 @@ export function drawPet(cat, timeSec, nearPet) {
   if (nearPet) {
     const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 5) * 2);
     ctx.fillStyle = INK_OUTLINE;
-    ctx.fillRect(x - 5, y - 37 + bob, 10, 8);
+    ctx.fillRect(x - 5, hy - 37 + bob, 10, 8);
     ctx.fillStyle = "#ff5c7a";
-    ctx.fillRect(x - 3, y - 36 + bob, 2, 2);
-    ctx.fillRect(x + 1, y - 36 + bob, 2, 2);
-    ctx.fillRect(x - 4, y - 34 + bob, 8, 3);
-    ctx.fillRect(x - 2, y - 31 + bob, 4, 2);
+    ctx.fillRect(x - 3, hy - 36 + bob, 2, 2);
+    ctx.fillRect(x + 1, hy - 36 + bob, 2, 2);
+    ctx.fillRect(x - 4, hy - 34 + bob, 8, 3);
+    ctx.fillRect(x - 2, hy - 31 + bob, 4, 2);
   }
 }
 

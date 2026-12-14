@@ -23,21 +23,35 @@ export const roomState = {
 };
 
 export const namNpc = {
-  x: 218,
-  y: 186,
+  x: 222,
+  y: 196,
   dir: "right",
   walkPhase: 0,
   moving: false,
-  trail: []
+  trail: [],
+  path: [],
+  goal: null,
+  speech: null,
+  speechTimer: 0
 };
 
-export function resetNamFollower(x = 218, y = 186, dir = "right") {
+export function setNamRoomSpeech(text, durationSec = 3.4) {
+  if (!text) return;
+  namNpc.speech = String(text);
+  namNpc.speechTimer = durationSec;
+}
+
+export function resetNamFollower(x = 222, y = 196, dir = "right") {
   namNpc.x = x;
   namNpc.y = y;
   namNpc.dir = dir;
   namNpc.walkPhase = 0;
   namNpc.moving = false;
   namNpc.trail.length = 0;
+  namNpc.path.length = 0;
+  namNpc.goal = null;
+  namNpc.speech = null;
+  namNpc.speechTimer = 0;
 }
 
 export const pets = [

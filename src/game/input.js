@@ -169,49 +169,49 @@ export function bindInput() {
         player.tapPulse = { x: pulseX, y: pulseY, life: 0.45 };
       }
 
-      // 1. Tap directly on following NPC Nam
-      if (Math.hypot(rx - namNpc.x, ry - (namNpc.y - 12)) <= 18) {
-        walkToNamInside();
-        return;
-      }
-      // 2. Tap on Tall Left Bookshelf (random wisdom quote)
+      // 1. Tap on Tall Left Bookshelf (random wisdom quote)
       if (rx >= 24 && rx <= 49 && ry >= 52 && ry <= 118) {
         walkInRoomTo(ROOM_ACTORS.bookshelf.standX, ROOM_ACTORS.bookshelf.standY, () => openBookshelfDialog(), 36, 86);
         return;
       }
-      // 3. Tap on Window or Telescope placed right at window
+      // 2. Tap on Window or Telescope placed right at window
       if (rx >= 52 && rx <= 104 && ry >= 40 && ry <= 118) {
         walkInRoomTo(ROOM_ACTORS.telescope.standX, ROOM_ACTORS.telescope.standY, () => openTelescopeViewer(), ROOM_ACTORS.telescope.x, ROOM_ACTORS.telescope.y - 10);
         return;
       }
-      // 4. Tap on Nam's Todolist Board on sage wall above Sofa
+      // 3. Tap on Nam's Todolist Board on sage wall above Sofa
       if (rx >= 143 && rx <= 172 && ry >= 37 && ry <= 77) {
         walkInRoomTo(ROOM_ACTORS.todolist.standX, ROOM_ACTORS.todolist.standY, () => openTodolistDialog(), 157, 56);
         return;
       }
-      // 5. Tap on Back-Wall Sofa or Center Chess Coffee Table -> sit on sofa & play Chess/Caro with Nam!
+      // 4. Tap on Back-Wall Sofa or Center Chess Coffee Table -> sit on sofa & play Chess/Caro with Nam!
       if ((rx >= 110 && rx <= 194 && ry >= 82 && ry <= 124) || (rx >= 122 && rx <= 184 && ry >= 156 && ry <= 190)) {
         walkInRoomTo(ROOM_ACTORS.sofa.standX, ROOM_ACTORS.sofa.standY, () => openSofaBoardGame(), 152, 108);
         return;
       }
-      // 6. Tap on Illuminated Aquarium (feed the fish!)
+      // 5. Tap on Illuminated Aquarium (feed the fish!)
       if (rx >= 212 && rx <= 254 && ry >= 60 && ry <= 120) {
         walkInRoomTo(ROOM_ACTORS.aquarium.standX, ROOM_ACTORS.aquarium.standY, () => interactAquarium(), 233, 82);
         return;
       }
-      // 7. Tap on Lower-Left Retro Arcade Cabinet -> play Tetris or Whack-a-Mole!
+      // 6. Tap on Lower-Left Retro Arcade Cabinet -> play Tetris or Whack-a-Mole!
       if (rx >= 24 && rx <= 70 && ry >= 206 && ry <= 270) {
         walkInRoomTo(ROOM_ACTORS.arcade.standX, ROOM_ACTORS.arcade.standY, () => openArcadeCabinet(), 48, 236);
         return;
       }
-      // 8. Tap on Bottom Back-Facing TV -> switch between 3 channels
+      // 7. Tap on Bottom Back-Facing TV -> switch between 3 channels
       if (rx >= 120 && rx <= 186 && ry >= 218 && ry <= 276) {
         walkInRoomTo(ROOM_ACTORS.tv.standX, ROOM_ACTORS.tv.standY, () => interactTv(), 153, 236);
         return;
       }
-      // 9. Tap on Right Entryway Vestibule welcome mat -> return to garden
+      // 8. Tap on Right Entryway Vestibule welcome mat -> return to garden
       if (rx >= 260 && rx <= 304 && ry >= 166 && ry <= 214) {
         walkInRoomTo(ROOM_ACTORS.exit.standX, ROOM_ACTORS.exit.standY, () => exitHouseToGarden(), 286, 192);
+        return;
+      }
+      // 9. Tap directly on following NPC Nam (checked after furniture so Nam never blocks area taps)
+      if (Math.hypot(rx - namNpc.x, ry - (namNpc.y - 12)) <= 16) {
+        walkToNamInside();
         return;
       }
       // 10. Tap open floor inside living room (work desk is a decorative solid)

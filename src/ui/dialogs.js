@@ -8,6 +8,7 @@ import { spawnBurst, spawnHearts, namNpc, launchCelebrationFireworks } from "../
 import { currentScene } from "../game/scene-state.js";
 import { openGarden } from "./garden.js";
 import { openBar } from "./bar.js";
+import { emitGardenEvent, mountExtensions } from "../core/hooks.js";
 
 const overlay = document.getElementById("overlay");
 const dialogEl = document.getElementById("dialog");
@@ -64,9 +65,14 @@ function runTypewriter(container) {
   }, 24);
 }
 
-// Tap anywhere inside dialog body to skip typewriter animation immediately
-dlgBody.addEventListener("pointerdown", () => {
+// Tap inside dialog body to skip typewriter animation immediately
+// (uses click rather than pointerdown so buttons/links never shift before pointerup)
+dlgBody.addEventListener("click", (e) => {
   if (typeQueue) finishTypewriter();
+  const out = e.target.closest("[data-outbound]");
+  if (out) {
+    emitGardenEvent("garden:outbound-click", { target: out.dataset.outbound });
+  }
 });
 
 function openModal({ por, kicker, title, html, meta, ending = false, closeLabel = "Đóng", primaryClose = false }) {
@@ -74,6 +80,8 @@ function openModal({ por, kicker, title, html, meta, ending = false, closeLabel 
   dialogOpen = true;
   dialogEl.style.transform = "";
   dialogEl.style.transition = "";
+  dialogEl.classList.remove("is-dragging");
+  overlay.style.background = "";
   dialogEl.classList.toggle("ending-dialog", ending);
   dlgPor.textContent = por;
   dlgKicker.textContent = kicker;
@@ -98,6 +106,8 @@ export function closeModal() {
   dialogOpen = false;
   dialogEl.style.transform = "";
   dialogEl.style.transition = "";
+  dialogEl.classList.remove("is-dragging");
+  overlay.style.background = "";
   overlay.classList.remove("open");
   overlay.setAttribute("aria-hidden", "true");
   SFX.close();
@@ -114,15 +124,17 @@ function finishVisit() {
   }
 }
 
-// Mobile Bottom Sheet swipe-down to dismiss gesture on grab handle & header
-const sheetDrag = { active: false, id: null, startY: 0, deltaY: 0 };
+// Mobile Bottom Sheet swipe-down to dismiss gesture (velocity + distance aware)
+const sheetDrag = { active: false, id: null, startY: 0, startTime: 0, deltaY: 0 };
 function onSheetDown(e) {
   if (!dialogOpen || window.innerWidth >= 620) return;
   sheetDrag.active = true;
   sheetDrag.id = e.pointerId;
   sheetDrag.startY = e.clientY;
+  sheetDrag.startTime = performance.now();
   sheetDrag.deltaY = 0;
   dialogEl.style.transition = "none";
+  dialogEl.classList.add("is-dragging");
   try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
 }
 function onSheetMove(e) {
@@ -130,16 +142,22 @@ function onSheetMove(e) {
   const dy = Math.max(0, e.clientY - sheetDrag.startY);
   sheetDrag.deltaY = dy;
   dialogEl.style.transform = `translate3d(0, ${dy.toFixed(0)}px, 0)`;
+  const fade = Math.max(0.18, 0.62 * (1 - dy / 320));
+  overlay.style.background = `rgba(16, 10, 6, ${fade.toFixed(2)})`;
 }
 function onSheetUp(e) {
   if (!sheetDrag.active || e.pointerId !== sheetDrag.id) return;
   sheetDrag.active = false;
+  dialogEl.classList.remove("is-dragging");
   const dy = sheetDrag.deltaY;
+  const elapsed = Math.max(16, performance.now() - sheetDrag.startTime);
+  const velocity = dy / elapsed; // px per ms
   sheetDrag.deltaY = 0;
-  if (dy > 65) {
+  if (dy > 76 || (dy > 40 && velocity > 0.45)) {
     closeModal();
   } else {
-    dialogEl.style.transition = "transform 0.18s ease";
+    overlay.style.background = "";
+    dialogEl.style.transition = "transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1)";
     dialogEl.style.transform = "translate3d(0, 0, 0)";
   }
 }
@@ -158,10 +176,16 @@ export function openBuildingDialog(id) {
   SFX.open();
 
   const wasComplete = progress.visited.length >= QUEST_ORDER.length;
-  if (!progress.visited.includes(id)) {
+  const isNew = !progress.visited.includes(id);
+  if (isNew) {
     progress.visited.push(id);
     saveProgress();
   }
+  emitGardenEvent("garden:corner-visit", {
+    id,
+    visitedCount: progress.visited.length,
+    isNew
+  });
   const nowComplete = progress.visited.length >= QUEST_ORDER.length;
   if (!wasComplete && nowComplete && !progress.seenEnding) {
     pendingEndingAfterClose = true;
@@ -208,13 +232,22 @@ export function openBuildingDialog(id) {
     `;
   }
 
+  const extSlotHtml = id === "mail"
+    ? '<div id="mailbox-ext-slot" class="ext-slot" data-ext-slot="mailbox"></div>'
+    : "";
+
   openModal({
     por: id === "home" ? "👋" : info.por,
     kicker: id === "home" ? "Nam · Nhà của Nam" : info.name,
     title: titleText,
-    html: bodyHtml + clueHtml,
+    html: bodyHtml + extSlotHtml + clueHtml,
     meta: `Đã ghé: ${progress.visited.length}/5 góc · ✨ ${progress.secrets.length}/3 bí mật`
   });
+
+  if (id === "mail") {
+    const mailSlot = dlgBody.querySelector("#mailbox-ext-slot");
+    if (mailSlot) mountExtensions("mailbox", mailSlot, { dialogBody: dlgBody });
+  }
 }
 
 // ---- Tủ sách: Rút câu châm ngôn ngẫu nhiên ----
@@ -302,6 +335,10 @@ export function openTodolistDialog() {
 function triggerMiniEnding() {
   progress.seenEnding = true;
   saveProgress();
+  emitGardenEvent("garden:completed-all", {
+    visitedCount: progress.visited.length,
+    secretsCount: progress.secrets.length
+  });
   SFX.fanfare();
   vibrate(35);
   if (currentScene === "room_home") {
@@ -339,9 +376,9 @@ export function openEndingDialog() {
       </div>
       ${secretBonus}
       <div class="row">
-        <a class="btn btn-primary" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Nhắn Instagram</a>
-        <a class="btn" href="${CONTACT.tiktok}" target="_blank" rel="noopener">🎵 Xem TikTok</a>
-        <a class="btn" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Email</a>
+        <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Nhắn Instagram</a>
+        <a class="btn" data-outbound="tiktok" href="${CONTACT.tiktok}" target="_blank" rel="noopener">🎵 Xem TikTok</a>
+        <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Email</a>
       </div>
     `
   });

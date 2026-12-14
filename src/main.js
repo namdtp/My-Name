@@ -17,6 +17,8 @@ import { arcadeOpen } from "./ui/arcade.js";
 import { boardGameOpen } from "./ui/board-games.js";
 import { currentScene } from "./game/scene-state.js";
 import { REDUCED_MOTION } from "./data/world.js";
+import { progress } from "./core/profile.js";
+import { exposeGardenBridge, emitGardenEvent } from "./core/hooks.js";
 
 // Main loop
 const skyDue = frameLimiter(REDUCED_MOTION ? 1 : 24);
@@ -52,6 +54,14 @@ function frame(now) {
 }
 
 // Boot
+exposeGardenBridge(() => ({
+  visited: [...progress.visited],
+  secrets: [...progress.secrets],
+  petCount: progress.petCount,
+  pondCount: progress.pondCount,
+  seenEnding: progress.seenEnding,
+  scene: currentScene
+}));
 initPortraitMode();
 bindInput();
 initCustomizerUi();
@@ -59,5 +69,6 @@ renderHudAvatar();
 syncAudioUi();
 resizeLayout();
 refreshHud();
+emitGardenEvent("garden:boot", { returningLocal: Boolean(progress.profileSaved) });
 runLoadingSplash();
 requestAnimationFrame(frame);

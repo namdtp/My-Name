@@ -9,6 +9,7 @@ const btnAmbientClose = document.getElementById("btn-ambient-close");
 const btnSound = document.getElementById("btn-sound");
 const soundIcon = document.getElementById("sound-icon");
 const btnArcSound = document.getElementById("arc-btn-sound");
+const btnBgSound = document.getElementById("bg-btn-sound");
 
 export let ambientPopOpen = false;
 
@@ -16,9 +17,10 @@ export function syncAudioUi() {
   const on = SFX.enabled;
   soundIcon.textContent = on ? "🔊" : "🔇";
   btnSound.setAttribute("aria-pressed", String(on));
-  if (btnArcSound) {
-    btnArcSound.textContent = on ? "🔊" : "🔇";
-    btnArcSound.setAttribute("aria-pressed", String(on));
+  for (const btn of [btnArcSound, btnBgSound]) {
+    if (!btn) continue;
+    btn.textContent = on ? "🔊" : "🔇";
+    btn.setAttribute("aria-pressed", String(on));
   }
   const layers = AMBIENT.layers;
   if (btnAmbient) {

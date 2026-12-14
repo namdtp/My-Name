@@ -5,15 +5,96 @@ import { isUiBlocking } from "../ui/overlays.js";
 import { keys, joy } from "./controls.js";
 import { player, spawnDust, pets, namNpc, roomState, particles } from "./entities.js";
 import { isBlocked } from "./collision.js";
-import { isSegmentClear } from "./navigation.js";
+import { buildRoomWaypoints } from "./navigation.js";
 import { SFX } from "../core/audio.js";
 import { SECRETS } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { collectSecret } from "./interactions.js";
 import { camera, isMobileView } from "../core/layout.js";
 import { WORLD_W, WORLD_H, ROOM_ACTORS } from "../data/world.js";
+import { emitGardenEvent } from "../core/hooks.js";
 
 let dustCooldown = 0;
+let firstMoveEmitted = false;
+
+// Open-floor living-room perches in the wide aisles around the coffee table, clear of all 8 props & entryway
+const NAM_HOST_SPOTS = [
+  { x: 102, y: 164 },
+  { x: 206, y: 164 },
+  { x: 106, y: 202 },
+  { x: 206, y: 204 },
+  { x: 224, y: 196 },
+  { x: 230, y: 242 }
+];
+
+const ROOM_PROP_POINTS = [
+  ROOM_ACTORS.bookshelf,
+  ROOM_ACTORS.telescope,
+  ROOM_ACTORS.todolist,
+  ROOM_ACTORS.sofa,
+  ROOM_ACTORS.aquarium,
+  ROOM_ACTORS.arcade,
+  ROOM_ACTORS.tv,
+  ROOM_ACTORS.exit
+];
+
+function facePoint(actor, tx, ty) {
+  const dx = tx - actor.x;
+  const dy = ty - actor.y;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    actor.dir = dx < 0 ? "left" : "right";
+  } else {
+    actor.dir = dy < 0 ? "up" : "down";
+  }
+}
+
+function getFinalPlayerTarget() {
+  if (!player.target) return null;
+  if (player.target.waypoints && player.target.waypoints.length) {
+    return player.target.waypoints[player.target.waypoints.length - 1];
+  }
+  return { x: player.target.x, y: player.target.y };
+}
+
+function pickPoliteNamSpot(anchorX, anchorY, avoidTarget) {
+  // Detect if the anchor is right beside a specific room prop so Nam doesn't stand between player and prop
+  let activeProp = null;
+  let activePropDist = 42;
+  for (const prop of ROOM_PROP_POINTS) {
+    const d = Math.hypot(anchorX - prop.x, anchorY - prop.y);
+    if (d < activePropDist) {
+      activePropDist = d;
+      activeProp = prop;
+    }
+  }
+
+  let best = null;
+  let bestScore = Infinity;
+  let fallback = NAM_HOST_SPOTS[0];
+  let fallbackDist = -1;
+
+  for (const spot of NAM_HOST_SPOTS) {
+    const dPlayer = Math.hypot(spot.x - player.x, spot.y - player.y);
+    const dAnchor = Math.hypot(spot.x - anchorX, spot.y - anchorY);
+    if (dPlayer > fallbackDist) {
+      fallbackDist = dPlayer;
+      fallback = spot;
+    }
+    if (dPlayer < 36 || dAnchor < 36) continue;
+    if (avoidTarget && Math.hypot(spot.x - avoidTarget.x, spot.y - avoidTarget.y) < 32) continue;
+
+    let score = Math.abs(dAnchor - 54) + Math.hypot(spot.x - namNpc.x, spot.y - namNpc.y) * 0.25;
+    if (activeProp) {
+      const spotToProp = Math.hypot(spot.x - activeProp.x, spot.y - activeProp.y);
+      if (spotToProp < activePropDist + 8) score += 26;
+    }
+    if (score < bestScore) {
+      bestScore = score;
+      best = spot;
+    }
+  }
+  return best || fallback;
+}
 
 function updateNamFollower(dt) {
   if (player.seatedOnSofa) {
@@ -22,70 +103,83 @@ function updateNamFollower(dt) {
     namNpc.dir = "down";
     namNpc.moving = false;
     namNpc.trail.length = 0;
+    namNpc.path.length = 0;
+    namNpc.goal = null;
     return;
   }
 
-  // Record breadcrumb trail behind the player so Nam smoothly navigates around furniture
-  const last = namNpc.trail[namNpc.trail.length - 1];
-  if (!last || Math.hypot(player.x - last.x, player.y - last.y) >= 6) {
-    namNpc.trail.push({ x: player.x, y: player.y });
-    if (namNpc.trail.length > 64) namNpc.trail.shift();
+  // If the player explicitly tapped Nam (or pressed shortcut 1) to chat, hold still and face the player warmly
+  if (player.target && player.target.forNam) {
+    namNpc.moving = false;
+    namNpc.path.length = 0;
+    namNpc.goal = null;
+    facePoint(namNpc, player.x, player.y);
+    return;
   }
 
   const distToPlayer = Math.hypot(player.x - namNpc.x, player.y - namNpc.y);
-  if (distToPlayer > 36) {
-    // Drop oldest crumbs already reached
-    while (namNpc.trail.length > 1 && Math.hypot(namNpc.trail[0].x - namNpc.x, namNpc.trail[0].y - namNpc.y) <= 8) {
-      namNpc.trail.shift();
+  const finalTarget = getFinalPlayerTarget();
+  const tooClose = distToPlayer < 34;
+  const tooFar = distToPlayer > 78;
+  const inVestibule = namNpc.x > 238;
+  const blockingTarget = Boolean(
+    finalTarget && Math.hypot(namNpc.x - finalTarget.x, namNpc.y - finalTarget.y) < 32
+  );
+
+  const goalStillClear = Boolean(
+    namNpc.goal &&
+    Math.hypot(namNpc.goal.x - player.x, namNpc.goal.y - player.y) >= 34 &&
+    (!finalTarget || Math.hypot(namNpc.goal.x - finalTarget.x, namNpc.goal.y - finalTarget.y) >= 30)
+  );
+
+  if ((tooClose || tooFar || inVestibule || blockingTarget) && (!goalStillClear || namNpc.path.length === 0)) {
+    const anchor = finalTarget || player;
+    const spot = pickPoliteNamSpot(anchor.x, anchor.y, finalTarget);
+    if (Math.hypot(spot.x - namNpc.x, spot.y - namNpc.y) > 8) {
+      namNpc.goal = spot;
+      namNpc.path = buildRoomWaypoints(namNpc.x, namNpc.y, spot.x, spot.y);
     }
-    // Prefer direct line of sight when clear; otherwise follow recorded player trail
-    let goal = { x: player.x, y: player.y };
-    if (!isSegmentClear(namNpc.x, namNpc.y, player.x, player.y) && namNpc.trail.length > 0) {
-      goal = namNpc.trail[0];
+  }
+
+  if (namNpc.path.length > 0) {
+    const wp = namNpc.path[0];
+    const dx = wp.x - namNpc.x;
+    const dy = wp.y - namNpc.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= 4) {
+      namNpc.x = wp.x;
+      namNpc.y = wp.y;
+      namNpc.path.shift();
+      if (namNpc.path.length === 0) {
+        namNpc.moving = false;
+        namNpc.goal = null;
+        facePoint(namNpc, player.x, player.y);
+      }
+      return;
     }
 
-    const dx = goal.x - namNpc.x;
-    const dy = goal.y - namNpc.y;
-    const d = Math.hypot(dx, dy);
-    if (d > 1) {
-      const spd = Math.min(104, Math.max(76, distToPlayer * 2.2));
-      const stepX = (dx / d) * spd * dt;
-      const stepY = (dy / d) * spd * dt;
-      let moved = false;
-      if (!isBlocked(namNpc.x + stepX, namNpc.y)) {
-        namNpc.x += stepX;
-        moved = true;
-      }
-      if (!isBlocked(namNpc.x, namNpc.y + stepY)) {
-        namNpc.y += stepY;
-        moved = true;
-      }
-      // Fallback: gently advance toward breadcrumb center if brushing a corner
-      if (!moved && namNpc.trail.length > 0) {
-        const nextCrumb = namNpc.trail.shift();
-        namNpc.x += (nextCrumb.x - namNpc.x) * Math.min(1, dt * 6);
-        namNpc.y += (nextCrumb.y - namNpc.y) * Math.min(1, dt * 6);
-        moved = true;
-      }
-      if (Math.abs(dx) > Math.abs(dy)) {
-        namNpc.dir = dx < 0 ? "left" : "right";
-      } else {
-        namNpc.dir = dy < 0 ? "up" : "down";
-      }
-      namNpc.moving = moved;
-      if (moved) namNpc.walkPhase += dt;
-    } else {
-      namNpc.moving = false;
+    const spd = tooClose || blockingTarget ? 114 : 92;
+    const step = Math.min(d, spd * dt);
+    const stepX = (dx / d) * step;
+    const stepY = (dy / d) * step;
+    let moved = false;
+    if (!isBlocked(namNpc.x + stepX, namNpc.y)) {
+      namNpc.x += stepX;
+      moved = true;
     }
+    if (!isBlocked(namNpc.x, namNpc.y + stepY)) {
+      namNpc.y += stepY;
+      moved = true;
+    }
+    if (!moved) {
+      namNpc.path.shift();
+    }
+    facePoint(namNpc, wp.x, wp.y);
+    namNpc.moving = moved;
+    if (moved) namNpc.walkPhase += dt;
   } else {
     namNpc.moving = false;
-    const dx = player.x - namNpc.x;
-    const dy = player.y - namNpc.y;
-    if (Math.abs(dx) > Math.abs(dy)) {
-      namNpc.dir = dx < 0 ? "left" : "right";
-    } else {
-      namNpc.dir = dy < 0 ? "up" : "down";
-    }
+    facePoint(namNpc, player.x, player.y);
   }
 }
 
@@ -120,6 +214,14 @@ export function updateGame(dt) {
     if (joy.dx !== 0 || joy.dy !== 0) {
       vx = joy.dx;
       vy = joy.dy;
+    }
+
+    if (vx === 0 && vy === 0 && player.target) {
+      if (player.target.forNam && Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 36) {
+        const cb = player.target.onArrive;
+        player.target = null;
+        if (cb) cb();
+      }
     }
 
     if (vx === 0 && vy === 0 && player.target) {
@@ -171,6 +273,10 @@ export function updateGame(dt) {
 
       player.moving = moved;
       if (moved) {
+        if (!firstMoveEmitted && currentScene !== "room_home") {
+          firstMoveEmitted = true;
+          emitGardenEvent("garden:first-move", { x: Math.round(player.x), y: Math.round(player.y) });
+        }
         player.walkPhase += dt;
         SFX.step();
         dustCooldown -= dt;
@@ -200,9 +306,13 @@ export function updateGame(dt) {
     player.moving = false;
   }
 
-  // Update Nam follower & sinking aquarium fish pellets inside room_home
+  // Update Nam follower, speech timer & sinking aquarium fish pellets inside room_home
   if (currentScene === "room_home") {
     updateNamFollower(dt);
+    if (namNpc.speechTimer > 0) {
+      namNpc.speechTimer = Math.max(0, namNpc.speechTimer - dt);
+      if (namNpc.speechTimer === 0) namNpc.speech = null;
+    }
     for (let i = roomState.aquariumPellets.length - 1; i >= 0; i--) {
       const pel = roomState.aquariumPellets[i];
       pel.y += dt * pel.vy;
@@ -238,11 +348,18 @@ export function updateGame(dt) {
           cat.state = "idle";
         }
       } else {
+        // Wake a napping cat gently when the player walks right up to it
+        if (cat.state === "nap" && player.moving && Math.hypot(player.x - cat.x, player.y - cat.y) < 34) {
+          cat.state = "idle";
+          cat.dir = player.x >= cat.x ? 1 : -1;
+          cat.timer = 1.6;
+        }
         cat.timer -= dt;
         if (cat.timer <= 0) {
           if (cat.state === "walk") {
-            cat.state = "idle";
-            cat.timer = 1.6 + Math.random() * 2.4;
+            const takeNap = Math.random() < (cat.id === "sua" ? 0.42 : 0.3);
+            cat.state = takeNap ? "nap" : "idle";
+            cat.timer = takeNap ? 3.8 + Math.random() * 3.2 : 1.6 + Math.random() * 2.2;
           } else {
             cat.state = "walk";
             cat.timer = 2.4 + Math.random() * 2.2;

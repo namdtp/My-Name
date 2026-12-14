@@ -90,9 +90,9 @@ export const D = {
     html: `
       <p class="tw">Cảm ơn bạn đã đi dạo tới tận chiếc hộp thư cuối vườn. Thích gì hay muốn rủ đi cà phê thì cứ nhắn Nam nha!</p>
       <div class="row">
-        <a class="btn btn-primary" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Instagram</a>
-        <a class="btn" href="${CONTACT.tiktok}" target="_blank" rel="noopener">🎵 TikTok</a>
-        <a class="btn" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Gửi Email</a>
+        <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Instagram</a>
+        <a class="btn" data-outbound="tiktok" href="${CONTACT.tiktok}" target="_blank" rel="noopener">🎵 TikTok</a>
+        <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Gửi Email</a>
       </div>
     `
   }
@@ -968,6 +968,20 @@ export const AMBIENT_LABELS = {
   cat:      "🐱 Tiếng mèo kêu"
 };
 
+export const NAM_ROOM_REACTIONS = {
+  sofa: "Ngồi làm ván cờ nhé? ♟️",
+  arcade: "Thử phá kỷ lục xem! 🕹️",
+  aquarium: "Mấy bé cá mừng quá 🐠",
+  tv: "Đổi kênh xem nào 📺",
+  bookshelf: "Trang này hay lắm 📖",
+  telescope: "Ngắm trời đẹp ghê 🔭",
+  todolist: "Cảm ơn bạn cổ vũ! 💪",
+  arcadeRecord: "Kỷ lục mới đỉnh quá! 🏆",
+  boardWin: "Bạn đánh hay thật! 👏",
+  boardLose: "Hehe Nam ăn may đó 😉",
+  boardDraw: "Cân tài cân sức nha 🤝"
+};
+
 // Gom nhóm toàn bộ nội dung thành 1 object tổng cho ai muốn tra cứu trực quan
 export const CONTENT = {
   contact: CONTACT,
@@ -991,7 +1005,8 @@ export const CONTENT = {
     skyWishLines: SKY_WISH_LINES,
     sunsetLines: SUNSET_LINES,
     boardGames: BOARDGAME_COPY,
-    arcade: ARCADE_COPY
+    arcade: ARCADE_COPY,
+    namReactions: NAM_ROOM_REACTIONS
   },
   bar: BAR_CONTENT,
   garden: GARDEN_CONTENT,

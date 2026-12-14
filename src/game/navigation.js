@@ -117,12 +117,13 @@ export function buildRoomWaypoints(fromX, fromY, toX, toY) {
 }
 
 export function walkToNamInside() {
-  if (Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 44) {
+  if (Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 62) {
     openBuildingDialog("home");
     return;
   }
   const pts = buildRoomWaypoints(player.x, player.y, namNpc.x, namNpc.y);
   setTargetWaypoints(pts, () => openBuildingDialog("home"));
+  if (player.target) player.target.forNam = true;
 }
 
 export function walkToBuilding(id) {

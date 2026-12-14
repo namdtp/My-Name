@@ -2,7 +2,29 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-14 (Codex, tổng hợp kiến trúc)
+## Trạng thái mới nhất — 2026-12-14 (Antigravity, cải tiến Frontend trên nhánh `main` & cầu nối sẵn sàng nối backend)
+
+- **Nhánh hiện tại:** Đã gộp `main` (`7623912`) vào `work` để đồng bộ bản cải tiến frontend mới nhất cùng tài liệu kiến trúc và bản thảo thoại `docs/ux-writing-v1.md`. Nhánh backend Spark-safe **`feat/firebase-v2`** (`fc48ee0`) tách riêng trên GitHub.
+- **3 nhóm cải tiến chính từ `main`:**
+  1. **Tối ưu UI/UX Mobile & Instagram IAB (`src/ui/dialogs.js`, `styles/dialogs.css`, `src/ui/arcade.js`, `src/ui/sound-controls.js`, `styles/board-games.css`, `index.html`):**
+     - Chuyển listener kết thúc chữ chạy `.tw` trong hộp thoại từ `pointerdown` sang `click` để không gây giật bố cục làm hụt thao tác bấm nút/link sớm trên màn hình cảm ứng.
+     - Nâng cấp vuốt đóng Bottom Sheet theo cả khoảng kéo lẫn vận tốc (`dy > 76 || (dy > 40 && velocity > 0.45)`), làm mờ nền theo độ kéo và làm nổi thanh nắm `.dialog.is-dragging .sheet-handle span`.
+     - Thêm điều khiển vuốt/chạm trực tiếp trên khung Tetris (`#arc-tetris-canvas`): kéo ngang dịch khối, chạm xoay, vuốt nhanh xuống thả cứng, kéo chậm thả mềm.
+     - Bổ sung nút loa (`#bg-btn-sound`, mặc định TẮT, đồng bộ 2 chiều với `#btn-sound` và `#arc-btn-sound`) cùng responsive chân hộp thoại gọn gàng cho `320×568` trong modal Cờ Vua / Cờ Caro.
+     - Đã gỡ bỏ thanh gợi ý nổi `#hint-line` (`.hint-line`) ở mép dưới khung game để bản đồ và phòng khách thoáng hơn; nút `A` trên mobile vẫn giữ nguyên trạng thái sáng + nhãn động (`Kênh`, `Chơi`, `Vào`...) và gợi ý Ao cá `#pond-hint` trên PC vẫn giữ nguyên.
+  2. **Phòng khách sống động hơn, Nam đi theo lịch sự không cản tương tác & hoạt ảnh 3 bé mèo (`src/game/entities.js`, `src/game/collision.js`, `src/game/input.js`, `src/game/navigation.js`, `src/game/scene.js`, `src/game/interactions.js`, `src/game/update.js`, `src/render/interior.js`, `src/render/animals.js`, `src/render/render.js`, `src/ui/board-games.js`, `src/data/content.js`):**
+     - **Chống cản trở khi Nam đi theo trong phòng khách (`room_home`):** Tách ưu tiên tương tác thành 2 tầng (`findNearestInteractive` ưu tiên tuyệt đối cả 8 khu vực/đồ vật trước Nam, chỉ gợi ý chào Nam khi đứng ở khoảng trống); đảo thứ tự vùng chạm trong `input.js` để 8 khu vực nội thất luôn nhận cú chạm trước Nam; nâng cấp `updateNamFollower` dùng 6 điểm đứng thoáng quanh lối đi bàn trà (`NAM_HOST_SPOTS`), giữ khoảng cách lịch sự (`>= 34px`), tự tránh đường khi người chơi tiến lại gần hoặc chọn điểm đích gần Nam, nhưng vẫn đứng chờ khi người chơi chủ động chạm vào Nam (`forNam`) để trò chuyện.
+     - Thêm bóng thoại phản ứng pixel phía trên Nam trong `room_home` (`setNamRoomSpeech`, nội dung tập trung tại `NAM_ROOM_REACTIONS` trong `src/data/content.js`) khi khách cho cá ăn, chuyển kênh TV, mở tủ sách, xem kính thiên văn, lập kỷ lục máy game hoặc xong ván cờ.
+     - Thêm bảng tỷ số đối đầu lưu cục bộ (`Bạn X–Y Nam`, khóa `nam_board_scores_v1` bọc `try/catch`) trong góc Sofa Cờ Vua / Cờ Caro.
+     - Nâng cấp hoạt ảnh 3 bé mèo Sữa, Mực, Husky trong `drawPet()`: dáng cuộn tròn ngủ gật kèm chữ `z` nổi có viền đậm, tự tỉnh dậy khi người chơi đi sát (`< 34px`) hoặc vuốt ve, mắt cười `^ ^` + má hồng + vẫy đuôi nhanh khi vừa được vuốt, và ánh sáng mắt nhẹ ban đêm cho Mực (vàng hổ phách) & Husky (xanh băng).
+  3. **Cầu nối sự kiện & vị trí mở rộng UI sẵn sàng gắn backend (`src/core/hooks.js`, `src/main.js`, `src/core/profile.js`, `src/ui/customizer.js`, `src/ui/dialogs.js`, `src/ui/bar.js`, `styles/base.css`, `index.html`, `src/data/content.js`):**
+     - Thêm module tĩnh `src/core/hooks.js` và API `window.NamGardenBridge` (`on`, `emit`, `registerExtension`, `getRecentEvents`, `getSnapshot`) phát các sự kiện hành trình chuẩn hóa (`garden:boot`, `garden:setup-open`, `garden:setup-submit`, `garden:profile-saved`, `garden:first-move`, `garden:corner-visit`, `garden:completed-all`, `garden:outbound-click`, `garden:bar-served`, `garden:pet-cat`, `garden:pond-action`, `garden:secret-collect`, `garden:boardgame-finish`, `garden:arcade-score`).
+     - Đặt sẵn 2 vùng chứa mở rộng rỗng tự ẩn bằng `.ext-slot:empty { display: none; }` (`#setup-ext-slot` ở màn hình chọn tên và `#mailbox-ext-slot` ở Hộp thư) cùng thuộc tính `data-outbound` trên các link ra ngoài để nhánh backend cắm vào không xung đột.
+- **Kết quả kiểm thử:**
+  - `node --check` toàn bộ `src/**/*.js` (`SYNTAX_OK`), kiểm tra không có `fetch(`/Firebase/Firestore/`/api/` trên `main`.
+  - Chạy trọn 4 bộ Playwright (`qa_room_nam_polite.py`, `qa_frontend_polish.py`, `qa_full_release.py`, `qa_arcade.py`) trên 7 viewport (`1280×800`, `720×520`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`) + `prefers-reduced-motion`: **PASS 100% (0 lỗi console, 0 tràn ngang)** và đã duyệt trực quan ảnh chụp Nam giữ khoảng cách ở Máy game, Bể cá, Tivi (IAB `390×680`), mèo ngủ/cười và modal cờ.
+
+## Bản trước — 2026-12-14 (Codex, tổng hợp kiến trúc)
 
 - [Kiến trúc tổng thể](../docs/architecture.md) là tài liệu chính cho v1.5 và đề xuất v1.6–2.1. README liên kết tới sơ đồ trang, hướng dẫn Vercel và lộ trình Firebase. [Kiến trúc game](architecture.md) giữ chi tiết tọa độ và module.
 - Đề xuất dùng Vercel Functions, Firebase Auth và Firestore. Tách mã khách, vùng gần đúng, nhật ký IP tùy chọn và thư. Nhật ký IP mặc định tắt, thời hạn đề xuất 7 ngày, cần xác nhận mục đích, quyền đọc và cách xóa trước khi bật.

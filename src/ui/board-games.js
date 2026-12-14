@@ -19,20 +19,70 @@ import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
 import { getVisitorName } from "../core/profile.js";
 import { ROOM_ACTORS } from "../data/world.js";
-import { BOARDGAME_COPY } from "../data/content.js";
-import { player, spawnBurst, resetNamFollower } from "../game/entities.js";
+import { BOARDGAME_COPY, NAM_ROOM_REACTIONS } from "../data/content.js";
+import { player, spawnBurst, resetNamFollower, setNamRoomSpeech } from "../game/entities.js";
+import { emitGardenEvent } from "../core/hooks.js";
+import { syncAudioUi, toggleSound } from "./sound-controls.js";
+
+const BG_SCORE_KEY = "nam_board_scores_v1";
 
 const overlay = document.getElementById("boardgame-overlay");
 const boardStage = document.getElementById("bg-stage");
 const namSpeech = document.getElementById("bg-nam-speech");
 const statusPill = document.getElementById("bg-status-pill");
+const scoreBadge = document.getElementById("bg-score-badge");
 const tabChess = document.getElementById("bg-tab-chess");
 const tabCaro = document.getElementById("bg-tab-caro");
+const btnSound = document.getElementById("bg-btn-sound");
 const btnUndo = document.getElementById("bg-btn-undo");
 const btnReset = document.getElementById("bg-btn-reset");
 const btnClose = document.getElementById("bg-btn-close");
 
 export let boardGameOpen = false;
+
+function loadBoardScores() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BG_SCORE_KEY) || "{}");
+    const norm = (g) => ({
+      win: Number.isFinite(g?.win) ? Math.max(0, Math.floor(g.win)) : 0,
+      lose: Number.isFinite(g?.lose) ? Math.max(0, Math.floor(g.lose)) : 0,
+      draw: Number.isFinite(g?.draw) ? Math.max(0, Math.floor(g.draw)) : 0
+    });
+    return { chess: norm(raw.chess), caro: norm(raw.caro) };
+  } catch {
+    return { chess: { win: 0, lose: 0, draw: 0 }, caro: { win: 0, lose: 0, draw: 0 } };
+  }
+}
+
+let boardScores = loadBoardScores();
+
+function saveBoardScores() {
+  try {
+    localStorage.setItem(BG_SCORE_KEY, JSON.stringify(boardScores));
+  } catch {}
+}
+
+function syncScoreBadge() {
+  if (!scoreBadge) return;
+  const s = boardScores[activeMode] || { win: 0, lose: 0, draw: 0 };
+  scoreBadge.textContent = `Bạn ${s.win}–${s.lose} Nam`;
+}
+
+function recordMatchOutcome(mode, outcome) {
+  if (!boardScores[mode]) return;
+  if (outcome === "win" || outcome === "lose" || outcome === "draw") {
+    boardScores[mode][outcome] += 1;
+    saveBoardScores();
+    syncScoreBadge();
+  }
+  emitGardenEvent("garden:boardgame-finish", {
+    game: mode,
+    outcome,
+    scores: { ...boardScores[mode] }
+  });
+  const reactKey = outcome === "win" ? "boardWin" : outcome === "lose" ? "boardLose" : "boardDraw";
+  setNamRoomSpeech(NAM_ROOM_REACTIONS[reactKey], 4.0);
+}
 
 let activeMode = "chess"; // "chess" | "caro"
 let chessState = createChessState();
@@ -204,11 +254,13 @@ function handleChessSquareClick(r, c) {
 
     if (chessState.status === "checkmate_w") {
       SFX.fanfare();
+      recordMatchOutcome("chess", "win");
       setNamMessage(`Đỉnh quá ${getVisitorName()} ơi! Bạn chiếu bí Nam rồi 🎉 Làm ván phục thù không?`);
       renderChessBoard();
       return;
     }
     if (chessState.status === "stalemate" || chessState.status === "draw") {
+      recordMatchOutcome("chess", "draw");
       setNamMessage("Ván này cân tài cân sức quá — hòa cờ đẹp mắt luôn 🤝");
       renderChessBoard();
       return;
@@ -227,8 +279,10 @@ function handleChessSquareClick(r, c) {
         chessState = applyChessMove(chessState, aiMove);
         SFX.pieceMove(Boolean(aiMove.captured));
         if (chessState.status === "checkmate_b") {
+          recordMatchOutcome("chess", "lose");
           setNamMessage("Khà khà, ván này Nam chiếu bí rồi nha 😄 Bấm 'Ván mới' phục thù đi!");
         } else if (chessState.status === "stalemate" || chessState.status === "draw") {
+          recordMatchOutcome("chess", "draw");
           setNamMessage("Hòa cờ rồi! Cả hai bên giữ thế trận chặt ghê 🤝");
         } else if (chessState.status === "check") {
           setNamMessage("Chiếu tướng rồi nha! Bạn cẩn thận giữ Vua nhé ⚡");
@@ -312,11 +366,13 @@ function handleCaroCellClick(r, c) {
 
   if (caroState.winner === "X") {
     SFX.fanfare();
+    recordMatchOutcome("caro", "win");
     setNamMessage(`Hay quá ${getVisitorName()} ơi! Xếp đủ 5 quân X cực mượt luôn 🎉`);
     renderCaroBoard();
     return;
   }
   if (caroState.winner === "draw") {
+    recordMatchOutcome("caro", "draw");
     setNamMessage("Bàn cờ kín mít luôn rồi, hòa ván này nha 🤝");
     renderCaroBoard();
     return;
@@ -335,8 +391,10 @@ function handleCaroCellClick(r, c) {
       caroState = applyCaroMove(caroState, mv.r, mv.c);
       SFX.pieceMove(false);
       if (caroState.winner === "O") {
+        recordMatchOutcome("caro", "lose");
         setNamMessage("Haha, 5 quân O thẳng hàng rồi! Ván sau bạn phục thù nha 😄");
       } else if (caroState.winner === "draw") {
+        recordMatchOutcome("caro", "draw");
         setNamMessage("Kín bàn rồi — hai đứa hòa đẹp nha 🤝");
       } else {
         setNamMessage(NAM_CARO_REPLY_LINES[caroState.history.length % NAM_CARO_REPLY_LINES.length]);
@@ -357,6 +415,7 @@ function renderActiveGame() {
     tabCaro.classList.toggle("active", isCaro);
     tabCaro.setAttribute("aria-selected", String(isCaro));
   }
+  syncScoreBadge();
   if (activeMode === "chess") renderChessBoard();
   else renderCaroBoard();
 }
@@ -412,6 +471,7 @@ export function openSofaBoardGame(initialMode = activeMode) {
   }
 
   renderActiveGame();
+  syncAudioUi();
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden", "false");
   setTimeout(() => {
@@ -444,6 +504,7 @@ export function closeSofaBoardGame() {
 // Wire controls inside modal
 if (tabChess) tabChess.addEventListener("click", () => switchBoardGameMode("chess"));
 if (tabCaro) tabCaro.addEventListener("click", () => switchBoardGameMode("caro"));
+if (btnSound) btnSound.addEventListener("click", () => toggleSound(false));
 
 if (boardStage) {
   boardStage.addEventListener("click", (e) => {
