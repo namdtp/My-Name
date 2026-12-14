@@ -2,9 +2,24 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-14 (Antigravity, tách thoại Nam vs mô tả trong nhà, ngôi kể mèo, chuyện Ao cá & giữ nguyên Tarot bản cũ trên nhánh `work`)
+## Trạng thái mới nhất — 2026-12-14 (Antigravity, tự động xóa cache cục bộ trên nhánh `work` & bàn giao lưu trữ cho bản Firebase)
 
-- **Nhánh hiện tại:** `work` (100% tĩnh, chưa gắn Firebase; chưa push lên `origin/work` cho tới khi chủ dự án yêu cầu).
+- **Nhánh hiện tại:** `work` (100% tĩnh, không lưu cache cục bộ trên trình duyệt; mọi việc lưu trữ bền vững sẽ do phiên bản Firebase đảm nhận qua `window.NamGardenBridge`).
+- **Thay đổi chính:**
+  - **Tự động xóa sạch cache cục bộ ([`src/core/cache.js`](../src/core/cache.js), [`src/main.js`](../src/main.js), [`index.html`](../index.html)):**
+    - Thêm `clearLocalGameCache()` và `initNoLocalCacheGuard()` tự động xóa toàn bộ khóa game cũ/mới (`nam_garden_v2_state`, `minh_farm_v1_1_state`, `nam_passion_garden_v1`, `nam_board_scores_v1`, `nam_arcade_scores_v1`, `nam_privacy_v1`, và mọi khóa prefix `nam_` / `minh_farm_`) trong `localStorage`, `sessionStorage` cùng Cache Storage khi mở trang và khi rời trang (`pagehide` / `beforeunload`), bọc an toàn trong `try/catch`.
+    - Bổ sung thẻ `<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />` và `Pragma: no-cache` trong `index.html`.
+  - **Giữ trạng thái trong RAM phiên chơi & mở cầu nối cho Firebase ([`src/core/profile.js`](../src/core/profile.js), [`src/core/garden.js`](../src/core/garden.js), [`src/ui/board-games.js`](../src/ui/board-games.js), [`src/ui/arcade.js`](../src/ui/arcade.js), [`src/core/hooks.js`](../src/core/hooks.js), [`src/data/content.js`](../src/data/content.js)):**
+    - Gỡ toàn bộ đọc/ghi `localStorage` khỏi hồ sơ người chơi (`profile.js`), Vườn đam mê (`garden.js`), tỷ số Cờ vua/Caro (`board-games.js`) và kỷ lục Máy game thùng (`arcade.js`).
+    - Mở rộng `window.NamGardenBridge` (`version: "1.6-no-local-cache"`, `localCacheEnabled: false`, `clearLocalCache`, `hydrateState`) và phát các sự kiện đồng bộ (`garden:cache-cleared`, `garden:state-sync`, `garden:garden-save`) để nhánh Firebase cắm lưu/khôi phục trực tiếp lên Firestore mà không dùng cache trình duyệt.
+    - Cập nhật ghi chú gieo hạt (`GARDEN_COPY.seedComposeHint`, `GARDEN_COPY.storageBlocked`) nhắc tải ảnh PNG thay vì nói lưu trong trình duyệt.
+- **Kết quả kiểm thử:**
+  - `node --check` toàn bộ `src/**/*.js` (`SYNTAX_OK`), không còn lệnh đọc/ghi `localStorage`/`sessionStorage` ngoài bộ dọn `src/core/cache.js`.
+  - Chạy trọn **6 bộ Playwright** (`qa_no_local_cache.py`, `qa_dialogue_pond_tarot.py`, `qa_room_nam_polite.py`, `qa_frontend_polish.py`, `qa_full_release.py`, `qa_arcade.py`) trên **7 viewport**: **PASS 100% (0 lỗi console, 0 tràn ngang)** — xác nhận tự xóa 7 khóa cũ lúc tải trang, 0 khóa bị ghi mới trong suốt quá trình chơi, tải lại trang reset sạch về màn tạo nhân vật `0/5 góc`, và `NamGardenBridge.hydrateState()` hoạt động chuẩn cho bản Firebase.
+
+## Bản trước — 2026-12-14 (Antigravity, tách thoại Nam vs mô tả trong nhà, ngôi kể mèo, chuyện Ao cá & giữ nguyên Tarot bản cũ trên nhánh `work`)
+
+- **Nhánh hiện tại:** `work` (100% tĩnh, chưa gắn Firebase; đã push tại `4ab1a39`).
 - **4 nhóm chỉnh sửa chính (`src/data/content.js`, `src/game/scene.js`, `src/game/interactions.js`, `src/game/input.js`, `src/ui/dialogs.js`, `src/ui/telescope.js`, `src/ui/arcade.js`, `src/ui/board-games.js`, `src/ui/bar.js`, `index.html`, `styles/dialogs.css`, `styles/room.css`, `styles/telescope.css`, `styles/arcade.css`, `styles/hud.css`):**
   1. **Tách rạch ròi lời thoại của Nam với mô tả đồ vật / cảnh / chỉ dẫn trong nhà:**
      - **Vào phòng khách (`scene.js` + `ROOM_TOASTS`):** Toast hệ thống chuyển sang mô tả trung tính (`🏡 Đã vào phòng khách nhà Nam...`), còn lời chào của Nam hiện trực tiếp qua bóng thoại pixel trên đầu Nam (`setNamRoomSpeech`).

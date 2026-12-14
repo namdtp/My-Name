@@ -24,8 +24,6 @@ import { player, spawnBurst, resetNamFollower, setNamRoomSpeech } from "../game/
 import { emitGardenEvent } from "../core/hooks.js";
 import { syncAudioUi, toggleSound } from "./sound-controls.js";
 
-const BG_SCORE_KEY = "nam_board_scores_v1";
-
 const overlay = document.getElementById("boardgame-overlay");
 const boardStage = document.getElementById("bg-stage");
 const namSpeech = document.getElementById("bg-nam-speech");
@@ -40,27 +38,13 @@ const btnClose = document.getElementById("bg-btn-close");
 
 export let boardGameOpen = false;
 
-function loadBoardScores() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(BG_SCORE_KEY) || "{}");
-    const norm = (g) => ({
-      win: Number.isFinite(g?.win) ? Math.max(0, Math.floor(g.win)) : 0,
-      lose: Number.isFinite(g?.lose) ? Math.max(0, Math.floor(g.lose)) : 0,
-      draw: Number.isFinite(g?.draw) ? Math.max(0, Math.floor(g.draw)) : 0
-    });
-    return { chess: norm(raw.chess), caro: norm(raw.caro) };
-  } catch {
-    return { chess: { win: 0, lose: 0, draw: 0 }, caro: { win: 0, lose: 0, draw: 0 } };
-  }
-}
+// Giữ tỷ số trong phiên hiện tại (không lưu localStorage; lưu bền vững qua sự kiện ở bản Firebase)
+const boardScores = {
+  chess: { win: 0, lose: 0, draw: 0 },
+  caro: { win: 0, lose: 0, draw: 0 }
+};
 
-let boardScores = loadBoardScores();
-
-function saveBoardScores() {
-  try {
-    localStorage.setItem(BG_SCORE_KEY, JSON.stringify(boardScores));
-  } catch {}
-}
+function saveBoardScores() {}
 
 function syncScoreBadge() {
   if (!scoreBadge) return;

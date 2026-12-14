@@ -26,8 +26,6 @@ import { spawnBurst, setNamRoomSpeech } from "../game/entities.js";
 import { emitGardenEvent } from "../core/hooks.js";
 import { setAmbientPopOpen, syncAudioUi, toggleSound } from "./sound-controls.js";
 
-const SCORE_KEY = "nam_arcade_scores_v1";
-
 const overlay = document.getElementById("arcade-overlay");
 const tabTetris = document.getElementById("arc-tab-tetris");
 const tabMole = document.getElementById("arc-tab-mole");
@@ -59,28 +57,13 @@ export let arcadeOpen = false;
 let activeMode = "tetris"; // "tetris" | "mole"
 const tetrisState = createTetrisState();
 const moleState = createMoleState();
-let bestScores = loadScores();
+// Giữ kỷ lục trong phiên hiện tại (không lưu localStorage; lưu bền vững qua sự kiện ở bản Firebase)
+const bestScores = { tetris: 0, mole: 0 };
 let rafId = null;
 let lastFrameMs = 0;
 let focusBeforeOpen = null;
 
-function loadScores() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SCORE_KEY) || "{}");
-    return {
-      tetris: Number.isFinite(raw.tetris) ? Math.max(0, Math.floor(raw.tetris)) : 0,
-      mole: Number.isFinite(raw.mole) ? Math.max(0, Math.floor(raw.mole)) : 0
-    };
-  } catch {
-    return { tetris: 0, mole: 0 };
-  }
-}
-
-function saveScores() {
-  try {
-    localStorage.setItem(SCORE_KEY, JSON.stringify(bestScores));
-  } catch {}
-}
+function saveScores() {}
 
 function updateBest(mode, score) {
   if (score > bestScores[mode]) {

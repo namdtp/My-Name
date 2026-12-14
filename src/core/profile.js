@@ -1,5 +1,4 @@
 import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, D, SECRETS, SETUP_COPY } from "../data/content.js";
-import { STORAGE_KEY, LEGACY_STORAGE_KEY } from "../data/world.js";
 import { emitGardenEvent } from "./hooks.js";
 
 export function sanitizeAppearance(raw) {
@@ -12,49 +11,60 @@ export function sanitizeAppearance(raw) {
   };
 }
 
-const STORAGE_DEFAULT = {
-  visited: [],
-  secrets: [],
-  seenWelcome: false,
-  seenEnding: false,
-  petCount: 0,
-  pondCount: 0,
-  visitorName: "",
-  profileSaved: false,
-  appearance: { ...DEFAULT_APPEARANCE }
-};
+function createFreshProgress() {
+  return {
+    visited: [],
+    secrets: [],
+    seenWelcome: false,
+    seenEnding: false,
+    petCount: 0,
+    pondCount: 0,
+    visitorName: "",
+    profileSaved: false,
+    appearance: { ...DEFAULT_APPEARANCE }
+  };
+}
 
-function loadProgress() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (!raw) return { ...STORAGE_DEFAULT, visited: [], secrets: [], appearance: { ...DEFAULT_APPEARANCE } };
-    const parsed = JSON.parse(raw);
-    const cleanName = typeof parsed.visitorName === "string" ? parsed.visitorName.trim().slice(0, 24) : "";
-    return {
-      visited: Array.isArray(parsed.visited) ? parsed.visited.filter((id) => D[id]) : [],
-      secrets: Array.isArray(parsed.secrets) ? parsed.secrets.filter((id) => SECRETS.some((s) => s.id === id)) : [],
-      seenWelcome: Boolean(parsed.seenWelcome),
-      seenEnding: Boolean(parsed.seenEnding),
-      petCount: Number(parsed.petCount) || 0,
-      pondCount: Number(parsed.pondCount) || 0,
-      visitorName: cleanName,
-      profileSaved: Boolean(parsed.profileSaved),
-      appearance: sanitizeAppearance(parsed.appearance)
-    };
-  } catch (_) {
-    return { ...STORAGE_DEFAULT, visited: [], secrets: [], appearance: { ...DEFAULT_APPEARANCE } };
-  }
+// Trên nhánh `work`, không đọc/ghi localStorage; trạng thái chỉ giữ trong phiên
+// hiện tại và đồng bộ ra sự kiện cầu nối để phiên bản Firebase xử lý lưu trữ.
+export const progress = createFreshProgress();
+
+export function getProgressSnapshot() {
+  return {
+    visited: [...progress.visited],
+    secrets: [...progress.secrets],
+    seenWelcome: Boolean(progress.seenWelcome),
+    seenEnding: Boolean(progress.seenEnding),
+    petCount: Number(progress.petCount) || 0,
+    pondCount: Number(progress.pondCount) || 0,
+    visitorName: progress.visitorName || "",
+    profileSaved: Boolean(progress.profileSaved),
+    appearance: { ...progress.appearance }
+  };
+}
+
+export function hydrateProgress(remote) {
+  if (!remote || typeof remote !== "object") return progress;
+  const cleanName = typeof remote.visitorName === "string" ? remote.visitorName.trim().slice(0, 24) : "";
+  progress.visited = Array.isArray(remote.visited) ? remote.visited.filter((id) => D[id]) : [];
+  progress.secrets = Array.isArray(remote.secrets) ? remote.secrets.filter((id) => SECRETS.some((s) => s.id === id)) : [];
+  progress.seenWelcome = Boolean(remote.seenWelcome);
+  progress.seenEnding = Boolean(remote.seenEnding);
+  progress.petCount = Math.max(0, Number(remote.petCount) || 0);
+  progress.pondCount = Math.max(0, Number(remote.pondCount) || 0);
+  progress.visitorName = cleanName;
+  progress.profileSaved = Boolean(remote.profileSaved);
+  progress.appearance = sanitizeAppearance(remote.appearance);
+  return progress;
 }
 
 export function saveProgress() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-  } catch (_) {
-    // Ignore blocked storage in incognito/webview
-  }
+  // Không lưu localStorage — phát sự kiện state-sync để bản Firebase lưu nếu có kết nối
+  emitGardenEvent("garden:state-sync", {
+    scope: "profile",
+    state: getProgressSnapshot()
+  });
 }
-
-export const progress = loadProgress();
 
 export function getVisitorName() {
   return progress.visitorName && progress.visitorName.trim()
@@ -71,7 +81,7 @@ export function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-// Hook sạch sẵn sàng nối Firebase ở giai đoạn sau (chưa gửi mạng ở phase này)
+// Hook sạch sẵn sàng nối Firebase ở phiên bản có backend (chưa gửi mạng trên nhánh `work`)
 export function emitProfileSavedHook(source = "setup") {
   const payload = {
     name: progress.visitorName || "",

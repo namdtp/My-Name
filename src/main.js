@@ -17,8 +17,13 @@ import { arcadeOpen } from "./ui/arcade.js";
 import { boardGameOpen } from "./ui/board-games.js";
 import { currentScene } from "./game/scene-state.js";
 import { REDUCED_MOTION } from "./data/world.js";
-import { progress } from "./core/profile.js";
+import { progress, hydrateProgress, getProgressSnapshot } from "./core/profile.js";
+import { hydrateGarden } from "./core/garden.js";
+import { clearLocalGameCache, initNoLocalCacheGuard } from "./core/cache.js";
 import { exposeGardenBridge, emitGardenEvent } from "./core/hooks.js";
+
+// Tự động xóa sạch cache cục bộ ngay khi mở trang (mọi việc lưu bền vững thuộc bản Firebase)
+const cacheCleanup = initNoLocalCacheGuard();
 
 // Main loop
 const skyDue = frameLimiter(REDUCED_MOTION ? 1 : 24);
@@ -54,14 +59,26 @@ function frame(now) {
 }
 
 // Boot
-exposeGardenBridge(() => ({
-  visited: [...progress.visited],
-  secrets: [...progress.secrets],
-  petCount: progress.petCount,
-  pondCount: progress.pondCount,
-  seenEnding: progress.seenEnding,
-  scene: currentScene
-}));
+exposeGardenBridge(
+  () => ({
+    ...getProgressSnapshot(),
+    scene: currentScene
+  }),
+  {
+    clearLocalCache: clearLocalGameCache,
+    hydrateState(payload = {}) {
+      if (payload.profile) {
+        hydrateProgress(payload.profile);
+        renderHudAvatar();
+        refreshHud();
+      }
+      if (payload.garden) {
+        hydrateGarden(payload.garden);
+      }
+      return getProgressSnapshot();
+    }
+  }
+);
 initPortraitMode();
 bindInput();
 initCustomizerUi();
@@ -69,6 +86,7 @@ renderHudAvatar();
 syncAudioUi();
 resizeLayout();
 refreshHud();
-emitGardenEvent("garden:boot", { returningLocal: Boolean(progress.profileSaved) });
+emitGardenEvent("garden:cache-cleared", cacheCleanup);
+emitGardenEvent("garden:boot", { returningLocal: false, localCacheEnabled: false });
 runLoadingSplash();
 requestAnimationFrame(frame);
