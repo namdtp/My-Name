@@ -15,7 +15,7 @@
 - **Kết quả kiểm thử:**
   - `node --check` toàn bộ `src/**/*.js` (`SYNTAX_OK`), kiểm tra không có `fetch(`/Firebase/Firestore/`/api/` trên `work`.
   - Chạy trọn **5 bộ Playwright** (`qa_ux_writing_v1.py`, `qa_room_nam_polite.py`, `qa_frontend_polish.py`, `qa_full_release.py`, `qa_arcade.py`) trên **7 viewport** (`1280×800`, `720×520`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`) + `prefers-reduced-motion`: **PASS 100% (0 lỗi console, 0 tràn ngang)** và đã duyệt trực quan ảnh chụp Cổng, Nhà của Nam, Bảng thông báo, Sofa Cờ vua `320×568`, Thẻ hạt giống 80 ký tự `320×568` và Lá thư cuối.
-- **Lưu ý trước khi xuất bản công khai:** Nam nhớ thay liên kết thật cho `CONTACT` (`instagram`, `tiktok`, `email`) trong `src/data/content.js` và rà lại nhanh 3 chi tiết cá nhân (tuổi bé Sữa, mốc UX/CX → phân tích dữ liệu, mục tiêu 5 năm).
+- **Liên hệ thật đã cập nhật (`CONTACT` trong `src/data/content.js` & `src/ui/dialogs.js`):** Đã gắn Instagram (`https://www.instagram.com/nvon.5/`) và email (`dotranphuongnam@gmail.com`), đồng thời gỡ bỏ nút/liên kết TikTok khỏi Hộp thư và Lá thư cuối. Nam chỉ cần rà lại nhanh 3 chi tiết thời gian (tuổi bé Sữa, mốc UX/CX → phân tích dữ liệu, mục tiêu 5 năm) trước khi xuất bản.
 
 ## Bản trước — 2026-12-14 (Antigravity, cải tiến Frontend trên nhánh `main` & cầu nối sẵn sàng nối backend)
 

@@ -24,9 +24,8 @@ export { christmasRecords } from "./christmas.js";
 export const CONTACT = {
   ownerName: "Nam",
   siteTitle: "Khu Vườn Của Nam",
-  instagram: "https://instagram.com/",
-  tiktok: "https://www.tiktok.com/",
-  email: "hello@example.com",
+  instagram: "https://www.instagram.com/nvon.5/",
+  email: "dotranphuongnam@gmail.com",
   secretCodeWord: "Mèo Sữa 3 sao"
 };
 
@@ -117,7 +116,6 @@ export const D = {
       </div>
       <div class="row">
         <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Nhắn qua Instagram</a>
-        <a class="btn" data-outbound="tiktok" href="${CONTACT.tiktok}" target="_blank" rel="noopener">🎵 Xem TikTok</a>
         <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Gửi email</a>
       </div>
     `

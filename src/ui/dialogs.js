@@ -394,7 +394,6 @@ export function openEndingDialog() {
       ${secretBonus}
       <div class="row">
         <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Nhắn qua Instagram</a>
-        <a class="btn" data-outbound="tiktok" href="${CONTACT.tiktok}" target="_blank" rel="noopener">🎵 Xem TikTok</a>
         <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Gửi email</a>
       </div>
     `
