@@ -2,7 +2,26 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Antigravity, tổng kiểm thử `work` & merge vào `main`)
+## Trạng thái mới nhất — 2026-12-14 (Codex, tổng hợp kiến trúc)
+
+- [Kiến trúc tổng thể](../docs/architecture.md) là tài liệu chính cho v1.5 và đề xuất v1.6–2.1. README liên kết tới sơ đồ trang, hướng dẫn Vercel và lộ trình Firebase. [Kiến trúc game](architecture.md) giữ chi tiết tọa độ và module.
+- Đề xuất dùng Vercel Functions, Firebase Auth và Firestore. Tách mã khách, vùng gần đúng, nhật ký IP tùy chọn và thư. Nhật ký IP mặc định tắt, thời hạn đề xuất 7 ngày, cần xác nhận mục đích, quyền đọc và cách xóa trước khi bật.
+- Chỉ cập nhật Markdown trên `work`. Đã kiểm tra 14 sơ đồ Mermaid và các liên kết nội bộ. Chưa gộp mã thử nghiệm, bật Firebase, triển khai dịch vụ hoặc thu thập thông tin khách. Khi bắt đầu viết mã, làm theo tiêu chí v1.6 trong [lộ trình](../docs/firebase-roadmap.md).
+
+## Bản trước — 2026-12-13 (Codex, thiết kế Firebase)
+
+- Thêm [lộ trình Firebase](../docs/firebase-roadmap.md) và cập nhật phần backend của roadmap. Mục tiêu là thống kê phiên, khu vực gần đúng và thư riêng với tùy chọn liên kết.
+- Đối chiếu `main` tại `3c82e55` với `feat/firebase-analytics` tại `9e51f32`. Sáu kiểm thử giả lập của bản cũ đã chạy đạt. Thiết kế mới chưa được triển khai. Chưa thay đổi mã game, cấu hình dịch vụ hoặc dữ liệu khách.
+- Khi bắt đầu triển khai, thống nhất thông báo dữ liệu, thời gian lưu và thử API trên môi trường riêng.
+
+## Bản trước — 2026-12-13 (Codex, sơ đồ và hướng dẫn Vercel)
+
+- Đã tải đủ 5 nhánh từ GitHub và cập nhật `work` bằng fast-forward từ `8e786c5` lên `3c82e55`. `origin/main` và `origin/work` cùng commit. Nhánh Firebase vẫn tách riêng.
+- [Sơ đồ trang](../docs/so-do-trang.md) gồm 9 sơ đồ Mermaid cho hành trình, các nhóm tính năng và điều kiện mở thư. [Hướng dẫn Vercel](../docs/vercel.md) có cấu hình web tĩnh, quy trình Preview → Production và các bước kiểm tra. README liên kết tới cả hai tài liệu.
+- Đã kiểm tra cú pháp 55 module và chạy bản tĩnh trích từ `origin/main` qua HTTP trên Chromium. Tải đủ 55 JS và 15 CSS, thử 6 món, kết thúc 5/5, chuyển từ quầy sang vườn, 3 mèo, Ao cá và 3 bí mật. Đã mô phỏng chia sẻ PNG và bỏ tải font ngoài trong bài kiểm thử.
+- Chưa triển khai Vercel. Kiểm tra `CONTACT` trong `src/data/content.js` trước khi chia sẻ vì Instagram, TikTok và email còn dùng giá trị mẫu.
+
+## Bản trước — 2026-12-13 (Antigravity, tổng kiểm thử `work` & merge vào `main`)
 
 - **Nhánh hiện tại:** Đã pull `origin/work` đến `8e786c5`, kiểm thử toàn diện toàn bộ tính năng v1.5, sửa 2 lỗi cạnh vùng tương tác Ao cá trên `work`, merge sạch `work` vào `main` và đồng bộ cả `work` lẫn `main` lên GitHub (`feat/firebase-analytics` vẫn tách riêng).
 - **Chỉnh sửa sau kiểm thử (`src/game/pond.js`, `src/game/collision.js`, `src/game/navigation.js`, `README.md`):**
@@ -145,13 +164,13 @@ Từ thư mục chứa `index.html` (máy Windows của Nam dùng `D:\Game\My-Na
 
 **Quầy bar · phím 2**
 
-- [Dữ liệu](../src/data/bar.js) gồm 4 tâm trạng, 5 đồ uống và lựa chọn “Nam chọn cho bạn”, câu chuyện, phản hồi, đồ vật, lời nhắn và lời chúc. [Điều khiển](../src/ui/bar.js), [vẽ quầy](../src/render/bar.js) và [bố cục](../styles/bar.css) tách riêng. Khách chọn món, xem pha chế, trò chuyện, khám phá đĩa nhạc, radio, ảnh, sổ tay, cửa sổ, Mướp và nhận [hóa đơn 0 đồng](../src/ui/receipt.js).
+- [Dữ liệu](../src/data/content.js#L316) gồm 4 tâm trạng, 5 đồ uống và lựa chọn “Nam chọn cho bạn”, câu chuyện, phản hồi, đồ vật, lời nhắn và lời chúc. [Điều khiển](../src/ui/bar.js), [vẽ quầy](../src/render/bar.js) và [bố cục](../styles/bar.css) tách riêng. Khách chọn món, xem pha chế, trò chuyện, khám phá đĩa nhạc, radio, ảnh, sổ tay, cửa sổ, Mướp và nhận [hóa đơn 0 đồng](../src/ui/receipt.js).
 - Màn hình thấp thu gọn cảnh quầy. Khi nội dung dài, chỉ khung nội dung cuộn, hai câu trả lời bám đáy. Đã bỏ cả thanh điều hướng nhanh desktop lẫn mobile.
 - [Bản nhạc](../src/data/christmas.js) chứa nốt, hợp âm, BPM của *Silent Night* và *It's Beginning to Look a Lot Like Christmas*. [Bộ tổng hợp](../src/core/chiptune.js) dựng vòng lặp Web Audio mono 22.050 Hz. Mức chốt ở `559305f` là `recordGain = 0.05 * 10 ** (3 / 20)`, `tempoScale = 0.85`. So với `91223cb`, nhạc tăng 3 dB, chậm 15%, giữ cao độ, dài lần lượt 65,16 và 72,79 giây. Ba đĩa cũ ở “Đĩa khác”. Chọn bài có thể bật loa đang tắt. Đổi bài, dừng, tắt loa hoặc rời quầy đều dừng đĩa cũ.
 
 **Vườn đam mê · phím 3**
 
-- [Dữ liệu](../src/data/garden.js) chứa `plants`, `dreams`, `walks`, `seeds` và `inks`. [Điều khiển](../src/ui/garden.js) quản lý chọn luống, tưới, nhật ký, gieo hạt, loa và thoát. [Cảnh vườn](../src/render/garden.js) vẽ canvas 240×184 theo giờ, nhà kính, Nam, Mướp, ong, bướm, nấm, cây lớn, bình tưới và đom đóm ban đêm. [CSS](../styles/garden.css) bố trí các nút chạm và bảng thao tác.
+- [Dữ liệu](../src/data/content.js#L801) chứa `plants`, `dreams`, `walks`, `seeds` và `inks`. [Điều khiển](../src/ui/garden.js) quản lý chọn luống, tưới, nhật ký, gieo hạt, loa và thoát. [Cảnh vườn](../src/render/garden.js) vẽ canvas 240×184 theo giờ, nhà kính, Nam, Mướp, ong, bướm, nấm, cây lớn, bình tưới và đom đóm ban đêm. [CSS](../styles/garden.css) bố trí các nút chạm và bảng thao tác.
 - [Mini game](../src/ui/garden-games.js) gồm kéo khung ngắm chụp cảnh trong game ở luống hướng dương, vẽ biển 8×8 treo tại nhà kính ở luống tulip, chọn một trong ba chuyến đi ở luống bạc hà. Xương rồng cho dựng cây, anh đào mở ba dự định. Bộ đếm tưới 5 cây độc lập với 5 góc bản đồ.
 - Chậu thứ sáu cho chọn 1 trong 6 hạt, nhập tối đa 80 ký tự, gieo rồi tưới để lưu. Chỉ giữ một hạt cá nhân, có xác nhận xóa để gieo lại. [Tạo ảnh](../src/render/garden-cards.js) xuất ảnh chụp 960×888, tranh 800×800 và thẻ hạt giống 1080×1920. [png.js](../src/ui/png.js) dùng chung với hóa đơn, hỗ trợ tải PNG và Web Share khi trình duyệt cho phép.
 

@@ -1,4 +1,6 @@
-# Kiến Trúc Kỹ Thuật — Khu Vườn Của Nam (v1.4.4)
+# Kiến trúc game v1.5 · Khu Vườn Của Nam
+
+[Kiến trúc toàn hệ thống](../docs/architecture.md) mô tả frontend, API dự kiến, mô hình Firestore và chính sách IP. Tài liệu này tập trung vào mã game hiện tại và tọa độ tương tác.
 
 [`index.html`](../index.html) tải CSS từ `styles/` và khởi chạy [`src/main.js`](../src/main.js). Mỗi khung hình gọi `updateGame` trong `src/game/update.js` rồi `renderGame` trong `src/render/render.js`. Xem [bảng tra cứu tệp theo chức năng](../README.md#chỉnh-sửa-theo-chức-năng).
 
@@ -10,13 +12,13 @@
 2. **Màn hình 1 — Tùy chỉnh nhân vật & Để lại tên (`#setup-screen`)**
    - Tiêu đề `"Chào bạn đã đến với khu vườn của Nam"`, khung xem trước sống động `#preview-canvas` (`48×48` phóng 2×), nút xoay 4 hướng (`↻ Xoay`) & phối ngẫu nhiên (`🎲`).
    - Tùy chọn 4 nhóm trong `APPEARANCE_OPTIONS`: Mũ/Phụ kiện (`straw`, `beanie`, `headband`, `none`), 6 màu tóc, 4 tông da, 6 bộ trang phục.
-   - Ô nhập tên `"Bạn muốn để lại tên gì?"` (`#visitor-name-input`, `font-size: 16px` chống zoom iOS/Instagram IAB) + nút `OK ▶`. Có thể mở lại bất cứ lúc nào từ ảnh đại diện trên HUD (`#btn-avatar`) hoặc gương đứng trong nhà Nam.
+   - Ô nhập tên `"Bạn muốn để lại tên gì?"` (`#visitor-name-input`, `font-size: 16px` chống zoom iOS/Instagram IAB) + nút `OK ▶`. Có thể mở lại bất cứ lúc nào từ ảnh đại diện trên HUD (`#btn-avatar`).
 3. **Lớp nền bầu trời / phòng tối (`#bg-canvas`)**
    - Khi ở `outdoor_farm`: đọc `new Date()` qua `getTimeState()`, vẽ bầu trời 14 dải màu, mặt trời/pha trăng (`getLunarPhase()`), sao băng, mây trôi mượt, chim, núi đồi, cối xay gió, nhà xa và đom đóm đêm.
    - Khi ở `room_home`: tự chuyển sang nền tối ấm kiểu *Eastward* (`#0b0912` → `#181120`) kèm quầng sáng trung tâm và hạt bụi ấm.
 4. **Lớp thế giới game (`#game`) — 2 cảnh chuyển mượt (`transitionToScene`)**
    - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao cá bờ đá cong (`POND_RIM_CACHE`), 5 công trình, 3 bé mèo Sữa / Mực / Husky, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
-   - **`room_home` (`320 × 320 px` cutaway phòng khách top-down):** Offscreen cache `roomHomeCache` (tường sau xanh lá sage, sàn gỗ mật ong sọc dọc, hốc lối vào bên phải có thảm chevron & móc treo áo vàng, tủ sách đứng góc trái, cửa sổ có rèm, sofa 3 chỗ + đèn cây đứng + cụm tranh & Todolist, bể cá góc trên phải, thảm kem sọc tua rua, bàn làm việc + đàn piano trang trí dọc tường trái, Tivi quay mặt về phía Sofa ở cạnh dưới kẹp giữa 2 chậu cây sứ trắng).
+   - **`room_home` (`320 × 320 px` cutaway phòng khách top-down):** Offscreen cache `roomHomeCache` (tường sau xanh lá sage, sàn gỗ mật ong sọc dọc, hốc lối vào bên phải có thảm chevron & móc treo áo vàng, tủ sách đứng góc trái, cửa sổ có rèm, sofa 3 chỗ + đèn cây đứng + cụm tranh & Todolist, bể cá góc trên phải, thảm kem sọc tua rua, bàn làm việc và máy game thùng dọc tường trái, Tivi quay mặt về phía Sofa ở cạnh dưới kẹp giữa 2 chậu cây sứ trắng).
      - Mobile (`320×320`): khóa camera `(0, 0)` hiển thị trọn căn phòng 1:1.
      - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#08070d`.
      - **Hoạt ảnh & ánh sáng động:** Tên người chơi (`getVisitorName()`) hiển thị trên đầu nhân vật ở cả 2 cảnh; NPC Nam (`namNpc`) tự đi theo người chơi trong phòng và sang ngồi cạnh trên sofa khi chơi cờ; bể cá 3 chú cá bơi + hạt thức ăn vàng rơi xuống nước khi cho ăn; TV hắt ánh sáng động lên thảm theo 3 kênh; cửa sổ đổi trời ngày/đêm.
@@ -26,7 +28,7 @@
 - `openBuildingDialog("shop")` ghi nhận lượt khám phá rồi mở `<dialog id="room_shop">` (canvas `320×160`, thực đơn 6 món, nhạc Giáng sinh 8-bit + đĩa lofi, khám phá đồ vật, hóa đơn 0đ PNG).
 - `openBuildingDialog("crops")` ghi nhận lượt khám phá rồi mở `<dialog id="passion">` (canvas `240×184` với 5 luống cây + 1 chậu hạt giống cá nhân, 3 mini-game chụp ảnh Polaroid / vẽ biển pixel `8×8` / đi dạo 3 cung đường, lưu `nam_passion_garden_v1` và xuất ảnh/thẻ PNG qua `src/ui/png.js`).
 - **Toàn bộ nội dung chỉnh sửa** của Quầy bar (`BAR_*`), Vườn đam mê (`GARDEN_*`), Phòng khách, Ngoại cảnh và Liên hệ đã gom tập trung về **`src/data/content.js`** (`src/data/bar.js` và `src/data/garden.js` đã được gộp và xóa). Các mảng nốt nhạc MIDI thô giữ gọn trong `src/data/christmas.js` (và được re-export từ `content.js`).
-- Lộ trình v1.4.5 / Giai đoạn 5 chờ tích hợp Firebase nằm trong [roadmap](roadmap.md).
+- Xem [lộ trình Firebase](../docs/firebase-roadmap.md) cho khách quen và hạt giống.
 
 ## 2. Tọa độ công trình & thực thể
 
@@ -45,7 +47,7 @@
 
 | Thực thể | Tọa độ `(x, y)` | Tương tác |
 |---|---|---|
-| **NPC Nam** (`namNpc`) | Động (khởi điểm `218, 186`) | Chủ động đi theo người chơi khắp phòng bằng breadcrumb (`36px`); trò chuyện chào bằng tên người chơi, đánh dấu góc `home` (`1/5`), sang ngồi cạnh trên Sofa khi chơi cờ |
+| **NPC Nam** (`namNpc`) | Động (khi vào phòng `222, 188`) | Chủ động đi theo người chơi khắp phòng bằng breadcrumb (`36px`); trò chuyện chào bằng tên người chơi, đánh dấu góc `home` (`1/5`), sang ngồi cạnh trên Sofa khi chơi cờ |
 | **Tủ sách châm ngôn** (`bookshelf`) | `(36, 112)` | Kệ sách đứng sát góc trái; mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn trong `BOOK_QUOTES` kèm nút `📖 Mở trang khác` |
 | **Cửa sổ & Kính thiên văn** (`telescope`) | `(78, 112)` | Đặt ngay sát khung cửa sổ; chia 2 chế độ theo thời gian thực qua `#telescope-overlay`: **ban ngày ngắm mặt trời lặn + gọi đàn chim chiều**, **ban đêm ngắm bầu trời sao + gọi sao băng** |
 | **Bảng Todolist của Nam** (`todolist`) | `(157, 110)` | Treo gọn trên tường xanh sage phía trên Sofa; mở danh sách việc (`NAM_TODOS`) kèm thanh tiến độ và nút `💪 Cổ vũ Nam!` |
@@ -72,7 +74,7 @@
 ## 4. Hợp đồng dữ liệu nội dung, Lưu trữ & Hook Firebase tương lai
 
 - **Nội dung dễ cá nhân hóa** trong `src/data/content.js`: `D`, `PET_LINES`, `POND_QUOTES`, `POND_COPY`, `TELESCOPE_QUOTES`, `BOOK_QUOTES`, `NAM_TODOS`, `SECRETS`, `APPEARANCE_OPTIONS`, `NAM_APPEARANCE`.
-- **Lưu trạng thái `localStorage`:**
+- **Lưu trạng thái `localStorage` của hồ sơ:**
   - Key: `nam_garden_v2_state` (tự động migrate đọc lại từ `minh_farm_v1_1_state` nếu có, bọc `try/catch`).
   - Schema: `{ visited, secrets, seenWelcome, seenEnding, petCount, pondCount, visitorName, profileSaved, appearance: { hat, hair, skin, outfit } }`.
 - **Hook sẵn sàng nối Firebase sau (`emitProfileSavedHook` — chưa gửi mạng trên `main`):**

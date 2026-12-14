@@ -2,6 +2,17 @@
 
 Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16-bit (*Stardew Valley* / *Eastward*) dùng ES modules và CSS theo chức năng — tối ưu cho trình duyệt tích hợp Instagram (mobile dọc) và máy tính, không framework, không build, không ảnh ngoài.
 
+## Kiến trúc và triển khai
+
+| Tài liệu | Nội dung |
+| --- | --- |
+| [Kiến trúc tổng thể](./docs/architecture.md) | Game hiện tại, Vercel, Firebase, cách đếm phiên, IP tùy chọn, thư riêng và chi phí |
+| [Sơ đồ trang](./docs/so-do-trang.md) | 9 sơ đồ luồng từ tạo nhân vật đến Lá Thư Bí Mật |
+| [Lộ trình Firebase](./docs/firebase-roadmap.md) | Các mốc v1.6–2.1 và tiêu chí nghiệm thu |
+| [Hướng dẫn Vercel](./docs/vercel.md) | Cấu hình phát hành bản tĩnh v1.5, Preview và Production |
+
+Bản v1.5 lưu tiến độ trên trình duyệt. Phần API, nhật ký IP và quản trị trong tài liệu là đề xuất cho giai đoạn tiếp theo.
+
 ## Tính năng nổi bật (v1.5)
 
 - **Một tệp nội dung duy nhất (`src/data/content.js`):** Toàn bộ chữ, liên kết cá nhân (`CONTACT`), 5 góc khu vườn (`D`), thực đơn & hội thoại Quầy bar (`BAR_*`), cây trồng & hạt giống Vườn đam mê (`GARDEN_*`), châm ngôn Tủ sách, Todolist, 3 kênh TV, Kính thiên văn và ngoại hình nhân vật đều gom về đúng 1 file để chỉnh sửa cực nhanh.
@@ -36,11 +47,12 @@ Từ thư mục chứa `index.html`, chạy `python -m http.server 8765 --bind 0
 ## Các nhánh trong repo
 
 - `main` — Nhánh phát hành game (chưa tích hợp Firebase).
-- `feat/firebase-analytics` — Backend Firebase Firestore theo dõi IP & phễu Stage (đã lưu sẵn cho phase sau).
+- `work` — Nhánh phát triển và kiểm thử trước khi đưa vào `main`.
+- `feat/firebase-analytics` — Bản thử nghiệm cũ, tách khỏi game v1.5.
 
 ## Làm việc cùng các hệ thống AI khác
 
 Xem [`AGENTS.md`](./AGENTS.md) và thư mục [`agents/`](./agents/) để nắm kiến trúc, quy ước thiết kế, lộ trình và nhật ký bàn giao mới nhất.
 
 
-Khách quen v1.4.5 chờ Firebase. Xem [lộ trình và các mốc mở khóa](agents/roadmap.md).
+Xem thêm [kế hoạch tính năng trong game](agents/roadmap.md).
