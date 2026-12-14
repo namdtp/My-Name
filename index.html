@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="./styles/bar.css" />
   <link rel="stylesheet" href="./styles/pond.css" />
   <link rel="stylesheet" href="./styles/garden.css" />
+  <link rel="stylesheet" href="./styles/mailbox.css" />
   <link rel="stylesheet" href="./styles/motion.css" />
 </head>
 <body>
@@ -100,6 +101,15 @@
           <div class="name-input-row">
             <input id="visitor-name-input" class="name-input" type="text" maxlength="24" autocomplete="nickname" placeholder="Nhập tên hoặc biệt danh..." />
           </div>
+        </div>
+
+        <div id="privacy-consent-card" class="privacy-card">
+          <label class="privacy-check">
+            <input id="opt-analytics-consent" type="checkbox" />
+            <span id="privacy-toggle-label">Cho phép Nam đếm lượt ghé &amp; khu vực gần đúng</span>
+          </label>
+          <p id="privacy-toggle-note" class="privacy-note">Không lưu IP gốc. Từ chối vẫn chơi đủ 5/5 &amp; gửi thư riêng bình thường.</p>
+          <button id="btn-privacy-delete" type="button" class="privacy-del-btn" hidden>🗑️ Xóa dữ liệu thống kê của mình</button>
         </div>
       </div>
       <div class="setup-foot">

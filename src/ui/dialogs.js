@@ -8,6 +8,7 @@ import { spawnBurst, spawnHearts, namNpc, launchCelebrationFireworks } from "../
 import { currentScene } from "../game/scene-state.js";
 import { openGarden } from "./garden.js";
 import { openBar } from "./bar.js";
+import { mountMailboxComposer } from "./mailbox.js";
 
 const overlay = document.getElementById("overlay");
 const dialogEl = document.getElementById("dialog");
@@ -64,8 +65,9 @@ function runTypewriter(container) {
   }, 24);
 }
 
-// Tap anywhere inside dialog body to skip typewriter animation immediately
-dlgBody.addEventListener("pointerdown", () => {
+// Tap inside dialog body to skip typewriter animation immediately
+// (uses click rather than pointerdown so buttons/inputs never shift before pointerup)
+dlgBody.addEventListener("click", () => {
   if (typeQueue) finishTypewriter();
 });
 
@@ -215,6 +217,10 @@ export function openBuildingDialog(id) {
     html: bodyHtml + clueHtml,
     meta: `Đã ghé: ${progress.visited.length}/5 góc · ✨ ${progress.secrets.length}/3 bí mật`
   });
+
+  if (id === "mail") {
+    mountMailboxComposer(dlgBody);
+  }
 }
 
 // ---- Tủ sách: Rút câu châm ngôn ngẫu nhiên ----

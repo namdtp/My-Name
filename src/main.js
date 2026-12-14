@@ -17,6 +17,7 @@ import { arcadeOpen } from "./ui/arcade.js";
 import { boardGameOpen } from "./ui/board-games.js";
 import { currentScene } from "./game/scene-state.js";
 import { REDUCED_MOTION } from "./data/world.js";
+import { initVisitsService } from "./services/visits.js";
 
 // Main loop
 const skyDue = frameLimiter(REDUCED_MOTION ? 1 : 24);
@@ -55,6 +56,7 @@ function frame(now) {
 initPortraitMode();
 bindInput();
 initCustomizerUi();
+initVisitsService();
 renderHudAvatar();
 syncAudioUi();
 resizeLayout();

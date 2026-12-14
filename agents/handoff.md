@@ -2,7 +2,29 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-13 (Antigravity, tổng kiểm thử `work` & merge vào `main`)
+## Trạng thái mới nhất — 2026-12-14 (Antigravity, nhánh `feat/firebase-v2` — Triển khai Backend Firebase Spark v1.6–v1.8 + Hộp thư riêng)
+
+- **Nhánh hiện tại:** `feat/firebase-v2` (tách sạch từ `main` tại `3c82e55`, giữ nguyên `main` sạch không dính backend theo đúng quy tắc `AGENTS.md`).
+- **Cấu hình & bảo mật Firebase Spark (không cần Cloud Functions / Blaze / thẻ thanh toán):**
+  - `package.json`, `.gitignore`, `.env.example`, `firebase.json`, `.firebaserc.example`, `firestore.rules` (chặn 100% đọc/ghi trực tiếp từ trình duyệt), `firestore.indexes.json`, `docs/firebase-setup-spark.md`.
+- **Backend Node.js (`server/` + 4 endpoint trong `api/` + `scripts/dev-server.mjs`):**
+  - `server/firebase-admin.js`, `server/guest-token.js` (token khách ký HMAC-SHA256 — không cần thêm Firebase Web SDK hay bundler vào trình duyệt), `server/validation.js`, `server/http.js`, `server/rate-limit.js` (trượt trong bộ nhớ, không đốt lượt ghi Firestore), `server/retention.js`, `server/env.js`.
+  - `api/visits.js`: `POST /api/visits` — giao dịch Firestore chống trùng `visitStarts` (24h), cửa sổ phiên 30 phút, heartbeat chỉ cập nhật `lastActiveAt` (không tạo thêm `visitStarts`), tổng hợp `dailyRegions` theo giờ `Asia/Ho_Chi_Minh`, không lưu IP gốc.
+  - `api/messages.js`: `POST` & `DELETE /api/messages` — Hộp thư riêng (1–500 ký tự, không yêu cầu bật thống kê, chống trùng `.create()`, honeypot chống spam, thu hồi bằng mã xóa SHA-256).
+  - `api/privacy.js`: `POST /api/privacy` — rút quyền (`revoke`) hoặc xóa `visitors` + `visitStarts` & gỡ liên kết `visitorUid` khỏi `messages` (`delete`).
+  - `api/maintenance/purge.js`: dọn theo lô bản ghi quá hạn (24h / 90 ngày / 180 ngày) bằng Bearer `PURGE_SECRET` thay cho Firestore TTL.
+  - `scripts/dev-server.mjs`: chạy local đồng thời game tĩnh + `/api/*`, chặn tuyệt đối truy cập tĩnh vào `server/`, `api/`, `.env*`, `firestore.rules`.
+- **Giao diện game ES modules thuần (`src/services/`, `src/ui/privacy.js`, `src/ui/mailbox.js`, `styles/mailbox.css`, `src/data/content.js`):**
+  - Bổ sung hộp chọn đồng ý thống kê gọn (mặc định bỏ chọn) + nút xóa dữ liệu thống kê ngay trong `#setup-screen`.
+  - Bổ sung thẻ **💌 Viết thư riêng gửi Nam** trong Hộp thư (phím `5`), giữ nguyên bản nháp nếu mất mạng/chạy bản tĩnh không có API, cho phép thu hồi thư vừa gửi.
+  - Sửa listener bỏ qua chữ chạy `.tw` trong `src/ui/dialogs.js` từ `pointerdown` sang `click` để không làm dịch chuyển nút bấm/ô nhập liệu khi người dùng chạm sớm.
+- **Kiểm thử:**
+  - `node --check` toàn bộ `.js`/`.mjs` (`ALL_SYNTAX_OK`).
+  - **7/7 kiểm thử tích hợp trên Firestore Emulator thật** (`cloud-firestore-emulator-v1.22.0.jar`, bao gồm kiểm tra `firestore.rules` chặn 403 truy cập trực tiếp từ client): **PASS 100%**.
+  - **Playwright E2E `qa_firebase_v2.py` + hồi quy `qa_full_release.py`** trên 6–7 viewport (`1280×800`, `720×520`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`) + chế độ static fallback không có API: **PASS 100%, 0 lỗi console, 0 tràn ngang**.
+- **Bước tiếp theo cho chủ dự án:** Làm theo `docs/firebase-setup-spark.md` (bật Firestore `asia-southeast1` trên `NAM-PORT`, tải Service Account JSON vào `.env.local`, chạy `npm run deploy:firestore` và `npm run dev`).
+
+## Bản trước — 2026-12-13 (Antigravity, tổng kiểm thử `work` & merge vào `main`)
 
 - **Nhánh hiện tại:** Đã pull `origin/work` đến `8e786c5`, kiểm thử toàn diện toàn bộ tính năng v1.5, sửa 2 lỗi cạnh vùng tương tác Ao cá trên `work`, merge sạch `work` vào `main` và đồng bộ cả `work` lẫn `main` lên GitHub (`feat/firebase-analytics` vẫn tách riêng).
 - **Chỉnh sửa sau kiểm thử (`src/game/pond.js`, `src/game/collision.js`, `src/game/navigation.js`, `README.md`):**

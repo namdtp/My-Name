@@ -1,0 +1,183 @@
+/* Compact Privacy Opt-in Card inside Setup Customizer */
+.privacy-card {
+  padding: 8px 10px;
+  background: rgba(255, 250, 232, 0.72);
+  border: 2px solid var(--wood-light);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.privacy-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  cursor: pointer;
+}
+.privacy-check input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  flex-shrink: 0;
+  accent-color: #3f8a42;
+  cursor: pointer;
+}
+.privacy-note {
+  margin: 0;
+  padding-left: 25px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.privacy-del-btn {
+  align-self: flex-start;
+  margin: 2px 0 0 21px;
+  padding: 4px 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font-family: var(--font);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #8c2f27;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.privacy-del-btn:hover { background: rgba(140, 47, 39, 0.08); }
+.privacy-del-btn[hidden] { display: none; }
+
+/* Private Mailbox Composer inside Hộp thư (phím 5) */
+.mailbox-card {
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: var(--paper-light);
+  border: 2.5px solid var(--wood);
+  border-radius: 10px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65);
+}
+.mb-head {
+  margin-bottom: 8px;
+}
+.mb-title {
+  margin: 0 0 2px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.mb-sub {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.mb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mb-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mb-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.mb-counter {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.mb-input,
+.mb-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  background: #fffdf5;
+  border: 2px solid var(--wood-mid);
+  border-radius: 7px;
+  font-family: var(--font);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  resize: vertical;
+}
+.mb-textarea {
+  min-height: 70px;
+  max-height: 180px;
+}
+.mb-input:focus-visible,
+.mb-textarea:focus-visible {
+  outline: 2.5px solid #4fa844;
+  outline-offset: 1px;
+}
+.mb-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.mb-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.mb-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  accent-color: #3f8a42;
+}
+.mb-status {
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.mb-status.is-ok {
+  background: #e4f7df;
+  border: 1.5px solid #3f8a42;
+  color: #1c4e20;
+}
+.mb-status.is-error {
+  background: #fdeae6;
+  border: 1.5px solid #c44a3d;
+  color: #7d2218;
+}
+.mb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mb-submit,
+.mb-recall {
+  min-height: 40px;
+  font-size: 12px;
+}
+.mb-recall[hidden] { display: none; }
+
+@media (max-width: 355px) {
+  .privacy-card { padding: 7px 8px; }
+  .mailbox-card { padding: 8px 9px; }
+  .mb-submit, .mb-recall { width: 100%; }
+}

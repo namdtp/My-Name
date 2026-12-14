@@ -12,6 +12,7 @@ import { vibrate, refreshHud, showToast } from "./hud.js";
 import { APPEARANCE_OPTIONS, LOADING_STEPS } from "../data/content.js";
 import { renderHudAvatar } from "../render/avatars.js";
 import { isMobileView } from "../core/layout.js";
+import { initPrivacyUi, syncPrivacyUi, commitPrivacyChoiceFromSetup } from "./privacy.js";
 
 let previousFocus = null;
 const previewCanvas = document.getElementById("preview-canvas");
@@ -176,6 +177,7 @@ export function initCustomizerUi() {
       progress.profileSaved = true;
       progress.seenWelcome = true;
       saveProgress();
+      commitPrivacyChoiceFromSetup();
       renderHudAvatar();
       refreshHud();
       emitProfileSavedHook(isEdit ? "edit" : "setup");
@@ -191,6 +193,8 @@ export function initCustomizerUi() {
       }
     });
   }
+
+  initPrivacyUi();
 }
 
 export function openSetupScreen(allowCancel = false) {
@@ -203,6 +207,7 @@ export function openSetupScreen(allowCancel = false) {
   if (visitorNameInput) visitorNameInput.value = progress.visitorName || "";
   if (btnSetupCancel) btnSetupCancel.hidden = !allowCancel;
   syncSetupControls();
+  syncPrivacyUi();
   setupScreen.classList.add("open");
   setupScreen.setAttribute("aria-hidden", "false");
   renderSetupPreview(performance.now() / 1000);
