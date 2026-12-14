@@ -24,7 +24,7 @@ export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
 
   const inRoom = currentScene === "room_home";
   if (inRoom) {
-    resetNamFollower(222, 188, "right");
+    resetNamFollower(222, 196, "right");
   }
   if (gameFrame) gameFrame.classList.toggle("in-room", inRoom);
   if (sceneExitBtn) sceneExitBtn.classList.toggle("visible", inRoom);

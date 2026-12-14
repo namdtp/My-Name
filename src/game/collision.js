@@ -42,7 +42,8 @@ export function getNextQuestId() {
 export function findNearestInteractive() {
   if (currentScene === "room_home") {
     const isNight = getTimeState().nightFactor > 0.55;
-    const candidates = [
+    // Tier 1: Room interactive areas/props ALWAYS take priority over following NPC Nam
+    const roomAreas = [
       { kind: "sofa",      pt: ROOM_ACTORS.sofa,      maxR: 34, label: "Ngồi sofa chơi Cờ Vua / Caro với Nam 🛋️", btnSub: "Chơi" },
       { kind: "todolist",  pt: ROOM_ACTORS.todolist,  maxR: 28, label: "Xem bảng Todolist của Nam 📋", btnSub: "Xem"  },
       { kind: "telescope", pt: ROOM_ACTORS.telescope, maxR: 30, label: isNight ? "Ngắm bầu trời sao 🔭" : "Ngắm mặt trời lặn 🌇", btnSub: "Ngắm" },
@@ -50,21 +51,25 @@ export function findNearestInteractive() {
       { kind: "aquarium",  pt: ROOM_ACTORS.aquarium,  maxR: 32, label: "Cho cá ăn 🐠",                 btnSub: "Cho ăn" },
       { kind: "arcade",    pt: ROOM_ACTORS.arcade,    maxR: 38, label: "Chơi máy game (Tetris / Đập chuột) 🕹️", btnSub: "Chơi" },
       { kind: "tv",        pt: ROOM_ACTORS.tv,        maxR: 40, label: "Chuyển kênh Tivi 📺",          btnSub: "Kênh" },
-      { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 28, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   },
-      { kind: "nam",       pt: namNpc,                maxR: 44, label: "Nói chuyện với Nam 👋",        btnSub: "Chào" }
+      { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 28, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   }
     ];
     let best = null;
     let bestDist = Infinity;
-    for (const c of candidates) {
+    for (const c of roomAreas) {
       const d = Math.hypot(player.x - c.pt.x, player.y - c.pt.y);
-      // Slightly prefer nearby furniture props over following Nam unless user is not next to any prop
-      const score = c.kind === "nam" ? d + 10 : d;
-      if (d <= c.maxR && score < bestDist) {
-        bestDist = score;
+      if (d <= c.maxR && d < bestDist) {
+        bestDist = d;
         best = c;
       }
     }
-    return best ? { kind: best.kind, label: best.label, btnSub: best.btnSub } : null;
+    if (best) {
+      return { kind: best.kind, label: best.label, btnSub: best.btnSub };
+    }
+    // Tier 2: Only offer talking to Nam via E/Space/A when player is not next to any room area
+    if (Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 76) {
+      return { kind: "nam", label: "Nói chuyện với Nam 👋", btnSub: "Chào" };
+    }
+    return null;
   }
 
   // 1. Check uncollected secret items (radius 26px)
