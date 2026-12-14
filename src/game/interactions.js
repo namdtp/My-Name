@@ -6,7 +6,7 @@ import { spawnBurst, pets, spawnHearts, roomState, setNamRoomSpeech } from "./en
 import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
-import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS } from "../data/content.js";
+import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, ROOM_TOASTS, POND_COPY } from "../data/content.js";
 import { ROOM_ACTORS } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
@@ -14,6 +14,8 @@ import { openSofaBoardGame } from "../ui/board-games.js";
 import { openArcadeCabinet } from "../ui/arcade.js";
 import { exitHouseToGarden, enterNamHouse } from "./scene.js";
 import { isNearPond, tossToPond } from "./pond.js";
+
+const seenPondReact = { feed: false, stone: false };
 
 export function interactAquarium() {
   const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
@@ -56,7 +58,7 @@ export function collectSecret(secret) {
   SFX.secret();
   vibrate(25);
   spawnBurst(secret.x, secret.y, [secret.color, "#ffffff", "#ffe26a"], 16);
-  showToast(`${secret.icon} Nhặt được ${secret.name} (${progress.secrets.length}/3)! ${secret.note}`, 4200);
+  showToast(`${secret.icon} Nhặt được ${secret.name} · ${progress.secrets.length}/3 — ${secret.note}`, 4200);
   refreshHud();
 }
 
@@ -64,11 +66,11 @@ export function interactNearby(target = findNearestInteractive()) {
   if (isUiBlocking()) return;
   if (!target) {
     if (currentScene === "room_home") {
-      showToast("🧭 Lại gần Sofa chơi cờ 🛋️, Máy game thùng 🕹️, Cho cá ăn 🐠, Tivi 📺, Tủ sách 📚, Todolist 📋 hay Kính thiên văn 🔭 nhé!", 3000);
+      showToast(ROOM_TOASTS.noTargetInRoom, 3000);
     } else {
       const nextId = getNextQuestId();
       if (nextId) {
-        showToast(`🧭 Chạm vào công trình có dấu ! hoặc đi tới ${D[nextId].name} nhé!`, 2400);
+        showToast(ROOM_TOASTS.noTargetOutdoor(D[nextId].name), 2400);
       }
     }
     return;
@@ -122,7 +124,7 @@ export function interactNearby(target = findNearestInteractive()) {
     SFX.meow(cat.pitch || 1);
     vibrate(15);
     spawnHearts(cat.x, cat.y);
-    showToast(line, 4000);
+    showToast(`${cat.name}: ${line}`, 4200);
   } else if (target.kind === "pond") {
     if (!isNearPond()) return;
     const action = target.action ?? "stone";
@@ -133,6 +135,13 @@ export function interactNearby(target = findNearestInteractive()) {
       action,
       pondCount: progress.pondCount
     });
+    if (action === "feed" && !seenPondReact.feed) {
+      seenPondReact.feed = true;
+      showToast(POND_COPY.firstFeedToast, 2400);
+    } else if (action === "stone" && !seenPondReact.stone) {
+      seenPondReact.stone = true;
+      showToast(POND_COPY.firstStoneToast, 2400);
+    }
     vibrate(12);
   }
 }

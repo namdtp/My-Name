@@ -381,10 +381,10 @@ export function openTelescopeViewer() {
   );
 
   if (skySub) {
-    skySub.textContent = night ? "Ban đêm · Ngắm bầu trời sao lấp lánh" : "Ban ngày · Ngắm mặt trời lặn chiều tà";
+    skySub.textContent = night ? "Ban đêm · Nhìn lên trời sao" : "Ban ngày · Nhìn qua cửa sổ";
   }
   if (skyHint) {
-    skyHint.textContent = night ? "✨ Chạm trời để gửi điều ước" : "🌇 Chạm trời để gọi đàn chim chiều";
+    skyHint.textContent = night ? "✨ Chạm vào bầu trời để ước một điều." : "🕊️ Chạm vào bầu trời để gọi đàn chim.";
   }
   if (btnSkyWish) {
     btnSkyWish.textContent = night ? "🌠 Sao băng" : "🕊️ Đàn chim";

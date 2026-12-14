@@ -39,7 +39,9 @@ export function refreshHud() {
     });
   }
   btnProgress.classList.toggle("complete", complete);
-  btnProgress.title = complete ? "Bấm để xem lại Lá Thư Bí Mật" : `Đã ghé ${count}/5 góc`;
+  btnProgress.title = complete
+    ? "Đủ 5 góc rồi! Bấm để xem lại lá thư cuối"
+    : `Đã ghé ${count}/5 góc · Tìm thấy ${progress.secrets.length}/3 bí mật`;
 }
 
 let lastClockMinute = -1;

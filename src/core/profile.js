@@ -1,4 +1,4 @@
-import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, D, SECRETS } from "../data/content.js";
+import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, D, SECRETS, SETUP_COPY } from "../data/content.js";
 import { STORAGE_KEY, LEGACY_STORAGE_KEY } from "../data/world.js";
 import { emitGardenEvent } from "./hooks.js";
 
@@ -57,7 +57,9 @@ export function saveProgress() {
 export const progress = loadProgress();
 
 export function getVisitorName() {
-  return progress.visitorName && progress.visitorName.trim() ? progress.visitorName.trim() : "bạn";
+  return progress.visitorName && progress.visitorName.trim()
+    ? progress.visitorName.trim()
+    : SETUP_COPY.defaultGuestName;
 }
 
 export function escapeHtml(str) {

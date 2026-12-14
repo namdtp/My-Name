@@ -187,7 +187,7 @@ export function openBar(onLeave, nextId) {
       heard.add(topic);
       SFX.page();
       resume = () => screen("Nam", reply, [
-        ["Kể thêm đi", topics],
+        ["Nghe chuyện khác", topics],
         ["🔮 Bốc bài Tarot", tarotSpread]
       ]);
       resume();
@@ -200,7 +200,7 @@ export function openBar(onLeave, nextId) {
     const options = [state.drink, ...conversations].map(topic =>
       [(heard.has(topic) ? "✓ " : "") + topic.title, () => tell(topic)]
     );
-    options.push([drawnTarot ? "🔮 Xem / bốc Tarot" : "🔮 Bốc bài Tarot trước khi về", tarotSpread]);
+    options.push([drawnTarot ? "🔮 Xem lá Tarot" : "🔮 Bốc bài Tarot", tarotSpread]);
     screen(BAR_COPY.topicsTitle, BAR_COPY.topicsPrompt, options);
   }
 
@@ -300,7 +300,7 @@ export function openBar(onLeave, nextId) {
 
     const note = document.createElement("small");
     note.className = "bar-tarot-note";
-    note.textContent = `— Dành riêng cho ${visitor} trước khi rời quầy`;
+    note.textContent = BAR_TAROT_COPY.cardFooter;
 
     info.append(kw, quote, note);
     showcase.append(frontCanvas, info);
@@ -326,7 +326,7 @@ export function openBar(onLeave, nextId) {
       ["Ngồi thêm", back]
     ];
     if (nextId) options.push(["Đi tới " + D[nextId].name + " →", () => leave(true)]);
-    const grid = screen("Hóa đơn của " + visitor, state.drink.name + " · Tổng cộng " + BAR_RECEIPT_COPY.price, options, false);
+    const grid = screen("Mời " + visitor + " · " + state.drink.name, "Tổng cộng " + BAR_RECEIPT_COPY.price, options, false);
     receipt.setAttribute("aria-label", state.drink.note + " " + wish);
     receipt.className = "bar-receipt";
     grid.before(receipt);
@@ -348,7 +348,7 @@ export function openBar(onLeave, nextId) {
     }]);
     options.push(["Quay lại", returnToCounter]);
     const grid = screen(classic ? "Máy phát đĩa" : "Giáng sinh 8-bit",
-      state.playing && active < 0 ? "Đang phát · " + state.playing : "", options, false);
+      state.playing && active < 0 ? "Đang phát · " + state.playing : BAR_COPY.vinylPrompt, options, false);
     if (active >= 0) grid.children[active].setAttribute("aria-current", "true");
     grid.dataset.records = classic ? "classic" : "christmas";
   }
@@ -358,7 +358,7 @@ export function openBar(onLeave, nextId) {
     if (!SFX.enabled) toggleSound(false);
     updateSound();
     const ctx = SFX.getCtx();
-    if (!ctx) return detail("Máy phát đĩa", "Trình duyệt này chưa hỗ trợ phát nhạc.");
+    if (!ctx) return detail("Máy phát đĩa", BAR_COPY.audioUnsupported);
     if (classic) {
       const [title, notes, tempo] = record;
       const rain = record === records[0] ? SFX.rain() : null;

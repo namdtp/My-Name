@@ -104,7 +104,7 @@ export function findNearestInteractive() {
     }
   }
   if (nearCat) {
-    return { kind: "pet", pet: nearCat, label: `Vuốt ve mèo ${nearCat.name} 🐱`, btnSub: "Vuốt" };
+    return { kind: "pet", pet: nearCat, label: `Vuốt ${nearCat.name} 🐱`, btnSub: "Vuốt" };
   }
   if (closest) {
     if (closest.isPond) {

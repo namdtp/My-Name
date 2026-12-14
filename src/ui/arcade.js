@@ -137,20 +137,20 @@ function syncStatsAndOverlay() {
         if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? "🧱 TETRIS" : "🐹 ĐẬP CHUỘT";
         if (overlayDesc) {
           overlayDesc.textContent = activeMode === "tetris"
-            ? "Xếp kín hàng ngang để ghi điểm!"
-            : `Phản xạ ${MOLE_ROUND_SEC}s · Né bom đỏ!`;
+            ? "Xoay và xếp khối cho kín hàng để ghi điểm."
+            : "Chuột ló đầu ở ô nào, chạm ngay ô đó!";
         }
         if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Bắt đầu";
       } else if (st.status === "paused") {
         if (overlayTitle) overlayTitle.textContent = "⏸ TẠM DỪNG";
-        if (overlayDesc) overlayDesc.textContent = "Nghỉ tay một nhịp rồi chơi tiếp nhé!";
-        if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Tiếp tục";
+        if (overlayDesc) overlayDesc.textContent = "Nghỉ tay một nhịp rồi chơi tiếp nha!";
+        if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Chơi tiếp";
       } else if (st.status === "over") {
-        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? "GAME OVER" : "HẾT GIỜ!";
+        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? "HẾT CHỖ RỒI!" : "HẾT GIỜ!";
         if (overlayDesc) {
           overlayDesc.textContent = activeMode === "tetris"
-            ? `Điểm: ${tetrisState.score} · Kỷ lục: ${bestScores.tetris}`
-            : `Điểm: ${moleState.score} (${moleState.hits} trúng) · Kỷ lục: ${bestScores.mole}`;
+            ? `Sốp được ${tetrisState.score} điểm · Kỷ lục: ${bestScores.tetris}`
+            : `Sốp được ${moleState.score} điểm (${moleState.hits} trúng) · Kỷ lục: ${bestScores.mole}`;
         }
         if (btnOverlayPlay) btnOverlayPlay.textContent = "🔄 Chơi lại";
       }

@@ -6,6 +6,8 @@ import { camera, isMobileView } from "../core/layout.js";
 import { WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
 import { AMBIENT, SFX } from "../core/audio.js";
 import { resetControls } from "./controls.js";
+import { ROOM_TOASTS } from "../data/content.js";
+import { progress } from "../core/profile.js";
 
 // ---- Scene Transition Helpers (outdoor_farm <-> room_home) ----
 export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
@@ -69,7 +71,8 @@ export function enterNamHouse(afterEnter = null) {
     if (afterEnter) {
       afterEnter();
     } else {
-      showToast("🏡 Vào phòng khách nhà Nam rồi! Nam đang đi cùng bạn nè 👋", 2800);
+      const msg = progress.visited.includes("home") ? ROOM_TOASTS.enterReturn : ROOM_TOASTS.enterFirst;
+      showToast(msg, 2800);
     }
   });
 }
@@ -79,7 +82,7 @@ export function exitHouseToGarden(afterEnter = null) {
     if (afterEnter) {
       afterEnter();
     } else {
-      showToast("🌿 Ra lại khu vườn rồi!", 1800);
+      showToast(ROOM_TOASTS.exitToGarden, 1800);
     }
   });
 }

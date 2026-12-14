@@ -102,11 +102,11 @@ export function openGarden(onLeave, nextId) {
     selected = undefined;
     state.sown = false;
     pending = null;
-    const options = [[data.seed ? "🌸 Thẻ của bạn" : "🌱 Gieo hạt", personal], ["📖 Nhật ký", journal]];
+    const options = [[data.seed ? "🌸 Thẻ của sốp" : "🌱 Gieo hạt", personal], ["📖 Nhật ký", journal]];
     if (nextId) options.push(["Đi tới " + D[nextId].name + " →", () => leave(true)]);
-    else options.push(["Về bản đồ", () => leave()]);
+    else options.push(["Ra vườn", () => leave()]);
     const greeting = data.seed ? GARDEN_COPY.greetingBloom : GARDEN_COPY.greetingEmpty;
-    screen("🌿 Nam · " + data.watered.length + "/5 cây đã tưới",
+    screen("🌿 Nam · Đã tưới " + data.watered.length + "/5 cây",
       stored ? greeting : GARDEN_COPY.storageBlocked, options);
   }
 
@@ -168,7 +168,7 @@ export function openGarden(onLeave, nextId) {
         if (!data.buds.includes(i)) data.buds.push(i);
         save();
         SFX.page();
-        screen(title, story, [["Nụ khác", blossom], ["Trở lại", home]]);
+        screen(title, story, [["Xem nụ khác", blossom], ["Trở lại", home]]);
       }]), ["Trở lại", home]
     ]);
   }
@@ -197,19 +197,22 @@ export function openGarden(onLeave, nextId) {
         pending = { type, name, date: new Date().toLocaleDateString("vi-VN"), wish };
         state.sown = true;
         SFX.plop();
-        screen("Hạt đã nằm trong đất", wish, [["💧 Tưới nước", () => water(5, harvest)], ["Hủy", home]]);
+        screen(GARDEN_COPY.seedSownTitle, `${GARDEN_COPY.seedSownHint} “${wish}”`, [
+          ["💧 Tưới nước", () => water(5, harvest)],
+          ["Hủy", home]
+        ]);
       }], ["Chọn lại", personal]
     ], false);
     const input = document.createElement("textarea");
     input.maxLength = 80;
     input.rows = 3;
     input.placeholder = GARDEN_COPY.seedPlaceholder;
-    input.setAttribute("aria-label", "Điều muốn bắt đầu");
+    input.setAttribute("aria-label", "Điều muốn làm");
     tool.append(input);
   }
 
   function harvest() {
-    screen("Mầm của " + name, seeds[data.seed.type][2] + (stored ? "" : " Hãy lưu PNG trước khi tải lại."), [
+    screen("Mầm của " + name, seeds[data.seed.type][2] + (stored ? "" : " " + GARDEN_COPY.storageBlocked), [
       ["Nhận thẻ", card], ["Trở lại", home]
     ]);
   }
@@ -217,16 +220,16 @@ export function openGarden(onLeave, nextId) {
   function card() {
     const image = seedCard(data.seed);
     image.setAttribute("aria-label", seeds[data.seed.type][0] + " · " + data.seed.wish);
-    exportImage(image, "hat-giong", "Thẻ hạt giống", "Trở lại", home);
+    exportImage(image, "hat-giong", "Thẻ của sốp", "Trở lại", home, GARDEN_COPY.seedShareNotice);
     buttons.append(button("Xóa hạt", () => {
-      screen("Xóa hạt giống?", "Thẻ và lời nhắn sẽ bị xóa khỏi khu vườn trên máy này.", [
+      screen("Xóa hạt giống?", "Thẻ và lời nhắn trong trình duyệt này sẽ bị xóa. Ảnh đã tải về vẫn còn.", [
         ["Giữ lại", card], ["Xác nhận xóa", () => {
           const previous = data.seed;
           data.seed = null;
           save();
           if (!stored) {
             data.seed = previous;
-            return screen("Không thể xóa", "Trình duyệt chặn ghi dữ liệu.", [["Trở lại", home]]);
+            return screen("Chưa xóa được", "Trình duyệt đang chặn thay đổi dữ liệu.", [["Trở lại", home]]);
           }
           home();
         }]
@@ -234,13 +237,13 @@ export function openGarden(onLeave, nextId) {
     }));
   }
 
-  function exportImage(image, filename, title, again, retry) {
+  function exportImage(image, filename, title, again, retry, noteText = "") {
     const status = document.createElement("p");
     status.setAttribute("role", "status");
     const actions = pngActions(image, status, filename + ".png");
     const options = [["Lưu PNG", actions.download], ["Chia sẻ", actions.share], [again, retry]];
     if (retry !== home) options.push(["Về luống cây", home]);
-    screen(title, "", options, false);
+    screen(title, noteText, options, false);
     image.className = "garden-print";
     tool.append(image, status);
   }

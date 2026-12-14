@@ -2,7 +2,22 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-14 (Antigravity, cải tiến Frontend trên nhánh `main` & cầu nối sẵn sàng nối backend)
+## Trạng thái mới nhất — 2026-12-14 (Antigravity, gộp `main` vào `work` & đưa Bản thoại 01 vào game trên nhánh `work`)
+
+- **Nhánh hiện tại:** `work` (đã gộp toàn bộ cải tiến frontend mới nhất từ `main` `7623912` vào `work` tại `211e603`, giữ 100% tĩnh không gắn mã Firebase).
+- **Kiểm tra & đưa trọn bộ Bản thoại 01 (`docs/ux-writing-v1.md`) vào game:**
+  - **Trung tâm nội dung (`src/data/content.js`):** Cập nhật toàn bộ lời thoại và chữ hiển thị ở cả 7 nhóm — `SETUP_COPY`, `D` (Nhà của Nam lần đầu & gặp lại, Bảng thông báo UX/CX → Phân tích dữ liệu, Hộp thư bản liên kết liên hệ), `ENDING_COPY` (Lá thư cuối đầy đủ + Tái bút mật khẩu `Mèo Sữa 3 sao`), `LOADING_STEPS`, `PET_DIALOGS` (5 câu mới cho mỗi bé Sữa / Mực / Husky), `POND_QUOTES` & `POND_COPY` (kèm phản ứng lần đầu cho ăn / ném sỏi), `SECRETS`, `ROOM_TOASTS`, `BOOKSHELF_COPY` & 10 trang `BOOK_QUOTES` (ẩn dòng tác giả), `TODOLIST_COPY` & 6 mục `NAM_TODOS`, `TV_CHANNELS`, `AQUARIUM_LINES`, `TELESCOPE_QUOTES`/`SKY_WISH_LINES`/`SUNSET_LINES`, `BOARDGAME_COPY`, `ARCADE_COPY`, 6 ly `BAR_DRINKS` + 4 `BAR_MOODS` + 3 `BAR_CONVERSATIONS` + 22 lá / 66 lời nhắn `BAR_TAROT_CARDS`, 5 cây `GARDEN_PLANTS` + 3 nụ `GARDEN_DREAMS` + 3 `GARDEN_WALKS` + 6 `GARDEN_SEEDS`, và `NAM_ROOM_REACTIONS`.
+  - **Đồng bộ giao diện & hành vi (`index.html`, `src/core/profile.js`, `src/ui/customizer.js`, `src/ui/dialogs.js`, `src/ui/board-games.js`, `src/ui/arcade.js`, `src/ui/telescope.js`, `src/ui/bar.js`, `src/ui/receipt.js`, `src/ui/garden.js`, `src/ui/garden-games.js`, `src/render/garden-cards.js`, `src/ui/png.js`, `src/ui/hud.js`, `src/game/interactions.js`, `src/game/scene.js`, `src/game/collision.js`):**
+    - Đổi tên mặc định khi để trống từ `"bạn"` sang `"sốp"` (`getVisitorName()`), phân biệt màn hình tạo mới (`Hê ló sốp :v` / `Vào vườn ▶`) với sửa nhân vật (`Sốp muốn đổi gì nè?` / `Lưu thay đổi`) và thông báo khách quay lại (`Ò, {tên} về chơi rồi kìa :3`).
+    - Phân biệt lượt đầu vs gặp lại tại Nhà của Nam; ẩn `.quote-author` khi trang tủ sách không có tác giả; giữ nguyên thông báo luật cờ (`Chiếu`, `Chiếu hết`, `Hết nước đi`) và dùng câu mở ngắn ở Sofa để trọn bàn 8×8 không bị cắt mép trên `320×568`.
+    - Thêm tự động ngắt 2 dòng cho lời chúc trên thẻ PNG hạt giống (`seedCard()` trong `src/render/garden-cards.js`), hiện lưu ý trước khi chia sẻ thẻ (`Ảnh có cả lời sốp vừa viết. Nhớ xem lại trước khi gửi nha.`), cập nhật câu dự phòng chia sẻ ảnh trong `src/ui/png.js` và đổi `Mời {tên}` trên hóa đơn 0đ.
+    - Giữ riêng bản Hộp thư liên kết liên hệ trên `work` (chưa đưa phần gửi thư riêng / quyền riêng tư của nhánh `feat/firebase-v2`).
+- **Kết quả kiểm thử:**
+  - `node --check` toàn bộ `src/**/*.js` (`SYNTAX_OK`), kiểm tra không có `fetch(`/Firebase/Firestore/`/api/` trên `work`.
+  - Chạy trọn **5 bộ Playwright** (`qa_ux_writing_v1.py`, `qa_room_nam_polite.py`, `qa_frontend_polish.py`, `qa_full_release.py`, `qa_arcade.py`) trên **7 viewport** (`1280×800`, `720×520`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`) + `prefers-reduced-motion`: **PASS 100% (0 lỗi console, 0 tràn ngang)** và đã duyệt trực quan ảnh chụp Cổng, Nhà của Nam, Bảng thông báo, Sofa Cờ vua `320×568`, Thẻ hạt giống 80 ký tự `320×568` và Lá thư cuối.
+- **Lưu ý trước khi xuất bản công khai:** Nam nhớ thay liên kết thật cho `CONTACT` (`instagram`, `tiktok`, `email`) trong `src/data/content.js` và rà lại nhanh 3 chi tiết cá nhân (tuổi bé Sữa, mốc UX/CX → phân tích dữ liệu, mục tiêu 5 năm).
+
+## Bản trước — 2026-12-14 (Antigravity, cải tiến Frontend trên nhánh `main` & cầu nối sẵn sàng nối backend)
 
 - **Nhánh hiện tại:** Đã gộp `main` (`7623912`) vào `work` để đồng bộ bản cải tiến frontend mới nhất cùng tài liệu kiến trúc và bản thảo thoại `docs/ux-writing-v1.md`. Nhánh backend Spark-safe **`feat/firebase-v2`** (`fc48ee0`) tách riêng trên GitHub.
 - **3 nhóm cải tiến chính từ `main`:**

@@ -19,7 +19,7 @@ export function photo(scene, x, y, name) {
   g.drawImage(scene, x, y, 108, 84, 12, 12, 216, 168);
   g.fillStyle = "#235543";
   g.font = "bold 11px 'IBM Plex Mono', monospace";
-  g.fillText(`${GARDEN_COPY.photoCaptionPrefix} · ${name}`, 120, 204, 216);
+  g.fillText(`${GARDEN_COPY.photoCaptionPrefix} ${name}`, 120, 204, 216);
   return g.canvas;
 }
 
@@ -67,8 +67,16 @@ export function seedCard({ type, name, date, wish }) {
     rows.push(letters.splice(0, count).join("").trim());
   }
   rows.forEach((value, i) => line(value, 454 + (i - (rows.length - 1) / 2) * 23, 16, "#81472f"));
-  for (let x = 45; x < 316; x += 10) rect("#c39857", x, 521, 5, 2);
-  line(note, 552, 13);
-  line(GARDEN_COPY.cardSignature, 583, 16);
+  for (let x = 45; x < 316; x += 10) rect("#c39857", x, 514, 5, 2);
+  // Wrap bloom note cleanly onto 1-2 lines so longer messages stay crisp on 1080x1920 PNG cards
+  if (note.length > 38) {
+    const words = note.split(" ");
+    const mid = Math.ceil(words.length / 2);
+    line(words.slice(0, mid).join(" "), 540, 12.5);
+    line(words.slice(mid).join(" "), 558, 12.5);
+  } else {
+    line(note, 549, 13);
+  }
+  line(GARDEN_COPY.cardSignature, 586, 16);
   return g.canvas;
 }

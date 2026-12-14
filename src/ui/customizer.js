@@ -9,7 +9,7 @@ import {
 } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
 import { vibrate, refreshHud, showToast } from "./hud.js";
-import { APPEARANCE_OPTIONS, LOADING_STEPS } from "../data/content.js";
+import { APPEARANCE_OPTIONS, LOADING_STEPS, SETUP_COPY } from "../data/content.js";
 import { renderHudAvatar } from "../render/avatars.js";
 import { isMobileView } from "../core/layout.js";
 import { mountExtensions, emitGardenEvent } from "../core/hooks.js";
@@ -53,6 +53,8 @@ const loadingStatus = document.getElementById("loading-status");
 
 const setupScreen = document.getElementById("setup-screen");
 const setupForm = document.getElementById("setup-form");
+const setupTitle = document.getElementById("setup-title");
+const setupDesc = setupForm ? setupForm.querySelector(".setup-desc") : null;
 const optHat = document.getElementById("opt-hat");
 const optHair = document.getElementById("opt-hair");
 const optSkin = document.getElementById("opt-skin");
@@ -187,9 +189,9 @@ export function initCustomizerUi() {
 
       const name = getVisitorName();
       if (isEdit) {
-        showToast(`✨ Đã cập nhật nhân vật của ${name}!`, 2400);
+        showToast(SETUP_COPY.savedEditToast(name), 2400);
       } else {
-        showToast(`🌿 Chào ${name}! Ghé Nhà của Nam 🏡 để trò chuyện cùng Nam nhé!`, 3600);
+        showToast(SETUP_COPY.firstGateToast(name), 3800);
       }
     });
   }
@@ -207,6 +209,9 @@ export function openSetupScreen(allowCancel = false) {
   previewDir = "down";
   if (visitorNameInput) visitorNameInput.value = progress.visitorName || "";
   if (btnSetupCancel) btnSetupCancel.hidden = !allowCancel;
+  if (setupTitle) setupTitle.textContent = allowCancel ? SETUP_COPY.editTitle : SETUP_COPY.createTitle;
+  if (setupDesc) setupDesc.textContent = allowCancel ? SETUP_COPY.editDesc : SETUP_COPY.createDesc;
+  if (btnSetupOk) btnSetupOk.textContent = allowCancel ? SETUP_COPY.editSubmit : SETUP_COPY.createSubmit;
   syncSetupControls();
   emitGardenEvent("garden:setup-open", { allowCancel });
   setupScreen.classList.add("open");
@@ -254,7 +259,7 @@ export function runLoadingSplash() {
       openSetupScreen(false);
     } else {
       emitProfileSavedHook("restore");
-      showToast(`🌿 Chào mừng ${getVisitorName()} quay lại khu vườn của Nam!`, 3000);
+      showToast(SETUP_COPY.returningToast(getVisitorName()), 3200);
     }
   }, finishDelay);
 }

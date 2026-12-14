@@ -33,7 +33,7 @@ export function makeReceipt(name, drink, wish) {
   drawDrink(g, drink);
   g.restore();
   text(drink.name, 262, 18);
-  text("Gửi " + name, 292);
+  text("Mời " + name, 292);
   rule(309);
   BAR_RECEIPT_COPY.items.forEach((label, i) => {
     const y = 337 + i * 26;

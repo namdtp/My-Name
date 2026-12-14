@@ -49,7 +49,7 @@
       <div class="loading-bar-track" aria-hidden="true">
         <div id="loading-bar-fill" class="loading-bar-fill"></div>
       </div>
-      <p id="loading-status" class="loading-status">Đang mở cổng khu vườn...</p>
+      <p id="loading-status" class="loading-status">Đang mở cổng…</p>
     </div>
   </div>
 
@@ -58,8 +58,8 @@
     <form id="setup-form" class="setup-card" role="dialog" aria-modal="true" aria-labelledby="setup-title">
       <div class="setup-head">
         <div class="setup-kicker">🌿 Khu Vườn Của Nam · Tạo nhân vật</div>
-        <h2 id="setup-title" class="setup-title">Chào bạn đã đến với khu vườn của Nam</h2>
-        <p class="setup-desc">Một góc nhỏ pixel thay cho trang link khô khan — chỉnh nhân vật của bạn, để lại tên rồi ghé nhà trò chuyện cùng Nam nha!</p>
+        <h2 id="setup-title" class="setup-title">Hê ló sốp :v</h2>
+        <p class="setup-desc">Toi là Nam. Sốp tò mò về toi mà chưa biết nhắn gì hả? Vào đây chơi trước cũng được.</p>
       </div>
       <div class="setup-body">
         <div class="customizer-grid">
@@ -67,17 +67,17 @@
             <canvas id="preview-canvas" width="48" height="48" aria-label="Xem trước nhân vật của bạn"></canvas>
             <div class="preview-tools">
               <button id="btn-prev-turn" type="button" class="mini-tool-btn" title="Xoay nhân vật">↻ Xoay</button>
-              <button id="btn-prev-rand" type="button" class="mini-tool-btn" title="Phối ngẫu nhiên">🎲</button>
+              <button id="btn-prev-rand" type="button" class="mini-tool-btn" title="Phối đồ ngẫu nhiên">🎲</button>
             </div>
           </div>
           <div class="opt-panel">
             <div class="opt-group">
-              <span class="opt-label">Mũ / Phụ kiện</span>
+              <span class="opt-label">Mũ và phụ kiện</span>
               <div id="opt-hat" class="chip-row">
                 <button type="button" class="opt-chip" data-hat="straw">Mũ rơm</button>
                 <button type="button" class="opt-chip" data-hat="beanie">Mũ len</button>
                 <button type="button" class="opt-chip" data-hat="headband">Băng đô</button>
-                <button type="button" class="opt-chip" data-hat="none">Không mũ</button>
+                <button type="button" class="opt-chip" data-hat="none">Không đội mũ</button>
               </div>
             </div>
             <div class="opt-group">
@@ -96,18 +96,18 @@
         </div>
 
         <div class="name-card">
-          <label for="visitor-name-input" class="name-label">✏️ Bạn muốn để lại tên gì?</label>
+          <label for="visitor-name-input" class="name-label">✏️ Toi gọi sốp là gì đây?</label>
           <div class="name-input-row">
-            <input id="visitor-name-input" class="name-input" type="text" maxlength="24" autocomplete="nickname" placeholder="Nhập tên hoặc biệt danh..." />
+            <input id="visitor-name-input" class="name-input" type="text" maxlength="24" autocomplete="nickname" placeholder="Tên hoặc biệt danh (để trống = sốp)" />
           </div>
         </div>
         <div id="setup-ext-slot" class="ext-slot" data-ext-slot="setup"></div>
       </div>
       <div class="setup-foot">
-        <span class="setup-foot-note">Có thể bấm ảnh đại diện để đổi lại sau</span>
+        <span class="setup-foot-note">Chạm ảnh đại diện để đổi tên hoặc đổi đồ sau nhé.</span>
         <div class="setup-foot-actions">
           <button id="btn-setup-cancel" type="button" class="btn" hidden>Hủy</button>
-          <button id="btn-setup-ok" type="submit" class="btn btn-primary">OK ▶</button>
+          <button id="btn-setup-ok" type="submit" class="btn btn-primary">Vào vườn ▶</button>
         </div>
       </div>
     </form>
@@ -223,10 +223,10 @@
         <p id="sky-caption" class="sky-caption">Chạm vào bầu trời để gọi một ngôi sao băng nhé ✨</p>
       </div>
       <div class="sky-foot">
-        <span class="sky-hint">✨ Chạm trời để gửi điều ước</span>
+        <span class="sky-hint">✨ Chạm vào bầu trời để ước một điều.</span>
         <div class="sky-actions">
           <button id="btn-sky-wish" type="button" class="btn btn-primary">🌠 Sao băng</button>
-          <button id="btn-sky-close" type="button" class="btn">Đóng</button>
+          <button id="btn-sky-close" type="button" class="btn">Quay lại</button>
         </div>
       </div>
     </div>
@@ -237,22 +237,22 @@
     <div id="boardgame-modal" class="bg-modal" role="dialog" aria-modal="true" aria-labelledby="bg-title">
       <div class="bg-head">
         <div class="bg-title-wrap">
-          <span class="bg-kicker">🛋️ Góc Sofa · Phòng của Nam</span>
-          <h2 id="bg-title" class="bg-title">Chơi cờ cùng Nam</h2>
+          <span class="bg-kicker">🛋️ Sofa · Phòng của Nam</span>
+          <h2 id="bg-title" class="bg-title">Một ván với toi khum?</h2>
         </div>
         <div class="bg-tabs" role="tablist" aria-label="Chọn trò chơi trên sofa">
-          <button id="bg-tab-chess" type="button" class="bg-tab active" role="tab" aria-selected="true">♟️ Cờ Vua</button>
-          <button id="bg-tab-caro" type="button" class="bg-tab" role="tab" aria-selected="false">⭕ Cờ Caro</button>
+          <button id="bg-tab-chess" type="button" class="bg-tab active" role="tab" aria-selected="true">♟️ Cờ vua</button>
+          <button id="bg-tab-caro" type="button" class="bg-tab" role="tab" aria-selected="false">⭕ Caro</button>
         </div>
       </div>
       <div class="bg-body">
         <div class="bg-nam-box">
           <span class="bg-nam-badge">Nam</span>
-          <p id="bg-nam-speech" class="bg-nam-speech">Ngồi sofa làm ván cờ với mình nha! Bạn đi trước ♟️</p>
+          <p id="bg-nam-speech" class="bg-nam-speech">Hồi bé toi chơi cả Trắng lẫn Đen. Nay có sốp rồi, toi chỉ lo một bên thôi :))</p>
         </div>
         <div class="bg-status-row">
-          <div id="bg-status-pill" class="bg-status-pill">⬜ Lượt bạn (Trắng)</div>
-          <div id="bg-score-badge" class="bg-score-badge" title="Tỷ số đối đầu với Nam">Bạn 0–0 Nam</div>
+          <div id="bg-status-pill" class="bg-status-pill">⬜ Lượt sốp (Trắng)</div>
+          <div id="bg-score-badge" class="bg-score-badge" title="Tỷ số đối đầu với Nam">Sốp 0–0 Nam</div>
         </div>
         <div id="bg-stage" class="bg-stage"></div>
       </div>
@@ -272,8 +272,8 @@
     <div id="arcade-modal" class="arc-modal" role="dialog" aria-modal="true" aria-labelledby="arc-title">
       <div class="arc-head">
         <div class="arc-title-wrap">
-          <span class="arc-kicker">🕹️ Góc Game</span>
-          <h2 id="arc-title" class="arc-title">Máy game thùng</h2>
+          <span class="arc-kicker">🕹️ Máy game thùng</span>
+          <h2 id="arc-title" class="arc-title">Máy game của Nam</h2>
         </div>
         <div class="arc-tabs" role="tablist" aria-label="Chọn trò chơi trên máy thùng">
           <button id="arc-tab-tetris" type="button" class="arc-tab active" role="tab" aria-selected="true">🧱 Tetris</button>
@@ -281,7 +281,7 @@
         </div>
       </div>
       <div class="arc-body">
-        <p id="arc-speech" class="arc-speech">Chọn Tetris hoặc Đập chuột rồi bấm Bắt đầu để giải trí nha!</p>
+        <p id="arc-speech" class="arc-speech">Hôm nay toi rảnh. Mà đã đặt lịch chơi game thì toi cũng tập trung hết sức nhá nhá nhá :v</p>
         <div class="arc-stats">
           <div class="arc-stat">
             <small>Điểm</small>
@@ -331,7 +331,7 @@
           <div id="arc-stage-overlay" class="arc-stage-overlay">
             <div class="arc-ov-card">
               <h3 id="arc-ov-title" class="arc-ov-title">🧱 TETRIS</h3>
-              <p id="arc-ov-desc" class="arc-ov-desc">Xếp kín hàng ngang để ghi điểm!</p>
+              <p id="arc-ov-desc" class="arc-ov-desc">Xoay và xếp khối cho kín hàng để ghi điểm.</p>
               <button id="arc-ov-play" type="button" class="btn btn-primary">▶ Bắt đầu</button>
             </div>
           </div>
@@ -377,20 +377,20 @@
       <button type="button" data-object="vinyl" aria-label="Đĩa nhạc"></button>
       <button type="button" data-object="journal" aria-label="Sổ tay"></button>
       <button type="button" data-object="tarot" aria-label="Bốc bài Tarot"></button>
-      <button type="button" data-object="photo" aria-label="Ảnh kỷ niệm"></button>
+      <button type="button" data-object="photo" aria-label="Ảnh cuối phố"></button>
       <button type="button" data-object="radio" aria-label="Radio"></button>
       <button type="button" data-object="cat" aria-label="Vuốt Sữa"></button>
       <button type="button" data-object="nam" aria-label="Trò chuyện với Nam"></button>
     </div>
     <section id="bar-panel" aria-live="polite" tabindex="-1"></section>
     <footer>
-      <button id="bar-explore" type="button">🔍 Khám phá quầy</button>
+      <button id="bar-explore" type="button">🔍 Ngó quanh quầy</button>
       <button id="bar-bill" type="button">🧾 Hóa đơn 0đ</button>
     </footer>
   </dialog>
 
   <dialog id="portrait-guide" aria-labelledby="portrait-message">
-    <p id="portrait-message">Xoay điện thoại về chiều dọc để tiếp tục nhé!</p>
+    <p id="portrait-message">Xoay điện thoại về chiều dọc để chơi tiếp nhé.</p>
   </dialog>
 
   <script type="module" src="./src/main.js"></script>

@@ -19,7 +19,7 @@ export function pngActions(canvas, status, filename) {
     } catch (error) {
       if (error.name === "AbortError") return;
     }
-    status.textContent = "Máy này chưa chia sẻ trực tiếp được. Chọn Lưu PNG rồi đăng ảnh lên Story nhé.";
+    status.textContent = "Máy này chưa chia sẻ trực tiếp được. Chọn Lưu PNG rồi gửi ảnh nhé.";
   }
   return { download, share };
 }

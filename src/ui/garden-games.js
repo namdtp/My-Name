@@ -40,9 +40,9 @@ export function camera(ui) {
   let x = 66, y = 31;
   function snap() {
     SFX.pick();
-    exportImage(photo(scene,x,y,name), "khoanh-khac", "Một góc vườn", "Chụp lại", () => camera(ui));
+    exportImage(photo(scene,x,y,name), "khoanh-khac", `Vườn đam mê qua mắt ${name}`, "Chụp lại", () => camera(ui));
   }
-  screen("Qua ống kính của bạn", "Kéo khung ngắm hoặc dùng phím mũi tên.", [
+  screen("Giữ lại một khoảnh khắc", "Kéo khung ngắm hoặc dùng phím mũi tên.", [
     ["Chụp ảnh",snap],["Trở lại",back]
   ],false);
   const view = pad(240,184,"Khung ngắm", (a,b) => {
@@ -75,13 +75,13 @@ export function painter({ screen, tool, exportImage, back, data, save }) {
   let color = 1, cursor = 0;
   const pixels = [...data.pixels];
   const restore = () => {
-    screen("Biển nhỏ cho nhà kính", "Chọn màu rồi chạm hoặc kéo để vẽ.", [
+    screen("Tấm biển cho nhà kính", "Chọn màu rồi chạm hoặc kéo để tô. Chọn × để tẩy.", [
       ["Treo tranh", () => {
         data.pixels = pixels;
         save();
         back();
       }],
-      ["Lưu PNG", () => exportImage(drawing(pixels),"tranh-pixel","Tranh của bạn","Vẽ tiếp",restore)],
+      ["Lưu PNG", () => exportImage(drawing(pixels),"tranh-pixel","Tranh của sốp","Vẽ tiếp",restore)],
       ["Trở lại",back]
     ],false);
     tool.append(canvas,palette);
@@ -100,7 +100,7 @@ export function painter({ screen, tool, exportImage, back, data, save }) {
     palette.append(b);
   });
   palette.firstChild.click();
-  const canvas = pad(240,240,"Bảng vẽ 8 × 8. Dùng mũi tên và phím cách để tô.", (x,y) => {
+  const canvas = pad(240,240,"Bảng vẽ 8 × 8. Dùng phím mũi tên để chọn ô, nhấn phím cách để tô.", (x,y) => {
     cursor = clamp(y/30,7)*8 + clamp(x/30,7);
     pixels[cursor] = color;
     draw();
@@ -131,7 +131,7 @@ export function painter({ screen, tool, exportImage, back, data, save }) {
 
 export function stroll({ screen, tool, back }) {
   function choose() {
-    screen("Chiều nay đi đâu?", "Bạn chọn đường, Nam đi cùng.", [
+    screen("Đi dạo với toi", "Hôm nay sốp dẫn đường nha.", [
       ...walks.map(([label,title,text],i) => [label, () => {
         SFX.step();
         screen(title,text,[["Đi nơi khác",choose],["Trở lại",back]],false);
