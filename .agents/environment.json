@@ -1,0 +1,9 @@
+{
+  "install": "set -euo pipefail; sed -i '/case \\$- in/,/esac/d' ~/.bashrc 2>/dev/null || true; command -v python3 >/dev/null; command -v node >/dev/null; python3 -c \"import playwright\" 2>/dev/null || python3 -m pip install --quiet --no-input playwright; ([ -n \"${PLAYWRIGHT_BROWSERS_PATH:-}\" ] && ls -d \"${PLAYWRIGHT_BROWSERS_PATH}\"/chromium* >/dev/null 2>&1) || ls -d \"$HOME/.cache/ms-playwright\"/chromium* >/dev/null 2>&1 || python3 -m playwright install chromium; test -f index.html; test -f src/main.js; find src -type f -name '*.js' -print0 | xargs -0 -P 4 -n 1 node --check",
+  "terminals": [
+    {
+      "name": "Static Server",
+      "command": "python3 -m http.server 8765"
+    }
+  ]
+}
