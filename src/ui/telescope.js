@@ -3,14 +3,15 @@ import { vibrate } from "./hud.js";
 import { lerpRgb, rgbStr, getLunarPhase, getTimeState } from "../render/sky.js";
 import { REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { spawnBurst } from "../game/entities.js";
-import { TELESCOPE_QUOTES, SKY_WISH_LINES, SUNSET_LINES } from "../data/content.js";
+import { TELESCOPE_QUOTES, TELESCOPE_COPY, SKY_WISH_LINES, SUNSET_LINES } from "../data/content.js";
 
 let focusBeforeTelescope = null;
 const telescopeOverlay = document.getElementById("telescope-overlay");
+const skyModal = document.getElementById("sky-modal");
 const skyCanvas = document.getElementById("sky-canvas");
 const skyCtx = skyCanvas ? skyCanvas.getContext("2d") : null;
 const skySub = document.getElementById("sky-sub");
-const skyCaption = document.getElementById("sky-caption-text") || document.getElementById("sky-caption");
+const skyCaption = document.getElementById("sky-caption");
 const skyHint = telescopeOverlay ? telescopeOverlay.querySelector(".sky-hint") : null;
 const btnSkyWish = document.getElementById("btn-sky-wish");
 const btnSkyClose = document.getElementById("btn-sky-close");
@@ -381,13 +382,13 @@ export function openTelescopeViewer() {
   );
 
   if (skySub) {
-    skySub.textContent = night ? "Ban đêm · Bầu trời sao qua kính thiên văn" : "Ban ngày · Hoàng hôn nhìn qua cửa sổ";
+    skySub.textContent = night ? TELESCOPE_COPY.nightSub : TELESCOPE_COPY.daySub;
   }
   if (skyHint) {
-    skyHint.textContent = night ? "✨ Chạm bầu trời để gọi sao băng." : "🕊️ Chạm bầu trời để gọi đàn chim.";
+    skyHint.textContent = night ? TELESCOPE_COPY.nightHint : TELESCOPE_COPY.dayHint;
   }
   if (btnSkyWish) {
-    btnSkyWish.textContent = night ? "🌠 Sao băng" : "🕊️ Đàn chim";
+    btnSkyWish.textContent = night ? TELESCOPE_COPY.nightBtn : TELESCOPE_COPY.dayBtn;
   }
   if (skyCaption) skyCaption.textContent = TELESCOPE_QUOTES[ts.period];
 
@@ -403,7 +404,7 @@ export function openTelescopeViewer() {
 
   renderTelescopeSky(ts, 0.016, performance.now() / 1000);
   setTimeout(() => {
-    try { if (btnSkyClose) btnSkyClose.focus({ preventScroll: true }); } catch (_) {}
+    try { (skyModal || btnSkyClose)?.focus({ preventScroll: true }); } catch (_) {}
   }, 30);
 }
 

@@ -1,7 +1,8 @@
 import {
   GARDEN_INKS as inks,
   GARDEN_INK_LABELS as inkLabels,
-  GARDEN_WALKS as walks
+  GARDEN_WALKS as walks,
+  GARDEN_COPY as copy
 } from "../data/content.js";
 import { drawing, photo } from "../render/garden-cards.js";
 import { paintPixels, scenery } from "../render/garden.js";
@@ -40,11 +41,11 @@ export function camera(ui) {
   let x = 66, y = 31;
   function snap() {
     SFX.pick();
-    exportImage(photo(scene,x,y,name), "khoanh-khac", `Vườn đam mê qua mắt ${name}`, "Chụp lại", () => camera(ui));
+    exportImage(photo(scene,x,y,name), "khoanh-khac", copy.photoTitle, copy.retakeBtn, () => camera(ui));
   }
-  screen("Giữ lại một khoảnh khắc", "Kéo khung ngắm hoặc dùng phím mũi tên.", [
-    ["Chụp ảnh",snap],["Trở lại",back]
-  ],false);
+  screen(copy.cameraTitle, copy.cameraDesc, [
+    [copy.snapBtn, snap], [copy.backBtn, back]
+  ], false);
   const view = pad(240,184,"Khung ngắm", (a,b) => {
     x = clamp(a-54,132);
     y = clamp(b-42,100);
@@ -75,21 +76,22 @@ export function painter({ screen, tool, exportImage, back, data, save }) {
   let color = 1, cursor = 0;
   const pixels = [...data.pixels];
   const restore = () => {
-    screen("Tấm biển cho nhà kính", "Chọn màu rồi chạm hoặc kéo để tô. Chọn × để tẩy.", [
-      ["Treo tranh", () => {
+    screen(copy.painterTitle, copy.painterDesc, [
+      [copy.hangBtn, () => {
         data.pixels = pixels;
         save();
         back();
       }],
-      ["Lưu PNG", () => exportImage(drawing(pixels),"tranh-pixel","Tranh của sốp","Vẽ tiếp",restore)],
-      ["Trở lại",back]
-    ],false);
+      [copy.savePngBtn, () => exportImage(drawing(pixels),"tranh-pixel",copy.drawingTitle,copy.keepDrawingBtn,restore)],
+      [copy.backBtn, back]
+    ], false);
     tool.append(canvas,palette);
   };
   const palette = document.createElement("div");
   palette.className = "garden-inks";
   [...inks,null].forEach((ink,i) => {
     const b = document.createElement("button");
+    b.type = "button";
     b.style.backgroundColor = ink || "#ffeed1";
     b.setAttribute("aria-label", inkLabels[i] || "");
     if (!ink) b.textContent = "×";
@@ -100,7 +102,7 @@ export function painter({ screen, tool, exportImage, back, data, save }) {
     palette.append(b);
   });
   palette.firstChild.click();
-  const canvas = pad(240,240,"Bảng vẽ 8 × 8. Dùng phím mũi tên để chọn ô, nhấn phím cách để tô.", (x,y) => {
+  const canvas = pad(240,240,"Bảng vẽ 8 × 8. Dùng mũi tên và phím cách để tô.", (x,y) => {
     cursor = clamp(y/30,7)*8 + clamp(x/30,7);
     pixels[cursor] = color;
     draw();
@@ -131,17 +133,17 @@ export function painter({ screen, tool, exportImage, back, data, save }) {
 
 export function stroll({ screen, tool, back }) {
   function choose() {
-    screen("Đi dạo với toi", "Hôm nay sốp dẫn đường nha.", [
+    screen(copy.strollTitle, copy.strollDesc, [
       ...walks.map(([label,title,text],i) => [label, () => {
         SFX.step();
-        screen(title,text,[["Đi nơi khác",choose],["Trở lại",back]],false);
+        screen(title, text, [[copy.strollOtherBtn, choose], [copy.backBtn, back]], false);
         const canvas = document.createElement("canvas");
         canvas.width = 240;
         canvas.height = 184;
         canvas.setAttribute("aria-label",label);
         scenery(canvas.getContext("2d"),"day",i);
         tool.append(canvas);
-      }]),["Trở lại",back]
+      }]), [copy.backBtn, back]
     ]);
   }
   choose();

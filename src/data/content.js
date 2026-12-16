@@ -1,16 +1,16 @@
 // ============================================================================
 // KHU VƯỜN CỦA NAM — TRUNG TÂM NỘI DUNG DUY NHẤT (SINGLE SOURCE OF TRUTH)
 // ============================================================================
-// Toàn bộ chữ, lời thoại (Bản thoại 01 · Có người ngồi bên kia rồi), liên kết,
-// thực đơn Quầy bar, 22 lá Tarot, câu chuyện Vườn đam mê, phòng khách và ngoại
-// hình nhân vật đều tập trung tại file này để Nam chỉnh sửa ở một nơi duy nhất.
+// Toàn bộ chữ, lời thoại, liên kết cá nhân, thực đơn Quầy bar, câu chuyện
+// Vườn đam mê, sách/todolist/kênh TV trong phòng khách, ngoại hình nhân vật
+// đều tập trung tại file này để Nam chỉnh sửa nhanh chỉ ở một nơi duy nhất.
 //
 // Mục lục nhanh:
-//   1. Thông tin cá nhân & Liên hệ (CONTACT, SETUP_COPY)
-//   2. 5 góc khu vườn, hành trình & Lá Thư Cuối (D, QUEST_ORDER, ENDING_COPY)
-//   3. Màn hình tải & Ngoại cảnh (LOADING_STEPS, PET_DIALOGS, POND_*, SECRETS)
+//   1. Thông tin cá nhân & Liên hệ (CONTACT)
+//   2. 5 góc khu vườn, hành trình & Lá Thư Bí Mật (D, QUEST_ORDER, ENDING_COPY)
+//   3. Màn hình tải & Ngoại cảnh (LOADING_STEPS, PET_LINES, POND_QUOTES, POND_COPY, SECRETS)
 //   4. Phòng khách của Nam (BOOK_QUOTES, NAM_TODOS, TV_CHANNELS, AQUARIUM_LINES,
-//      TELESCOPE_QUOTES, SKY_WISH_LINES, SUNSET_LINES, BOARDGAME_COPY, ARCADE_COPY)
+//      TELESCOPE_QUOTES, SKY_WISH_LINES, SUNSET_LINES, BOARDGAME_COPY)
 //   5. Quầy bar của Nam (BAR_CONTENT, BAR_DRINKS, BAR_MOODS, BAR_CONVERSATIONS, ...)
 //   6. Vườn đam mê (GARDEN_CONTENT, GARDEN_PLANTS, GARDEN_DREAMS, GARDEN_WALKS, ...)
 //   7. Ngoại hình nhân vật, Nam & Nhãn âm thanh nền (APPEARANCE_OPTIONS, ...)
@@ -29,46 +29,24 @@ export const CONTACT = {
   secretCodeWord: "Mèo Sữa 3 sao"
 };
 
-export const SETUP_COPY = {
-  defaultGuestName: "sốp",
-  createTitle: "Hê ló sốp :v",
-  createDesc: "Toi là Nam. Sốp tò mò về toi mà chưa biết nhắn gì hả? Vào đây chơi trước cũng được.",
-  createSubmit: "Vào vườn ▶",
-  editTitle: "Sốp muốn đổi gì nè?",
-  editDesc: "Chỉnh lại tên hoặc đổi đồ mới cho nhân vật của bạn nha.",
-  editSubmit: "Lưu thay đổi",
-  savedEditToast: (name) => `✨ Đã lưu nhân vật của ${name}!`,
-  firstGateToast: () => "🏡 Nam đang đợi trong căn nhà nhỏ ở góc trên bên trái · Bạn có thể ghé nhà chào Nam hoặc dạo quanh vườn trước.",
-  returningToast: (name) => `🌿 Chào mừng ${name} quay lại Khu Vườn Của Nam!`
-};
-
 // ============================================================================
-// 2. 5 GÓC KHU VƯỜN, THỨ TỰ HÀNH TRÌNH & LÁ THƯ CUỐI
+// 2. 5 GÓC KHU VƯỜN, THỨ TỰ HÀNH TRÌNH & LÁ THƯ BÍ MẬT
 // ============================================================================
 export const D = {
   home: {
     name: "Nhà của Nam",
     por: "🏡",
-    title: "Hê ló, sốp ơi!",
-    clue: "Ghé <strong>Quầy bar</strong> bên ngoài để chọn một ly nước và nghe thêm chuyện của Nam.",
-    html: (safeName, isRepeat = false) =>
-      isRepeat
-        ? `
-      <p class="tw">Ò, ${safeName} đây rồi. Hôm nay muốn kể gì cho toi nghe khum? Hay hai đứa ngồi đánh cờ một lát?</p>
+    title: "Chào bạn đã ghé nhà Nam!",
+    clue: "Bước ra cửa vườn rồi rẽ phải sẽ thấy <strong>Quầy bar</strong> — Nam mời bạn một ly nhé!",
+    html: (safeName) => `
+      <p class="tw">Chào ${safeName}! Mình là Nam — chủ nhân của khu vườn nhỏ này. Rất vui khi thấy ${safeName} ghé tận phòng khách nhỏ của mình!</p>
       <div class="item">
-        <h3>🧭 Góc nhỏ trong phòng khách</h3>
-        <small>Ngồi <strong>sofa chơi Cờ vua / Caro</strong> cùng Nam, thử <strong>máy game thùng</strong> ở góc trái, <strong>cho cá ăn 🐠</strong>, <strong>đổi kênh Tivi 📺</strong>, mở trang ngẫu nhiên ở <strong>tủ sách 📚</strong>, xem <strong>danh sách việc 📋</strong> hoặc ngắm trời qua <strong>kính thiên văn 🔭</strong>.</small>
-      </div>
-    `
-        : `
-      <p class="tw">Toi hay bắt chuyện trước. Để sốp đỡ phải nghĩ câu mở đầu, toi kể trước một chuyện nha.</p>
-      <div class="item">
-        <h3>🌿 Khu vườn của bà</h3>
-        <small>Hồi bé toi thích nhất là khu vườn của bà. Có nhiều cây ơi là cây, một căn nhà nhỏ với một cái ao cá. Muốn tìm toi giờ nào trong ngày cũng ra ao thử được.</small>
+        <h3>✨ Vài dòng nhanh về Nam</h3>
+        <small>Sống tại Việt Nam · Thích đi bộ lúc hoàng hôn, ngắm trời qua kính thiên văn, nghe nhạc indie &amp; mày mò đồ chơi web dễ thương.</small>
       </div>
       <div class="item">
-        <h3>🏡 Chỗ đầu tiên toi muốn dựng lại</h3>
-        <small>Sau này tò mò muốn làm game, toi nghĩ ra chỗ đầu tiên mình muốn dựng lại. Sốp đang đứng trong đó đó :3</small>
+        <h3>🧭 Trong phòng &amp; ngoài vườn có gì?</h3>
+        <small>Phòng khách mới bày biện gọn gàng rồi đó! Ngồi <strong>sofa chơi Cờ Vua / Cờ Caro cùng Nam 🛋️</strong>, ghé góc trái chơi <strong>máy game thùng (Tetris &amp; Đập chuột) 🕹️</strong>, <strong>cho cá ăn 🐠</strong>, <strong>chuyển kênh Tivi 📺</strong>, đọc <strong>tủ sách 📚</strong>, xem <strong>Todolist 📋</strong> và ngắm hoàng hôn / trời sao qua <strong>kính thiên văn ngay cửa sổ 🔭</strong>!</small>
       </div>
     `
   },
@@ -80,43 +58,39 @@ export const D = {
   crops: {
     name: "Vườn đam mê",
     por: "🪷",
-    title: "Vườn đam mê"
+    title: "Những hạt giống Nam đang chăm"
   },
   board: {
     name: "Bảng thông báo",
     por: "📋",
-    title: "Dạo này Nam làm gì?",
-    clue: "Ghé <strong>Hộp thư</strong> ở góc dưới bên phải để xem thông tin liên hệ và mở khóa Lá thư cuối.",
+    title: "Vài cột mốc nho nhỏ",
+    clue: "Xuống góc dưới bên phải mở <strong>Hộp thư</strong> để kết nối với Nam nhé!",
     html: `
+      <p class="tw">Tấm bảng gỗ ghi lại vài dấu mốc vui vui mà Nam muốn giữ lại.</p>
       <div class="item">
-        <h3>✨ Bốn năm làm UX/CX</h3>
-        <small>Toi từng làm UX/CX Executive ở nhiều công ty, tham gia mấy dự án startup lớn nhỏ. Toi thích nhất là được góp tay từ hồi cả nhóm mới có một ý tưởng, rồi nhìn nó dần đến được với nhiều người.</small>
+        <h3>🌿 2026 — Dựng Khu Vườn Của Nam</h3>
+        <small>Tự tay dựng một chiếc link-in-bio kiểu pixel art chạy mượt ngay trong trình duyệt Instagram, có cả phòng nhỏ và nhân vật tùy chỉnh.</small>
       </div>
       <div class="item">
-        <h3>📊 Ba năm trước, bắt đầu học về dữ liệu</h3>
-        <small>Toi bắt đầu học từ lúc vẫn còn làm công việc cũ. Học trước vậy đó, rồi chờ một cơ hội để bắt đầu làm thật.</small>
+        <h3>✈️ 2025 — Chuyến đi tự túc đáng nhớ nhất</h3>
+        <small>Xách balo đi ngắm bình minh ở biển và mang về cả trăm tấm ảnh phim.</small>
       </div>
       <div class="item">
-        <h3>🚀 Bây giờ, chuyển sang phân tích dữ liệu</h3>
-        <small>Toi nghỉ vì mệt quá rồi. Với lại, toi cũng không còn yêu thích công việc ấy nữa. Giờ cơ hội toi chờ đã tới, toi vừa chuyển sang làm phân tích dữ liệu.</small>
+        <h3>☕ 2024 — Học pha cà phê tại nhà</h3>
+        <small>Từ một đứa chỉ biết uống ngoài tiệm thành người mê mùi pour-over mỗi sáng.</small>
       </div>
-      <div class="nam-quote-bar"><span class="nam-quote-badge">Nam</span><p class="tw">Còn tan làm thì… sốp thấy cái vườn này rồi đó :v</p></div>
     `
   },
   mail: {
     name: "Hộp thư",
     por: "📮",
-    title: "Hê ló sốp :v",
-    clue: "Khám phá nốt các góc còn lại trong vườn để mở khóa Lá thư cuối.",
+    title: "Nhắn cho Nam một câu nhé!",
+    clue: "Ghé nốt những góc còn lại để mở <strong>Lá Thư Bí Mật</strong> nhé!",
     html: `
-      <div class="nam-quote-bar"><span class="nam-quote-badge">Nam</span><p class="tw">Nếu sốp muốn bắt chuyện mà chưa nghĩ ra câu nào, cứ gửi đúng dòng trên thôi. Phần kiếm chuyện để nói cứ để toi hehe.</p></div>
-      <div class="item">
-        <h3>💌 Lúc nào muốn tâm sự</h3>
-        <small>Có chuyện muộn phiền cũng có thể tìm Nam nhé. Cậu muốn kể tới đâu thì kể. Mình sẽ nghe, khi nào cần mình góp ý thì bảo mình.</small>
-      </div>
+      <p class="tw">Cảm ơn bạn đã đi dạo tới tận chiếc hộp thư cuối vườn. Thích gì hay muốn rủ đi cà phê thì cứ nhắn Nam nha!</p>
       <div class="row">
-        <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Nhắn qua Instagram</a>
-        <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Gửi email</a>
+        <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Instagram</a>
+        <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Gửi Email</a>
       </div>
     `
   }
@@ -125,240 +99,236 @@ export const D = {
 // Thứ tự hành trình gợi ý (người chơi vẫn được tự do đi góc nào trước cũng được)
 export const QUEST_ORDER = ["home", "shop", "crops", "board", "mail"];
 
-// Nội dung hộp thoại Lá Thư Cuối (Mini-Ending khi ghé đủ 5/5 góc)
+// Gợi ý chặng tiếp theo khớp động theo góc chưa ghé (không bao giờ lệch với nút bấm)
+export const QUEST_CLUES = {
+  home:  "Ghé <strong>Nhà của Nam</strong> ở góc trên bên trái để vào phòng khách chào Nam và chơi cờ nhé!",
+  shop:  "Rẽ sang <strong>Quầy bar</strong> phía trên giữa vườn — Nam mời bạn một ly nước và bốc bài Tarot nhé!",
+  crops: "Xuống góc dưới bên trái thăm <strong>Vườn đam mê</strong>, tưới hoa và tự gieo một hạt giống riêng nhé!",
+  board: "Lên góc trên bên phải xem <strong>Bảng thông báo</strong> ghi vài cột mốc nho nhỏ của Nam nhé!",
+  mail:  "Xuống góc dưới bên phải mở <strong>Hộp thư</strong> để kết nối với Nam nhé!"
+};
+
+export const QUEST_CLUE_COPY = {
+  lastStopPrefix: "Chặng cuối rồi! ",
+  lastStopSuffix: " Ghé xong là mở khóa <strong>Lá Thư Bí Mật</strong> đó!",
+  completedAll: (safeName) =>
+    `🎉 <strong>Tuyệt vời!</strong> ${safeName} đã ghé đủ cả 5/5 góc trên khu vườn. Đóng khung này để mở <strong>Lá Thư Bí Mật</strong> nhé!`
+};
+
+// Nội dung hộp thoại Lá Thư Bí Mật (Mini-Ending khi ghé đủ 5/5 góc)
 export const ENDING_COPY = {
   por: "💌",
-  kicker: "Hoàn thành 5/5 góc",
-  title: (visitorName) => `Gửi ${visitorName}, người vừa đi một vòng vườn`,
-  closeLabel: "Dạo tiếp",
-  toast: "💌 Đã khám phá đủ 5/5 góc! Nam có một lá thư gửi bạn.",
-  intro: () =>
-    "Cảm ơn cậu đã ghé qua. Mình mong cậu đã có một khoảng thời gian thật vui ở đây.",
-  bodyHtml: `
-    <div class="item">
-      <small>Hồi bé mình có thể ra ngồi bên ao của bà bất cứ lúc nào trong ngày. Lúc làm lại khu vườn ấy, mình kê hai chiếc ghế dưới một cái ô. Giờ mình thích nghĩ đến chuyện có người tò mò về mình, ghé qua rồi ngồi ở chiếc ghế bên cạnh.</small>
-    </div>
-    <div class="item">
-      <small>Nếu hôm nay cậu có điều gì cứ nghĩ mãi, thử ghé quầy bar bốc một lá Tarot hoặc vào nhà mở đại một trang sách. Biết đâu có dòng nào đó giống hệt điều cậu đang nghĩ.</small>
-    </div>
-    <p>Còn nếu cậu muốn kể, mình nghe. — <strong>Nam</strong></p>
-  `,
-  meta: (visitedCount, secretsCount, petCount) =>
-    `${visitedCount}/5 góc đã ghé · ${secretsCount}/3 bí mật · ${petCount} lần vuốt mèo`,
-  secretBonusTitle: "🌟 Đủ ba món · Tái bút",
-  secretBonusText: () =>
-    `Sốp tìm được hết rồi hả? Vậy hai đứa mình có mật khẩu riêng rồi. Nếu có hôm sốp nhắn <strong>“${CONTACT.secretCodeWord}”</strong> qua Instagram, toi sẽ biết sốp đã đi một vòng kỹ cỡ nào hehe.`,
-  secretHint: (_safeName, remaining) =>
-    `✨ Còn <strong>${remaining} món lấp lánh</strong> giấu trong vườn. Hôm nào thích đi tìm thì quay lại nha.`
+  kicker: "Hoàn thành hành trình 5/5",
+  title: "Lá Thư Bí Mật Của Nam",
+  closeLabel: "Dạo chơi tiếp 🌿",
+  toast: "🎉 Hoàn thành 5/5 góc! Đang mở Lá Thư Bí Mật...",
+  intro: (safeName) =>
+    `Cảm ơn ${safeName} thật nhiều vì đã dành vài phút đi dạo hết cả 5 góc nhỏ trong khu vườn của Nam!`,
+  meta: (visitorName) => `Cảm ơn ${visitorName} đã ghé khu vườn!`,
+  secretBonusTitle: "🌟 Mật thư thêm (Đủ 3/3 bí mật!)",
+  secretBonusText: (safeName) =>
+    `${safeName} tinh mắt ghê — tìm đủ cả Cỏ bốn lá, Hạt sao rơi lẫn Chìa khóa đồng! Nhắn cho Nam chữ <strong>"${CONTACT.secretCodeWord}"</strong> trên Instagram để nhận một lời chúc riêng nhé 🍀`,
+  secretHint: (safeName, remaining) =>
+    `💡 <strong>Gợi ý nhỏ:</strong> Quanh vườn vẫn còn <strong>${remaining} vật phẩm bí mật</strong> đang lấp lánh chờ ${safeName} tìm đó!`
+};
+
+// Nhãn hộp thoại chung, Tủ sách & Bảng Todolist
+export const DIALOG_COPY = {
+  defaultClose: "Đóng",
+  homeKicker: "Nam · Nhà của Nam",
+  homeGreetingTitle: (visitorName) => `Chào ${visitorName} đã ghé nhà Nam!`,
+  nextStepLabel: "Chặng tiếp theo:",
+  walkNextBtn: (name, por) => `Đi tới ${name} ${por} →`,
+  metaProgress: (visited, secrets) => `Đã ghé: ${visited}/5 góc · ✨ ${secrets}/3 bí mật`,
+  bookshelf: {
+    kicker: "Tủ sách của Nam · Góc châm ngôn",
+    title: "Một trang sách tình cờ mở ra",
+    meta: "Bấm 'Mở trang khác' để đọc thêm câu mới",
+    nextBtn: "📖 Mở trang khác"
+  },
+  todolist: {
+    kicker: "Bảng ghim trên tường · Nhà của Nam",
+    title: "Todolist của Nam",
+    meta: (done, total, pct) => `Hoàn thành ${done}/${total} việc (${pct}%)`,
+    summary: (done, total) => `Tiến độ của Nam: ${done}/${total}`,
+    cheerBtn: "💪 Cổ vũ Nam!",
+    cheeredBtn: "💛 Đã gửi cổ vũ!",
+    cheerToast: (visitorName) => `💛 Nam đã nhận được lời cổ vũ từ ${visitorName}! Cảm ơn nha!`
+  }
+};
+
+// Thông báo nhanh (Toast) & phản hồi UI toàn trang (ngắn gọn <= 2 dòng trên mobile)
+export const UI_TOASTS = {
+  welcomeNew: (name) => `🌿 Chào ${name}! Ghé Nhà của Nam 🏡 để trò chuyện cùng Nam nhé!`,
+  welcomeBack: (name) => `🌿 Chào mừng ${name} quay lại khu vườn của Nam!`,
+  profileUpdated: (name) => `✨ Đã cập nhật nhân vật của ${name}!`,
+  enterHouse: "🏡 Vào phòng khách nhà Nam rồi! Chạm Nam hoặc đồ vật xung quanh nhé 👋",
+  exitHouse: "🌿 Ra lại khu vườn rồi!",
+  roomHint: "🧭 Chạm hoặc lại gần đồ vật trong phòng (Sofa, Máy game, TV, Sách, Kính…) nhé!",
+  outdoorHint: (name) => `🧭 Chạm công trình có dấu ! hoặc đi tới ${name} nhé!`,
+  progressHint: (visited, left, name, por) => `🧭 Đã ghé ${visited}/5 góc (còn ${left}) · Gợi ý: ${name} ${por}`,
+  secretFound: (icon, name, count, note) => `${icon} Nhặt được ${name} (${count}/3)! ${note}`,
+  soundOn: "🔊 Đã bật âm thanh 8-bit & tiếng thiên nhiên!",
+  soundOff: "🔇 Đã tắt toàn bộ âm thanh",
+  ambientToggle: (on, label) => `${on ? "Đã bật" : "Đã tắt"} ${label}`,
+  ambientWoke: (label) => `🔊 Đã bật loa & ${label}`,
+  ambientNoteMuted: "🔇 Loa đang tắt — chạm bất kỳ âm thanh nào bên trên để bật ngay!",
+  ambientNoteActive: "🔊 Đang phát các lớp đang sáng — chạm để bật/tắt từng âm thanh.",
+  shareFallback: "Máy này chưa chia sẻ trực tiếp được. Chọn Lưu PNG rồi đăng ảnh lên Story nhé."
 };
 
 // ============================================================================
 // 3. MÀN HÌNH TẢI & NGOẠI CẢNH (3 CHÚ MÈO SỮA · MỰC · HUSKY, AO CÁ, 3 BÍ MẬT)
 // ============================================================================
 export const LOADING_STEPS = {
-  reduced: [{ pct: 100, msg: "Mở cổng rồi, mời bạn vào vườn!", delay: 90 }],
+  reduced: [{ pct: 100, msg: "Sẵn sàng rồi!", delay: 90 }],
   normal: [
-    { pct: 24,  msg: "Đang mở cổng vườn…",           delay: 140 },
-    { pct: 56,  msg: "Đang kê ghế bên ao cá…",       delay: 350 },
-    { pct: 84,  msg: "Đang gọi bé mèo Sữa…",         delay: 560 },
-    { pct: 100, msg: "Xong rồi, mời bạn vào vườn!",  delay: 760 }
+    { pct: 24,  msg: "Đang tưới hoa và quét sân...",   delay: 140 },
+    { pct: 58,  msg: "Đang mở cửa nhà Nam...",         delay: 360 },
+    { pct: 88,  msg: "Đang gọi Sữa, Mực và Husky...",  delay: 580 },
+    { pct: 100, msg: "Chào mừng đến khu vườn!",        delay: 760 }
   ]
 };
 
-// Lời thoại ngôi thứ nhất của 3 chú mèo ngoài vườn: Sữa (mèo mướp), Mực (mèo đen), Husky (mèo xám)
+// Lời thoại riêng cho 3 chú mèo trong vườn: Sữa (mèo mướp), Mực (mèo đen), Husky (mèo xám)
 export const PET_DIALOGS = {
   sua: [
-    "Meo! Sữa là bé cả nhà anh Nam đó. Năm tuổi rồi mà vẫn khỏe re, ngày nào cũng bày trò đều đều!",
-    "Meow~ *phóng tới cắn yêu tay bạn một cái rồi vọt lẹ* Đố bắt được Sữa nha :3",
-    "Hứ, gọi tay không là Sữa không quay lại đâu… trừ khi trên tay bạn có đồ ăn thì tính tiếp!",
-    "Khoan đưa tay ra vội — Sữa tính sẵn ba đường chạy quanh vườn rồi đó hehe.",
-    "Suỵt! Sữa biết trong vườn anh Nam giấu ba món lấp lánh lận. Bạn tìm đủ chưa?"
+    "Sữa: Meo~ Cảm ơn bạn đã vuốt ve mình! Để mèo mướp Sữa đi theo bạn một đoạn nha 🐾",
+    "Sữa: Meo meo~ Nam đang ngồi trong nhà đó, bạn ghé cửa nhà vào chào Nam thử xem!",
+    "Sữa: Hình như quanh vườn có 3 món đồ lấp lánh bị giấu đó, bạn tinh mắt tìm thử xem ✨",
+    "Sữa: Trời sắp đổi màu theo giờ thật ngoài đời luôn đó, tối nhớ quay lại ngắm đom đóm nha!",
+    "Sữa: Gừ gừ... đi hết 5 góc là có lá thư bí mật của Nam hiện ra đó 💌"
   ],
   muc: [
-    "Mew~ Mực là bé thứ hai nhà anh Nam. Thử lơ Mực một xíu đi rồi biết tay Mực nè.",
-    "Chụt! *rón rén lại gần hôn lén một cái lúc bạn vừa quay đi* Bất ngờ chưa~",
-    "Meo~ Bị Mực hôn lén rồi đúng không? Anh Nam cũng hay bị Mực làm vậy hoài à!",
-    "*ghé má dụi nhẹ vào tay bạn* Ở yên thêm xíu nữa đi, vuốt chỗ sau tai này thích lắm luôn…",
-    "Mực không chạy nhanh như chị Sữa đâu, Mực chỉ thích ở cạnh nghe bạn kể chuyện thôi mew~"
+    "Mực: Meo... mình là Mực, mèo đen mắt vàng chuyên canh Quầy bar cho Nam nè 🖤",
+    "Mực: Gừ gừ~ Tối xuống đừng giật mình khi chỉ thấy đôi mắt vàng của mình phát sáng nhé ✨",
+    "Mực: Nam có giấu một bộ bài Tarot ngay trên quầy gỗ đó, ghé thử xem vận may hôm nay đi!",
+    "Mực: Vuốt cằm êm tay ghê... thôi để Mực đi tuần quanh vườn cùng bạn một vòng nha 🐾"
   ],
   husky: [
-    "Mèo đây, không phải chó đâu nha. Anh Nam đặt tên Husky vậy thôi đó :v",
-    "Bạn chịu khó qua bên này vuốt giùm nha… Husky đang bận nằm dài phơi nắng rồi.",
-    "*khẽ dịch người sang một chút* Nè, Husky chừa cho bạn một góc bóng râm rồi đó.",
-    "Hai đứa kia chạy khắp vườn mặc kệ tụi nó. Ở đây nằm yên nghe gió thích hơn nhiều… zzz",
-    "Bạn đi một vòng vườn rồi hả? Nãy giờ Husky cũng vừa trở mình được một cái. Coi như cả hai đều có vận động :))"
+    "Husky: Meo gâu~ Mình là mèo xám tên Husky! Mắt xanh cực ngầu nhưng hơi ngáo tí thôi 🐺",
+    "Husky: Mình thích nằm cạnh vườn hoa và ngắm cá koi bơi trong Ao cá!",
+    "Husky: Chạy đi chạy đi! Bạn đi đâu là Husky lon ton chạy theo tới đó luôn 🐾",
+    "Husky: Gừ rừ~ Sữa hiền nhất vườn, Mực ngầu nhất vườn, còn Husky là đứa năng động nhất!"
   ]
 };
 
 // Giữ alias PET_LINES trỏ về Sữa để tương thích ngược
 export const PET_LINES = PET_DIALOGS.sua;
 
-// Ao cá · Mô tả khoảnh khắc theo thời gian thực + lời thoại của Nam
+// Ao cá · Chiếc ghế bên cạnh
 export const POND_QUOTES = {
-  morning: "🌅 Sương sớm còn đọng trên mép ô · Nam: “Sáng ra đây ngồi đón gió một lát tỉnh táo liền ha.”",
-  day:     "☀️ Bóng râm chiếc ô phủ vừa hai chỗ ngồi · Nam: “Ghế trong bóng râm dành cho sốp đó.”",
-  sunset:  "🌇 Ánh chiều trải vệt vàng trên mặt ao · Nam: “Ném thử một viên sỏi vào chỗ nắng vàng kia xem.”",
-  night:   "🌙 Đom đóm lập lòe quanh bụi cỏ ven bờ · Nam: “Đom đóm ra ngồi cùng mình rồi kìa.”"
-};
-
-// Chuỗi câu chuyện được kể khi tương tác với Ao cá (ngồi ghế, cho cá ăn, ném sỏi)
-export const POND_STORIES = {
-  intro:
-    "🪷 Bên ao cá · Nam: “Hồi bé, ra ao của bà toi có ba việc: cho cá ăn, câu cá hoặc ném sỏi. Trong túi có ít cám với sỏi — sốp thử cái nào?”",
-  feed: [
-    "🐠 Đàn cá kéo nhau nổi lên đớp mồi · Nam: “Ê, cả đám kéo tới ăn kìa! Mấy con cá chép này nhớ tiếng bước chân giỏi lắm.”",
-    "🐠 Hạt cám rơi chậm quanh đám lá sen · Nam: “Hồi xưa bà hay dặn rải từng nhúm nhỏ thôi, để con bé nhất ngoài góc ao cũng kịp bơi tới ăn.”",
-    "🐠 Đàn cá lượn vòng dưới bóng ô · Nam: “Có hôm toi ngồi rải đồ ăn cả tiếng, chỉ để đếm xem hôm nay có thiếu con vằn cam nào không.”",
-    "🐠 Vài chú cá quẫy đuôi bắn tia nước nhỏ · Nam: “Sữa thích ngồi mép đá nhìn tụi nó lắm, cơ mà chẳng bao giờ dám thò chân xuống nước đâu :v”"
-  ],
-  stone: [
-    "🪨 Tõm! Vòng sóng lan rộng trên mặt ao · Nam: “Coi vòng tròn chạy tới đâu nha. Hồi bé toi tập ném sỏi liệng mãi mà vẫn chìm ngay phát đầu :))”",
-    "🪨 Viên sỏi rơi gọn cạnh tán lá sen · Nam: “Mỗi lần trong đầu có chuyện nghĩ mãi không ra, toi hay ra ao ném vài viên sỏi cho tới lúc mặt nước phẳng lại.”",
-    "🪨 Hai vòng sóng nhỏ chạm nhau rồi tan dần · Nam: “Nhớ mấy trưa hè ở nhà bà, ngoài vườn ve kêu râm ran, chỉ có chỗ mép ao này là mát rượi.”",
-    "🪨 Mặt ao gợn sóng lấp lánh · Nam: “Bà từng cười bảo ao nhà mình có gì mà ngày nào cũng thấy toi ra ngồi. Chắc tại ở đây không ai hối mình làm gì cả.”"
-  ],
-  seat: [
-    "🪑 Hai chiếc ghế gỗ kê sát nhau dưới tán ô · Nam: “Lúc dựng lại khu vườn của bà, toi cố tình kê hai chiếc ghế — một cho toi, một để dành cho ai đó ghé chơi.”",
-    "🪑 Gió thổi nhẹ qua tán ô ven bờ · Nam: “Hồi bé muốn tìm toi giờ nào trong ngày, cứ đi thẳng ra bờ ao là chắc chắn thấy.”",
-    "🪑 Mặt ao lăn tăn phản chiếu bầu trời · Nam: “Sốp cứ ngồi đây bao lâu cũng được. Lúc nào thích thì cho cá ăn hoặc ném vài viên sỏi nha.”"
-  ]
+  morning: "Sương còn đọng trên mép ô.",
+  day: "Bóng chiếc ô đung đưa trên mặt nước.",
+  sunset: "Vệt nắng cuối ngày vắt ngang ao.",
+  night: "Đom đóm lập lòe bên đám lau."
 };
 
 export const POND_COPY = {
   title: "Ao cá",
   hint: "Ném sỏi xuống Ao cá",
-  petHint: (name) => `Vuốt ${name} 🐱`,
+  petHint: name => `Chạm ${name} để vuốt ve 🐱`,
   action: "Ném sỏi",
   feed: "Cho cá ăn",
-  stone: "Ném sỏi",
-  firstFeedToast: POND_STORIES.feed[0],
-  firstStoneToast: POND_STORIES.stone[0]
+  stone: "Ném sỏi"
 };
 
 // 3 vật phẩm bí mật (Easter eggs) rải quanh bản đồ
 export const SECRETS = [
-  { id: "clover", name: "Cỏ bốn lá",      icon: "🍀", x: 76,  y: 332, color: "#6df278", note: "Sốp tìm thấy trước Sữa luôn!" },
-  { id: "star",   name: "Hạt sao rơi",    icon: "⭐", x: 438, y: 344, color: "#ffe26a", note: "Thì ra sao rơi xuống cạnh ao nhà mình." },
-  { id: "key",    name: "Chìa khóa đồng", icon: "🔑", x: 588, y: 162, color: "#ffb85c", note: "Toi giấu kỹ vậy mà sốp cũng tìm ra :v" }
+  { id: "clover", name: "Cỏ bốn lá",     icon: "🍀", x: 76,  y: 332, color: "#6df278", note: "Chúc bạn hôm nay gặp toàn chuyện dễ thương!" },
+  { id: "star",   name: "Hạt sao rơi",   icon: "⭐", x: 438, y: 344, color: "#ffe26a", note: "Một hạt sao nhỏ lạc xuống bên bờ ao cá." },
+  { id: "key",    name: "Chìa khóa đồng", icon: "🔑", x: 588, y: 162, color: "#ffb85c", note: "Chiếc chìa khóa cũ giấu sau bảng thông báo!" }
 ];
 
 // ============================================================================
 // 4. PHÒNG KHÁCH CỦA NAM (TỦ SÁCH, TODOLIST, TV, BỂ CÁ, KÍNH THIÊN VĂN, CỜ)
 // ============================================================================
 
-export const ROOM_TOASTS = {
-  enterFirst: "🏡 Đã vào phòng khách nhà Nam · Lại gần đồ vật để tương tác hoặc chạm Nam để trò chuyện.",
-  enterReturn: "🏡 Đã vào lại phòng khách nhà Nam · Chọn một góc trong phòng để chơi hoặc trò chuyện cùng Nam.",
-  exitToGarden: "🌿 Đã ra lại khu vườn bên ngoài.",
-  noTargetInRoom: "🧭 Lại gần Sofa 🛋️, Máy game 🕹️, Bể cá 🐠, Tivi 📺, Tủ sách 📚, Kính thiên văn 🔭, bảng việc 📋 hoặc Nam 👋 để tương tác.",
-  noTargetOutdoor: (nextName) => `🧭 Lại gần nơi có dấu ! hoặc ghé ${nextName} để khám phá.`
-};
-
-// Tủ sách của Nam — mở đại một trang, tách rõ lời Nam nói và trang ghi chú kẹp trong sách
-export const BOOKSHELF_COPY = {
-  kicker: "Tủ sách · Phòng khách",
-  title: "Tủ sách của Nam",
-  intro: "Toi hay đi loanh quanh trong tiệm sách cũ. Có cuốn toi nhấc lên vì cái bìa. Có cuốn thì mở đại một trang, đọc được vài dòng, thế là đem về luôn. Sốp thử coi có gặp dòng nào mình thích khum?",
-  pageLabel: "Trang ghi chú ngẫu nhiên kẹp trong sách",
-  nextLabel: "📖 Lật trang khác",
-  closeLabel: "Đóng sách",
-  meta: "Bấm 'Lật trang khác' để mở thêm một trang ghi chú ngẫu nhiên"
-};
-
+// Tủ sách của Nam — mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn
 export const BOOK_QUOTES = [
-  { text: "Mình lật trúng trang 83. Chưa biết hai người này là ai mà đã muốn biết họ có gặp lại nhau không.", author: "" },
-  { text: "Có hôm mình muốn đi xa. Có hôm chỉ cần đổi bên đường lúc đi bộ về nhà.", author: "" },
-  { text: "Mình từng nghĩ phải có chuyện gì hay lắm mới nhắn. Rồi có người gửi đúng một câu “Ăn gì chưa?” mà mình kể hết cả ngày.", author: "" },
-  { text: "Thử nhớ lại lần gần nhất cậu làm một chuyện lần đầu. Hôm ấy có vui không?", author: "" },
-  { text: "Mình thích ngồi ở chỗ có thể nhìn thấy người ta đi qua. Ai cũng có một nơi để đến. Hôm ấy mình chọn ngồi đây.", author: "" },
-  { text: "Có những điều lúc bé mình tưởng ai cũng thế. Ví dụ như tự ngồi đánh cờ với chính mình.", author: "" },
-  { text: "Nếu được giữ lại mười phút của hôm nay, cậu sẽ chọn đoạn nào?", author: "" },
-  { text: "Cậu cứ đọc tiếp đi. Mình ngồi cùng một lát, đến đoạn hay thì kể mình nghe.", author: "" },
-  { text: "Mình muốn có hôm hai đứa đi chợ, mỗi đứa nhớ mua một nửa nguyên liệu. Về tới nhà mới phát hiện cả hai cùng mua hành.", author: "" },
-  { text: "Chắc mình cũng giống cuốn sách cũ. Cậu ghé đúng một trang nào đó, thấy tò mò thì lật thêm.", author: "" }
+  { text: "Không cần đi thật nhanh, chỉ cần mỗi ngày bước thêm một bước nhỏ về phía điều khiến tim mình ấm áp.", author: "Sổ tay góc bàn của Nam" },
+  { text: "Giữa một thế giới ồn ào, giữ được một khu vườn yên tĩnh trong lòng đã là một loại siêu năng lực.", author: "Ghi chú bên tách cà phê" },
+  { text: "Mọi khu rừng lớn đều bắt đầu từ một hạt giống nhỏ được tưới nước đều đặn mỗi sáng.", author: "Sách cũ trên kệ 2" },
+  { text: "Có những ngày chẳng cần làm điều gì vĩ đại — chỉ cần thở sâu, ngắm mây trôi và dịu dàng với chính mình.", author: "Trang đánh dấu bằng lá khô" },
+  { text: "Đừng so sánh chương 1 của mình với chương 20 của người khác; mỗi hành trình có một mùa nở hoa riêng.", author: "Tập sách bìa xanh" },
+  { text: "Làm điều nhỏ với thật nhiều thương yêu rồi sẽ thấy những điều bình thường hóa thành kỷ niệm đáng nhớ.", author: "Bút chì ghi bên lề" },
+  { text: "Khi thấy mỏi mệt, hãy tạm khép màn hình lại, ngẩng lên nhìn bầu trời sao một chút rồi đi tiếp.", author: "Nhật ký ngắm sao" },
+  { text: "Hạnh phúc đôi khi chỉ là mùi cà phê rang buổi sớm, một bản nhạc lofi nhẹ và một người bạn ghé chơi.", author: "Sách mỏng cạnh ly gốm" },
+  { text: "Tò mò giữ cho tâm hồn luôn trẻ, còn tử tế giữ cho mọi cuộc gặp gỡ luôn ấm áp.", author: "Ghi chép năm 2026" },
+  { text: "Cứ gieo những hạt mầm tử tế và sáng tạo mỗi ngày — rồi sẽ có ngày khu vườn tự nở đầy hoa.", author: "Khu Vườn Của Nam" }
 ];
 
-// Mảnh giấy trên tường phòng khách: Danh sách việc của Nam
-export const TODOLIST_COPY = {
-  kicker: "Mảnh giấy trên tường · Phòng khách",
-  title: "Danh sách việc của Nam",
-  note: "Một mảnh giấy ghi chú dán trên tường phòng khách — ba việc đầu đã được gạch xong.",
-  cheerBtn: "💪 Cổ vũ Nam",
-  cheeredBtn: "💛 Đã cổ vũ",
-  cheerToast: "💛 Nam: “Ò, cảm ơn sốp. Được rồi, toi làm tiếp đây hehe.”",
-  cheerBubble: "Ò, cảm ơn sốp! 💪"
-};
-
+// Tấm bảng Todolist của Nam treo tường trong phòng khách
 export const NAM_TODOS = [
-  { done: true,  text: "Dựng lại khu vườn của bà bằng pixel." },
-  { done: true,  text: "Kê hai chiếc ghế cách ao một khoảng vừa đủ." },
-  { done: true,  text: "Dọn chỗ cho người thứ hai ngồi đánh cờ." },
-  { done: false, text: "Học thêm một trò hay ho để đưa vào vườn." },
-  { done: false, text: "Đi tiếp cho đầy bản đồ Việt Nam." },
-  { done: false, text: "Tập viết ra những chuyện lâu nay chỉ nghĩ trong đầu." }
+  { done: true,  text: "Dựng Khu Vườn Của Nam phiên bản pixel 16-bit 🌿" },
+  { done: true,  text: "Bày biện lại phòng khách gọn gàng, đặt sofa đối diện TV & bể cá 🛋️" },
+  { done: true,  text: "Đặt kính thiên văn ngay cửa sổ ngắm hoàng hôn & trời sao 🔭" },
+  { done: false, text: "Học pha thêm một bình pour-over hạt Ethiopia thật thơm ☕" },
+  { done: false, text: "Chụp xong cuộn ảnh phim hoàng hôn cuối tuần này 📸" },
+  { done: false, text: "Thắng thêm một ván Cờ Vua hoặc Cờ Caro trên sofa cùng khách ghé thăm ♟️" }
 ];
 
-// 3 kênh TV trong phòng khách của Nam (tách rõ tên kênh và lời bình luận của Nam)
+// 3 kênh TV trong phòng khách của Nam
 export const TV_CHANNELS = [
   {
     id: "t1",
-    name: "Kênh 1 · T1 ở chung kết",
-    desc: "Trận chung kết đang vào pha giao tranh căng thẳng.",
-    comment: "Khoan đổi kênh sốp ơi, ván này chưa xong mà!",
+    name: "Kênh 1 · T1 sắp thua Chung Kết Thế Giới",
+    desc: "Khán đài đang nín thở ở ván quyết định — T1 bị ép góc rồi, liệu có pha lật kèo kinh điển không đây?! 😱🏆",
     glowRgb: "235, 92, 108"
   },
   {
     id: "bears",
     name: "Kênh 2 · We Bare Bears",
-    desc: "Ba anh em gấu đang xếp chồng lên nhau đi dạo phố.",
-    comment: "Ba anh em đi đâu cũng đi chung. Coi thêm tập nữa nha?",
+    desc: "Ba anh em Grizz, Panda và Ice Bear đang xếp chồng lên nhau đi săn trà sữa trân châu quanh phố 🐻🐼🐻‍❄️",
     glowRgb: "126, 212, 245"
   },
   {
     id: "sesame",
-    name: "Kênh 3 · Bao giờ bán được một triệu gói mè?",
-    desc: "Màn hình đang phát đoạn quảng cáo huyền thoại.",
-    comment: "Toi định coi thử một phút. Giờ toi cũng muốn biết bao giờ bán hết :v",
+    name: "Kênh 3 · Vlog: Bao giờ bán được 1 triệu gói mè",
+    desc: "Tập hôm nay: Vừa rang mè thơm lừng vừa đếm đơn — hành trình chạm mốc 1.000.000 gói mè còn bao xa nữa đây?! 🎬🌾",
     glowRgb: "255, 206, 102"
   }
 ];
 
-// Mô tả cảnh bể cá (trung tính) & lời bình luận tương ứng của Nam
-export const AQUARIUM_SCENE_LINES = [
-  "🐠 Bạn rắc thức ăn xuống bể — đàn cá bơi ùa lên mặt nước.",
-  "🫧 Những hạt thức ăn rơi chậm qua đám rong xanh.",
-  "🐟 Đàn cá nhỏ lượn vòng quanh thành kính sáng."
-];
-
+// Câu tương tác cho cá ăn ở bể cá thủy sinh
 export const AQUARIUM_LINES = [
-  "Ê, con ở xa nhất cũng bơi lại rồi!",
-  "Sốp thấy cái miệng bé xíu kia khum?",
-  "Bên ngoài còn cả một ao nữa đấy."
+  "🐠 Bạn rắc một nhúm thức ăn xuống bể — ba chú cá bơi ùa lên mặt nước đớp mồi lấp lánh!",
+  "🫧 Đã cho cá ăn thêm một ít hạt cám! Chú cá cam vẫy đuôi tít mù tạo cả chùm bọt khí vui mắt.",
+  "🐟 Ba chú cá ăn no căng bụng rồi bơi lượn vòng quanh rặng rêu xanh như đang cảm ơn bạn!"
 ];
 
-// Kính thiên văn trong nhà Nam (lời Nam trò chuyện cạnh kính — tách với mô tả bầu trời ở header/footer)
+// Kính thiên văn trong nhà Nam (ban ngày ngắm góc hoàng hôn lưu niệm, ban đêm ngắm sao)
 export const TELESCOPE_QUOTES = {
-  morning: "Giờ mà có ly đen đá ít ngọt rồi ra phơi nắng thì hết ý.",
-  day:     "Nằm nhìn mây một hồi, toi quên mất lúc đầu định tìm hình gì.",
-  sunset:  "Khoan đi. Chỗ màu cam kia đang đổi sang hồng kìa.",
-  night:   "Mấy hôm đầu óc nhiều chuyện quá, toi hay bật jazz. Nhìn trời lúc ấy cũng hợp ha."
+  morning: "🌇 Qua ống kính của Nam buổi sáng: góc hoàng hôn lưu niệm phía sau dãy núi xa — chạm trời để gọi đàn chim chiều nhé.",
+  day:     "🌇 Qua ống kính ngay cửa sổ: ánh hoàng hôn ấm áp phủ khắp thung lũng, từng đàn chim nhỏ bay ngang vầng nắng chiều.",
+  sunset:  "🌇 Khoảnh khắc đẹp nhất trong ngày — mặt trời đỏ cam chạm đường chân trời, phản chiếu lấp lánh dưới chân núi!",
+  night:   "🔭 Ngắm bầu trời đêm qua kính thiên văn: trăng sáng cùng hàng chục ngôi sao nhấp nháy rõ mồn một ✨"
+};
+
+export const TELESCOPE_COPY = {
+  daySub: "Ban ngày · Góc ngắm hoàng hôn chiều tà",
+  nightSub: "Ban đêm · Ngắm bầu trời sao lấp lánh",
+  dayHint: "🌇 Chạm trời gọi đàn chim chiều",
+  nightHint: "✨ Chạm trời gửi điều ước",
+  dayBtn: "🕊️ Đàn chim",
+  nightBtn: "🌠 Sao băng"
 };
 
 export const SKY_WISH_LINES = [
-  "Nhanh nhanh, ước đi! Toi quay mặt chỗ khác cho :3",
-  "Ơ, kịp ước chưa? Còn một ngôi nữa nè.",
-  "Toi tò mò lắm, cơ mà sốp cứ giữ bí mật nha.",
-  "Nhìn lâu chút mới thấy trời nhiều sao ghê."
+  "✨ Một ngôi sao băng vừa lướt qua! Chúc mọi điều dễ thương sẽ sớm tới với bạn.",
+  "🌠 Bạn vừa gọi thêm một vệt sao băng trên bầu trời đêm nhà Nam!",
+  "💫 Điều ước đã bay lên giữa dải ngân hà lấp lánh rồi đó...",
+  "🌙 Ngắm sao cùng tiếng dế đêm dịu nhẹ thật yên bình phải không?"
 ];
 
 export const SUNSET_LINES = [
-  "Ơ, nãy sốp có thấy nó bay ngang khum?",
-  "Đàn này bay về phía mặt trời kìa.",
-  "Con bay sau cùng sắp đuổi kịp rồi.",
-  "Tối ghé lại nha, nhìn từ đây thấy cả sao băng."
+  "🌇 Từng đàn chim chiều sải cánh bay ngang vầng mặt trời lặn đỏ cam...",
+  "🧡 Nắng cuối ngày nhuộm hồng cả chân trời, nhìn qua kính thiên văn thật dịu mắt.",
+  "🌅 Gió chiều thổi nhẹ qua tán thông xa, mọi mệt mỏi dường như tan theo ánh hoàng hôn.",
+  "✨ Ngắm hoàng hôn xong nhớ quay lại buổi tối để soi bầu trời sao qua chiếc kính này nha!"
 ];
 
-// Lời thoại Nam khi chơi Cờ vua & Caro trên sofa
+// Lời thoại Nam khi chơi Cờ Vua & Cờ Caro trên sofa
 export const BOARDGAME_COPY = {
   pieceNames: {
     p: "Tốt",
@@ -368,62 +338,98 @@ export const BOARDGAME_COPY = {
     q: "Hậu",
     k: "Vua"
   },
-  chessOpen: "Một ván với toi khum? Hồi bé toi chơi cả Trắng lẫn Đen — nay có sốp rồi, toi chỉ lo một bên thôi :))",
-  chessResume: "Đánh tiếp ván cờ vua đang dở nè sốp ♟️",
-  chessThink: "Từ từ, để toi tính…",
-  chessThinkCheck: "Ái chà, chiếu rồi! Để toi đỡ cái…",
-  chessPlayerCheck: "Chiếu rồi nha! Sốp giữ Vua cẩn thận nhé ⚡",
-  chessCapture: (pieceName) => `Toi ăn quân ${pieceName} này nha :v Tới sốp nè.`,
-  chessWin: "Hồi bé kiểu gì toi cũng thắng. Nay thua thiệt rồi :))",
-  chessLose: "Hehe, lần này thắng người khác rồi!",
-  chessDraw: "Hai đứa mình ngang cơ. Ván nữa khum?",
-  chessUndo: "Okila, cho sốp đi lại nước vừa rồi nha.",
-  chessReset: "Xếp bàn mới rồi! Sốp cầm Trắng, đi trước nha.",
   chessReplies: [
-    "Tới sốp nè.",
-    "Toi đi rồi. Sốp tính sao?",
-    "Ò, giờ sốp sẽ đi đâu ta?",
-    "Sốp cứ nghĩ thong thả nha."
+    "Tới lượt bạn rồi đó, đi cẩn thận nha!",
+    "Nước vừa rồi thú vị ghê, để Nam đáp lễ chút~",
+    "Ngồi sofa đánh cờ chill thật ha, lượt bạn nè!",
+    "Để xem bạn định giăng bẫy gì tiếp theo nào 😄"
   ],
-  caroOpen: "Một ván với toi khum? Sốp đánh X, toi đánh O nha :))",
-  caroResume: "Đánh tiếp ván Caro đang dở nè sốp ✕",
-  caroThink: "Để toi ngó đường chéo cái…",
-  caroWin: "Ủa, nguyên một hàng từ bao giờ vậy sốp?",
-  caroLose: "Toi nối được rồi nè hehe.",
-  caroDraw: "Hết ô rồi. Hòa nha sốp.",
-  caroUndo: "Okila, rút lại nước vừa rồi nha.",
-  caroReset: "Ván Caro mới nè! Sốp đánh X, toi đánh O.",
   caroReplies: [
-    "Tới X nè.",
-    "Toi đánh O ở đây. Tới sốp.",
-    "Sốp đang nhắm hàng nào đấy?",
-    "Tới sốp. Toi ngồi canh :v"
-  ]
+    "Nam đặt một quân O ở đây nha, tới lượt X của bạn!",
+    "Suýt nữa thì quên chặn nước đó luôn 😄 lượt bạn!",
+    "Bàn cờ bắt đầu căng rồi đó nha~ tới bạn!",
+    "Đánh caro trên sofa vui ghê, tới bạn đi tiếp nào!"
+  ],
+  chess: {
+    openNew: (name) => `Ngồi sofa làm ván Cờ Vua với Nam nha ${name}! Bạn cầm Trắng đi trước ♟️`,
+    openResume: "Tiếp tục ván Cờ Vua đang dở trên sofa nha ♟️",
+    switchTo: (name) => `Chơi Cờ Vua nha ${name}! Bạn cầm quân Trắng đi trước ♟️`,
+    playerWin: (name) => `Đỉnh quá ${name} ơi! Bạn chiếu bí Nam rồi 🎉 Làm ván phục thù không?`,
+    namWin: "Ván này Nam chiếu bí rồi nha 😄 Bấm 'Ván mới' phục thù đi!",
+    drawPlayer: "Ván này cân tài cân sức quá — hòa cờ đẹp mắt luôn 🤝",
+    drawNam: "Hòa cờ rồi! Cả hai bên giữ thế trận chặt ghê 🤝",
+    playerChecksNam: "Ái chà, chiếu vua mình luôn rồi! Để Nam đỡ nha...",
+    namThinking: "Hmm, để Nam tính nước đi tiếp theo chút...",
+    namChecksPlayer: "Chiếu vua rồi nha! Bạn cẩn thận giữ Vua nhé ⚡",
+    namCaptures: (pieceName) => `Nam ăn quân ${pieceName} này nhé 😄 Tới lượt bạn!`,
+    undo: "Để bạn đi lại nước vừa rồi nhé 😉",
+    reset: "Xếp bàn Cờ Vua mới rồi! Mời bạn đi trước ♟️",
+    statusWin: "🎉 Bạn thắng (Chiếu bí!)",
+    statusLose: "🏆 Nam thắng (Chiếu bí)",
+    statusDraw: "🤝 Hòa cờ",
+    statusWait: "🤔 Nam đang nghĩ...",
+    statusCheckPlayer: "⚠️ Bạn đang bị chiếu!",
+    statusCheckNam: "⚡ Chiếu vua Nam!",
+    statusTurnPlayer: "⬜ Lượt bạn (Trắng)",
+    statusTurnNam: "⬛ Lượt Nam (Đen)"
+  },
+  caro: {
+    openNew: (name) => `Làm ván Cờ Caro 5 quân với Nam nha ${name}! Bạn đi X trước ✕`,
+    openResume: "Tiếp tục ván Cờ Caro đang dở nha ✕",
+    switchTo: (name) => `Đổi qua Cờ Caro (5 quân liên tiếp) nha ${name}! Bạn đi X trước ✕`,
+    playerWin: (name) => `Hay quá ${name} ơi! Xếp đủ 5 quân X cực mượt luôn 🎉`,
+    namWin: "Haha, 5 quân O thẳng hàng rồi! Ván sau bạn phục thù nha 😄",
+    drawPlayer: "Bàn cờ kín mít luôn rồi, hòa ván này nha 🤝",
+    drawNam: "Kín bàn rồi — hai đứa hòa đẹp nha 🤝",
+    namThinking: "Để Nam xem nước này chặn ở đâu cho chắc...",
+    undo: "Rút lại nước cờ vừa rồi nhé 😉",
+    reset: "Làm ván Cờ Caro mới nha! Mời bạn đặt quân X đầu tiên ✕",
+    statusWin: "🎉 Bạn thắng 5 liên tiếp!",
+    statusLose: "🏆 Nam thắng 5 liên tiếp",
+    statusDraw: "🤝 Bàn cờ đầy — Hòa!",
+    statusWait: "🤔 Nam đang nhìn bàn...",
+    statusTurnPlayer: "✕ Lượt bạn (X) · 5 quân thắng"
+  }
 };
 
-// Nội dung máy chơi game thùng (Tetris & Đập chuột) — khung thoại dành riêng cho Nam, mô tả luật nằm trên overlay
+// Nội dung máy chơi game thùng (Tetris & Đập chuột) ở góc dưới trái phòng Nam
 export const ARCADE_COPY = {
-  kicker: "🕹️ Máy game thùng · Phòng khách",
-  title: "Máy game của Nam",
+  kicker: "🕹️ Góc Game",
+  title: "Máy game thùng",
+  overlay: {
+    tetrisIdleTitle: "🧱 TETRIS",
+    tetrisIdleDesc: "Xếp kín hàng ngang để ghi điểm!",
+    moleIdleTitle: "🐹 ĐẬP CHUỘT",
+    moleIdleDesc: (sec) => `Phản xạ ${sec}s · Né bom đỏ!`,
+    pausedTitle: "⏸ TẠM DỪNG",
+    pausedDesc: "Nghỉ tay một nhịp rồi chơi tiếp nhé!",
+    tetrisOverTitle: "HẾT CHỖ RỒI!",
+    moleOverTitle: "HẾT GIỜ!",
+    playBtn: "▶ Bắt đầu",
+    resumeBtn: "▶ Tiếp tục",
+    replayBtn: "🔄 Chơi lại",
+    pauseBtn: "⏸ Dừng",
+    resumeShortBtn: "▶ Tiếp"
+  },
   tetris: {
     tabLabel: "🧱 Tetris",
-    intro: () => "Hôm nay toi rảnh. Mà đã đặt lịch chơi game thì toi cũng tập trung hết sức nhá nhá nhá :v",
-    playing: "Để coi sốp xếp được mấy hàng nè! Cố lên nha :3",
-    paused: "Tạm dừng một nhịp nha. Khi nào sẵn sàng thì bấm Chơi tiếp!",
+    intro: (name) => `Xếp gạch cổ điển nào ${name}! Xếp kín hàng ngang để ghi điểm & lên cấp nhé 🧱`,
+    playing: "Phím mũi tên / WASD xoay & di chuyển · Space thả nhanh · Hoặc vuốt trực tiếp trên màn hình!",
+    paused: "Đã tạm dừng ván Tetris — nghỉ tay một nhịp rồi chơi tiếp nhé!",
     over: (score, best) =>
       score > 0 && score >= best
-        ? `🎉 Kỷ lục mới! ${score} điểm. Sốp cũng tập trung dữ ha :))`
-        : `Hết chỗ rồi! Sốp được ${score} điểm (Kỷ lục: ${best}). Chơi lại khum?`
+        ? `🎉 Kỷ lục mới ${score} điểm! Tay bạn nhanh phết đấy!`
+        : `Hết chỗ xếp rồi! Bạn ghi được ${score} điểm (Kỷ lục: ${best}) — làm ván nữa nha!`
   },
   mole: {
     tabLabel: "🐹 Đập chuột",
-    intro: () => "Hôm nay toi rảnh. Để coi phản xạ của sốp ở máy đập chuột này tới đâu :v",
-    playing: "Coi chừng bom đỏ nha sốp! Đập trúng liên tiếp là bật combo đó!",
-    paused: "Tạm dừng một nhịp nha — lát nữa đập tiếp!",
+    intro: (name) => `Thử phản xạ 30 giây nào ${name}! Chạm chuột nâu (+10), chuột vàng (+30) và né bom (-15) 🐹`,
+    playing: "Đập trúng liên tiếp để bật Combo ×2, ×3! Cẩn thận đừng đập nhầm bom đỏ nha!",
+    paused: "Đã tạm dừng — bấm Tiếp tục để đập chuột tiếp nhé!",
     over: (score, best, hits) =>
       score > 0 && score >= best
-        ? `🏆 Kỷ lục mới! ${score} điểm (${hits} trúng). Sốp cũng tập trung dữ ha :))`
-        : `Hết giờ! Sốp được ${score} điểm (${hits} trúng · Kỷ lục: ${best}).`
+        ? `🏆 Kỷ lục mới ${score} điểm (${hits} cú trúng)! Phản xạ siêu đỉnh luôn!`
+        : `Hết giờ! Bạn đạt ${score} điểm với ${hits} cú trúng (Kỷ lục: ${best}) — chơi lại chứ?`
   }
 };
 
@@ -432,116 +438,295 @@ export const ARCADE_COPY = {
 // ============================================================================
 export const BAR_DRINKS = [
   {
+    id: "ca-phe-sua",
     name: "Cà phê sữa đá",
-    title: "Hai ly khác nhau",
+    title: "Một ngày bình thường",
     color: "#994622",
     glass: "tall",
-    recipe: "Cho sữa vào trước, rót cà phê lên, thêm đá…",
-    story: "Ly có sữa là của sốp. Còn ly đen đá ít ngọt kế bên là của toi. Sốp biết một ngày thiệt là đã của toi bắt đầu thế nào khum?",
+    recipe: "Rót cà phê qua lớp sữa, thêm vài viên đá…",
+    story: "Nam thích nhất lúc sữa còn nằm dưới đáy ly. Khuấy ba vòng, cắn một miếng bánh mì ốp la, rồi mới mở máy. Còn bạn, sáng dậy làm gì trước?",
     answers: [
-      ["Bằng ly cà phê đó?", "Suýt đúng. Phải ngủ một giấc thiệt ngon đã. Dậy ăn món gì ngon, uống ly này, xong đi phơi nắng. Rồi, hạnh phúc :3"],
-      ["Cho toi ngủ tiếp đi", "Okila. Vậy là sốp đang làm rất tốt phần đầu tiên rồi đó. zzz"]
+      ["Nghe một bài nhạc", "Vậy mình mở một bản lofi nhé. Có những sáng Nam để tiếng mưa trong tai nghe chạy hết cả buổi."],
+      ["Ngủ thêm năm phút", "Thế thì Nam để riêng đá cho bạn. Năm phút của mình hay dài đến nửa tiếng lắm."]
     ],
-    note: "Ly bên trái của sốp. Ly ít ngọt của toi."
+    note: "Chúc bạn có một buổi sáng đủ thong thả để ăn ngon."
   },
   {
+    id: "matcha-da",
     name: "Matcha đá",
-    title: "Một ngày rất bận",
+    title: "Một chút bình yên",
     color: "#74a245",
     glass: "round",
-    recipe: "Đánh tan matcha, thêm đá. Sốp nghe tiếng đá chạm ly nè.",
-    story: "Có hôm toi rảnh nguyên ngày mà vẫn tập trung cao độ từ đầu tới cuối. Sốp đoán hôm đó toi làm gì?",
+    recipe: "Đánh matcha cho nổi bọt rồi rót nhẹ lên sữa…",
+    story: "Có bữa Nam đi bộ chỉ để nhìn nắng trượt dần khỏi bức tường cuối phố. Màu xanh của ly này làm mình nhớ mấy chậu cây ở đó. Gặp cảnh đẹp, bạn thường làm gì?",
     answers: [
-      ["Nghiên cứu gì đấy?", "Cũng có hôm vậy. Đang chơi lại tò mò người ta làm game kiểu gì. Rồi ngồi mò luôn. Cái vườn này là một phần câu trả lời đó."],
-      ["Chơi game chứ gì :v", "Ủa, ai khai? :)) Toi nghĩ đã dành hẳn một ngày để chơi thì phải chơi cho đã chứ."]
+      ["Chụp một tấm", "Nam cũng vậy. Mình hay chụp cùng một góc phố nhiều lần, đến khi xem lại mới thấy cây đã lớn."],
+      ["Đứng nhìn thêm chút", "Ừ, có khi cất máy đi mới nghe được tiếng lá. Bạn ngồi đây nhìn vườn với mình nhé."]
     ],
-    note: "Hôm nay có hẹn với một ngày rảnh."
+    note: "Mong bạn tìm được một khoảng xanh giữa ngày bận rộn."
   },
   {
+    id: "soda-cam",
     name: "Soda cam",
-    title: "Ai ghi điểm cuối?",
+    title: "Mùa hè năm ấy",
     color: "#f8892b",
     glass: "tall",
-    recipe: "Cam, đá, rồi tới soda. Coi chừng bọt trào!",
-    story: "Toi mê bóng rổ. Có lúc cả sân như nín thở chờ đúng một người ném. Mà hỏi toi trận đội mình thắng, ai ghi điểm cuối thì… toi chịu :))",
+    recipe: "Vắt cam, thả đá, châm soda sủi bọt…",
+    story: "Tiếng bật nắp chai làm Nam nhớ mấy chiều chia nhau một bàn phím. Một đứa giữ phím chạy, một đứa canh nhảy. Nếu chơi cùng Nam, bạn chọn vai nào?",
     answers: [
-      ["Vậy Nam nhớ gì?", "Nhớ tụi toi đã cố hết sức. Từng đứa một. Rồi cả đội thắng. Kể lại tới khúc “tụi toi thắng” vẫn thấy vui ghê."],
-      ["Sao lại mê bóng rổ?", "Được chạy nhảy thoải mái nè. Có lúc cả đội trông vào quyết định của toi. Rồi có lúc điều hay nhất toi làm được là chuyền cho đứa bên cạnh."]
+      ["Mình lái cho", "Thế Nam lo phần nhảy. Qua màn rồi mình nghỉ đi ăn bún bò nhé!"],
+      ["Để mình canh nhảy", "Nhớ hô một tiếng nha. Hồi đó Nam toàn chạy quá đà, hai đứa rơi xuống hố mà cười mãi."]
     ],
-    note: "Cụng ly một cái cho cả đội!"
+    note: "Chúc bạn luôn có người cùng cười khi chơi lại từ đầu."
   },
   {
+    id: "chocolate-nong",
     name: "Chocolate nóng",
-    title: "Ngồi cạnh thôi",
+    title: "Ngày trời trở lạnh",
     color: "#692f27",
     glass: "mug",
-    recipe: "Khuấy chocolate từ từ. Nóng đấy, sốp cầm quai nha.",
-    story: "Mới quen thì toi hay kiếm chuyện bắt chuyện trước. Thân rồi có khi hai đứa ngồi cạnh nhau, toi im re.",
+    recipe: "Hâm sữa, khuấy chocolate rồi thêm kem…",
+    story: "Những hôm trời trở lạnh, Nam thích có ai đó ngồi cạnh, mỗi người làm một việc. Nếu hôm nay bạn mệt, mình có thể làm gì cho bạn?",
     answers: [
-      ["Sao càng thân càng im?", "Tại hồi mới quen, toi bận nghĩ xem kể gì cho sốp nghe. Giờ thì toi tò mò muốn biết hôm nay sốp đi đâu, gặp ai, có gì hay ho. Kể đi, toi hóng hehe."],
-      ["Ngồi yên vậy nha", "Ừ, mình ngồi vậy ha. Lúc nào cậu muốn kể thì mình nghe. Cần mình góp ý, cậu cứ nói nhé."]
+      ["Kể chuyện đi", "Sữa từng ngủ gục lên bàn phím đúng lúc Nam đang viết lời chào cho khu vườn. Bản nháp đầu tiên dài toàn chữ s."],
+      ["Cứ ngồi đây thôi", "Ừ. Nam để ly ở đây, lúc nào nguội mình hâm lại. Bạn cứ ngồi bao lâu tùy thích."]
     ],
-    note: "Cứ ngồi cho tới khi ly vừa ấm tay."
+    note: "Có những hôm chỉ cần một chỗ ngồi ấm là đủ."
   },
   {
+    id: "mocktail-tim",
     name: "Mocktail tím",
-    title: "Tối nay nghe gì?",
+    title: "Sau 12 giờ đêm",
     color: "#a776d9",
     glass: "stem",
-    recipe: "Rót thật chậm. Đợi hai lớp màu gặp nhau nha.",
-    story: "Toi nghe đủ thứ nhạc. Nhưng mấy hôm trong đầu có nhiều chuyện chạy qua chạy lại, toi hay tìm jazz.",
+    recipe: "Lắc nước nho với chanh rồi lọc qua đá…",
+    story: "Đôi khi Nam sợ mình cứ mải sửa một chi tiết nhỏ, đến lúc xong thì chẳng còn ai muốn xem. Như cái quầy này, Nam đã đổi màu đèn bao lần. Bạn sẽ làm gì?",
     answers: [
-      ["Nam nghĩ gì thế?", "Ò… nếu kể hết chắc sốp phải phụ toi dọn quầy luôn :)) Có khi toi cũng chưa biết bắt đầu từ chuyện nào."],
-      ["Vậy cứ nghe nhạc thôi", "Ừ. Mình thích có người chịu ngồi nghe cùng, dù hết cả bài chẳng ai nói câu nào."]
+      ["Mở cửa thử xem", "Mình cũng nghĩ thế. Nếu đợi đến lúc vừa ý hết, chắc hôm nay hai đứa chưa gặp nhau."],
+      ["Thử thêm một màu", "Vậy tối nay để đèn màu mật ong nhé. Lần tới Nam sẽ thử màu tím như ly bạn đang cầm."]
     ],
-    note: "Để dành một khoảng lặng giữa hai bài."
+    note: "Cảm ơn bạn đã ghé khi mọi thứ vẫn còn đang thành hình."
   },
   {
-    name: "Nam chọn giúp",
-    title: "Một trang bất kỳ",
-    color: "#db5e79",
+    id: "secret-slot",
+    name: "Ô bí mật",
+    title: "Nam pha theo tâm trạng",
+    color: "#8f67d6",
     glass: "stem",
-    surprise: true,
-    recipe: "Toi chọn cho sốp một câu chuyện bất kỳ kèm ly này nha.",
-    story: "Chọn kiểu này giống lúc toi đi tiệm sách cũ ghê. Có khi chỉ vì một cái bìa mà toi đứng lại.",
-    answers: [
-      ["Rồi mua luôn hả?", "Có khi :v Cũng có hôm toi mở đại một trang. Đọc có mấy dòng mà muốn biết chuyện gì xảy ra trước đó, thế là mua."],
-      ["Mở cho sốp một trang đi", "Trong nhà có cái tủ sách ấy. Sốp thử mở đại xem. Toi có để mấy dòng của mình trong đó."]
-    ],
-    note: "Cảm ơn sốp đã để toi chọn lần này."
+    secretSlot: true,
+    surprise: true
   }
 ];
 
 export const BAR_MOODS = [
-  ["Vui lắm!",      "Ò, thế phải có tiếng cụng ly rồi. Một, hai, ba…", 2],
-  ["Hơi mệt",       "Sốp ngồi nghỉ đi. Để toi pha cái gì ấm ấm cho cầm.", 3],
-  ["Nghĩ hơi nhiều","Toi biết cảm giác ấy. Muốn ngồi đây một lát khum?", 4],
-  ["Ghé ngó thôi",  "Ngó thoải mái hehe. Ưng món nào thì chỉ toi nha.", 1]
+  ["Hôm nay vui lắm",  "Mừng cho bạn! Thử một ly có bọt sủi tí tách nhé?", 2, "happy"],
+  ["Hơi mệt một chút", "Ngồi nghỉ đã. Mình gợi ý một ly ấm để ôm trong tay.", 3, "tired"],
+  ["Đang nghĩ ngợi",   "Bạn cứ thong thả. Nam có một món hợp với những đêm nhiều suy nghĩ.", 4, "thoughtful"],
+  ["Ghé xem thôi",     "Cứ tự nhiên nha. Matcha là món Nam hay uống lúc ngắm vườn.", 1, "curious"]
+];
+
+export const BAR_MOOD_TWISTS = {
+  happy:      "Nam lắc thêm đá bi mát lạnh và vắt nhẹ tinh dầu cam để giữ trọn năng lượng vui hôm nay.",
+  tired:      "Nam giảm ngọt, bớt đá và đánh lớp bọt thật êm để uống một ngụm là thấy nhẹ người ngay.",
+  thoughtful: "Nam thả viên đá lớn tan chậm để hương vị dịu dần theo nhịp câu chuyện của bạn.",
+  curious:    "Nam điểm thêm chút topping lạ miệng ngoài thực đơn để lần ghé tình cờ này thật đáng nhớ."
+};
+
+// 8 món bí mật trong Ô bí mật — 2 món riêng cho mỗi tâm trạng kèm topping & cách điều chế
+export const BAR_SECRET_DRINKS = [
+  {
+    id: "tra-dao-cam-sa",
+    secret: true,
+    surprise: true,
+    mood: "happy",
+    name: "Trà đào cam sả",
+    title: "Nắng gắt hóa dịu",
+    color: "#e67332",
+    topColor: "#f7be59",
+    glass: "tall",
+    topping: "citrus",
+    toppingName: "Miếng đào giòn, lát cam tươi & nhánh sả thơm",
+    craft: "Lắc mạnh tay với đá bi cho sủi bọt tươi rồi xếp hai miếng đào giòn lên mặt ly để giữ trọn nhịp vui hôm nay.",
+    recipe: "Ủ trà đào thơm, đập dập nhánh sả rồi lắc thật đều với cam tươi…",
+    story: "Mỗi lần làm xong một tính năng nhỏ mà chạy mượt không lỗi, Nam hay tự thưởng ly này. Hôm nay có chuyện gì làm bạn vui thế?",
+    answers: [
+      ["Chuyện nhỏ thôi mà vui", "Mấy niềm vui nhỏ mới giữ được lâu nhất đấy. Nam nâng ly chúc bạn thêm nhiều ngày nhẹ nhàng như vậy nhé!"],
+      ["Vừa hoàn thành việc lớn", "Đỉnh quá! Thế thì xứng đáng ngồi ở quầy này nghỉ xả hơi một lát rồi đi tiếp nha."]
+    ],
+    note: "Mong năng lượng rực rỡ hôm nay ở lại với bạn thật lâu."
+  },
+  {
+    id: "soda-dau-bac-ha",
+    secret: true,
+    surprise: true,
+    mood: "happy",
+    name: "Soda dâu bạc hà",
+    title: "Bọt gas tí tách",
+    color: "#d94664",
+    topColor: "#ff9cb5",
+    glass: "round",
+    topping: "berry",
+    toppingName: "Dâu tươi dầm nhuyễn, lá bạc hà & bọt gas lấp lánh",
+    craft: "Dầm dâu chín vừa đủ ngọt rồi rót soda lạnh thật dứt khoát — nâng ly lên là nghe tiếng bọt vui rộn ràng ngay.",
+    recipe: "Dầm nhẹ dâu chín, thả lá bạc hà vỗ thơm rồi châm soda mát lạnh…",
+    story: "Ly này Nam hay pha cho những buổi chiều có gió mát và nhạc bật hơi to một chút. Nếu được rủ ai đó đi dạo lúc này, bạn chọn đi đâu?",
+    answers: [
+      ["Ra bờ hồ hóng gió", "Quá chuẩn bài! Vừa đi bộ chậm vừa cầm ly nước mát, chẳng cần nói gì nhiều cũng thấy dễ chịu."],
+      ["Lượn quanh phố cổ", "Nam mê nhất mấy con hẻm nhỏ lúc chiều muộn, rẽ đại một góc lại thấy một quán xinh bất ngờ."]
+    ],
+    note: "Chúc bạn luôn giữ được sự hồn nhiên trong những ngày đẹp trời."
+  },
+  {
+    id: "bac-xiu-kem-muoi",
+    secret: true,
+    surprise: true,
+    mood: "tired",
+    name: "Bạc xỉu kem muối",
+    title: "Ngụm béo dịu vai",
+    color: "#f2dec0",
+    topColor: "#7a3b1e",
+    glass: "round",
+    topping: "cream",
+    toppingName: "Lớp kem muối mặn dịu & bụi cacao mỏng",
+    craft: "Giảm bớt cà phê cho đỡ gắt, tăng sữa tươi êm rồi phủ lớp kem muối béo mặn — uống chậm từng ngụm để thở phào nhẹ nhõm.",
+    recipe: "Rót sữa ấm, thêm một chút cà phê phin rồi đánh lớp kem muối thật mịn…",
+    story: "Những tối làm việc hơi quá sức, Nam không dám uống cà phê đậm nữa — chỉ pha một ly thật nhiều sữa và chút kem muối để tự dỗ mình.",
+    answers: [
+      ["Đúng thứ mình đang cần", "Bạn cứ nhấp một ngụm nhỏ rồi tựa lưng xuống nhé. Không có gì phải vội ở trong khu vườn này cả."],
+      ["Tối nay mình ngủ sớm", "Hoan hô! Tắt màn hình sớm một bữa, sáng mai dậy thấy mọi chuyện nhẹ đi một nửa liền."]
+    ],
+    note: "Hôm nay bạn đã cố gắng nhiều rồi, nghỉ một nhịp cũng chẳng sao đâu."
+  },
+  {
+    id: "tra-tao-que-mat-ong",
+    secret: true,
+    surprise: true,
+    mood: "tired",
+    name: "Trà táo quế mật ong",
+    title: "Ôm trọn hơi ấm",
+    color: "#be6228",
+    topColor: "#e6a449",
+    glass: "mug",
+    topping: "marshmallow",
+    toppingName: "Táo lát ngâm mật ong, thanh quế ấm & viên marshmallow",
+    craft: "Ủ trà nóng chậm hơn một nhịp với táo và thanh quế nhỏ, thêm thìa mật ong dịu cổ để xua bớt cảm giác mỏi mệt.",
+    recipe: "Hãm trà táo với thanh quế thơm, rưới mật ong rồi thả hai viên marshmallow…",
+    story: "Mùi quế với táo nóng làm cả quầy gỗ ấm hẳn lên. Lúc mệt nhất, bạn thường nạp lại pin bằng cách nào?",
+    answers: [
+      ["Trùm chăn xem phim", "Nhất là mấy bộ phim cũ đã thuộc lời thoại mà xem lại vẫn thấy ấm bụng, đúng không?"],
+      ["Tắt thông báo một lúc", "Nam cũng hay làm vậy. Trả lại cho mình nửa tiếng yên tĩnh rồi muốn tính gì tính tiếp."]
+    ],
+    note: "Gửi bạn một chút ấm áp để mang theo về đến tận cửa nhà."
+  },
+  {
+    id: "tra-dau-biec-anh-sao",
+    secret: true,
+    surprise: true,
+    mood: "thoughtful",
+    name: "Trà đậu biếc ánh sao",
+    title: "Đổi màu giữa đêm",
+    color: "#384da8",
+    topColor: "#9366d8",
+    glass: "stem",
+    topping: "star",
+    toppingName: "Giọt chanh chuyển sắc tím & hạt đường ánh sao",
+    craft: "Rót nước hoa đậu biếc chậm qua đá lớn rồi nhỏ ba giọt chanh cho ly chuyển từ xanh đêm sang tím — vừa ngắm vừa gỡ rối suy nghĩ.",
+    recipe: "Hãm hoa đậu biếc xanh thẫm, rót nhẹ qua đá rồi nhỏ vài giọt chanh tươi…",
+    story: "Nam thích nhìn màu nước đổi từ từ trên quầy. Nhiều chuyện mình cứ tưởng rối tung, nhưng để nó lắng thêm chút lại thấy rõ đường đi.",
+    answers: [
+      ["Chờ thêm chút cũng tốt", "Ừ, đôi khi câu trả lời không biến mất đâu, nó chỉ cần mình bớt sốt ruột một nhịp thôi."],
+      ["Mình hay suy nghĩ nhiều", "Người hay nghĩ kỹ thường cũng rất để tâm tới mọi thứ quanh mình. Nhớ dịu dàng với bản thân nữa nha."]
+    ],
+    note: "Mong mọi nút thắt trong lòng bạn sớm hóa thành khoảng trời quang."
+  },
+  {
+    id: "cold-brew-vo-cam",
+    secret: true,
+    surprise: true,
+    mood: "thoughtful",
+    name: "Cold brew vỏ cam",
+    title: "Tỉnh táo mà êm",
+    color: "#472217",
+    topColor: "#8f4925",
+    glass: "tall",
+    topping: "citrus",
+    toppingName: "Viên đá lớn tan chậm & tinh dầu vỏ cam xoắn",
+    craft: "Ủ lạnh 14 tiếng cho vị mượt không chát, vặn nhẹ vỏ cam lên miệng ly để mùi thơm thoảng qua giúp đầu óc thoáng hơn một chút.",
+    recipe: "Rót cà phê ủ lạnh qua viên đá lớn, xoắn nhẹ lát vỏ cam lên vành ly…",
+    story: "Có những đêm Nam ngồi viết code rất chậm, chẳng cần xong ngay, chỉ cần nghe tiếng đồng hồ tích tắc và mùi cam thoảng bên cạnh.",
+    answers: [
+      ["Mình thích nhịp chậm này", "Chậm một chút mới kịp nghe xem mình thật sự muốn gì. Bạn cứ nhâm nhi thoải mái nhé."],
+      ["Lúc ấy dễ nảy ý tưởng", "Chuẩn luôn! Bao nhiêu góc nhỏ trong khu vườn này đều ra đời từ mấy buổi tối yên ắng như thế."]
+    ],
+    note: "Chúc những điều bạn đang ấp ủ sớm tìm được hình hài đẹp nhất."
+  },
+  {
+    id: "tra-sua-nhai-tran-chau",
+    secret: true,
+    surprise: true,
+    mood: "curious",
+    name: "Trà sữa nhài trân châu",
+    title: "Bất ngờ quen mà lạ",
+    color: "#e6c79a",
+    topColor: "#c99c63",
+    glass: "tall",
+    topping: "boba",
+    toppingName: "Trân châu đường đen dẻo & bọt sữa hoa nhài",
+    craft: "Ủ trà hoa nhài thơm thanh, pha sữa vừa ngậy rồi múc thêm muỗng trân châu đường đen — món ngoài thực đơn cho khách thích tò mò.",
+    recipe: "Múc trân châu đường đen vào đáy ly, rót trà hoa nhài rồi phủ bọt sữa…",
+    story: "Nam giấu món này sau quầy vì biết kiểu gì cũng có khách ghé xem chơi rồi tò mò bấm trúng Ô bí mật. Bạn thấy khu vườn tới giờ có gì vui nhất?",
+    answers: [
+      ["Mấy bé mèo ngoài vườn", "Sữa, Mực với Husky nghe vậy là sướng rơn luôn đó! Lát ra vườn nhớ vuốt thêm mấy cái nha."],
+      ["Mấy góc nhỏ giấu kỹ", "Thế thì bạn hợp với khu vườn này rồi! Quanh đây vẫn còn vài bí mật nhỏ chờ bạn bấm thử đấy."]
+    ],
+    note: "Cảm ơn sự tò mò dễ thương đã dẫn bạn tới đúng chiếc ghế này."
+  },
+  {
+    id: "latte-oai-huong",
+    secret: true,
+    surprise: true,
+    mood: "curious",
+    name: "Latte oải hương",
+    title: "Mây tím cuối quầy",
+    color: "#ad8bd4",
+    topColor: "#f0e4fc",
+    glass: "round",
+    topping: "foam",
+    toppingName: "Bọt sữa mịn như mây & vài nụ oải hương tím",
+    craft: "Đánh bọt sữa thật bông trên nền si-rô hoa oải hương dịu nhẹ — pha một ly lạ mắt để chuyến ghé chơi tình cờ hóa thành kỷ niệm riêng.",
+    recipe: "Rót sữa ấm cùng hương oải hương, phủ lớp bọt bông rồi rắc vài nụ hoa tím…",
+    story: "Nếu bước vào một thế giới pixel bất kỳ tối nay, Nam muốn mở một tiệm nước nhỏ nơi mỗi vị khách đều có một ly chẳng giống ai.",
+    answers: [
+      ["Cho mình làm khách quen", "Chốt kèo luôn! Chiếc ghế giữa này Nam để dành sẵn, lần sau ghé cứ ngồi xuống ngay nhé."],
+      ["Nghe chill thật đấy", "Ừ, chỉ cần một quầy gỗ nhỏ, vài bản nhạc êm và một người bạn ghé trò chuyện là đủ vui cả tối."]
+    ],
+    note: "Mong những chuyến rẽ ngang bất ngờ luôn mang tới cho bạn niềm vui nhỏ."
+  }
 ];
 
 export const BAR_CONVERSATIONS = [
   {
-    title: "Đi đâu cũng thích",
-    story: "Có đợt toi dừng hết công việc một thời gian, đi đây đi đó xem thế giới ngoài kia thế nào. Hỏi toi thích nơi nào nhất hơi khó. Chỗ nào tới toi cũng thích.",
+    title: "Chuyện Nam thích",
+    story: "Trong Stardew Valley, có hôm Nam bỏ hết việc đồng áng chỉ để nghe nhạc lúc trời mưa. Bạn mê phần nào nhất trong một trò chơi?",
     answers: [
-      ["Tới đó Nam làm gì?", "Đi bộ, kiếm gì ăn, ngồi nhìn mọi người mở hàng, chạy xe, đi làm. Nhìn một nơi cứ thế vận hành, còn mình thì tan vào đó."],
-      ["Còn muốn đi đâu nữa?", "Toi muốn đi cho hết bản đồ Việt Nam trong 5 năm tới. Chắc mỗi nơi phải chừa ra một buổi chẳng lên kế hoạch gì, để còn đi lang thang hehe."]
+      ["Khám phá thế giới", "Nam có thể đi lạc cả tối trong Eastward, chỉ để nhìn bảng hiệu và những ô cửa sổ sáng đèn."],
+      ["Chơi cùng bạn bè", "Nam cũng hay rủ bạn chơi co-op. Chơi xong thường chẳng nhớ thắng thua, chỉ nhớ mấy lần cứu nhau hụt."]
     ]
   },
   {
-    title: "Nam của bây giờ",
-    story: "Có một thời gian toi cứ nghĩ mãi về chuyện người khác nhìn mình thế nào. Giờ có vài điều toi muốn người ta nhận ra qua những việc toi làm. Sốp muốn nghe khum?",
+    title: "Điều Nam hay nghĩ",
+    story: "Nếu mai không cần đặt báo thức, Nam muốn đi ăn bún bò rồi lang thang chụp ảnh. Bạn sẽ dành ngày đó cho ai?",
     answers: [
-      ["Ừ, kể mình nghe", "Đã có lúc mình thấy mình là người xấu. Hồi trước gặp chuyện khó, mình trốn vào một góc rồi mới quay lại. Giờ mình tập ngồi xuống, nói cho hết chuyện và nhận phần trách nhiệm của mình. Mình vẫn đang tập mỗi ngày."],
-      ["Kể chuyện nhỏ nhỏ thôi", "Giờ toi biết chọn việc gì cần làm, việc gì có thể thôi. Lâu lâu vẫn nghĩ hơi đần đần :v Mà so với toi hồi trước thì tiến bộ nhiều rồi đó."]
+      ["Cho riêng mình", "Thỉnh thoảng Nam cũng cần một ngày không lên lịch. Lúc ấy mới nảy ra mấy ý tưởng làm web vui vui."],
+      ["Gặp người mình nhớ", "Hay là nhắn người đó một câu ngay hôm nay? Một lời rủ đi ăn sáng cũng đủ rồi."]
     ]
   },
   {
-    title: "Có một quãng đường",
-    story: "Hồi đi xa, mình học được khá nhiều điều. Có chuyện về một người từng đi cùng mình. Cũng có chuyện về lần mình phải tự chọn đường đi.",
+    title: "Chuyện ít khi kể",
+    story: "Nam từng nghĩ rất lâu xem nên viết gì trong phần giới thiệu mình. Rồi mình vẽ một khu vườn. Bạn thấy chỗ nào giống Nam nhất?",
     answers: [
-      ["Về người đi cùng", "Tụi mình đi cùng nhau một khoảng không dài cũng không ngắn. Sau khi người ấy rời đi, mình mới hiểu đôi khi dù mình đã cố hết sức, mọi chuyện vẫn có thể khác với điều mình mong. Mình học được nhiều về yêu thương, cả cách mình thương một người nữa."],
-      ["Về lần tự chọn", "Toi hay đùa là mình đi “vượt sướng”. Lớn lên được thương, được lo, nhiều lựa chọn có người sắp sẵn. Đến lúc phải tự quyết, toi mới thấy có bao nhiêu điều về cuộc sống mà mình chưa biết."]
+      ["Quầy bar này", "Chắc vì ở đây mình có thể vừa làm gì đó bằng tay vừa nói chuyện. Thế thì dễ mở lời hơn."],
+      ["Căn phòng", "Trong phòng có bao nhiêu thứ Nam định làm tiếp, kể cả cái bảng việc cứ mãi dở dang. Bạn tinh mắt thật."]
     ]
   }
 ];
@@ -549,35 +734,35 @@ export const BAR_CONVERSATIONS = [
 export const BAR_KEEPSAKES = {
   photo: [
     "Ảnh cuối phố",
-    "Toi thích cái bóng vừa ra khỏi khung hình kia. Sốp đoán người ta đang đi đâu?"
+    "Vệt nắng trên tường, một chiếc xe đạp và bóng người vừa ra khỏi khung. Nam thích chụp phố lúc chiều muộn vì ánh sáng thay đổi nhanh hơn cả người qua đường."
   ],
   journal: [
-    "Sổ tay",
-    "Ghi cho ngày mai. Nếu có chuyện còn đang nói dở, nhớ quay lại nói cho xong."
+    "Trang sổ gấp góc",
+    "Việc cho ngày mai: ăn bánh mì ốp la lúc còn nóng. Sửa một ô cửa sổ trong game. Gọi một người bạn rủ chơi co-op."
   ],
   cat: [
-    "Sữa 🐱",
-    "Meo~ Đang lim dim trên quầy gỗ nhà anh Nam mà vẫn thấy tay bạn đưa tới đó nha. Vuốt nhẹ thôi không Sữa cắn yêu cho bây giờ :3"
+    "Sữa",
+    "Mèo mướp Sữa hé một mắt, dụi đầu vào tay bạn rồi cuộn tròn ngủ tiếp."
   ]
 };
 
 export const BAR_WISHES = [
-  "Mong tối nay sốp ngủ một giấc thiệt ngon.",
-  "Chúc sốp mai thức dậy có món mình thích để ăn.",
-  "Chúc sốp kiếm được một góc nắng vừa ý."
+  "Chúc bạn gặp một điều dễ thương trên đường về.",
+  "Ghé lại lúc nào cũng được, Nam để dành chiếc ghế này cho bạn.",
+  "Mong ngày mai bạn có thêm một chuyện vui để kể."
 ];
 
 export const BAR_THOUGHTS = [
-  "Toi thích có một góc riêng. Thân mấy thì thỉnh thoảng toi vẫn muốn ngồi ở đó một mình.",
-  "Có ai chơi cờ một mình mà cũng muốn giấu chiến thuật như toi khum?",
-  "Nếu hôm nay sốp có chuyện vui bé xíu mà chưa biết khoe với ai, toi hóng."
+  "Nếu chưa biết bắt đầu từ đâu, thử vẽ một ô gạch đầu tiên.",
+  "Đôi lúc Nam mở nhạc indie Việt chỉ để nghe lại đúng một câu.",
+  "Một bát bún bò nóng sau cơn mưa có thể cứu cả một ngày dài."
 ];
 
 export const BAR_WINDOW_QUOTES = {
-  morning: "Kéo ghế qua đây sốp, nắng vừa tới chân nè.",
-  day:     "Ngoài kia nắng quá. Đá trong ly cũng chạy trốn hết rồi.",
-  sunset:  "Giờ này đi bộ rồi tạt vào đâu ăn chút gì là đẹp.",
-  night:   "Từ đây nhìn ra, sốp thấy đèn ở căn nhà nhỏ khum?"
+  morning: "Nắng vừa chạm đến bậc cửa. Cứ bắt đầu ngày mới theo nhịp của bạn.",
+  day:     "Bóng cây đang ngắn lại. Nghỉ tay, uống một ngụm nước nhé.",
+  sunset:  "Còn kịp nhìn một vệt nắng cuối ngày qua vườn đấy.",
+  night:   "Đèn bên kia vườn còn sáng. Hôm nay bạn đã làm đủ rồi."
 };
 
 export const BAR_CLASSIC_RECORDS = [
@@ -589,7 +774,7 @@ export const BAR_CLASSIC_RECORDS = [
 export const BAR_OBJECTS = {
   vinyl:   "Đĩa nhạc",
   radio:   "Radio",
-  photo:   "Ảnh cuối phố",
+  photo:   "Ảnh kỷ niệm",
   journal: "Sổ tay",
   window:  "Cửa sổ",
   cat:     "Vuốt Sữa",
@@ -599,32 +784,67 @@ export const BAR_OBJECTS = {
 export const BAR_RECEIPT_COPY = {
   header: "QUẦY BAR CỦA NAM",
   items: ["Một ly nước", "Vài câu chuyện", "Một chút thời gian", "TỔNG CỘNG"],
-  price: "0đ",
+  price: "0 đ",
   footer: "♥  Cảm ơn đã ghé qua  ♥",
   fileName: "quay-bar-cua-nam.png"
 };
 
 export const BAR_COPY = {
-  welcome: () =>
-    "A, có khách! Kéo ghế lại đây sốp ơi. Hôm nay toi mời một ly, tiện thể kể sốp nghe chút chuyện của toi.",
-  sitPrompt: "Hôm nay sốp thấy trong người thế nào?",
-  menuTitle: "Hôm nay toi mời",
+  welcome: (visitor) =>
+    `Chào ${visitor}! Ghế giữa còn trống đấy. Hôm nay Nam mời bạn một ly, ngồi chơi chút nhé?`,
+  sitBtn: "Ngồi xuống",
+  sitPrompt: "Hôm nay bạn thế nào?",
+  menuTitle: "Thực đơn · Nam mời",
   recommendedBadge: "★ Nam gợi ý",
+  secretSlotSub: (opened, total) =>
+    opened > 0 ? `Món bí mật · Đã mở ${opened}/${total}` : "Nam pha theo tâm trạng",
+  secretMixingTitle: (drinkName) => `✨ Ô bí mật · ${drinkName}`,
+  secretBadge: (opened, total) => `✨ MÓN BÍ MẬT · ${opened}/${total}`,
+  secretMoodTag: (moodLabel) => `Hợp: ${moodLabel}`,
+  secretToppingLabel: "Topping",
+  secretCraftLabel: "Điều chế",
+  secretAnotherBtn: "✨ Thử ly bí mật khác",
+  receiptSecretBadge: "★ MÓN BÍ MẬT",
+  receiptSecretTag: (toppingName) => `+ ${toppingName}`,
+  serveNowBtn: "Nhận ly ngay",
+  moreBtn: "Kể thêm đi",
+  tarotBtn: "🔮 Bốc bài Tarot",
+  tarotReopenBtn: "🔮 Xem / bốc Tarot",
+  tarotBeforeLeaveBtn: "🔮 Bốc bài Tarot trước khi về",
+  tarotViewBtn: "🔮 Xem lá Tarot",
   topicsTitle: "Ngồi thêm một lát",
-  topicsPrompt: "Mình ngồi thêm chút ha. Sốp muốn nghe chuyện nào? Dấu ✓ là chuyện mình đã kể.",
-  exploreTitle: "Ngó quanh quầy",
-  explorePrompt: "Sốp chạm thử một món trên quầy đi. Cái radio với cuốn sổ đều có chuyện riêng đấy.",
-  radioTitle: "Radio · Tần số của Nam",
-  windowTitle: "Nhìn qua cửa sổ",
-  vinylPrompt: "Sốp chọn nhạc đi, để toi lo phần nước.",
-  audioUnsupported: "Trình duyệt này chưa phát được nhạc. Sốp vẫn ngồi nghe toi kể chuyện được nha."
+  topicsPrompt: "Bạn còn muốn nghe chuyện gì, hay bốc một lá Tarot trước khi về?",
+  exploreTitle: "Khám phá quầy",
+  explorePrompt: "Bạn cũng có thể chạm trực tiếp vào đồ vật trong quán.",
+  radioTitle: "Radio · Lời nhắn ngẫu nhiên",
+  windowTitle: "Ngoài cửa sổ",
+  savePngBtn: "💾 Lưu PNG",
+  shareBtn: "📤 Chia sẻ",
+  billBtn: "🧾 Hóa đơn 0đ",
+  stayBtn: "Ngồi thêm",
+  backBtn: "Quay lại",
+  nextStopBtn: (name) => `Đi tới ${name} →`,
+  billTitle: (visitor) => `Hóa đơn của ${visitor}`,
+  billSub: (drinkName, price) => `${drinkName} · Tổng cộng ${price}`,
+  recordsClassicTitle: "Máy phát đĩa",
+  recordsXmasTitle: "Giáng sinh 8-bit",
+  recordsToXmas: "🎄 Giáng sinh 8-bit",
+  recordsToClassic: "💿 Đĩa khác",
+  stopMusicBtn: "⏹ Dừng nhạc",
+  nowPlaying: (title) => `Đang phát · ${title}`,
+  audioUnsupported: "Trình duyệt này chưa hỗ trợ phát nhạc."
 };
 
-// Bộ bài Tarot 22 lá Ẩn Chính (Major Arcana) — giữ nguyên thông điệp bản gốc
+// Bộ bài Tarot 22 lá Ẩn Chính (Major Arcana) — mỗi lượt xáo 3 lá riêng biệt cho Lá I / II / III
+// kèm 1 thông điệp ngẫu nhiên trong danh sách `messages` của lá đó.
 export const BAR_TAROT_COPY = {
   introTitle: "🔮 Bốc một lá Tarot trước khi về",
   introPrompt: (visitor) =>
-    `Trước khi rời quầy, Nam có bộ Tarot nhỏ để sau tủ. ${visitor} hít một hơi thật sâu, nghĩ về điều đang băn khoăn rồi chọn 1 trong 3 lá úp nhé ✨`,
+    `Trước khi rời quầy, Nam có bộ Tarot nhỏ đặt ngay trên quầy gỗ. ${visitor} hít một hơi thật sâu, nghĩ về điều đang băn khoăn rồi chạm chọn 1 trong 3 lá úp nhé ✨`,
+  slots: ["Lá I", "Lá II", "Lá III"],
+  viewLastBtn: "✨ Xem lá vừa bốc",
+  drawAgainBtn: "🔮 Bốc lá khác",
+  noteForVisitor: (visitor) => `— Dành riêng cho ${visitor} trước khi rời quầy`,
   cardHeader: "TAROT · QUẦY BAR CỦA NAM",
   cardFooter: "♥  Thông điệp từ quầy gỗ nhỏ  ♥",
   fileName: "tarot-quay-bar-cua-nam.png"
@@ -899,7 +1119,9 @@ export const BAR_TAROT_CARDS = [
 
 export const BAR_CONTENT = {
   drinks: BAR_DRINKS,
+  secretDrinks: BAR_SECRET_DRINKS,
   moods: BAR_MOODS,
+  moodTwists: BAR_MOOD_TWISTS,
   conversations: BAR_CONVERSATIONS,
   keepsakes: BAR_KEEPSAKES,
   wishes: BAR_WISHES,
@@ -914,75 +1136,66 @@ export const BAR_CONTENT = {
 };
 
 // ============================================================================
-// 6. VƯỜN ĐAM MÊ (5 CÂY, 3 NỤ MONG, 3 CHẶNG ĐI DẠO, 6 HẠT GIỐNG, THẺ PNG)
+// 6. VƯỜN ĐAM MÊ (5 CÂY, 3 DỰ ĐỊNH, 3 CHUYẾN ĐI, 6 HẠT GIỐNG, THẺ PNG)
 // ============================================================================
 export const GARDEN_PLANTS = [
   {
     name: "Hướng dương",
-    title: "Giữ lại một khoảnh khắc",
+    title: "Chụp ảnh đường phố",
     action: "Cầm máy ảnh",
-    intro: "Cùng một góc vườn, sáng với chiều trông khác nhau ghê.",
-    story: "Toi muốn ghi lại cuộc sống của mình. Có hôm viết được mấy dòng. Có hôm chỉ muốn giữ đúng cái màu nắng lúc ấy thôi. Sốp chọn giúp toi một góc đi."
+    intro: "Hoa cứ tìm nắng, còn mình hay đi tìm vệt nắng cuối ngày trên tường quán cũ.",
+    story: "Chờ mãi mới có một cái bóng đi ngang qua vệt nắng. Mình bấm máy. Bạn thử giữ lại một khoảnh khắc ở đây nhé?"
   },
   {
     name: "Tulip",
-    title: "Một ô màu",
+    title: "Thiết kế & làm đồ chơi web",
     action: "Vẽ cùng Nam",
-    intro: "Sốp đoán coi cần mấy ô màu để vẽ một bông hoa?",
-    story: "Hồi tò mò về làm game, toi cứ nghĩ tới chuyện làm sao để người khác bước vào được khu vườn của mình. Giờ sốp vào được rồi, vẽ thêm gì ở đây khum?"
+    intro: "Mọi thứ ở đây, kể cả chiếc lá này, đều bắt đầu từ vài ô màu.",
+    story: "Điều mình thích nhất khi làm web là lúc thấy ai đó chạm thử vào thứ mình vừa vẽ. Bạn vẽ một tấm biển cho nhà kính nhé?"
   },
   {
     name: "Bạc hà",
-    title: "Đi dạo với toi",
+    title: "Một buổi chiều đi lạc",
     action: "Đi dạo",
-    intro: "Sốp hay làm gì đầu tiên khi tới một nơi lạ?",
-    story: "Toi thích đi bộ. Đói thì ghé ăn, mỏi chân kiếm chỗ ngồi, ngó xem một ngày ở đây người ta sống thế nào."
+    intro: "Cuối tuần mình thích rẽ vào một con hẻm lạ, nhất là khi thấy nhiều cây xanh.",
+    story: "Có hôm đi tìm một quán cà phê, mình lại ngồi cả chiều ở bờ sông gần đó. Nếu bạn đi cùng, mình rẽ hướng nào nhỉ?"
   },
   {
     name: "Xương rồng",
-    title: "Việc còn dở",
-    action: "Dựng cây lên",
-    intro: "Hình như cây này nghiêng thêm một chút rồi.",
-    story: "Toi không thích để chuyện gì dở giữa chừng. Có lúc phải dừng một tí để nghĩ cho ra. Như giờ nè, đỡ cây chỗ nào để khỏi đụng gai ta?",
-    ending: "Ò, thẳng rồi! Cảm ơn sốp. Vậy là xong một việc."
+    title: "Ngày cây nghiêng",
+    action: "Dựng cây",
+    intro: "Đêm qua gió mạnh quá. Tưới chút nước cho đất mềm rồi mình cùng dựng cây nhé.",
+    story: "Có lần mình làm lại cả một trang web, cuối cùng vẫn thích bản đầu hơn. Mình đã định bỏ dở.",
+    ending: "Mình giữ lại đúng một góc mình thích rồi làm tiếp từ đó. Cây cũng vậy, có khi chỉ cần một chiếc cọc nhỏ để đứng vững."
   },
   {
     name: "Anh đào",
-    title: "Ba nụ, ba điều mong",
-    action: "Xem ba nụ",
-    intro: "Trên này có ba cái nụ. Toi gửi mỗi nụ một điều mình mong.",
-    story: "Có chuyện toi tính bằng năm. Có chuyện nghĩ tới nghĩ lui, chỉ thấy một bữa cơm tối."
+    title: "Ba điều đang ấp ủ",
+    action: "Chạm nụ hoa",
+    intro: "Mỗi nụ hồng trên cây giữ một dự định mà mình chưa kể.",
+    story: "Có những chuyện chưa biết bao giờ mới làm được. Mình cứ ghi lại trước, như đánh dấu chỗ đã gieo một hạt."
   }
 ];
 
 export const GARDEN_DREAMS = [
-  [
-    "Nụ 1 · Đi",
-    "Toi muốn hoàn thành bản đồ Việt Nam trong 5 năm tới. Nếu có dịp quay lại một nơi, toi muốn thử đi ngang con đường cũ vào một giờ khác. Chắc sẽ gặp một phiên bản khác của nơi ấy."
-  ],
-  [
-    "Nụ 2 · Đồng hành",
-    "Toi muốn có người đi cùng mình lâu lâu một chút. Hai đứa đi dạo qua một góc quen, ngồi đánh ván cờ, nghe nhạc, nói đủ thứ chuyện. Rồi một đứa hỏi “Tối nay ăn gì?” Thế là đi chợ, về nhà nấu cơm."
-  ],
-  [
-    "Nụ 3 · Lưu giữ",
-    "Mình muốn âm thầm ghi lại những chuyện của mình. Có người biết đến cũng vui, không ai biết thì mình vẫn muốn làm. Vì có mấy điều ở trong đầu lâu lắm, tới lúc thử kể ra mình mới biết là khó. Cậu đi tới tận cái cây này rồi. Chắc là mình kể được một chút ha."
-  ]
+  ["Một chuyến đi", "Mình muốn mang theo máy ảnh lên chuyến tàu sớm, xuống ở một ga nhỏ và đi bộ đến khi trời tối."],
+  ["Một kỹ năng",   "Mình muốn tự chơi được một bản nhạc đủ dịu để lồng vào tiếng lá của khu vườn này."],
+  ["Một dự án",     "Mình muốn một ngày mở vườn ra và thấy hoa của những người từng ghé thăm nở cạnh nhau."]
 ];
 
 export const GARDEN_WALKS = [
-  ["Ghé quán",    "Bàn gần cửa",     "Cho toi một đen đá ít ngọt. Còn sốp cứ coi menu đi, toi giữ chỗ này nhìn ra đường được nè."],
-  ["Qua con hẻm", "Hai bên mái nhà", "Giàn hoa giấy vươn từ nhà này sang tận nhà bên kia. Đố sốp gốc nó nằm bên nào?"],
-  ["Ngắm chiều",  "Bên bờ sông",     "Ngồi thêm xíu nha. Toi muốn nhìn cho tới lúc vệt nắng cuối cùng trên mặt nước biến mất."]
+  ["Ghé quán",    "Mùi cà phê sau mưa", "Mình chọn ghế sát cửa sổ. Đợi cà phê nhỏ xuống, mình vẽ thử mấy chiếc lá bạc hà trên bàn."],
+  ["Qua con hẻm", "Một lối về khác",    "Cuối hẻm có giàn hoa giấy vươn qua hai mái nhà. Lần sau mình sẽ mang máy ảnh theo."],
+  ["Ngắm chiều",  "Bên kia bờ sông",    "Có một đoạn rất ngắn trước khi tắt nắng, cả mặt sông chuyển màu cam. Mình thích ngồi yên chờ đúng lúc ấy."]
 ];
 
 export const GARDEN_SEEDS = [
-  ["Dũng cảm",    "#ffcb45", "Nếu còn run, cậu thử viết ra câu đầu tiên mình muốn nói xem."],
-  ["Yêu mình",    "#ff91ac", "Mai gọi đúng món cậu thích ăn nhé."],
-  ["Sáng tạo",    "#c29aff", "Cái vườn này cũng từng chỉ là một ý nghĩ hơi nghịch một chút."],
-  ["Bình yên",    "#91e2ad", "Mong cậu có một góc riêng và đủ thời gian ngồi ở đó."],
-  ["Nhiệt huyết", "#ff6653", "Chúc cậu có một buổi mải mê đến độ quên nhìn đồng hồ."],
-  ["Khởi đầu",    "#fffdeb", "Vậy là hôm nay đã có một dòng để sau này đọc lại rồi."]
+  ["Dũng cảm",   "#ffcb45", "Hôm nay bạn đã thử bước đầu tiên rồi."],
+  ["Yêu mình",   "#ff91ac", "Nhớ dành cho mình một chút dịu dàng nhé."],
+  ["Sáng tạo",   "#c29aff", "Cứ vẽ nét đầu, phần còn lại để mai tính."],
+  ["Bình yên",   "#91e2ad", "Bạn có thể lớn lên theo nhịp của riêng mình."],
+  ["Nhiệt huyết","#ff6653", "Mong điều bạn yêu luôn đủ sức giữ bạn ấm."],
+  ["Khởi đầu",   "#fffdeb", "Ngày mai mình lại bắt đầu từ một mầm xanh."]
 ];
 
 export const GARDEN_INKS = ["#263c40", "#fc7855", "#ffc742", "#65bd68", "#529dc5", "#bc89db", "#fff7d8"];
@@ -991,49 +1204,87 @@ export const GARDEN_INK_LABELS = ["Mực", "Đỏ", "Vàng", "Xanh lá", "Xanh b
 export const GARDEN_DISCOVERIES = {
   tree: {
     title: "Dưới tán cây",
-    day: "Ngồi đây trốn nắng một lát. Còn nắng sớm thì nhường toi một chỗ với.",
-    night: "Sốp đứng yên tí coi. Giữa mấy luống cây có đốm sáng đang bay kìa."
+    day: "Có khi mình ra đây chỉ để ngồi nghe gió lùa qua lá.",
+    night: "Ngồi đây một lát, đom đóm sẽ sáng lên giữa những luống hoa."
   },
   mushroom: {
-    title: "Dưới tán nấm",
-    text: "Tìm ra chỗ trú mưa của ong rồi. Thử ngó bên nhà kính xem ong đâu nha."
+    title: "Bí mật dưới tán nấm",
+    text: "Bạn tìm ra chỗ trú mưa của ong rồi! Thử chạm vào chú ong cạnh nhà kính nhé."
   },
   bee: {
-    title: "Ong",
-    text: "Thì ra cũng mê hướng dương giống toi."
+    title: "Ong tìm mật",
+    text: "Ong thích nhất là luống hướng dương."
   },
   cat: {
-    title: "Sữa 🐱",
-    text: "Meow~ *rướn người đón tay bạn* Nắng trong nhà kính ấm quá… khoan, rút tay lẹ đi không Sữa cắn yêu đó :3"
+    title: "Sữa",
+    text: "Mèo mướp Sữa rướn người đón tay bạn rồi lim dim ngủ."
   },
   butterfly: {
-    title: "Bướm tím",
-    text: "Ê, có một chấm tím vừa bay ra khỏi bảng màu của sốp kìa."
+    title: "Đôi cánh tím",
+    text: "Bướm ghé tay Nam một lát rồi lại bay về vườn."
   }
 };
 
 export const GARDEN_COPY = {
-  personalBedLabel: "Của sốp",
-  greetingEmpty: "Sốp tưới thử một cây đi, toi kể vì sao toi trồng nó. À, cái chậu cuối là của sốp đó.",
-  greetingBloom: "Cây của sốp nở rồi kìa! Chạm chậu cuối để xem lại lời mình viết nha.",
+  personalBedLabel: "Của bạn",
+  homeTitle: (wateredCount) => `🌿 Nam · ${wateredCount}/5 cây đã tưới`,
+  sowBtn: "🌱 Gieo hạt",
+  cardBtn: "🌸 Thẻ của bạn",
+  journalBtn: "📖 Nhật ký",
+  nextStopBtn: (name) => `Đi tới ${name} →`,
+  backMapBtn: "Về bản đồ",
+  waterBtn: "💧 Tưới cây",
+  waterNowBtn: "💧 Tưới nước",
+  backBtn: "Trở lại",
+  otherBudBtn: "Nụ khác",
+  cancelBtn: "Hủy",
+  rechooseBtn: "Chọn lại",
+  greetingEmpty: "Chạm một luống cây để cùng mình chăm nhé. Chậu cuối dành cho bạn đấy!",
+  greetingBloom: "Hoa của bạn đã nở rồi! Chạm vào chậu cuối để xem lại thẻ hạt giống nhé.",
   storageBlocked: "Dữ liệu vườn chỉ giữ trong phiên chơi hiện tại. Tải ảnh PNG nếu muốn giữ lại thẻ nhé.",
+  storageWarnInline: " Hãy lưu PNG trước khi đóng trang nhé.",
   journalTitle: "Nhật ký của Nam",
-  journalPrompt: "Mỗi cây giữ một chuyện toi thích làm hoặc đang tập làm. Sốp muốn đọc chuyện nào trước?",
+  journalPrompt: "Mỗi cây là một điều mình dành thời gian cho mỗi tuần.",
   wateringTitle: "Đang tưới…",
-  wateringText: "Chút nước cho cây nè…",
-  blossomTitle: "Ba nụ, ba điều mong",
-  blossomPrompt: "Sốp muốn nghe điều nào?",
-  seedPromptTitle: "Chậu cuối · Của sốp",
-  seedPromptText: "Sốp muốn chăm điều gì trong thời gian tới?",
-  seedComposeHint: "Ghi một điều sốp muốn làm, tối đa 80 ký tự. Tải ảnh PNG nếu muốn giữ lại thẻ sau khi đóng trang nha.",
-  seedEmptyError: "Viết vài chữ cho hạt giống của sốp nhé.",
+  wateringText: "Một chút nước cho mầm xanh.",
+  blossomTitle: "Ba nụ anh đào",
+  blossomPrompt: "Bạn muốn nghe mình kể điều nào?",
+  seedPromptTitle: "Hạt giống của bạn",
+  seedPromptText: "Bạn muốn nuôi dưỡng điều gì?",
+  seedComposeHint: "Ghi một điều bạn muốn bắt đầu (tối đa 80 ký tự). Tải ảnh PNG nếu muốn giữ lại thẻ sau khi đóng trang nhé.",
+  seedEmptyError: "Hãy viết một điều bạn muốn thử nhé.",
   seedPlaceholder: "Mình muốn…",
-  seedSownTitle: "Hạt nằm trong đất rồi",
-  seedSownHint: "Tưới nước để lưu lời của sốp nha.",
-  seedShareNotice: "Ảnh có cả lời sốp vừa viết. Nhớ xem lại trước khi gửi nha.",
+  seedInputAria: "Điều muốn bắt đầu",
+  sownTitle: "Hạt đã nằm trong đất",
+  sproutTitle: (name) => `Mầm của ${name}`,
+  getCardBtn: "Nhận thẻ",
+  cardTitle: "Thẻ hạt giống",
+  deleteSeedBtn: "Xóa hạt",
+  deleteConfirmTitle: "Xóa hạt giống?",
+  deleteConfirmText: "Thẻ và lời nhắn sẽ bị xóa khỏi khu vườn trên máy này.",
+  keepBtn: "Giữ lại",
+  confirmDeleteBtn: "Xác nhận xóa",
+  deleteFailTitle: "Không thể xóa",
+  deleteFailText: "Trình duyệt chặn ghi dữ liệu.",
+  savePngBtn: "💾 Lưu PNG",
+  shareBtn: "📤 Chia sẻ",
+  backBedsBtn: "Về luống cây",
+  cameraTitle: "Qua ống kính của bạn",
+  cameraDesc: "Kéo khung ngắm hoặc dùng phím mũi tên.",
+  snapBtn: "📸 Chụp ảnh",
+  photoTitle: "Một góc vườn",
+  retakeBtn: "Chụp lại",
+  painterTitle: "Biển nhỏ cho nhà kính",
+  painterDesc: "Chọn màu rồi chạm hoặc kéo để vẽ.",
+  hangBtn: "Treo tranh",
+  drawingTitle: "Tranh của bạn",
+  keepDrawingBtn: "Vẽ tiếp",
+  strollTitle: "Chiều nay đi đâu?",
+  strollDesc: "Bạn chọn đường, mình đi cùng.",
+  strollOtherBtn: "Đi nơi khác",
   cardHeader: "KHU VƯỜN CỦA NAM",
   cardSignature: "♥  Nam",
-  photoCaptionPrefix: "Vườn đam mê qua mắt"
+  photoCaptionPrefix: "Vườn đam mê"
 };
 
 export const GARDEN_CONTENT = {
@@ -1099,47 +1350,43 @@ export const AMBIENT_LABELS = {
 };
 
 export const NAM_ROOM_REACTIONS = {
-  enterFirst: "Toi ở đây nè! Lại chơi đi 👋",
-  enterReturn: "Ò, sốp vào chơi tiếp nè :3",
-  sofa: "Ngồi bên kia đi sốp!",
-  arcade: "Phá kỷ lục thử khum?",
-  aquarium: "Chúng nó thấy đồ ăn rồi :))",
-  tv: "Để toi kiếm kênh.",
-  bookshelf: "Mở đại một trang đi.",
-  telescope: "Sốp nhìn lên chút nè.",
-  todolist: "Ò, có người cổ vũ kìa!",
-  arcadeRecord: "Kỷ lục mới! Tập trung dữ ha :))",
-  boardWin: "Nay thua thiệt rồi :))",
-  boardLose: "Hehe thắng người khác rồi!",
-  boardDraw: "Hai đứa mình ngang cơ nha!"
+  sofa: "Ngồi làm ván cờ nhé? ♟️",
+  arcade: "Thử phá kỷ lục xem! 🕹️",
+  aquarium: "Mấy bé cá mừng quá 🐠",
+  tv: "Đổi kênh xem nào 📺",
+  bookshelf: "Trang này hay lắm 📖",
+  telescope: "Ngắm trời đẹp ghê 🔭",
+  todolist: "Cảm ơn bạn cổ vũ! 💪",
+  arcadeRecord: "Kỷ lục mới đỉnh quá! 🏆",
+  boardWin: "Bạn đánh hay thật! 👏",
+  boardLose: "Hehe Nam ăn may đó 😉",
+  boardDraw: "Cân tài cân sức nha 🤝"
 };
 
 // Gom nhóm toàn bộ nội dung thành 1 object tổng cho ai muốn tra cứu trực quan
 export const CONTENT = {
   contact: CONTACT,
-  setup: SETUP_COPY,
   buildings: D,
   questOrder: QUEST_ORDER,
+  questClues: QUEST_CLUES,
+  dialogs: DIALOG_COPY,
+  toasts: UI_TOASTS,
   ending: ENDING_COPY,
   loadingSteps: LOADING_STEPS,
   outdoor: {
     petLines: PET_LINES,
     petDialogs: PET_DIALOGS,
     pondQuotes: POND_QUOTES,
-    pondStories: POND_STORIES,
     pond: POND_COPY,
     secrets: SECRETS
   },
   room: {
-    toasts: ROOM_TOASTS,
-    bookshelf: BOOKSHELF_COPY,
     bookQuotes: BOOK_QUOTES,
-    todolist: TODOLIST_COPY,
     todos: NAM_TODOS,
     tvChannels: TV_CHANNELS,
-    aquariumSceneLines: AQUARIUM_SCENE_LINES,
     aquariumLines: AQUARIUM_LINES,
     telescopeQuotes: TELESCOPE_QUOTES,
+    telescopeCopy: TELESCOPE_COPY,
     skyWishLines: SKY_WISH_LINES,
     sunsetLines: SUNSET_LINES,
     boardGames: BOARDGAME_COPY,
@@ -1150,7 +1397,7 @@ export const CONTENT = {
   garden: GARDEN_CONTENT,
   appearance: {
     options: APPEARANCE_OPTIONS,
-    defaultVisitor: DEFAULT_APPEARANCE,
+    defaultPlayer: DEFAULT_APPEARANCE,
     nam: NAM_APPEARANCE
   },
   ambientLabels: AMBIENT_LABELS

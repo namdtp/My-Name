@@ -1,15 +1,18 @@
 import { SFX, AMBIENT } from "../core/audio.js";
 import { showToast } from "./hud.js";
 import { loadingActive } from "./customizer.js";
-import { AMBIENT_LABELS as AMB_LABELS } from "../data/content.js";
+import { AMBIENT_LABELS as AMB_LABELS, UI_TOASTS } from "../data/content.js";
 
 const btnAmbient = document.getElementById("btn-ambient");
 const ambientPop = document.getElementById("ambient-pop");
+const ambientNote = ambientPop ? ambientPop.querySelector(".ambient-note") : null;
 const btnAmbientClose = document.getElementById("btn-ambient-close");
 const btnSound = document.getElementById("btn-sound");
 const soundIcon = document.getElementById("sound-icon");
 const btnArcSound = document.getElementById("arc-btn-sound");
 const btnBgSound = document.getElementById("bg-btn-sound");
+const btnBarSound = document.getElementById("bar-sound");
+const btnPassionSound = document.getElementById("passion-sound");
 
 export let ambientPopOpen = false;
 
@@ -17,7 +20,7 @@ export function syncAudioUi() {
   const on = SFX.enabled;
   soundIcon.textContent = on ? "🔊" : "🔇";
   btnSound.setAttribute("aria-pressed", String(on));
-  for (const btn of [btnArcSound, btnBgSound]) {
+  for (const btn of [btnArcSound, btnBgSound, btnBarSound, btnPassionSound]) {
     if (!btn) continue;
     btn.textContent = on ? "🔊" : "🔇";
     btn.setAttribute("aria-pressed", String(on));
@@ -27,18 +30,24 @@ export function syncAudioUi() {
     btnAmbient.classList.toggle("on", Boolean(AMBIENT.running && AMBIENT.hasAnyLayer()));
   }
   if (ambientPop) {
+    ambientPop.classList.toggle("is-muted", !on);
     ambientPop.querySelectorAll(".amb-chip[data-amb]").forEach((chip) => {
       const key = chip.getAttribute("data-amb");
-      const active = Boolean(layers[key]);
+      const active = Boolean(on && layers[key]);
       chip.classList.toggle("active", active);
+      chip.classList.toggle("selected-muted", Boolean(!on && layers[key]));
       chip.setAttribute("aria-pressed", String(active));
     });
+    if (ambientNote) {
+      ambientNote.textContent = on ? UI_TOASTS.ambientNoteActive : UI_TOASTS.ambientNoteMuted;
+    }
   }
 }
 
 export function setAmbientPopOpen(nextOpen) {
   if (!ambientPop) return;
   ambientPopOpen = Boolean(nextOpen);
+  if (ambientPopOpen) syncAudioUi();
   ambientPop.classList.toggle("open", ambientPopOpen);
   ambientPop.setAttribute("aria-hidden", String(!ambientPopOpen));
   if (btnAmbient) btnAmbient.setAttribute("aria-expanded", String(ambientPopOpen));
@@ -48,10 +57,10 @@ export function toggleSound(announce = true) {
   const on = SFX.toggle();
   if (on) {
     AMBIENT.start();
-    if (announce) showToast("🔊 Đã bật âm thanh 8-bit & tiếng thiên nhiên (lá, dế, ếch, mèo)!", 2600);
+    if (announce) showToast(UI_TOASTS.soundOn, 2600);
   } else {
     AMBIENT.stop();
-    if (announce) showToast("🔇 Đã tắt toàn bộ âm thanh", 1800);
+    if (announce) showToast(UI_TOASTS.soundOff, 1800);
   }
   syncAudioUi();
 }
@@ -72,9 +81,10 @@ if (ambientPop) {
   ambientPop.querySelectorAll(".amb-chip[data-amb]").forEach((chip) => {
     chip.addEventListener("click", () => {
       const key = chip.getAttribute("data-amb");
-      const isNowOn = AMBIENT.toggleLayer(key);
+      const res = AMBIENT.toggleLayer(key);
       syncAudioUi();
-      showToast(`${isNowOn ? "Bật" : "Tắt"} ${AMB_LABELS[key] || key}`, 1700);
+      const label = AMB_LABELS[key] || key;
+      showToast(res.wokeMaster ? UI_TOASTS.ambientWoke(label) : UI_TOASTS.ambientToggle(res.active, label), 1900);
     });
   });
 }

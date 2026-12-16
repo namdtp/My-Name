@@ -21,8 +21,8 @@ import {
 } from "../ui/dialogs.js";
 import { keys, bindJoystick, bindTouchAction } from "./controls.js";
 import { player, pets, namNpc } from "./entities.js";
-import { interactNearby, collectSecret, interactAquarium, interactTv, tellPondSeatStory } from "./interactions.js";
-import { QUEST_ORDER, SECRETS, D } from "../data/content.js";
+import { interactNearby, collectSecret, interactAquarium, interactTv } from "./interactions.js";
+import { QUEST_ORDER, SECRETS, D, POND_QUOTES, UI_TOASTS } from "../data/content.js";
 import {
   walkToNamInside,
   buildRoomWaypoints,
@@ -31,7 +31,7 @@ import {
   walkToBuilding
 } from "./navigation.js";
 import { enterNamHouse, exitHouseToGarden } from "./scene.js";
-import { isUiBlocking } from "../ui/overlays.js";
+import { isUiBlocking, trapFocusIn } from "../ui/overlays.js";
 import {
   btnAction,
   btnAvatar,
@@ -44,6 +44,7 @@ import { camera } from "../core/layout.js";
 import { getRoomDrawOffset } from "../render/interior.js";
 import { bindPondActions } from "../ui/pond.js";
 import { isNearPond, sitByPond } from "./pond.js";
+import { getTimeState } from "../render/sky.js";
 import { atParasol, pondDistance, POND, ROOM_ACTORS, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
 import { gardenRoom } from "../ui/garden.js";
 import { barRoom } from "../ui/bar.js";
@@ -76,11 +77,19 @@ export function bindInput() {
     }
 
     if (arcadeOpen) {
+      if (e.key === "Tab") {
+        trapFocusIn(document.getElementById("arcade-modal"), e);
+        return;
+      }
       handleArcadeKeydown(e);
       return;
     }
 
     if (boardGameOpen) {
+      if (e.key === "Tab") {
+        trapFocusIn(document.getElementById("boardgame-modal"), e);
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         closeSofaBoardGame();
@@ -89,6 +98,10 @@ export function bindInput() {
     }
 
     if (telescopeOpen) {
+      if (e.key === "Tab") {
+        trapFocusIn(document.getElementById("sky-modal"), e);
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         closeTelescopeViewer();
@@ -97,6 +110,10 @@ export function bindInput() {
     }
 
     if (setupOpen) {
+      if (e.key === "Tab") {
+        trapFocusIn(document.getElementById("setup-form"), e);
+        return;
+      }
       if (e.key === "Escape" && setupAllowCancel) {
         e.preventDefault();
         closeSetupScreen(false);
@@ -109,6 +126,10 @@ export function bindInput() {
     if (tag === "INPUT" || tag === "TEXTAREA") return;
 
     if (dialogOpen) {
+      if (e.key === "Tab") {
+        trapFocusIn(document.getElementById("dialog"), e);
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         closeModal();
@@ -261,7 +282,7 @@ export function bindInput() {
       const arrive = () => {
         if (!chair) return interactNearby({ kind: "pond", aim: { x: wx, y: wy } });
         sitByPond(seat);
-        tellPondSeatStory();
+        showToast(POND_QUOTES[getTimeState().period], 2200);
       };
       if (chair ? Math.hypot(player.x - tx, player.y - ty) < 6 : isNearPond()) arrive();
       else setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, tx, ty, "pond"), arrive);
@@ -307,7 +328,7 @@ export function bindInput() {
     } else {
       const nextId = getNextQuestId();
       const left = QUEST_ORDER.length - progress.visited.length;
-      showToast(`🧭 Đã ghé ${progress.visited.length}/5 góc (còn ${left}) · Gợi ý tiếp: ${D[nextId].name} ${D[nextId].por}`, 3000);
+      showToast(UI_TOASTS.progressHint(progress.visited.length, left, D[nextId].name, D[nextId].por), 3000);
     }
   });
 

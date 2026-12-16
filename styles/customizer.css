@@ -182,8 +182,8 @@
 }
 .mini-tool-btn {
   flex: 1 1 0;
-  min-height: 32px;
-  padding: 3px 4px;
+  min-height: 34px;
+  padding: 3px 5px;
   background: rgba(253, 240, 200, 0.95);
   border: 2px solid #2b180c;
   border-radius: 6px;
@@ -191,9 +191,17 @@
   font-size: 10.5px;
   font-weight: 700;
   color: var(--ink);
+  white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 0.1s ease, background-color 0.12s ease;
+}
+#btn-prev-turn {
+  flex: 1.6 1 0;
+}
+#btn-prev-rand {
+  flex: 0.85 1 0;
+  min-width: 32px;
 }
 .mini-tool-btn:hover { background: #fff9e3; }
 .mini-tool-btn:active { transform: translateY(1px); }
@@ -201,13 +209,13 @@
 .opt-panel {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
 }
 .opt-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 .opt-label {
   font-size: 11px;
@@ -221,8 +229,8 @@
   gap: 5px;
 }
 .opt-chip {
-  min-height: 32px;
-  padding: 4px 8px;
+  min-height: 36px;
+  padding: 5px 8px;
   background: var(--paper-light);
   border: 2px solid var(--wood-mid);
   border-radius: 6px;
@@ -244,10 +252,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  padding: 2px;
 }
 .swatch {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 2.5px solid #2b180c;
   border-radius: 7px;
@@ -258,8 +267,8 @@
 }
 .swatch:hover { filter: brightness(1.08); transform: scale(1.06); }
 .swatch.selected {
-  transform: scale(1.12);
-  box-shadow: 0 0 0 2px #fff7d6, 0 0 0 4px #2b180c;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 1.5px #fff7d6, 0 0 0 3px #2b180c;
 }
 
 .name-card {
@@ -330,19 +339,44 @@
   }
   .setup-card {
     max-width: 100%;
-    max-height: 92dvh;
+    max-height: 94dvh;
     border-radius: 18px 18px 0 0;
     border-bottom: 0;
     border-left-width: 3px;
     border-right-width: 3px;
     animation: sheetUp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
-  .setup-head { padding: 10px 14px 8px; }
+  .setup-head { padding: 9px 14px 7px; }
   .setup-title { font-size: 15px; }
-  .setup-body { padding: 10px 12px; gap: 8px; }
-  .customizer-grid { grid-template-columns: 102px 1fr; gap: 8px; }
+  .setup-body { padding: 9px 12px; gap: 8px; }
+  .customizer-grid { grid-template-columns: 106px 1fr; gap: 9px; }
   #preview-canvas { width: 84px; height: 84px; }
-  .swatch { width: 28px; height: 28px; }
-  .setup-foot { padding: 9px 14px max(11px, env(safe-area-inset-bottom)); }
+  .swatch { width: 30px; height: 30px; }
+  .setup-foot { padding: 8px 14px max(10px, env(safe-area-inset-bottom)); }
   .game-frame.in-room + .toast { top: calc(50% - var(--map-height) / 2 + 46px); }
+}
+
+/* Keep name input visible above the fold on short/narrow phones (320x568) */
+@media (max-width: 360px), (max-height: 600px) {
+  .setup-head { padding: 7px 11px 6px; }
+  .setup-kicker { font-size: 9.5px; }
+  .setup-title { font-size: 14px; margin: 1px 0 2px; }
+  .setup-desc { font-size: 10.5px; line-height: 1.32; }
+  .setup-body { padding: 7px 10px; gap: 6px; }
+  .customizer-grid { grid-template-columns: 96px 1fr; gap: 7px; }
+  .preview-box { padding: 5px 4px; gap: 4px; }
+  #preview-canvas { width: 70px; height: 70px; }
+  .mini-tool-btn { min-height: 30px; font-size: 9.5px; padding: 2px 3px; }
+  .opt-panel { gap: 5px; }
+  .opt-group { gap: 4px; }
+  .opt-label { font-size: 10px; }
+  .chip-row { gap: 4px; }
+  .opt-chip { min-height: 30px; padding: 3px 6px; font-size: 10.5px; }
+  .swatch-row { gap: 4px; padding: 1px; }
+  .swatch { width: 26px; height: 28px; border-width: 2px; }
+  .name-card { padding: 7px 9px; gap: 4px; }
+  .name-label { font-size: 11px; }
+  .name-input { min-height: 38px; padding: 5px 9px; }
+  .setup-foot { padding: 6px 11px max(8px, env(safe-area-inset-bottom)); }
+  .setup-foot-note { font-size: 10px; }
 }

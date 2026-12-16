@@ -20,7 +20,7 @@ function disc(g, color, x, y, radius) {
 export function drawDrink(g, drink, fill = 1) {
   // Origin at the middle of the coaster, in pixel units.
   const box = (...args) => rect(g, ...args);
-  const { glass, color } = drink;
+  const { glass, color, topColor, topping } = drink;
   const stem = glass === "stem";
   const height = glass === "tall" ? 28 : 21;
   const bottom = stem ? -10 : -2;
@@ -34,17 +34,84 @@ export function drawDrink(g, drink, fill = 1) {
     box("#ffe0a2", 9, -20, 10, 14);
     box("#854233", 11, -17, 5, 8);
   }
+  const fillLimit = fill * (height - 2);
+  const splitRow = Math.round(height * 0.52);
   for (let i = 0; i < height; i++) {
     const w = stem ? 3 + Math.floor(i / 2) : glass === "round" ? 9 + Math.round(Math.sin(i / 6) * 3) : 10;
     box("#ffedcd", -w, bottom - i, w * 2, 1);
     if (i > 0) {
-      box(i < fill * (height - 2) ? color : "#b89588", 2 - w, bottom - i, 2 * w - 4, 1);
+      let liqColor = "#b89588";
+      if (i < fillLimit) liqColor = topColor && i >= splitRow ? topColor : color;
+      box(liqColor, 2 - w, bottom - i, 2 * w - 4, 1);
+      if (topColor && i === splitRow && i < fillLimit) {
+        for (let dx = 2 - w; dx < w - 2; dx += 2) box(color, dx, bottom - i, 1, 1);
+      }
       box("#ffffff77", 3 - w, bottom - i, 2, 1);
+    }
+  }
+  // Trân châu đường đen nằm dưới đáy ly
+  if (topping === "boba" && fill > 0.25) {
+    for (const [bx, by] of [[-5, bottom - 3], [0, bottom - 3], [5, bottom - 3], [-3, bottom - 6], [3, bottom - 6]]) {
+      disc(g, "#2a1724", bx, by, 2);
+      box("#7c5868", bx - 1, by - 1, 1, 1);
     }
   }
   const rim = bottom - height;
   if (fill >= 1) {
-    if (glass === "mug") {
+    if (topping === "cream") {
+      box("#ffe794", 4, rim - 10, 2, 14);
+      for (let i = -2; i <= 2; i++) disc(g, "#fff6df", i * 3, rim - (Math.abs(i) < 2 ? 2 : 0), 3);
+      for (const [cx, cy] of [[-4, rim - 3], [0, rim - 4], [3, rim - 2], [-1, rim - 1]]) {
+        box("#7a3e24", cx, cy, 1, 1);
+      }
+    } else if (topping === "boba") {
+      box("#3e2030", 3, rim - 11, 4, 15);
+      box("#7b4d63", 4, rim - 11, 1, 15);
+      for (let i = -2; i <= 2; i++) disc(g, "#fff6e5", i * 3, rim - 1, 3);
+      box("#86c660", -6, rim - 5, 5, 2);
+    } else if (topping === "berry") {
+      box("#ffe794", 3, rim - 9, 2, 14);
+      box("#ffffff96", -4, rim + 4, 4, 4);
+      box("#ffffff96", 1, rim + 6, 4, 4);
+      disc(g, "#e63956", -7, rim - 1, 4);
+      box("#ffd7df", -8, rim - 2, 1, 1);
+      box("#ffd7df", -6, rim, 1, 1);
+      box("#6ec25a", -8, rim - 6, 5, 2);
+      box("#ffd1e0", -1, rim - 4, 2, 2);
+      box("#ffd1e0", 5, rim - 2, 1, 1);
+    } else if (topping === "citrus") {
+      box("#ffe794", 3, rim - 10, 2, 14);
+      box("#ffffff96", -5, rim + 3, 5, 5);
+      box("#ffffff96", 1, rim + 6, 4, 4);
+      disc(g, "#ff9933", -8, rim, 5);
+      disc(g, "#ffe68a", -8, rim, 3);
+      box("#7ac756", -6, rim - 8, 2, 8);
+      box("#a3e072", -4, rim - 6, 4, 2);
+    } else if (topping === "marshmallow") {
+      box("#8a4120", 4, rim - 9, 3, 12);
+      box("#b86438", 5, rim - 9, 1, 10);
+      box("#fff7e8", -6, rim - 3, 5, 4);
+      box("#e3c8ab", -6, rim, 5, 1);
+      box("#fff7e8", 0, rim - 4, 5, 4);
+      box("#e3c8ab", 0, rim - 1, 5, 1);
+      box("#fff3d588", -3, rim - 9, 2, 3);
+      box("#fff3d566", 1, rim - 12, 2, 3);
+    } else if (topping === "star") {
+      box("#f8d77a", 4, rim - 10, 2, 14);
+      box("#d8c2ffaa", -6, rim + 2, 12, 3);
+      box("#ffe875", -5, rim - 6, 5, 1);
+      box("#ffe875", -3, rim - 8, 1, 5);
+      box("#ffffff", -3, rim - 6, 1, 1);
+      box("#ffe875", 1, rim - 3, 3, 1);
+      box("#ffe875", 2, rim - 4, 1, 3);
+      box("#fff7c2", -8, rim - 2, 2, 2);
+    } else if (topping === "foam") {
+      box("#ffe794", 4, rim - 9, 2, 13);
+      for (let i = -2; i <= 2; i++) disc(g, "#faf3ff", i * 3, rim - (Math.abs(i) < 2 ? 2 : 0), 3);
+      box("#8e5dc9", -4, rim - 3, 2, 2);
+      box("#a97ce0", 0, rim - 4, 2, 2);
+      box("#8e5dc9", 3, rim - 2, 2, 1);
+    } else if (glass === "mug") {
       for (let i = -1; i <= 1; i++) disc(g, "#fff2cb", i * 5, rim - (i ? 0 : 3), 4);
     } else {
       box("#ffe794", 3, rim - 9, 2, 14);
@@ -55,6 +122,36 @@ export function drawDrink(g, drink, fill = 1) {
       box("#86c660", -7, rim - 7, 7, 3);
     }
   }
+}
+
+export function drawSecretDrinkIcon(g) {
+  const box = (...args) => rect(g, ...args);
+  box("#381f47", -15, -1, 30, 4);
+  box("#f8c962", -13, -2, 26, 3);
+  box("#f8c962", -1, -11, 3, 11);
+  box("#f8c962", -7, -2, 15, 2);
+  const height = 21;
+  const bottom = -10;
+  for (let i = 0; i < height; i++) {
+    const w = 3 + Math.floor(i / 2);
+    box("#f8c962", -w, bottom - i, w * 2, 1);
+    if (i > 0) {
+      box(i > 11 ? "#673694" : "#381c59", 2 - w, bottom - i, 2 * w - 4, 1);
+    }
+  }
+  // Dấu ? mạ vàng ở giữa ly bí mật
+  box("#ffe99c", -3, -27, 6, 2);
+  box("#ffe99c", 2, -25, 2, 3);
+  box("#ffe99c", -1, -22, 4, 2);
+  box("#ffe99c", -1, -20, 2, 2);
+  box("#ffe99c", -1, -16, 2, 2);
+  // 3 đốm sao lấp lánh trên miệng ly
+  box("#ffe875", -9, -35, 5, 1);
+  box("#ffe875", -7, -37, 1, 5);
+  box("#fff6c4", -7, -35, 1, 1);
+  box("#ffe875", 6, -34, 3, 1);
+  box("#ffe875", 7, -35, 1, 3);
+  box("#fff6c4", 1, -38, 2, 2);
 }
 
 function drawWindow(g) {

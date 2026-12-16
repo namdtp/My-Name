@@ -28,7 +28,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #bar-panel > h3, #bar-panel > p, .bar-options, #garden-buttons > button {
+  #bar-panel > h3, #bar-panel > p, .bar-secret-card, #garden-buttons > button {
     animation: revealChoice 160ms ease-out;
   }
 }

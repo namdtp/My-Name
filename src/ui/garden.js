@@ -14,7 +14,8 @@ import { SFX } from "../core/audio.js";
 import { drawBeds, drawGarden, scenery, beds } from "../render/garden.js";
 import { seedCard } from "../render/garden-cards.js";
 import { getTimeState } from "../render/sky.js";
-import { toggleSound, setAmbientPopOpen } from "./sound-controls.js";
+import { toggleSound, setAmbientPopOpen, syncAudioUi } from "./sound-controls.js";
+import { bindSheetSwipe } from "./overlays.js";
 import { pngActions } from "./png.js";
 import { camera, painter, stroll } from "./garden-games.js";
 
@@ -52,7 +53,7 @@ export function openGarden(onLeave, nextId) {
   const layerCtx = layer.getContext("2d");
   let bedsDirty = true;
   const shouldDraw = frameLimiter(24);
-  let frame, viewfinder, timer, wateringAt, selected, swipe;
+  let frame, viewfinder, timer, wateringAt, selected, unbindSwipe;
   let stored = true;
   let melody;
   let pending;
@@ -102,18 +103,18 @@ export function openGarden(onLeave, nextId) {
     selected = undefined;
     state.sown = false;
     pending = null;
-    const options = [[data.seed ? "🌸 Thẻ của sốp" : "🌱 Gieo hạt", personal], ["📖 Nhật ký", journal]];
-    if (nextId) options.push(["Đi tới " + D[nextId].name + " →", () => leave(true)]);
-    else options.push(["Ra vườn", () => leave()]);
+    const options = [[data.seed ? GARDEN_COPY.cardBtn : GARDEN_COPY.sowBtn, personal], [GARDEN_COPY.journalBtn, journal]];
+    if (nextId) options.push([GARDEN_COPY.nextStopBtn(D[nextId].name), () => leave(true)]);
+    else options.push([GARDEN_COPY.backMapBtn, () => leave()]);
     const greeting = data.seed ? GARDEN_COPY.greetingBloom : GARDEN_COPY.greetingEmpty;
-    screen("🌿 Nam · Đã tưới " + data.watered.length + "/5 cây",
+    screen(GARDEN_COPY.homeTitle(data.watered.length),
       stored ? greeting : GARDEN_COPY.storageBlocked, options);
   }
 
   function journal() {
     screen(GARDEN_COPY.journalTitle, GARDEN_COPY.journalPrompt, [
       ...plants.map((p, i) => [(data.watered.includes(i) ? "✓ " : "") + p.name, () => visit(i)]),
-      ["Trở lại", home]
+      [GARDEN_COPY.backBtn, home]
     ]);
   }
 
@@ -157,8 +158,8 @@ export function openGarden(onLeave, nextId) {
     ];
     const finished = i === 3 && data.straight;
     screen(p.title, finished ? p.ending : wet ? p.story : p.intro, [
-      !wet || finished ? ["💧 Tưới cây", () => water(i, () => visit(i))] : [p.action, actions[i]],
-      ["Trở lại", home]
+      !wet || finished ? [GARDEN_COPY.waterBtn, () => water(i, () => visit(i))] : [p.action, actions[i]],
+      [GARDEN_COPY.backBtn, home]
     ]);
   }
 
@@ -168,8 +169,8 @@ export function openGarden(onLeave, nextId) {
         if (!data.buds.includes(i)) data.buds.push(i);
         save();
         SFX.page();
-        screen(title, story, [["Xem nụ khác", blossom], ["Trở lại", home]]);
-      }]), ["Trở lại", home]
+        screen(title, story, [[GARDEN_COPY.otherBudBtn, blossom], [GARDEN_COPY.backBtn, home]]);
+      }]), [GARDEN_COPY.backBtn, home]
     ]);
   }
 
@@ -177,7 +178,7 @@ export function openGarden(onLeave, nextId) {
     selected = 5;
     if (data.seed) return card();
     const grid = screen(GARDEN_COPY.seedPromptTitle, GARDEN_COPY.seedPromptText, [
-      ...seeds.map(([label], i) => [label, () => compose(i)]), ["Trở lại", home]
+      ...seeds.map(([label], i) => [label, () => compose(i)]), [GARDEN_COPY.backBtn, home]
     ]);
     seeds.forEach(([, color], i) => {
       grid.children[i].classList.add("seed-choice");
@@ -187,7 +188,7 @@ export function openGarden(onLeave, nextId) {
 
   function compose(type) {
     screen(seeds[type][0], GARDEN_COPY.seedComposeHint, [
-      ["🌱 Gieo hạt", () => {
+      [GARDEN_COPY.sowBtn, () => {
         const wish = input.value.trim().replace(/\s+/g, " ");
         if (!wish) {
           text.textContent = GARDEN_COPY.seedEmptyError;
@@ -197,39 +198,36 @@ export function openGarden(onLeave, nextId) {
         pending = { type, name, date: new Date().toLocaleDateString("vi-VN"), wish };
         state.sown = true;
         SFX.plop();
-        screen(GARDEN_COPY.seedSownTitle, `${GARDEN_COPY.seedSownHint} “${wish}”`, [
-          ["💧 Tưới nước", () => water(5, harvest)],
-          ["Hủy", home]
-        ]);
-      }], ["Chọn lại", personal]
+        screen(GARDEN_COPY.sownTitle, wish, [[GARDEN_COPY.waterNowBtn, () => water(5, harvest)], [GARDEN_COPY.cancelBtn, home]]);
+      }], [GARDEN_COPY.rechooseBtn, personal]
     ], false);
     const input = document.createElement("textarea");
     input.maxLength = 80;
     input.rows = 3;
     input.placeholder = GARDEN_COPY.seedPlaceholder;
-    input.setAttribute("aria-label", "Điều muốn làm");
+    input.setAttribute("aria-label", GARDEN_COPY.seedInputAria);
     tool.append(input);
   }
 
   function harvest() {
-    screen("Mầm của " + name, seeds[data.seed.type][2] + (stored ? "" : " " + GARDEN_COPY.storageBlocked), [
-      ["Nhận thẻ", card], ["Trở lại", home]
+    screen(GARDEN_COPY.sproutTitle(name), seeds[data.seed.type][2] + (stored ? "" : GARDEN_COPY.storageWarnInline), [
+      [GARDEN_COPY.getCardBtn, card], [GARDEN_COPY.backBtn, home]
     ]);
   }
 
   function card() {
     const image = seedCard(data.seed);
     image.setAttribute("aria-label", seeds[data.seed.type][0] + " · " + data.seed.wish);
-    exportImage(image, "hat-giong", "Thẻ của sốp", "Trở lại", home, GARDEN_COPY.seedShareNotice);
-    buttons.append(button("Xóa hạt", () => {
-      screen("Xóa hạt giống?", "Thẻ và lời nhắn trong trình duyệt này sẽ bị xóa. Ảnh đã tải về vẫn còn.", [
-        ["Giữ lại", card], ["Xác nhận xóa", () => {
+    exportImage(image, "hat-giong", GARDEN_COPY.cardTitle, GARDEN_COPY.backBtn, home);
+    buttons.append(button(GARDEN_COPY.deleteSeedBtn, () => {
+      screen(GARDEN_COPY.deleteConfirmTitle, GARDEN_COPY.deleteConfirmText, [
+        [GARDEN_COPY.keepBtn, card], [GARDEN_COPY.confirmDeleteBtn, () => {
           const previous = data.seed;
           data.seed = null;
           save();
           if (!stored) {
             data.seed = previous;
-            return screen("Chưa xóa được", "Trình duyệt đang chặn thay đổi dữ liệu.", [["Trở lại", home]]);
+            return screen(GARDEN_COPY.deleteFailTitle, GARDEN_COPY.deleteFailText, [[GARDEN_COPY.backBtn, home]]);
           }
           home();
         }]
@@ -237,13 +235,13 @@ export function openGarden(onLeave, nextId) {
     }));
   }
 
-  function exportImage(image, filename, title, again, retry, noteText = "") {
+  function exportImage(image, filename, title, again, retry) {
     const status = document.createElement("p");
     status.setAttribute("role", "status");
     const actions = pngActions(image, status, filename + ".png");
-    const options = [["Lưu PNG", actions.download], ["Chia sẻ", actions.share], [again, retry]];
-    if (retry !== home) options.push(["Về luống cây", home]);
-    screen(title, noteText, options, false);
+    const options = [[GARDEN_COPY.savePngBtn, actions.download], [GARDEN_COPY.shareBtn, actions.share], [again, retry]];
+    if (retry !== home) options.push([GARDEN_COPY.backBedsBtn, home]);
+    screen(title, "", options, false);
     image.className = "garden-print";
     tool.append(image, status);
   }
@@ -255,7 +253,7 @@ export function openGarden(onLeave, nextId) {
     if (effect === "pet") SFX.meow();
     else if (effect === "tree") SFX.bird();
     else SFX.page();
-    screen(title, message, [["Trở lại", home]]);
+    screen(title, message, [[GARDEN_COPY.backBtn, home]]);
   }
 
   function hotspot(x, y, w, h, label, action) {
@@ -307,12 +305,13 @@ export function openGarden(onLeave, nextId) {
 
   function syncSound() {
     syncMelody();
-    sound.textContent = SFX.enabled ? "🔊" : "🔇";
-    sound.setAttribute("aria-pressed", String(SFX.enabled));
+    syncAudioUi();
   }
 
   function leave(walk = false) {
     if (!gardenRoom.open) return;
+    unbindSwipe?.();
+    unbindSwipe = null;
     cancelAnimationFrame(frame);
     clearTimeout(timer);
     clearInterval(melody);
@@ -320,24 +319,15 @@ export function openGarden(onLeave, nextId) {
     plots.replaceChildren(scene);
     tool.replaceChildren();
     buttons.replaceChildren();
-    header.onpointerdown = header.onpointerup = gardenRoom.oncancel = gardenRoom.onclick = sound.onclick = exit.onclick = null;
+    gardenRoom.oncancel = gardenRoom.onclick = sound.onclick = exit.onclick = null;
     SFX.close();
     onLeave();
     if (walk) gardenRoom.dispatchEvent(new CustomEvent("garden:next", { detail: nextId }));
   }
 
   exit.onclick = () => leave();
-  sound.onclick = () => { toggleSound(false); syncSound(); };
-  header.onpointerdown = e => {
-    swipe = undefined;
-    if (e.target.closest("button")) return;
-    swipe = e.clientY;
-    try { header.setPointerCapture(e.pointerId); } catch {}
-  };
-  header.onpointerup = e => {
-    if (swipe !== undefined && e.clientY - swipe > 65) leave();
-    swipe = undefined;
-  };
+  sound.onclick = () => { toggleSound(false); syncMelody(); };
+  unbindSwipe = bindSheetSwipe(gardenRoom, header, () => leave());
   gardenRoom.oncancel = e => { e.preventDefault(); leave(); };
   gardenRoom.onclick = e => {
     if (e.target !== gardenRoom) return;

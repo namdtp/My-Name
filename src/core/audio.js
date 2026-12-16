@@ -472,11 +472,22 @@ export const AMBIENT = (() => {
       if (running) updateLeafVolume();
     },
     toggleLayer(name) {
-      if (!(name in layers)) return false;
+      if (!(name in layers)) return { active: false, wokeMaster: false };
+      let wokeMaster = false;
+      if (!SFX.enabled) {
+        // Master sound is muted: first click on any nature chip wakes sound & ensures that layer is ON
+        layers[name] = true;
+        SFX.setEnabled(true);
+        wokeMaster = true;
+        this.start();
+        if (name === "crickets") playCricket();
+        if (name === "frogs") playFrog();
+        if (name === "cat") playCat();
+        return { active: true, wokeMaster };
+      }
+
       layers[name] = !layers[name];
       if (layers[name]) {
-        // Automatically wake master sound when user explicitly clicks a nature layer ON
-        if (!SFX.enabled) SFX.setEnabled(true);
         if (!running) {
           this.start();
         } else {
@@ -496,7 +507,7 @@ export const AMBIENT = (() => {
           timers[name] = null;
         }
       }
-      return layers[name];
+      return { active: layers[name], wokeMaster };
     }
   };
 })();

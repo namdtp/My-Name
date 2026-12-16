@@ -10,6 +10,7 @@ const KNOWN_GAME_KEYS = [
   STORAGE_KEY,
   LEGACY_STORAGE_KEY,
   "nam_passion_garden_v1",
+  "nam_bar_secrets_v1",
   "nam_board_scores_v1",
   "nam_arcade_scores_v1",
   "nam_privacy_v1",

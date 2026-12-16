@@ -2,7 +2,28 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-14 (Antigravity, tự động xóa cache cục bộ trên nhánh `work` & bàn giao lưu trữ cho bản Firebase)
+## Trạng thái mới nhất — 2026-12-16 (Antigravity, đưa bản chuốt thoại + UI/UX P0–P2 + Ô bí mật Quầy bar lên nhánh `work`, giữ liên hệ thật & không lưu cache)
+
+- **Nhánh hiện tại:** `work` (100% tĩnh, không chứa mã Firebase hay lời gọi mạng; giữ nguyên liên hệ thật Instagram `@nvon.5` / `dotranphuongnam@gmail.com`, đã bỏ TikTok và giữ trọn cơ chế tự xóa cache cục bộ `src/core/cache.js` — mọi trạng thái phiên nằm trong RAM).
+- **3 nhóm thay đổi chính:**
+  1. **Chuốt câu thoại & gom toàn bộ văn bản UI về `src/data/content.js`:**
+     - Thêm gợi ý nhiệm vụ động theo điểm dừng tiếp theo (`QUEST_CLUES`, `QUEST_CLUE_COPY`) luôn khớp nút CTA xanh và chỉ báo `"Chặng cuối rồi!"` khi còn đúng 1 góc.
+     - Gom các chuỗi UI rải rác về `src/data/content.js` (`DIALOG_COPY`, `UI_TOASTS`, `TELESCOPE_COPY`, `BOARDGAME_COPY`, `ARCADE_COPY.overlay`, `BAR_COPY`, `BAR_TAROT_COPY`, `GARDEN_COPY`), chỉnh đồng nhất xưng hô `"mình / Nam / bạn"`, `phòng khách nhỏ`, lời kính thiên văn ban ngày, `Chiếu vua`, `HẾT CHỖ RỒI!`, nhãn `Ra vườn` và nút ảnh PNG (`💾 Lưu PNG` / `📤 Chia sẻ`).
+     - Giữ nguyên `CONTACT` thật (`https://www.instagram.com/nvon.5/`, `dotranphuongnam@gmail.com`), bỏ nút/link TikTok ở Hộp thư & Lá Thư Bí Mật, giữ câu nhắc lưu PNG thay vì lưu trên trình duyệt cho Vườn đam mê.
+  2. **Sửa trọn bộ lỗi UI/UX P0, P1 và P2:**
+     - **Chống bẫy thoát cửa phòng khách (`src/game/scene.js`, `src/game/collision.js`):** Spawn khách `(244, 192)`, Nam `(206, 194)`, `exit.maxR = 24` để vừa vào nhà nút `A` hiện `Chào`.
+     - **Popover âm thanh nền khi tắt loa (`src/core/audio.js`, `src/ui/sound-controls.js`, `styles/audio.css`, `index.html`):** Chip nét đứt `.selected-muted` (`aria-pressed="false"`) kèm ghi chú trạng thái; chạm chip bất kỳ tự bật loa tổng và giữ lớp âm đó bật ngay lần đầu; `#btn-ambient-close` `34×34px`.
+     - **Tối ưu `#setup-screen` trên `320×568` & `390×680` (`styles/customizer.css`):** Chống gãy dòng `↻ Xoay`, xếp 6 swatch/hàng không chạm nhãn, `#visitor-name-input` trọn vẹn trong màn hình đầu.
+     - **Trợ năng, vuốt đóng & chuẩn vùng chạm (`src/ui/overlays.js`, `src/game/input.js`, `src/ui/bar.js`, `src/ui/garden.js`, `styles/*.css`, `index.html`):** `trapFocusIn` cho 5 modal/sheet, `bindSheetSwipe` bám tay cho Quầy bar & Vườn đam mê, focus container modal (`tabindex="-1"`), `#btn-avatar` `34px` (HUD mobile đúng `80px`), `#scene-exit-btn` (`Ra vườn →`) góc trên phải, tab Cờ/Arcade & ô mực Vườn đam mê `36–38px`, `.sky-foot` 2 hàng `<= 400px`, đồng bộ `#bar-sound`/`#passion-sound`, thanh phím tắt desktop (`.desktop-hint`), xào 3 lá Tarot khác nhau thật sự cho `Lá I / II / III`.
+  3. **Ô bí mật Quầy bar theo tâm trạng (`src/data/content.js`, `src/render/bar.js`, `src/ui/bar.js`, `src/ui/receipt.js`, `styles/bar.css`, `styles/motion.css`, `src/core/cache.js`):**
+     - Chuyển ô thứ 6 thành **`✨ Ô bí mật`** (`drawSecretDrinkIcon` ly tím mạ vàng có dấu `?` & sao), gắn `id` ổn định cho mọi món.
+     - Thêm 8 món bí mật trong `BAR_SECRET_DRINKS` (2 món riêng cho mỗi tâm trạng) + `BAR_MOOD_TWISTS` khi mở chéo tâm trạng; giữ bộ sưu tập món bí mật trong **RAM phiên hiện tại** (phát `garden:state-sync` cho Firebase, thêm `nam_bar_secrets_v1` vào danh sách tự dọn của `src/core/cache.js`).
+     - Nâng cấp `drawDrink()` hỗ trợ ly 2 tầng màu (`topColor`) và 7 topping pixel riêng (`cream`, `boba`, `berry`, `citrus`, `marshmallow`, `star`, `foam`); hiển thị thẻ `.bar-secret-card` (`✨ MÓN BÍ MẬT · X/8`, `Hợp: <tâm trạng>`, `Topping`, `Điều chế`), nút `✨ Thử ly bí mật khác` và in `★ MÓN BÍ MẬT` + `+ <topping>` lên Hóa đơn 0đ PNG.
+- **Kết quả kiểm thử:**
+  - `node --check` toàn bộ 57 module trong `src/` (`SYNTAX_OK`), 0 mã Firebase/`fetch(`/API mạng, 0 lệnh đọc/ghi `localStorage`/`sessionStorage` ngoài `src/core/cache.js`, 0 link TikTok/placeholder.
+  - Playwright trên **7 viewport** (`1280×800`, `720×520`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`) + `prefers-reduced-motion`: **PASS 100%** (trọn hành trình 5/5 + Ô bí mật 8/8 + kiểm tra `localStorage.length === 0` + liên hệ thật; 0 lỗi console, 0 tràn ngang, HUD mobile `80px`).
+
+## Bản trước — 2026-12-14 (Antigravity, tự động xóa cache cục bộ trên nhánh `work` & bàn giao lưu trữ cho bản Firebase)
 
 - **Nhánh hiện tại:** `work` (100% tĩnh, không lưu cache cục bộ trên trình duyệt; mọi việc lưu trữ bền vững sẽ do phiên bản Firebase đảm nhận qua `window.NamGardenBridge`).
 - **Thay đổi chính:**

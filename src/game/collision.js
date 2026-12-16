@@ -51,7 +51,7 @@ export function findNearestInteractive() {
       { kind: "aquarium",  pt: ROOM_ACTORS.aquarium,  maxR: 32, label: "Cho cá ăn 🐠",                 btnSub: "Cho ăn" },
       { kind: "arcade",    pt: ROOM_ACTORS.arcade,    maxR: 38, label: "Chơi máy game (Tetris / Đập chuột) 🕹️", btnSub: "Chơi" },
       { kind: "tv",        pt: ROOM_ACTORS.tv,        maxR: 40, label: "Chuyển kênh Tivi 📺",          btnSub: "Kênh" },
-      { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 28, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   }
+      { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 24, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   }
     ];
     let best = null;
     let bestDist = Infinity;
@@ -104,7 +104,7 @@ export function findNearestInteractive() {
     }
   }
   if (nearCat) {
-    return { kind: "pet", pet: nearCat, label: `Vuốt ${nearCat.name} 🐱`, btnSub: "Vuốt" };
+    return { kind: "pet", pet: nearCat, label: `Vuốt ve mèo ${nearCat.name} 🐱`, btnSub: "Vuốt" };
   }
   if (closest) {
     if (closest.isPond) {

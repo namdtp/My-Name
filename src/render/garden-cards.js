@@ -19,7 +19,7 @@ export function photo(scene, x, y, name) {
   g.drawImage(scene, x, y, 108, 84, 12, 12, 216, 168);
   g.fillStyle = "#235543";
   g.font = "bold 11px 'IBM Plex Mono', monospace";
-  g.fillText(`${GARDEN_COPY.photoCaptionPrefix} ${name}`, 120, 204, 216);
+  g.fillText(`${GARDEN_COPY.photoCaptionPrefix} · ${name}`, 120, 204, 216);
   return g.canvas;
 }
 

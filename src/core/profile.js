@@ -1,4 +1,4 @@
-import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, D, SECRETS, SETUP_COPY } from "../data/content.js";
+import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, D, SECRETS } from "../data/content.js";
 import { emitGardenEvent } from "./hooks.js";
 
 export function sanitizeAppearance(raw) {
@@ -69,7 +69,7 @@ export function saveProgress() {
 export function getVisitorName() {
   return progress.visitorName && progress.visitorName.trim()
     ? progress.visitorName.trim()
-    : SETUP_COPY.defaultGuestName;
+    : "bạn";
 }
 
 export function escapeHtml(str) {

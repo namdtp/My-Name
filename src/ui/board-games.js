@@ -25,6 +25,7 @@ import { emitGardenEvent } from "../core/hooks.js";
 import { syncAudioUi, toggleSound } from "./sound-controls.js";
 
 const overlay = document.getElementById("boardgame-overlay");
+const modalEl = document.getElementById("boardgame-modal");
 const boardStage = document.getElementById("bg-stage");
 const namSpeech = document.getElementById("bg-nam-speech");
 const statusPill = document.getElementById("bg-status-pill");
@@ -203,21 +204,20 @@ function renderChessBoard() {
   html += "</div>";
   boardStage.innerHTML = html;
 
-  // Update status badge (keep explicit chess rules: Chiếu, Chiếu hết, Hòa)
+  // Update status badge
+  const cc = BOARDGAME_COPY.chess;
   if (chessState.status === "checkmate_w") {
-    setStatusText("🎉 Bạn thắng (Chiếu hết!)", "win");
+    setStatusText(cc.statusWin, "win");
   } else if (chessState.status === "checkmate_b") {
-    setStatusText("🏆 Nam thắng (Chiếu hết)", "lose");
-  } else if (chessState.status === "stalemate") {
-    setStatusText("🤝 Hòa cờ (Hết nước đi)", "draw");
-  } else if (chessState.status === "draw") {
-    setStatusText("🤝 Hòa cờ", "draw");
+    setStatusText(cc.statusLose, "lose");
+  } else if (chessState.status === "stalemate" || chessState.status === "draw") {
+    setStatusText(cc.statusDraw, "draw");
   } else if (aiThinking) {
-    setStatusText("🤔 Nam đang tính…", "wait");
+    setStatusText(cc.statusWait, "wait");
   } else if (chessState.status === "check") {
-    setStatusText(chessState.turn === "w" ? "⚠️ Đang bị chiếu!" : "⚡ Chiếu vua Nam!", "warn");
+    setStatusText(chessState.turn === "w" ? cc.statusCheckPlayer : cc.statusCheckNam, "warn");
   } else {
-    setStatusText(chessState.turn === "w" ? "⬜ Lượt bạn (Trắng)" : "⬛ Lượt Nam (Đen)", "turn");
+    setStatusText(chessState.turn === "w" ? cc.statusTurnPlayer : cc.statusTurnNam, "turn");
   }
 
   if (btnUndo) btnUndo.disabled = aiThinking || chessState.history.length === 0;
@@ -232,6 +232,7 @@ function handleChessSquareClick(r, c) {
   // If clicking a legal target of the currently selected piece, execute the move!
   const chosenMove = chessLegalTargets.find((mv) => mv.to.r === r && mv.to.c === c);
   if (chosenMove) {
+    const cc = BOARDGAME_COPY.chess;
     chessState = applyChessMove(chessState, chosenMove);
     chessSelected = null;
     chessLegalTargets = [];
@@ -241,19 +242,19 @@ function handleChessSquareClick(r, c) {
     if (chessState.status === "checkmate_w") {
       SFX.fanfare();
       recordMatchOutcome("chess", "win");
-      setNamMessage(BOARDGAME_COPY.chessWin);
+      setNamMessage(cc.playerWin(getVisitorName()));
       renderChessBoard();
       return;
     }
     if (chessState.status === "stalemate" || chessState.status === "draw") {
       recordMatchOutcome("chess", "draw");
-      setNamMessage(BOARDGAME_COPY.chessDraw);
+      setNamMessage(cc.drawPlayer);
       renderChessBoard();
       return;
     }
 
     aiThinking = true;
-    setNamMessage(chessState.status === "check" ? BOARDGAME_COPY.chessThinkCheck : BOARDGAME_COPY.chessThink);
+    setNamMessage(chessState.status === "check" ? cc.playerChecksNam : cc.namThinking);
     renderChessBoard();
 
     aiTimer = setTimeout(() => {
@@ -266,14 +267,14 @@ function handleChessSquareClick(r, c) {
         SFX.pieceMove(Boolean(aiMove.captured));
         if (chessState.status === "checkmate_b") {
           recordMatchOutcome("chess", "lose");
-          setNamMessage(BOARDGAME_COPY.chessLose);
+          setNamMessage(cc.namWin);
         } else if (chessState.status === "stalemate" || chessState.status === "draw") {
           recordMatchOutcome("chess", "draw");
-          setNamMessage(BOARDGAME_COPY.chessDraw);
+          setNamMessage(cc.drawNam);
         } else if (chessState.status === "check") {
-          setNamMessage(BOARDGAME_COPY.chessPlayerCheck);
+          setNamMessage(cc.namChecksPlayer);
         } else if (aiMove.captured) {
-          setNamMessage(BOARDGAME_COPY.chessCapture(PIECE_NAMES_VI[aiMove.captured.toLowerCase()]));
+          setNamMessage(cc.namCaptures(PIECE_NAMES_VI[aiMove.captured.toLowerCase()]));
         } else {
           setNamMessage(NAM_CHESS_REPLY_LINES[chessState.moveCount % NAM_CHESS_REPLY_LINES.length]);
         }
@@ -327,16 +328,17 @@ function renderCaroBoard() {
   html += "</div>";
   boardStage.innerHTML = html;
 
+  const cr = BOARDGAME_COPY.caro;
   if (caroState.winner === "X") {
-    setStatusText("🎉 Bạn thắng 5 liên tiếp!", "win");
+    setStatusText(cr.statusWin, "win");
   } else if (caroState.winner === "O") {
-    setStatusText("🏆 Nam thắng 5 liên tiếp", "lose");
+    setStatusText(cr.statusLose, "lose");
   } else if (caroState.winner === "draw") {
-    setStatusText("🤝 Hết ô — Hòa!", "draw");
+    setStatusText(cr.statusDraw, "draw");
   } else if (aiThinking) {
-    setStatusText("🤔 Nam đang ngó bàn…", "wait");
+    setStatusText(cr.statusWait, "wait");
   } else {
-    setStatusText("✕ Lượt bạn (X) · 5 quân thắng", "turn");
+    setStatusText(cr.statusTurnPlayer, "turn");
   }
 
   if (btnUndo) btnUndo.disabled = aiThinking || caroState.history.length === 0;
@@ -346,6 +348,7 @@ function handleCaroCellClick(r, c) {
   if (aiThinking || caroState.winner || caroState.turn !== "X") return;
   if (caroState.board[r][c] !== null) return;
 
+  const cr = BOARDGAME_COPY.caro;
   caroState = applyCaroMove(caroState, r, c);
   SFX.pieceMove(false);
   vibrate(8);
@@ -353,19 +356,19 @@ function handleCaroCellClick(r, c) {
   if (caroState.winner === "X") {
     SFX.fanfare();
     recordMatchOutcome("caro", "win");
-    setNamMessage(BOARDGAME_COPY.caroWin);
+    setNamMessage(cr.playerWin(getVisitorName()));
     renderCaroBoard();
     return;
   }
   if (caroState.winner === "draw") {
     recordMatchOutcome("caro", "draw");
-    setNamMessage(BOARDGAME_COPY.caroDraw);
+    setNamMessage(cr.drawPlayer);
     renderCaroBoard();
     return;
   }
 
   aiThinking = true;
-  setNamMessage(BOARDGAME_COPY.caroThink);
+  setNamMessage(cr.namThinking);
   renderCaroBoard();
 
   aiTimer = setTimeout(() => {
@@ -378,10 +381,10 @@ function handleCaroCellClick(r, c) {
       SFX.pieceMove(false);
       if (caroState.winner === "O") {
         recordMatchOutcome("caro", "lose");
-        setNamMessage(BOARDGAME_COPY.caroLose);
+        setNamMessage(cr.namWin);
       } else if (caroState.winner === "draw") {
         recordMatchOutcome("caro", "draw");
-        setNamMessage(BOARDGAME_COPY.caroDraw);
+        setNamMessage(cr.drawNam);
       } else {
         setNamMessage(NAM_CARO_REPLY_LINES[caroState.history.length % NAM_CARO_REPLY_LINES.length]);
       }
@@ -414,9 +417,9 @@ export function switchBoardGameMode(mode) {
   chessLegalTargets = [];
   SFX.pick();
   if (mode === "chess") {
-    setNamMessage(chessState.moveCount === 0 ? BOARDGAME_COPY.chessOpen : BOARDGAME_COPY.chessResume);
+    setNamMessage(BOARDGAME_COPY.chess.switchTo(getVisitorName()));
   } else {
-    setNamMessage(caroState.history.length === 0 ? BOARDGAME_COPY.caroOpen : BOARDGAME_COPY.caroResume);
+    setNamMessage(BOARDGAME_COPY.caro.switchTo(getVisitorName()));
   }
   renderActiveGame();
 }
@@ -443,9 +446,17 @@ export function openSofaBoardGame(initialMode = activeMode) {
   vibrate(14);
 
   if (activeMode === "chess") {
-    setNamMessage(chessState.moveCount === 0 ? BOARDGAME_COPY.chessOpen : BOARDGAME_COPY.chessResume);
+    setNamMessage(
+      chessState.moveCount === 0
+        ? BOARDGAME_COPY.chess.openNew(getVisitorName())
+        : BOARDGAME_COPY.chess.openResume
+    );
   } else {
-    setNamMessage(caroState.history.length === 0 ? BOARDGAME_COPY.caroOpen : BOARDGAME_COPY.caroResume);
+    setNamMessage(
+      caroState.history.length === 0
+        ? BOARDGAME_COPY.caro.openNew(getVisitorName())
+        : BOARDGAME_COPY.caro.openResume
+    );
   }
 
   renderActiveGame();
@@ -453,7 +464,7 @@ export function openSofaBoardGame(initialMode = activeMode) {
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden", "false");
   setTimeout(() => {
-    try { if (btnClose) btnClose.focus({ preventScroll: true }); } catch (_) {}
+    try { (modalEl || btnClose)?.focus({ preventScroll: true }); } catch (_) {}
   }, 25);
 }
 
@@ -472,7 +483,7 @@ export function closeSofaBoardGame() {
   player.dir = "down";
   player.moving = false;
   player.target = null;
-  resetNamFollower(206, 164, "left");
+  resetNamFollower(ROOM_ACTORS.sofa.standX + 26, ROOM_ACTORS.sofa.standY, "left");
 
   if (focusBeforeOpen && typeof focusBeforeOpen.focus === "function") {
     try { focusBeforeOpen.focus({ preventScroll: true }); } catch (_) {}
@@ -503,10 +514,10 @@ if (btnUndo) {
       chessState = undoChessMove(chessState);
       chessSelected = null;
       chessLegalTargets = [];
-      setNamMessage(BOARDGAME_COPY.chessUndo);
+      setNamMessage(BOARDGAME_COPY.chess.undo);
     } else {
       caroState = undoCaroMove(caroState);
-      setNamMessage(BOARDGAME_COPY.caroUndo);
+      setNamMessage(BOARDGAME_COPY.caro.undo);
     }
     renderActiveGame();
   });
@@ -520,10 +531,10 @@ if (btnReset) {
       chessState = createChessState();
       chessSelected = null;
       chessLegalTargets = [];
-      setNamMessage(BOARDGAME_COPY.chessReset);
+      setNamMessage(BOARDGAME_COPY.chess.reset);
     } else {
       caroState = createCaroState();
-      setNamMessage(BOARDGAME_COPY.caroReset);
+      setNamMessage(BOARDGAME_COPY.caro.reset);
     }
     renderActiveGame();
   });

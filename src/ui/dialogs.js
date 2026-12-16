@@ -3,9 +3,10 @@ import { SFX } from "../core/audio.js";
 import {
   D,
   QUEST_ORDER,
-  BOOKSHELF_COPY,
+  QUEST_CLUES,
+  QUEST_CLUE_COPY,
+  DIALOG_COPY,
   BOOK_QUOTES,
-  TODOLIST_COPY,
   NAM_TODOS,
   SECRETS,
   CONTACT,
@@ -14,7 +15,7 @@ import {
 import { vibrate, refreshHud, showToast } from "./hud.js";
 import { progress, saveProgress, getVisitorName, escapeHtml } from "../core/profile.js";
 import { getNextQuestId } from "../game/collision.js";
-import { spawnBurst, spawnHearts, namNpc, setNamRoomSpeech, launchCelebrationFireworks } from "../game/entities.js";
+import { spawnBurst, spawnHearts, namNpc, launchCelebrationFireworks } from "../game/entities.js";
 import { currentScene } from "../game/scene-state.js";
 import { openGarden } from "./garden.js";
 import { openBar } from "./bar.js";
@@ -85,7 +86,7 @@ dlgBody.addEventListener("click", (e) => {
   }
 });
 
-function openModal({ por, kicker, title, html, meta, ending = false, closeLabel = "Đóng", primaryClose = false }) {
+function openModal({ por, kicker, title, html, meta, ending = false, closeLabel = DIALOG_COPY.defaultClose, primaryClose = false }) {
   lastFocusEl = document.activeElement;
   dialogOpen = true;
   dialogEl.style.transform = "";
@@ -105,7 +106,7 @@ function openModal({ por, kicker, title, html, meta, ending = false, closeLabel 
   overlay.setAttribute("aria-hidden", "false");
   runTypewriter(dlgBody);
   setTimeout(() => {
-    try { dlgClose.focus({ preventScroll: true }); } catch (_) {}
+    try { dialogEl.focus({ preventScroll: true }); } catch (_) {}
   }, 20);
 }
 
@@ -219,25 +220,30 @@ export function openBuildingDialog(id) {
 
   // Personalize Nam's greeting inside his house with the visitor's name
   if (id === "home") {
-    titleText = `Hê ló, ${visitorName} ơi!`;
-    bodyHtml = info.html(safeName, !isNew);
+    titleText = progress.visitorName ? DIALOG_COPY.homeGreetingTitle(visitorName) : info.title;
+    bodyHtml = info.html(safeName);
   }
 
   const nextId = getNextQuestId();
+  const remaining = QUEST_ORDER.length - progress.visited.length;
   let clueHtml = "";
   if (nextId) {
+    const baseClue = QUEST_CLUES[nextId] || info.clue || "";
+    const dynamicClue = remaining === 1
+      ? QUEST_CLUE_COPY.lastStopPrefix + baseClue + QUEST_CLUE_COPY.lastStopSuffix
+      : baseClue;
     clueHtml = `
       <div class="clue-box">
-        🧭 <strong>Gợi ý tiếp theo:</strong> ${info.clue}
+        🧭 <strong>${DIALOG_COPY.nextStepLabel}</strong> ${dynamicClue}
         <div class="clue-actions">
-          <button type="button" class="btn btn-primary" data-walk-next="${nextId}">Đi tới ${D[nextId].name} ${D[nextId].por} →</button>
+          <button type="button" class="btn btn-primary" data-walk-next="${nextId}">${DIALOG_COPY.walkNextBtn(D[nextId].name, D[nextId].por)}</button>
         </div>
       </div>
     `;
   } else {
     clueHtml = `
       <div class="clue-box">
-        🎉 <strong>Đã khám phá đủ 5/5 góc!</strong> ${pendingEndingAfterClose ? "Đóng khung này để mở Lá thư cuối từ Nam." : "Bạn có thể tiếp tục tự do dạo chơi trong vườn."}
+        ${QUEST_CLUE_COPY.completedAll(safeName)}
       </div>
     `;
   }
@@ -246,20 +252,12 @@ export function openBuildingDialog(id) {
     ? '<div id="mailbox-ext-slot" class="ext-slot" data-ext-slot="mailbox"></div>'
     : "";
 
-  const kickerLabel = id === "home"
-    ? "Nam · Phòng khách"
-    : id === "board"
-      ? "Bảng thông báo · Ghi chú của Nam"
-      : id === "mail"
-        ? "Hộp thư · Nhắn cho Nam"
-        : info.name;
-
   openModal({
     por: id === "home" ? "👋" : info.por,
-    kicker: kickerLabel,
+    kicker: id === "home" ? DIALOG_COPY.homeKicker : info.name,
     title: titleText,
     html: bodyHtml + extSlotHtml + clueHtml,
-    meta: `Đã ghé ${progress.visited.length}/5 góc · Tìm thấy ${progress.secrets.length}/3 bí mật`
+    meta: DIALOG_COPY.metaProgress(progress.visited.length, progress.secrets.length)
   });
 
   if (id === "mail") {
@@ -268,7 +266,7 @@ export function openBuildingDialog(id) {
   }
 }
 
-// ---- Tủ sách: Mở đại một trang ----
+// ---- Tủ sách: Rút câu châm ngôn ngẫu nhiên ----
 function pickRandomBookQuote() {
   if (BOOK_QUOTES.length <= 1) return BOOK_QUOTES[0];
   let idx = Math.floor(Math.random() * BOOK_QUOTES.length);
@@ -277,33 +275,25 @@ function pickRandomBookQuote() {
   return BOOK_QUOTES[idx];
 }
 
-export function openBookshelfDialog(isFlip = false) {
+export function openBookshelfDialog() {
   const q = pickRandomBookQuote();
   SFX.page();
   vibrate(12);
   spawnBurst(ROOM_ACTORS.bookshelf.x, ROOM_ACTORS.bookshelf.y - 24, ["#ffe26a", "#fff7d6", "#ff9e7d"], 10);
 
-  const authorHtml = q.author ? `<div class="quote-author">— ${escapeHtml(q.author)}</div>` : "";
-  const introHtml = isFlip
-    ? ""
-    : `<div class="nam-quote-bar"><span class="nam-quote-badge">Nam</span><p>${escapeHtml(BOOKSHELF_COPY.intro)}</p></div>`;
-
   openModal({
     por: "📚",
-    kicker: BOOKSHELF_COPY.kicker,
-    title: BOOKSHELF_COPY.title,
-    closeLabel: BOOKSHELF_COPY.closeLabel,
-    meta: BOOKSHELF_COPY.meta,
+    kicker: DIALOG_COPY.bookshelf.kicker,
+    title: DIALOG_COPY.bookshelf.title,
+    meta: DIALOG_COPY.bookshelf.meta,
     html: `
-      ${introHtml}
       <div class="quote-card">
-        <div class="quote-page-label">${escapeHtml(BOOKSHELF_COPY.pageLabel)}</div>
         <div class="quote-mark" aria-hidden="true">“</div>
         <p class="quote-text tw">${escapeHtml(q.text)}</p>
-        ${authorHtml}
+        <div class="quote-author">— ${escapeHtml(q.author)}</div>
       </div>
       <div class="row">
-        <button type="button" class="btn btn-primary" id="btn-next-quote">${BOOKSHELF_COPY.nextLabel}</button>
+        <button type="button" class="btn btn-primary" id="btn-next-quote">${DIALOG_COPY.bookshelf.nextBtn}</button>
       </div>
     `
   });
@@ -311,12 +301,12 @@ export function openBookshelfDialog(isFlip = false) {
   const btnNext = dlgBody.querySelector("#btn-next-quote");
   if (btnNext) {
     btnNext.addEventListener("click", () => {
-      openBookshelfDialog(true);
+      openBookshelfDialog();
     });
   }
 }
 
-// ---- Mảnh giấy trên tường: Danh sách việc của Nam ----
+// ---- Tấm bảng Todolist của Nam ----
 export function openTodolistDialog() {
   SFX.open();
   vibrate(12);
@@ -331,18 +321,17 @@ export function openTodolistDialog() {
 
   openModal({
     por: "📋",
-    kicker: TODOLIST_COPY.kicker,
-    title: TODOLIST_COPY.title,
-    meta: `Đã xong ${doneCount}/${NAM_TODOS.length} việc (${pct}%)`,
+    kicker: DIALOG_COPY.todolist.kicker,
+    title: DIALOG_COPY.todolist.title,
+    meta: DIALOG_COPY.todolist.meta(doneCount, NAM_TODOS.length, pct),
     html: `
-      <p class="todo-note">${escapeHtml(TODOLIST_COPY.note)}</p>
       <div class="todo-summary">
-        <span>Tiến độ: ${doneCount}/${NAM_TODOS.length}</span>
+        <span>${DIALOG_COPY.todolist.summary(doneCount, NAM_TODOS.length)}</span>
         <div class="todo-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
       </div>
       <ul class="todo-list">${itemsHtml}</ul>
       <div class="row">
-        <button type="button" class="btn btn-primary" id="btn-cheer-nam">${TODOLIST_COPY.cheerBtn}</button>
+        <button type="button" class="btn btn-primary" id="btn-cheer-nam">${DIALOG_COPY.todolist.cheerBtn}</button>
       </div>
     `
   });
@@ -353,9 +342,8 @@ export function openTodolistDialog() {
       SFX.pick();
       vibrate(15);
       spawnHearts(namNpc.x, namNpc.y - 16);
-      setNamRoomSpeech(TODOLIST_COPY.cheerBubble, 3.4);
-      showToast(TODOLIST_COPY.cheerToast, 3600);
-      btnCheer.textContent = TODOLIST_COPY.cheeredBtn;
+      showToast(DIALOG_COPY.todolist.cheerToast(getVisitorName()), 3200);
+      btnCheer.textContent = DIALOG_COPY.todolist.cheeredBtn;
     });
   }
 }
@@ -377,13 +365,12 @@ function triggerMiniEnding() {
   } else {
     launchCelebrationFireworks();
   }
-  showToast(ENDING_COPY.toast, 2800);
+  showToast(ENDING_COPY.toast, 2600);
   setTimeout(openEndingDialog, REDUCED_MOTION ? 80 : 950);
 }
 
 export function openEndingDialog() {
-  const visitorName = getVisitorName();
-  const safeName = escapeHtml(visitorName);
+  const safeName = escapeHtml(getVisitorName());
   const allSecrets = progress.secrets.length >= SECRETS.length;
   const secretBonus = allSecrets
     ? `<div class="item"><h3>${ENDING_COPY.secretBonusTitle}</h3><small>${ENDING_COPY.secretBonusText(safeName)}</small></div>`
@@ -392,13 +379,12 @@ export function openEndingDialog() {
   openModal({
     por: ENDING_COPY.por,
     kicker: ENDING_COPY.kicker,
-    title: typeof ENDING_COPY.title === "function" ? ENDING_COPY.title(visitorName) : ENDING_COPY.title,
+    title: ENDING_COPY.title,
     ending: true,
     closeLabel: ENDING_COPY.closeLabel,
-    meta: ENDING_COPY.meta(progress.visited.length, progress.secrets.length, progress.petCount),
+    meta: ENDING_COPY.meta(getVisitorName()),
     html: `
       <p class="tw">${ENDING_COPY.intro(safeName)}</p>
-      ${ENDING_COPY.bodyHtml || ""}
       <div class="ending-stats">
         <div class="stat-tile"><strong>${progress.visited.length}/5</strong><small>Góc đã ghé</small></div>
         <div class="stat-tile"><strong>${progress.secrets.length}/3</strong><small>Bí mật</small></div>
@@ -406,8 +392,8 @@ export function openEndingDialog() {
       </div>
       ${secretBonus}
       <div class="row">
-        <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Nhắn qua Instagram</a>
-        <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Gửi email</a>
+        <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Nhắn Instagram</a>
+        <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Email</a>
       </div>
     `
   });

@@ -27,6 +27,9 @@ import { emitGardenEvent } from "../core/hooks.js";
 import { setAmbientPopOpen, syncAudioUi, toggleSound } from "./sound-controls.js";
 
 const overlay = document.getElementById("arcade-overlay");
+const modalEl = document.getElementById("arcade-modal");
+const kickerEl = overlay ? overlay.querySelector(".arc-kicker") : null;
+const titleEl = document.getElementById("arc-title");
 const tabTetris = document.getElementById("arc-tab-tetris");
 const tabMole = document.getElementById("arc-tab-mole");
 const speechEl = document.getElementById("arc-speech");
@@ -51,6 +54,9 @@ const btnPause = document.getElementById("arc-btn-pause");
 const btnRestart = document.getElementById("arc-btn-restart");
 const btnClose = document.getElementById("arc-btn-close");
 const tetrisPad = document.getElementById("arc-tetris-pad");
+
+if (kickerEl && ARCADE_COPY.kicker) kickerEl.textContent = ARCADE_COPY.kicker;
+if (titleEl && ARCADE_COPY.title) titleEl.textContent = ARCADE_COPY.title;
 
 export let arcadeOpen = false;
 
@@ -85,6 +91,7 @@ function getActiveState() {
 let lastStats;
 function syncStatsAndOverlay() {
   const st = getActiveState();
+  const ov = ARCADE_COPY.overlay;
   const stats = [activeMode, st.status, st.score, st.lines, st.level, st.combo, st.hits,
     activeMode === "mole" ? Math.ceil(st.timeLeft) : 0, bestScores[activeMode]];
   if (lastStats && stats.every((value, i) => value === lastStats[i])) return;
@@ -109,7 +116,7 @@ function syncStatsAndOverlay() {
   if (btnPause) {
     const canToggle = st.status === "playing" || st.status === "paused";
     btnPause.disabled = !canToggle;
-    btnPause.textContent = st.status === "paused" ? "▶ Tiếp" : "⏸ Dừng";
+    btnPause.textContent = st.status === "paused" ? ov.resumeShortBtn : ov.pauseBtn;
   }
 
   if (stageOverlay) {
@@ -117,25 +124,25 @@ function syncStatsAndOverlay() {
     stageOverlay.hidden = !showOv;
     if (showOv) {
       if (st.status === "idle") {
-        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? "🧱 TETRIS" : "🐹 ĐẬP CHUỘT";
+        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? ov.tetrisIdleTitle : ov.moleIdleTitle;
         if (overlayDesc) {
           overlayDesc.textContent = activeMode === "tetris"
-            ? "Xoay và xếp khối cho kín hàng để ghi điểm."
-            : "Chuột ló đầu ở ô nào, chạm ngay ô đó — tránh bom đỏ.";
+            ? ov.tetrisIdleDesc
+            : ov.moleIdleDesc(MOLE_ROUND_SEC);
         }
-        if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Bắt đầu";
+        if (btnOverlayPlay) btnOverlayPlay.textContent = ov.playBtn;
       } else if (st.status === "paused") {
-        if (overlayTitle) overlayTitle.textContent = "⏸ TẠM DỪNG";
-        if (overlayDesc) overlayDesc.textContent = "Trò chơi đang tạm dừng.";
-        if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Chơi tiếp";
+        if (overlayTitle) overlayTitle.textContent = ov.pausedTitle;
+        if (overlayDesc) overlayDesc.textContent = ov.pausedDesc;
+        if (btnOverlayPlay) btnOverlayPlay.textContent = ov.resumeBtn;
       } else if (st.status === "over") {
-        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? "HẾT CHỖ RỒI!" : "HẾT GIỜ!";
+        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? ov.tetrisOverTitle : ov.moleOverTitle;
         if (overlayDesc) {
           overlayDesc.textContent = activeMode === "tetris"
             ? `Điểm: ${tetrisState.score} · Kỷ lục: ${bestScores.tetris}`
             : `Điểm: ${moleState.score} (${moleState.hits} trúng) · Kỷ lục: ${bestScores.mole}`;
         }
-        if (btnOverlayPlay) btnOverlayPlay.textContent = "🔄 Chơi lại";
+        if (btnOverlayPlay) btnOverlayPlay.textContent = ov.replayBtn;
       }
     }
   }
@@ -912,8 +919,7 @@ export function openArcadeCabinet(initialMode = activeMode) {
 
   setTimeout(() => {
     try {
-      if (btnOverlayPlay && !stageOverlay.hidden) btnOverlayPlay.focus({ preventScroll: true });
-      else if (btnClose) btnClose.focus({ preventScroll: true });
+      (modalEl || btnClose)?.focus({ preventScroll: true });
     } catch {}
   }, 25);
 }

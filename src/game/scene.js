@@ -1,13 +1,12 @@
 import { pondTosses } from "./pond.js";
 import { setCurrentScene, currentScene, sceneFade } from "./scene-state.js";
-import { player, particles, roomState, resetNamFollower, setNamRoomSpeech } from "./entities.js";
+import { player, particles, roomState, resetNamFollower } from "./entities.js";
 import { gameFrame, sceneExitBtn, refreshHud, vibrate, showToast } from "../ui/hud.js";
 import { camera, isMobileView } from "../core/layout.js";
 import { WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
+import { UI_TOASTS } from "../data/content.js";
 import { AMBIENT, SFX } from "../core/audio.js";
 import { resetControls } from "./controls.js";
-import { ROOM_TOASTS, NAM_ROOM_REACTIONS } from "../data/content.js";
-import { progress } from "../core/profile.js";
 
 // ---- Scene Transition Helpers (outdoor_farm <-> room_home) ----
 export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
@@ -26,7 +25,7 @@ export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
 
   const inRoom = currentScene === "room_home";
   if (inRoom) {
-    resetNamFollower(222, 196, "right");
+    resetNamFollower(206, 194, "right");
   }
   if (gameFrame) gameFrame.classList.toggle("in-room", inRoom);
   if (sceneExitBtn) sceneExitBtn.classList.toggle("visible", inRoom);
@@ -67,13 +66,11 @@ function transitionToScene(targetScene, spawnX, spawnY, spawnDir = "down", after
 }
 
 export function enterNamHouse(afterEnter = null) {
-  transitionToScene("room_home", 268, 192, "left", () => {
+  transitionToScene("room_home", 244, 192, "left", () => {
     if (afterEnter) {
       afterEnter();
     } else {
-      const visitedHome = progress.visited.includes("home");
-      setNamRoomSpeech(visitedHome ? NAM_ROOM_REACTIONS.enterReturn : NAM_ROOM_REACTIONS.enterFirst, 3.8);
-      showToast(visitedHome ? ROOM_TOASTS.enterReturn : ROOM_TOASTS.enterFirst, 3200);
+      showToast(UI_TOASTS.enterHouse, 2800);
     }
   });
 }
@@ -83,7 +80,7 @@ export function exitHouseToGarden(afterEnter = null) {
     if (afterEnter) {
       afterEnter();
     } else {
-      showToast(ROOM_TOASTS.exitToGarden, 1800);
+      showToast(UI_TOASTS.exitHouse, 1800);
     }
   });
 }

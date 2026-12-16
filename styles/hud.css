@@ -34,10 +34,9 @@
 
 .title-plate {
   margin: 0;
-  padding: 4px 12px 4px 7px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   background: linear-gradient(180deg, var(--paper-light) 0%, var(--paper) 100%);
   border: 3px solid #2b180c;
   border-radius: 9px;
@@ -116,7 +115,6 @@
     grid-row: 1;
     justify-self: center;
     font-size: 15px;
-    padding: 3px 10px 3px 6px;
   }
   .hud-avatar {
     width: 21px;
@@ -228,12 +226,6 @@
 .stage-wrap.toast-above .game-frame + .toast {
   top: auto;
   bottom: calc(50% + var(--map-height) / 2 + 14px - var(--map-offset));
-}
-@media (max-width: 619px) {
-  .stage-wrap.toast-above .game-frame + .toast {
-    top: 2px;
-    bottom: auto;
-  }
 }
 .hud-pips i.f { animation: stamp 380ms ease-out; }
 @keyframes stamp {

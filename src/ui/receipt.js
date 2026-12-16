@@ -1,5 +1,5 @@
 import { drawDrink } from "../render/bar.js";
-import { BAR_RECEIPT_COPY } from "../data/content.js";
+import { BAR_COPY, BAR_RECEIPT_COPY } from "../data/content.js";
 
 export function makeReceipt(name, drink, wish) {
   const canvas = document.createElement("canvas");
@@ -14,8 +14,8 @@ export function makeReceipt(name, drink, wish) {
   for (let x = 25; x < 335; x += 10) {
     g.fillRect(x, 48, 5, 544);
   }
-  function text(value, y, size = 14, x = 180, align = "center") {
-    g.fillStyle = "#4a2630";
+  function text(value, y, size = 14, x = 180, align = "center", color = "#4a2630") {
+    g.fillStyle = color;
     g.font = "bold " + size + "px 'IBM Plex Mono', monospace";
     g.textAlign = align;
     g.fillText(value, x, y, 270);
@@ -32,8 +32,15 @@ export function makeReceipt(name, drink, wish) {
   g.scale(2, 2);
   drawDrink(g, drink);
   g.restore();
-  text(drink.name, 262, 18);
-  text("Mời " + name, 292);
+  if (drink.secret && drink.toppingName) {
+    text(BAR_COPY.receiptSecretBadge, 250, 9.5, 180, "center", "#7d3d22");
+    text(drink.name, 267, 16.5);
+    text(BAR_COPY.receiptSecretTag(drink.toppingName), 283, 9.5, 180, "center", "#7d3d22");
+    text("Gửi " + name, 299, 13);
+  } else {
+    text(drink.name, 262, 18);
+    text("Gửi " + name, 292);
+  }
   rule(309);
   BAR_RECEIPT_COPY.items.forEach((label, i) => {
     const y = 337 + i * 26;

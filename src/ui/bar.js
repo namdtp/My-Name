@@ -3,7 +3,9 @@ import {
   D,
   christmasRecords,
   BAR_DRINKS as drinks,
+  BAR_SECRET_DRINKS as secretDrinks,
   BAR_MOODS as moods,
+  BAR_MOOD_TWISTS as moodTwists,
   BAR_CONVERSATIONS as conversations,
   BAR_THOUGHTS as thoughts,
   BAR_KEEPSAKES as keepsakes,
@@ -21,12 +23,25 @@ import { SFX } from "../core/audio.js";
 import { emitGardenEvent } from "../core/hooks.js";
 import { getVisitorName } from "../core/profile.js";
 import { REDUCED_MOTION } from "../data/world.js";
-import { drawBar, drawDrink } from "../render/bar.js";
+import { drawBar, drawDrink, drawSecretDrinkIcon } from "../render/bar.js";
 import { drawTarotBack, drawTarotFront, makeTarotPrint } from "../render/tarot.js";
 import { getTimeState } from "../render/sky.js";
 import { pngActions } from "./png.js";
 import { makeReceipt } from "./receipt.js";
-import { toggleSound, setAmbientPopOpen } from "./sound-controls.js";
+import { toggleSound, setAmbientPopOpen, syncAudioUi } from "./sound-controls.js";
+import { bindSheetSwipe } from "./overlays.js";
+
+// Trên nhánh `work`, giữ bộ sưu tập món bí mật trong RAM của phiên hiện tại
+// (không lưu localStorage; phát sự kiện state-sync để bản Firebase lưu bền vững)
+const VALID_SECRET_IDS = new Set(secretDrinks.map(d => d.id));
+const openedSecrets = new Set();
+
+function syncOpenedSecrets() {
+  emitGardenEvent("garden:state-sync", {
+    scope: "bar-secrets",
+    state: [...openedSecrets]
+  });
+}
 
 export const barRoom = document.getElementById("room_shop");
 const header = barRoom.querySelector("header");
@@ -51,11 +66,41 @@ export function openBar(onLeave, nextId) {
   let stopMusic;
   let started;
   let receipt;
-  let swipe;
+  let unbindSwipe = null;
   let drawnTarot = null;
   let lastTarotIdx = -1;
+  let currentMood = { key: moods[3][3] || "curious", label: moods[3][0] };
+  let lastSecretId = "";
   const wish = wishes[Math.floor(Math.random() * wishes.length)];
   const heard = new Set();
+
+  function pickSecretDrink() {
+    const moodKey = currentMood.key;
+    const freshMood = secretDrinks.filter(d => d.mood === moodKey && !openedSecrets.has(d.id));
+    const freshAny = secretDrinks.filter(d => !openedSecrets.has(d.id));
+    const sameMood = secretDrinks.filter(d => d.mood === moodKey && d.id !== lastSecretId);
+    const fallback = secretDrinks.filter(d => d.id !== lastSecretId);
+    const pool = freshMood.length ? freshMood
+      : freshAny.length ? freshAny
+      : sameMood.length ? sameMood
+      : fallback.length ? fallback
+      : secretDrinks;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    lastSecretId = chosen.id;
+    if (VALID_SECRET_IDS.has(chosen.id)) {
+      openedSecrets.add(chosen.id);
+      syncOpenedSecrets();
+    }
+    const twist = chosen.mood === moodKey ? "" : (moodTwists[moodKey] || "");
+    const craftNote = twist ? `${chosen.craft} ${twist}` : chosen.craft;
+    return {
+      ...chosen,
+      moodLabel: currentMood.label,
+      craftNote,
+      openedCount: openedSecrets.size,
+      secretTotal: secretDrinks.length
+    };
+  }
 
   function render(now) {
     if (!barRoom.open) return;
@@ -72,11 +117,6 @@ export function openBar(onLeave, nextId) {
     stopMusic?.();
     stopMusic = null;
     state.playing = false;
-  }
-
-  function updateSound() {
-    sound.textContent = SFX.enabled ? "🔊" : "🔇";
-    sound.setAttribute("aria-pressed", String(SFX.enabled));
   }
 
   function screen(title, message, options, tools = true) {
@@ -112,7 +152,7 @@ export function openBar(onLeave, nextId) {
   function welcome() {
     view.hidden = false;
     screen("Nam", BAR_COPY.welcome(visitor), [
-      ["Ngồi xuống", sit]
+      [BAR_COPY.sitBtn, sit]
     ]);
   }
 
@@ -120,19 +160,26 @@ export function openBar(onLeave, nextId) {
     view.hidden = false;
     state.seated = true;
     resume = sit;
-    screen("Nam", BAR_COPY.sitPrompt, moods.map(([label, reply, suggestion]) =>
-      [label, () => menu(reply, suggestion)]
+    screen("Nam", BAR_COPY.sitPrompt, moods.map(([label, reply, suggestion, moodKey]) =>
+      [label, () => {
+        currentMood = { key: moodKey || "curious", label };
+        menu(reply, suggestion);
+      }]
     ));
   }
 
   function menu(reply, suggestion) {
     view.hidden = false;
     resume = () => menu(reply, suggestion);
-    const grid = screen(BAR_COPY.menuTitle, reply, drinks.map(drink => [drink.name, () => mix(drink)]));
+    const grid = screen(BAR_COPY.menuTitle, reply, drinks.map(drink => [
+      drink.name,
+      () => mix(drink.secretSlot ? pickSecretDrink() : drink)
+    ]));
     grid.classList.add("bar-drinks-grid");
     for (const [i, button] of Array.from(grid.children).entries()) {
       const drink = drinks[i];
       button.classList.add("bar-drink-btn");
+      if (drink.secretSlot) button.classList.add("secret-slot");
       button.textContent = "";
 
       const icon = document.createElement("canvas");
@@ -141,7 +188,8 @@ export function openBar(onLeave, nextId) {
       icon.setAttribute("aria-hidden", "true");
       const context = icon.getContext("2d");
       context.translate(22, 43);
-      drawDrink(context, drink);
+      if (drink.secretSlot) drawSecretDrinkIcon(context);
+      else drawDrink(context, drink);
 
       const meta = document.createElement("span");
       meta.className = "bar-drink-meta";
@@ -149,21 +197,25 @@ export function openBar(onLeave, nextId) {
       nameEl.className = "bar-drink-name";
       nameEl.textContent = drink.name;
       const subtitle = document.createElement("small");
-      subtitle.textContent = i === suggestion ? BAR_COPY.recommendedBadge : drink.title;
+      subtitle.textContent = drink.secretSlot
+        ? BAR_COPY.secretSlotSub(openedSecrets.size, secretDrinks.length)
+        : (i === suggestion ? BAR_COPY.recommendedBadge : drink.title);
       meta.append(nameEl, subtitle);
 
       button.append(icon, meta);
-      if (i === suggestion) button.classList.add("recommended");
+      if (!drink.secretSlot && i === suggestion) button.classList.add("recommended");
     }
   }
 
   function mix(drink) {
+    receipt = null;
     state.drink = drink;
     state.pouring = true;
     started = performance.now();
     SFX.pour();
     if (REDUCED_MOTION) return serve();
-    screen(drink.name, drink.recipe, [["Nhận ly ngay", serve]], false);
+    const title = drink.secret ? BAR_COPY.secretMixingTitle(drink.name) : drink.name;
+    screen(title, drink.recipe, [[BAR_COPY.serveNowBtn, serve]], false);
   }
 
   function serve() {
@@ -171,12 +223,47 @@ export function openBar(onLeave, nextId) {
     state.fill = 1;
     SFX.pianoArpeggio();
     emitGardenEvent("garden:bar-served", {
+      drinkId: state.drink?.id || "",
       drinkName: state.drink?.name || "",
-      surprise: Boolean(state.drink?.surprise)
+      surprise: Boolean(state.drink?.surprise),
+      secret: Boolean(state.drink?.secret),
+      mood: currentMood.key
     });
-    const pool = [...drinks, ...conversations];
-    const first = state.drink.surprise ? pool[Math.floor(Math.random() * pool.length)] : state.drink;
-    tell(first);
+    tell(state.drink);
+  }
+
+  function buildSecretCraftCard(drink) {
+    const card = document.createElement("div");
+    card.className = "bar-secret-card";
+
+    const badges = document.createElement("div");
+    badges.className = "bar-secret-badges";
+    const badge = document.createElement("span");
+    badge.className = "bar-secret-badge";
+    badge.textContent = BAR_COPY.secretBadge(drink.openedCount || openedSecrets.size, drink.secretTotal || secretDrinks.length);
+    const moodTag = document.createElement("span");
+    moodTag.className = "bar-secret-mood";
+    moodTag.textContent = BAR_COPY.secretMoodTag(drink.moodLabel || currentMood.label);
+    badges.append(badge, moodTag);
+
+    const toppingRow = document.createElement("div");
+    toppingRow.className = "bar-secret-row";
+    const toppingLabel = document.createElement("b");
+    toppingLabel.textContent = `${BAR_COPY.secretToppingLabel}: `;
+    const toppingVal = document.createElement("span");
+    toppingVal.textContent = drink.toppingName;
+    toppingRow.append(toppingLabel, toppingVal);
+
+    const craftRow = document.createElement("div");
+    craftRow.className = "bar-secret-row";
+    const craftLabel = document.createElement("b");
+    craftLabel.textContent = `${BAR_COPY.secretCraftLabel}: `;
+    const craftVal = document.createElement("span");
+    craftVal.textContent = drink.craftNote || drink.craft;
+    craftRow.append(craftLabel, craftVal);
+
+    card.append(badges, toppingRow, craftRow);
+    return card;
   }
 
   function tell(topic) {
@@ -187,11 +274,15 @@ export function openBar(onLeave, nextId) {
       heard.add(topic);
       SFX.page();
       resume = () => screen("Nam", reply, [
-        ["Nghe chuyện khác", topics],
-        ["🔮 Bốc bài Tarot", tarotSpread]
+        [BAR_COPY.moreBtn, topics],
+        [BAR_COPY.tarotBtn, tarotSpread]
       ]);
       resume();
     }]));
+    if (state.drink?.secret && topic === state.drink) {
+      const storyEl = panel.querySelector("p");
+      if (storyEl) storyEl.before(buildSecretCraftCard(state.drink));
+    }
   }
 
   function topics() {
@@ -200,33 +291,36 @@ export function openBar(onLeave, nextId) {
     const options = [state.drink, ...conversations].map(topic =>
       [(heard.has(topic) ? "✓ " : "") + topic.title, () => tell(topic)]
     );
-    options.push([drawnTarot ? "🔮 Xem lá Tarot" : "🔮 Bốc bài Tarot", tarotSpread]);
+    options.push([BAR_COPY.secretAnotherBtn, () => mix(pickSecretDrink())]);
+    options.push([drawnTarot ? BAR_COPY.tarotReopenBtn : BAR_COPY.tarotBeforeLeaveBtn, tarotSpread]);
     screen(BAR_COPY.topicsTitle, BAR_COPY.topicsPrompt, options);
   }
 
-  // ---- Bốc bài Tarot ngẫu nhiên (22 lá Ẩn Chính + thông điệp ngẫu nhiên mỗi lá) ----
-  function drawRandomTarot() {
-    let idx = Math.floor(Math.random() * tarotCards.length);
-    if (tarotCards.length > 1 && idx === lastTarotIdx) {
-      idx = (idx + 1 + Math.floor(Math.random() * (tarotCards.length - 1))) % tarotCards.length;
+  // ---- Bốc bài Tarot 3 lá thật (xáo sẵn 3 lá khác nhau từ 22 lá Ẩn Chính cho Lá I / II / III) ----
+  function dealThreeTarotIndices() {
+    const indices = tarotCards.map((_, i) => i).filter((i) => i !== lastTarotIdx);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
     }
-    lastTarotIdx = idx;
-    const card = tarotCards[idx];
-    const message = card.messages[Math.floor(Math.random() * card.messages.length)];
-    drawnTarot = { card, message, print: null };
-    return drawnTarot;
+    return indices.slice(0, 3);
   }
 
-  function pickTarotCard() {
+  function revealDealtTarot(cardIdx) {
     SFX.wish();
-    showTarotResult(drawRandomTarot());
+    lastTarotIdx = cardIdx;
+    const card = tarotCards[cardIdx];
+    const message = card.messages[Math.floor(Math.random() * card.messages.length)];
+    drawnTarot = { card, message, print: null };
+    showTarotResult(drawnTarot);
   }
 
   function tarotSpread() {
     view.hidden = false;
-    const options = [["🎲 Bốc ngẫu nhiên", pickTarotCard]];
-    if (drawnTarot) options.push(["✨ Xem lá vừa bốc", () => showTarotResult(drawnTarot)]);
-    options.push(["Quay lại", returnToCounter]);
+    const dealt = dealThreeTarotIndices();
+    const options = [];
+    if (drawnTarot) options.push([BAR_TAROT_COPY.viewLastBtn, () => showTarotResult(drawnTarot)]);
+    options.push([BAR_COPY.backBtn, returnToCounter]);
 
     const grid = screen(BAR_TAROT_COPY.introTitle, BAR_TAROT_COPY.introPrompt(visitor), options, false);
 
@@ -235,11 +329,11 @@ export function openBar(onLeave, nextId) {
     spread.setAttribute("role", "group");
     spread.setAttribute("aria-label", "Chọn 1 trong 3 lá bài Tarot úp");
 
-    ["Lá I", "Lá II", "Lá III"].forEach((slotLabel, idx) => {
+    BAR_TAROT_COPY.slots.forEach((slotLabel, idx) => {
       const cardBtn = document.createElement("button");
       cardBtn.type = "button";
       cardBtn.className = "bar-tarot-pick";
-      cardBtn.setAttribute("aria-label", `Chọn ${slotLabel} để bốc bài Tarot`);
+      cardBtn.setAttribute("aria-label", `Chọn ${slotLabel} để lật bài Tarot`);
       cardBtn.dataset.slot = String(idx + 1);
 
       const backCanvas = document.createElement("canvas");
@@ -251,7 +345,8 @@ export function openBar(onLeave, nextId) {
       tag.textContent = slotLabel;
 
       cardBtn.append(backCanvas, tag);
-      cardBtn.onclick = pickTarotCard;
+      const cardIdx = dealt[idx] ?? 0;
+      cardBtn.onclick = () => revealDealtTarot(cardIdx);
       spread.append(cardBtn);
     });
 
@@ -270,12 +365,12 @@ export function openBar(onLeave, nextId) {
     const actions = pngActions(reading.print, status, BAR_TAROT_COPY.fileName);
 
     const options = [
-      ["💾 Lưu PNG", actions.download],
-      ["📤 Chia sẻ", actions.share],
-      ["🔮 Bốc lá khác", tarotSpread]
+      [BAR_COPY.savePngBtn, actions.download],
+      [BAR_COPY.shareBtn, actions.share],
+      [BAR_TAROT_COPY.drawAgainBtn, tarotSpread]
     ];
-    if (state.drink) options.push(["🧾 Hóa đơn 0đ", showBill]);
-    options.push(["Quay lại", returnToCounter]);
+    if (state.drink) options.push([BAR_COPY.billBtn, showBill]);
+    options.push([BAR_COPY.backBtn, returnToCounter]);
 
     const grid = screen(`🔮 ${card.numeral} · ${card.name}`, "", options, false);
 
@@ -300,7 +395,7 @@ export function openBar(onLeave, nextId) {
 
     const note = document.createElement("small");
     note.className = "bar-tarot-note";
-    note.textContent = `— Dành riêng cho ${visitor} trước khi rời quầy`;
+    note.textContent = BAR_TAROT_COPY.noteForVisitor(visitor);
 
     info.append(kw, quote, note);
     showcase.append(frontCanvas, info);
@@ -320,13 +415,18 @@ export function openBar(onLeave, nextId) {
     status.setAttribute("role", "status");
     const actions = pngActions(receipt, status, BAR_RECEIPT_COPY.fileName);
     const options = [
-      ["Lưu PNG", actions.download],
-      ["Chia sẻ", actions.share],
-      [drawnTarot ? "🔮 Xem lá Tarot" : "🔮 Bốc bài Tarot", () => (drawnTarot ? showTarotResult(drawnTarot) : tarotSpread())],
-      ["Ngồi thêm", back]
+      [BAR_COPY.savePngBtn, actions.download],
+      [BAR_COPY.shareBtn, actions.share],
+      [drawnTarot ? BAR_COPY.tarotViewBtn : BAR_COPY.tarotBtn, () => (drawnTarot ? showTarotResult(drawnTarot) : tarotSpread())],
+      [BAR_COPY.stayBtn, back]
     ];
-    if (nextId) options.push(["Đi tới " + D[nextId].name + " →", () => leave(true)]);
-    const grid = screen("Mời " + visitor + " · " + state.drink.name, "Tổng cộng " + BAR_RECEIPT_COPY.price, options, false);
+    if (nextId) options.push([BAR_COPY.nextStopBtn(D[nextId].name), () => leave(true)]);
+    const grid = screen(
+      BAR_COPY.billTitle(visitor),
+      BAR_COPY.billSub(state.drink.name, BAR_RECEIPT_COPY.price),
+      options,
+      false
+    );
     receipt.setAttribute("aria-label", state.drink.note + " " + wish);
     receipt.className = "bar-receipt";
     grid.before(receipt);
@@ -341,14 +441,18 @@ export function openBar(onLeave, nextId) {
     const options = titles.map((title, i) => [
       (i === active ? "♫ " : "▶ ") + title, () => listen(shelf[i], classic)
     ]);
-    options.push([classic ? "🎄 Giáng sinh 8-bit" : "💿 Đĩa khác", () => showRecords(!classic)]);
-    if (state.playing) options.push(["⏹ Dừng nhạc", () => {
+    options.push([classic ? BAR_COPY.recordsToXmas : BAR_COPY.recordsToClassic, () => showRecords(!classic)]);
+    if (state.playing) options.push([BAR_COPY.stopMusicBtn, () => {
       stopRecord();
       showRecords(classic);
     }]);
-    options.push(["Quay lại", returnToCounter]);
-    const grid = screen(classic ? "Máy phát đĩa" : "Giáng sinh 8-bit",
-      state.playing && active < 0 ? "Đang phát · " + state.playing : BAR_COPY.vinylPrompt, options, false);
+    options.push([BAR_COPY.backBtn, returnToCounter]);
+    const grid = screen(
+      classic ? BAR_COPY.recordsClassicTitle : BAR_COPY.recordsXmasTitle,
+      state.playing && active < 0 ? BAR_COPY.nowPlaying(state.playing) : "",
+      options,
+      false
+    );
     if (active >= 0) grid.children[active].setAttribute("aria-current", "true");
     grid.dataset.records = classic ? "classic" : "christmas";
   }
@@ -356,9 +460,9 @@ export function openBar(onLeave, nextId) {
   function listen(record, classic) {
     stopRecord();
     if (!SFX.enabled) toggleSound(false);
-    updateSound();
+    syncAudioUi();
     const ctx = SFX.getCtx();
-    if (!ctx) return detail("Máy phát đĩa", BAR_COPY.audioUnsupported);
+    if (!ctx) return detail(BAR_COPY.recordsClassicTitle, BAR_COPY.audioUnsupported);
     if (classic) {
       const [title, notes, tempo] = record;
       const rain = record === records[0] ? SFX.rain() : null;
@@ -380,7 +484,7 @@ export function openBar(onLeave, nextId) {
 
   function detail(title, text) {
     view.hidden = false;
-    screen(title, text, [["Quay lại", returnToCounter]], false);
+    screen(title, text, [[BAR_COPY.backBtn, returnToCounter]], false);
   }
 
   function inspect(id) {
@@ -403,7 +507,7 @@ export function openBar(onLeave, nextId) {
 
   explore.onclick = () => {
     const options = Object.entries(objects).map(([id, label]) => [label, () => inspect(id)]);
-    options.push(["Quay lại", returnToCounter]);
+    options.push([BAR_COPY.backBtn, returnToCounter]);
     screen(BAR_COPY.exploreTitle, BAR_COPY.explorePrompt, options, false);
   };
   for (const button of view.querySelectorAll("button")) {
@@ -412,22 +516,12 @@ export function openBar(onLeave, nextId) {
   sound.onclick = () => {
     stopRecord();
     toggleSound(false);
-    updateSound();
     const shelf = panel.querySelector("[data-records]");
     if (shelf) showRecords(shelf.dataset.records === "classic");
   };
   bill.onclick = showBill;
   document.getElementById("bar-exit").onclick = () => leave();
-  header.onpointerdown = e => {
-    swipe = undefined;
-    if (e.target.closest("button")) return;
-    swipe = e.clientY;
-    try { header.setPointerCapture(e.pointerId); } catch {}
-  };
-  header.onpointerup = e => {
-    if (swipe !== undefined && e.clientY - swipe > 65) leave();
-    swipe = undefined;
-  };
+  unbindSwipe = bindSheetSwipe(barRoom, header, () => leave());
   barRoom.onclick = event => {
     if (event.target !== barRoom) return;
     const rect = barRoom.getBoundingClientRect();
@@ -442,11 +536,12 @@ export function openBar(onLeave, nextId) {
   // Native close events are queued and can arrive after a new visit has begun.
   function leave(walkNext = false) {
     if (!barRoom.open) return;
+    unbindSwipe?.();
+    unbindSwipe = null;
     barRoom.close();
     cancelAnimationFrame(animation);
     panel.replaceChildren();
     for (const button of barRoom.querySelectorAll("button")) button.onclick = null;
-    header.onpointerdown = header.onpointerup = null;
     barRoom.onclick = null;
     barRoom.oncancel = null;
     stopRecord();
@@ -456,7 +551,7 @@ export function openBar(onLeave, nextId) {
   }
 
   view.hidden = false;
-  updateSound();
+  syncAudioUi();
   barRoom.showModal();
   welcome();
   render(performance.now());
