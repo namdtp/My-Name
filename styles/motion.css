@@ -1,0 +1,38 @@
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes sheetUp {
+  from { opacity: 0.7; transform: translateY(44px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes btnBounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes softPulse {
+  0%, 100% { box-shadow: 0 2px 0 #295e28, 0 0 0 rgba(103, 194, 89, 0); }
+  50% { box-shadow: 0 2px 0 #295e28, 0 0 12px rgba(103, 194, 89, 0.65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #bar-panel > h3, #bar-panel > p, .bar-options, #garden-buttons > button {
+    animation: revealChoice 160ms ease-out;
+  }
+}
+@keyframes revealChoice {
+  from { opacity: 0.55; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}

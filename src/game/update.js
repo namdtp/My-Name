@@ -1,0 +1,434 @@
+import { updatePond } from "./pond.js";
+import { sceneFade, currentScene } from "./scene-state.js";
+import { applySceneSwitch, exitHouseToGarden } from "./scene.js";
+import { isUiBlocking } from "../ui/overlays.js";
+import { keys, joy } from "./controls.js";
+import { player, spawnDust, pets, namNpc, roomState, particles } from "./entities.js";
+import { isBlocked } from "./collision.js";
+import { buildRoomWaypoints } from "./navigation.js";
+import { SFX } from "../core/audio.js";
+import { SECRETS } from "../data/content.js";
+import { progress } from "../core/profile.js";
+import { collectSecret } from "./interactions.js";
+import { camera, isMobileView } from "../core/layout.js";
+import { WORLD_W, WORLD_H, ROOM_ACTORS } from "../data/world.js";
+import { emitGardenEvent } from "../core/hooks.js";
+
+let dustCooldown = 0;
+let firstMoveEmitted = false;
+
+// Open-floor living-room perches in the wide aisles around the coffee table, clear of all 8 props & entryway
+const NAM_HOST_SPOTS = [
+  { x: 102, y: 164 },
+  { x: 206, y: 164 },
+  { x: 106, y: 202 },
+  { x: 206, y: 204 },
+  { x: 224, y: 196 },
+  { x: 230, y: 242 }
+];
+
+const ROOM_PROP_POINTS = [
+  ROOM_ACTORS.bookshelf,
+  ROOM_ACTORS.telescope,
+  ROOM_ACTORS.todolist,
+  ROOM_ACTORS.sofa,
+  ROOM_ACTORS.aquarium,
+  ROOM_ACTORS.arcade,
+  ROOM_ACTORS.tv,
+  ROOM_ACTORS.exit
+];
+
+function facePoint(actor, tx, ty) {
+  const dx = tx - actor.x;
+  const dy = ty - actor.y;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    actor.dir = dx < 0 ? "left" : "right";
+  } else {
+    actor.dir = dy < 0 ? "up" : "down";
+  }
+}
+
+function getFinalPlayerTarget() {
+  if (!player.target) return null;
+  if (player.target.waypoints && player.target.waypoints.length) {
+    return player.target.waypoints[player.target.waypoints.length - 1];
+  }
+  return { x: player.target.x, y: player.target.y };
+}
+
+function pickPoliteNamSpot(anchorX, anchorY, avoidTarget) {
+  // Detect if the anchor is right beside a specific room prop so Nam doesn't stand between player and prop
+  let activeProp = null;
+  let activePropDist = 42;
+  for (const prop of ROOM_PROP_POINTS) {
+    const d = Math.hypot(anchorX - prop.x, anchorY - prop.y);
+    if (d < activePropDist) {
+      activePropDist = d;
+      activeProp = prop;
+    }
+  }
+
+  let best = null;
+  let bestScore = Infinity;
+  let fallback = NAM_HOST_SPOTS[0];
+  let fallbackDist = -1;
+
+  for (const spot of NAM_HOST_SPOTS) {
+    const dPlayer = Math.hypot(spot.x - player.x, spot.y - player.y);
+    const dAnchor = Math.hypot(spot.x - anchorX, spot.y - anchorY);
+    if (dPlayer > fallbackDist) {
+      fallbackDist = dPlayer;
+      fallback = spot;
+    }
+    if (dPlayer < 36 || dAnchor < 36) continue;
+    if (avoidTarget && Math.hypot(spot.x - avoidTarget.x, spot.y - avoidTarget.y) < 32) continue;
+
+    let score = Math.abs(dAnchor - 54) + Math.hypot(spot.x - namNpc.x, spot.y - namNpc.y) * 0.25;
+    if (activeProp) {
+      const spotToProp = Math.hypot(spot.x - activeProp.x, spot.y - activeProp.y);
+      if (spotToProp < activePropDist + 8) score += 26;
+    }
+    if (score < bestScore) {
+      bestScore = score;
+      best = spot;
+    }
+  }
+  return best || fallback;
+}
+
+function updateNamFollower(dt) {
+  if (player.seatedOnSofa) {
+    namNpc.x = ROOM_ACTORS.sofa.seatNamX;
+    namNpc.y = ROOM_ACTORS.sofa.seatY;
+    namNpc.dir = "down";
+    namNpc.moving = false;
+    namNpc.trail.length = 0;
+    namNpc.path.length = 0;
+    namNpc.goal = null;
+    return;
+  }
+
+  // If the player explicitly tapped Nam (or pressed shortcut 1) to chat, hold still and face the player warmly
+  if (player.target && player.target.forNam) {
+    namNpc.moving = false;
+    namNpc.path.length = 0;
+    namNpc.goal = null;
+    facePoint(namNpc, player.x, player.y);
+    return;
+  }
+
+  const distToPlayer = Math.hypot(player.x - namNpc.x, player.y - namNpc.y);
+  const finalTarget = getFinalPlayerTarget();
+  const tooClose = distToPlayer < 34;
+  const tooFar = distToPlayer > 78;
+  const inVestibule = namNpc.x > 238;
+  const blockingTarget = Boolean(
+    finalTarget && Math.hypot(namNpc.x - finalTarget.x, namNpc.y - finalTarget.y) < 32
+  );
+
+  const goalStillClear = Boolean(
+    namNpc.goal &&
+    Math.hypot(namNpc.goal.x - player.x, namNpc.goal.y - player.y) >= 34 &&
+    (!finalTarget || Math.hypot(namNpc.goal.x - finalTarget.x, namNpc.goal.y - finalTarget.y) >= 30)
+  );
+
+  if ((tooClose || tooFar || inVestibule || blockingTarget) && (!goalStillClear || namNpc.path.length === 0)) {
+    const anchor = finalTarget || player;
+    const spot = pickPoliteNamSpot(anchor.x, anchor.y, finalTarget);
+    if (Math.hypot(spot.x - namNpc.x, spot.y - namNpc.y) > 8) {
+      namNpc.goal = spot;
+      namNpc.path = buildRoomWaypoints(namNpc.x, namNpc.y, spot.x, spot.y);
+    }
+  }
+
+  if (namNpc.path.length > 0) {
+    const wp = namNpc.path[0];
+    const dx = wp.x - namNpc.x;
+    const dy = wp.y - namNpc.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= 4) {
+      namNpc.x = wp.x;
+      namNpc.y = wp.y;
+      namNpc.path.shift();
+      if (namNpc.path.length === 0) {
+        namNpc.moving = false;
+        namNpc.goal = null;
+        facePoint(namNpc, player.x, player.y);
+      }
+      return;
+    }
+
+    const spd = tooClose || blockingTarget ? 114 : 92;
+    const step = Math.min(d, spd * dt);
+    const stepX = (dx / d) * step;
+    const stepY = (dy / d) * step;
+    let moved = false;
+    if (!isBlocked(namNpc.x + stepX, namNpc.y)) {
+      namNpc.x += stepX;
+      moved = true;
+    }
+    if (!isBlocked(namNpc.x, namNpc.y + stepY)) {
+      namNpc.y += stepY;
+      moved = true;
+    }
+    if (!moved) {
+      namNpc.path.shift();
+    }
+    facePoint(namNpc, wp.x, wp.y);
+    namNpc.moving = moved;
+    if (moved) namNpc.walkPhase += dt;
+  } else {
+    namNpc.moving = false;
+    facePoint(namNpc, player.x, player.y);
+  }
+}
+
+export function updateGame(dt) {
+  // Scene fade transition state machine
+  if (sceneFade.active) {
+    if (sceneFade.phase === "out") {
+      sceneFade.alpha = Math.min(1, sceneFade.alpha + dt * 5.2);
+      if (sceneFade.alpha >= 1) {
+        applySceneSwitch(sceneFade.targetScene, sceneFade.spawnX, sceneFade.spawnY, sceneFade.spawnDir);
+        sceneFade.phase = "in";
+      }
+    } else {
+      sceneFade.alpha = Math.max(0, sceneFade.alpha - dt * 4.8);
+      if (sceneFade.alpha <= 0) {
+        sceneFade.active = false;
+        const cb = sceneFade.afterEnter;
+        sceneFade.afterEnter = null;
+        if (cb) cb();
+      }
+    }
+  }
+
+  if (!isUiBlocking()) {
+    let vx = 0;
+    let vy = 0;
+    if (keys.arrowleft || keys.a) vx -= 1;
+    if (keys.arrowright || keys.d) vx += 1;
+    if (keys.arrowup || keys.w) vy -= 1;
+    if (keys.arrowdown || keys.s) vy += 1;
+
+    if (joy.dx !== 0 || joy.dy !== 0) {
+      vx = joy.dx;
+      vy = joy.dy;
+    }
+
+    if (vx === 0 && vy === 0 && player.target) {
+      if (player.target.forNam && Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 36) {
+        const cb = player.target.onArrive;
+        player.target = null;
+        if (cb) cb();
+      }
+    }
+
+    if (vx === 0 && vy === 0 && player.target) {
+      const dx = player.target.x - player.x;
+      const dy = player.target.y - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= 6) {
+        if (player.target.waypoints && player.target.waypoints.length) {
+          const nextPt = player.target.waypoints.shift();
+          player.target.x = nextPt.x;
+          player.target.y = nextPt.y;
+        } else {
+          const cb = player.target.onArrive;
+          player.target = null;
+          if (cb) cb();
+        }
+      } else {
+        vx = dx / dist;
+        vy = dy / dist;
+      }
+    }
+
+    const mag = Math.hypot(vx, vy);
+    if (mag > 0.05) {
+      player.seatedByPond = false;
+      const scale = mag > 1 ? 1 / mag : 1;
+      const stepX = vx * scale * player.speed * dt;
+      const stepY = vy * scale * player.speed * dt;
+      let moved = false;
+
+      if (!isBlocked(player.x + stepX, player.y)) {
+        player.x += stepX;
+        moved = true;
+      }
+      if (!isBlocked(player.x, player.y + stepY)) {
+        player.y += stepY;
+        moved = true;
+      }
+
+      if (!moved && player.target) {
+        player.target = null;
+      }
+
+      if (Math.abs(vx) > Math.abs(vy)) {
+        player.dir = vx < 0 ? "left" : "right";
+      } else {
+        player.dir = vy < 0 ? "up" : "down";
+      }
+
+      player.moving = moved;
+      if (moved) {
+        if (!firstMoveEmitted && currentScene !== "room_home") {
+          firstMoveEmitted = true;
+          emitGardenEvent("garden:first-move", { x: Math.round(player.x), y: Math.round(player.y) });
+        }
+        player.walkPhase += dt;
+        SFX.step();
+        dustCooldown -= dt;
+        if (dustCooldown <= 0) {
+          spawnDust(player.x, player.y);
+          dustCooldown = 0.22;
+        }
+      }
+    } else {
+      player.moving = false;
+    }
+
+    if (currentScene === "room_home") {
+      // Walk right through the entryway vestibule welcome mat to return outside
+      if (player.x >= 290 && player.y >= 166 && player.y <= 212 && player.dir === "right") {
+        exitHouseToGarden();
+      }
+    } else {
+      // Auto-collect outdoor secret items if player walks right over them
+      for (const s of SECRETS) {
+        if (!progress.secrets.includes(s.id) && Math.hypot(player.x - s.x, player.y - s.y) <= 18) {
+          collectSecret(s);
+        }
+      }
+    }
+  } else {
+    player.moving = false;
+  }
+
+  // Update Nam follower, speech timer & sinking aquarium fish pellets inside room_home
+  if (currentScene === "room_home") {
+    updateNamFollower(dt);
+    if (namNpc.speechTimer > 0) {
+      namNpc.speechTimer = Math.max(0, namNpc.speechTimer - dt);
+      if (namNpc.speechTimer === 0) namNpc.speech = null;
+    }
+    for (let i = roomState.aquariumPellets.length - 1; i >= 0; i--) {
+      const pel = roomState.aquariumPellets[i];
+      pel.y += dt * pel.vy;
+      pel.life -= dt;
+      if (pel.life <= 0 || pel.y >= 87) {
+        roomState.aquariumPellets.splice(i, 1);
+      }
+    }
+  }
+
+  // 3 Garden cats AI: Sữa (mèo mướp), Mực (mèo đen), Husky (mèo xám)
+  if (currentScene === "outdoor_farm") {
+    let followerRank = 0;
+    for (let i = 0; i < pets.length; i++) {
+      const cat = pets[i];
+      if (cat.heartTimer > 0) cat.heartTimer = Math.max(0, cat.heartTimer - dt);
+
+      if (cat.followTimer > 0) {
+        cat.followTimer = Math.max(0, cat.followTimer - dt);
+        const followDist = 28 + followerRank * 15;
+        followerRank += 1;
+        const dx = player.x - cat.x;
+        const dy = player.y - cat.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > followDist) {
+          const spd = cat.id === "husky" ? 74 : 66;
+          cat.x += (dx / dist) * spd * dt;
+          cat.y += (dy / dist) * spd * dt;
+          cat.dir = dx >= 0 ? 1 : -1;
+          cat.state = "walk";
+          cat.walkPhase += dt;
+        } else {
+          cat.state = "idle";
+        }
+      } else {
+        // Wake a napping cat gently when the player walks right up to it
+        if (cat.state === "nap" && player.moving && Math.hypot(player.x - cat.x, player.y - cat.y) < 34) {
+          cat.state = "idle";
+          cat.dir = player.x >= cat.x ? 1 : -1;
+          cat.timer = 1.6;
+        }
+        cat.timer -= dt;
+        if (cat.timer <= 0) {
+          if (cat.state === "walk") {
+            const takeNap = Math.random() < (cat.id === "sua" ? 0.42 : 0.3);
+            cat.state = takeNap ? "nap" : "idle";
+            cat.timer = takeNap ? 3.8 + Math.random() * 3.2 : 1.6 + Math.random() * 2.2;
+          } else {
+            cat.state = "walk";
+            cat.timer = 2.4 + Math.random() * 2.2;
+            const wp = cat.waypoints[Math.floor(Math.random() * cat.waypoints.length)];
+            cat.targetX = wp[0];
+            cat.targetY = wp[1];
+          }
+        }
+        if (cat.state === "walk") {
+          const dx = cat.targetX - cat.x;
+          const dy = cat.targetY - cat.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 4) {
+            const spd = cat.id === "husky" ? 40 : 33;
+            cat.x += (dx / dist) * spd * dt;
+            cat.y += (dy / dist) * spd * dt;
+            cat.dir = dx >= 0 ? 1 : -1;
+            cat.walkPhase += dt;
+          } else {
+            cat.state = "idle";
+          }
+        }
+      }
+    }
+
+    // Gentle separation so cats never overlap onto the exact same pixel
+    for (let i = 0; i < pets.length; i++) {
+      for (let j = i + 1; j < pets.length; j++) {
+        const a = pets[i];
+        const b = pets[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0.01 && d < 18) {
+          const push = ((18 - d) * 0.5) * Math.min(1, dt * 6);
+          a.x -= (dx / d) * push;
+          a.y -= (dy / d) * push;
+          b.x += (dx / d) * push;
+          b.y += (dy / d) * push;
+        }
+      }
+    }
+  }
+
+  updatePond(dt);
+
+  // Update particles and tap pulse
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if (p.gravity) p.vy += p.gravity * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  if (player.tapPulse) {
+    player.tapPulse.life -= dt;
+    if (player.tapPulse.life <= 0) player.tapPulse = null;
+  }
+
+  // Camera follow: locked 1:1 inside room_home, smooth follow outdoors on mobile
+  if (currentScene === "room_home") {
+    camera.x = 0;
+    camera.y = 0;
+  } else if (isMobileView) {
+    const targetCamX = Math.max(0, Math.min(WORLD_W - camera.w, player.x - camera.w / 2));
+    const targetCamY = Math.max(0, Math.min(WORLD_H - camera.h, player.y - camera.h / 2));
+    camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
+    camera.y += (targetCamY - camera.y) * Math.min(1, dt * 8);
+  }
+}

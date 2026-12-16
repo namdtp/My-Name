@@ -2,25 +2,309 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-12
+## Trạng thái mới nhất — 2026-12-14 (Antigravity, cải tiến Frontend trên nhánh `main` & cầu nối sẵn sàng nối backend)
 
-- **Nhánh hiện tại:** `main` (đã commit và đồng bộ với `origin/main`).
-- **Nhánh phụ đã lưu:** `feat/firebase-analytics` (đã đẩy lên `origin/feat/firebase-analytics`, chứa toàn bộ backend Firebase Firestore cho Phase 2).
-- **Trạng thái file trên `main`:**
-  - `index.html` — Bản game **v1.1** hoàn chỉnh (đã test thực tế trên trình duyệt).
-  - `README.md` — Đã cập nhật mô tả bản v1.1 và ghi chú nhánh `feat/firebase-analytics`.
-  - `AGENTS.md` + `agents/*` — Bộ tài liệu phối hợp đa hệ thống.
+- **Nhánh hiện tại:** `main` (giữ nguyên 100% tĩnh, không chứa mã Firebase hay lời gọi mạng theo quy tắc `AGENTS.md`). Nhánh backend Spark-safe **`feat/firebase-v2`** (`fc48ee0`) đã push riêng lên GitHub.
+- **3 nhóm cải tiến chính trên `main`:**
+  1. **Tối ưu UI/UX Mobile & Instagram IAB (`src/ui/dialogs.js`, `styles/dialogs.css`, `src/ui/arcade.js`, `src/ui/sound-controls.js`, `styles/board-games.css`, `index.html`):**
+     - Chuyển listener kết thúc chữ chạy `.tw` trong hộp thoại từ `pointerdown` sang `click` để không gây giật bố cục làm hụt thao tác bấm nút/link sớm trên màn hình cảm ứng.
+     - Nâng cấp vuốt đóng Bottom Sheet theo cả khoảng kéo lẫn vận tốc (`dy > 76 || (dy > 40 && velocity > 0.45)`), làm mờ nền theo độ kéo và làm nổi thanh nắm `.dialog.is-dragging .sheet-handle span`.
+     - Thêm điều khiển vuốt/chạm trực tiếp trên khung Tetris (`#arc-tetris-canvas`): kéo ngang dịch khối, chạm xoay, vuốt nhanh xuống thả cứng, kéo chậm thả mềm.
+     - Bổ sung nút loa (`#bg-btn-sound`, mặc định TẮT, đồng bộ 2 chiều với `#btn-sound` và `#arc-btn-sound`) cùng responsive chân hộp thoại gọn gàng cho `320×568` trong modal Cờ Vua / Cờ Caro.
+     - Đã gỡ bỏ thanh gợi ý nổi `#hint-line` (`.hint-line`) ở mép dưới khung game để bản đồ và phòng khách thoáng hơn; nút `A` trên mobile vẫn giữ nguyên trạng thái sáng + nhãn động (`Kênh`, `Chơi`, `Vào`...) và gợi ý Ao cá `#pond-hint` trên PC vẫn giữ nguyên.
+  2. **Phòng khách sống động hơn, Nam đi theo lịch sự không cản tương tác & hoạt ảnh 3 bé mèo (`src/game/entities.js`, `src/game/collision.js`, `src/game/input.js`, `src/game/navigation.js`, `src/game/scene.js`, `src/game/interactions.js`, `src/game/update.js`, `src/render/interior.js`, `src/render/animals.js`, `src/render/render.js`, `src/ui/board-games.js`, `src/data/content.js`):**
+     - **Chống cản trở khi Nam đi theo trong phòng khách (`room_home`):** Tách ưu tiên tương tác thành 2 tầng (`findNearestInteractive` ưu tiên tuyệt đối cả 8 khu vực/đồ vật trước Nam, chỉ gợi ý chào Nam khi đứng ở khoảng trống); đảo thứ tự vùng chạm trong `input.js` để 8 khu vực nội thất luôn nhận cú chạm trước Nam; nâng cấp `updateNamFollower` dùng 6 điểm đứng thoáng quanh lối đi bàn trà (`NAM_HOST_SPOTS`), giữ khoảng cách lịch sự (`>= 34px`), tự tránh đường khi người chơi tiến lại gần hoặc chọn điểm đích gần Nam, nhưng vẫn đứng chờ khi người chơi chủ động chạm vào Nam (`forNam`) để trò chuyện.
+     - Thêm bóng thoại phản ứng pixel phía trên Nam trong `room_home` (`setNamRoomSpeech`, nội dung tập trung tại `NAM_ROOM_REACTIONS` trong `src/data/content.js`) khi khách cho cá ăn, chuyển kênh TV, mở tủ sách, xem kính thiên văn, lập kỷ lục máy game hoặc xong ván cờ.
+     - Thêm bảng tỷ số đối đầu lưu cục bộ (`Bạn X–Y Nam`, khóa `nam_board_scores_v1` bọc `try/catch`) trong góc Sofa Cờ Vua / Cờ Caro.
+     - Nâng cấp hoạt ảnh 3 bé mèo Sữa, Mực, Husky trong `drawPet()`: dáng cuộn tròn ngủ gật kèm chữ `z` nổi có viền đậm, tự tỉnh dậy khi người chơi đi sát (`< 34px`) hoặc vuốt ve, mắt cười `^ ^` + má hồng + vẫy đuôi nhanh khi vừa được vuốt, và ánh sáng mắt nhẹ ban đêm cho Mực (vàng hổ phách) & Husky (xanh băng).
+  3. **Cầu nối sự kiện & vị trí mở rộng UI sẵn sàng gắn backend (`src/core/hooks.js`, `src/main.js`, `src/core/profile.js`, `src/ui/customizer.js`, `src/ui/dialogs.js`, `src/ui/bar.js`, `styles/base.css`, `index.html`, `src/data/content.js`):**
+     - Thêm module tĩnh `src/core/hooks.js` và API `window.NamGardenBridge` (`on`, `emit`, `registerExtension`, `getRecentEvents`, `getSnapshot`) phát các sự kiện hành trình chuẩn hóa (`garden:boot`, `garden:setup-open`, `garden:setup-submit`, `garden:profile-saved`, `garden:first-move`, `garden:corner-visit`, `garden:completed-all`, `garden:outbound-click`, `garden:bar-served`, `garden:pet-cat`, `garden:pond-action`, `garden:secret-collect`, `garden:boardgame-finish`, `garden:arcade-score`).
+     - Đặt sẵn 2 vùng chứa mở rộng rỗng tự ẩn bằng `.ext-slot:empty { display: none; }` (`#setup-ext-slot` ở màn hình chọn tên và `#mailbox-ext-slot` ở Hộp thư) cùng thuộc tính `data-outbound` trên các link ra ngoài để nhánh backend cắm vào không xung đột.
+- **Kết quả kiểm thử:**
+  - `node --check` toàn bộ `src/**/*.js` (`SYNTAX_OK`), kiểm tra không có `fetch(`/Firebase/Firestore/`/api/` trên `main`.
+  - Chạy trọn 4 bộ Playwright (`qa_room_nam_polite.py`, `qa_frontend_polish.py`, `qa_full_release.py`, `qa_arcade.py`) trên 7 viewport (`1280×800`, `720×520`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`) + `prefers-reduced-motion`: **PASS 100% (0 lỗi console, 0 tràn ngang)** và đã duyệt trực quan ảnh chụp Nam giữ khoảng cách ở Máy game, Bể cá, Tivi (IAB `390×680`), mèo ngủ/cười và modal cờ.
+- **Bước tiếp theo:** Push `main` khi chủ dự án duyệt; khi chuyển sang Phase 2 có thể rebase `feat/firebase-v2` lên `main` để cắm trực tiếp vào `window.NamGardenBridge` và 2 slot `#setup-ext-slot` / `#mailbox-ext-slot`.
+
+## Bản trước — 2026-12-13 (Antigravity, tổng kiểm thử `work` & merge vào `main`)
+
+- **Nhánh hiện tại:** Đã pull `origin/work` đến `8e786c5`, kiểm thử toàn diện toàn bộ tính năng v1.5, sửa 2 lỗi cạnh vùng tương tác Ao cá trên `work`, merge sạch `work` vào `main` và đồng bộ cả `work` lẫn `main` lên GitHub (`feat/firebase-analytics` vẫn tách riêng).
+- **Chỉnh sửa sau kiểm thử (`src/game/pond.js`, `src/game/collision.js`, `src/game/navigation.js`, `README.md`):**
+  - **Không để vùng ghế Ao cá tràn lên lối vào Quầy bar (`pondRange()` trong `src/game/pond.js`):** Chỉ tính khoảng cách tới hai ghế khi nhân vật ở vùng ghế trở xuống (`player.y >= POND.seatY - 16`), tránh việc đi ngang sau lưng ô sọc trước cửa Quầy bar (`y ≈ 172`) bị bật nhầm nút Ao cá `A/B` hoặc phím `E` ném sỏi thay vì vào Quầy bar.
+  - **Vuốt mèo bình thường khi ngồi ghế / đứng sát bờ Ao cá (`findNearestInteractive()` trong `src/game/collision.js`):** Khi công trình gần nhất là Ao cá (`closest?.isPond`), vẫn ưu tiên phát hiện 3 bé mèo Sữa / Mực / Husky trong bán kính `32px` (vì Ao cá đã có phím `F`/`E` trên PC và cặp nút `B`/`A` riêng trên mobile), giúp hiện đúng gợi ý `Space · Vuốt ve mèo ...` (PC) và `Chạm ... để vuốt ve 🐱` (mobile).
+  - Cập nhật chú thích cũ (`piano` → `arcade`) ở `src/game/navigation.js` và đồng bộ mô tả 3 bé mèo, Ao cá mở rộng & hiệu ứng Đập chuột trong `README.md`.
+- **Kết quả kiểm thử toàn diện (0 lỗi console, 0 tràn ngang):**
+  - Kiểm tra cú pháp `node --check` toàn bộ `src/**/*.js` (`SYNTAX_OK`), kiểm tra không có Firebase / ảnh ngoài / thiếu CSS hay `localStorage`/`vibrate` chưa bọc `try/catch`.
+  - Chạy lại trọn bộ **6 kịch bản Playwright** (`qa_full_release.py`, `qa_unified_work.py`, `qa_bar_tarot.py`, `qa_arcade.py`, `qa_mole_fx.py`, `qa_cats.py`) trên **7 viewport** (`1280×800`, `720×520`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`) cùng `prefers-reduced-motion`: 110/110 tuyến đi thông suốt, cả 5 góc + Phòng khách (Cờ/Caro, Tetris, Đập chuột + hiệu ứng búa/chuột/bom, TV, bể cá, kính thiên văn, tủ sách, Todolist) + Quầy bar (6 món, nhạc Giáng sinh 8-bit, 22 lá Tarot/66 thông điệp, Hóa đơn 0đ) + Vườn đam mê + 3 bé mèo Sữa/Mực/Husky + Ao cá (ghế gỗ, `F`/`E` & `B`/`A`) + 3 bí mật + Mini-Ending 5/5 đều **PASS 100%**.
+
+## Bản trước — 2026-12-13 (Codex, điều khiển Ao cá trên nhánh `work`)
+
+- Điện thoại có hai nút tròn bên phải khi gần ao. B cho cá ăn, A ném sỏi. Người chơi vẫn chạm được vào mèo và có thể giữ joystick khi bấm A/B. Rời ao sẽ ẩn B và trả A về thao tác theo vị trí.
+- Trên PC đã bỏ các nút Ao cá. Góc dưới bên phải chỉ hiện lời nhắc nhỏ cho F và E. Khi mèo đến gần, E vẫn ném sỏi và Space dùng để vuốt mèo. Lời nhắc không nhận sự kiện chuột.
+- Đã kiểm tra bằng Chromium với kích thước từ 320×568 đến 1280×800, gồm các lần chạm liên tiếp, giữ joystick, chuyển ghế và di chuyển ra khỏi ao. Cần kiểm tra thêm đa chạm trong Instagram WebView trên điện thoại thật.
+
+## Bản trước — 2026-12-13 (Codex, tương tác tự do tại Ao cá trên nhánh `work`)
+
+- Bỏ cảnh cận và hộp thoại Ao cá. Khi nhân vật ở gần bờ hoặc ghế, người chơi có thể bấm “Cho cá ăn” và “Ném sỏi” liên tiếp ngay trên bản đồ. Chạm nước để chọn điểm ném. Chạm một trong hai ghế để ngồi, di chuyển để đứng dậy.
+- `src/game/pond.js` quản lý từng lần ném. `src/render/pond.js` vẽ đường bay, nước bắn, gợn sóng và phản ứng của cá. `src/ui/pond.js` điều khiển hai nút. Mỗi thao tác cho ăn hoặc ném sỏi tăng `pondCount`, giữ nguyên tiến độ 5/5.
+- Playwright trên Chromium đã kiểm tra 12 lượt tương tác ở mỗi kích thước từ 320×568 đến 1280×800, cả hai ghế, mèo đến gần, giảm chuyển động và cảnh đêm. Đã kiểm tra riêng cửa sổ 720×520, 132 tuyến đi, kết thúc 5/5, ba mèo, ba bí mật và Quầy bar.
+- Bước tiếp theo là thử cảm giác chạm liên tục trong Instagram WebView trên điện thoại thật.
+
+## Bản trước — 2026-12-13 (Codex, Ao cá trên nhánh `work`)
+
+- Dời cả hai ghế và ô che lên 18 px, sang trái 4 px để chừa một dải cỏ trước bờ đá. Đã căn lại đèn, vùng chạm và khung cảnh cận, kiểm tra lại 6 kích thước và 132 tuyến đi.
+- Mở rộng Ao cá từ 128×96 lên 160×112 px. Thêm hai ghế gỗ, ô sọc, hoa và cỏ ven bờ. Chạm vào ao, ô hoặc từng ghế, hoặc đứng gần bờ và bấm A/E để mở cảnh cận.
+- Trong “Chiếc ghế bên cạnh”, nhân vật có thể cho cả đàn cá ăn hoặc thả sỏi để cá cam đáp lại bằng bong bóng. Lời mở đầu thay đổi theo giờ. Sửa nội dung ở `POND_COPY` và `POND_QUOTES` trong `src/data/content.js`, bố cục ở `src/data/world.js`, đồ họa ở `src/render/pond.js` và tương tác ở `src/ui/pond.js`.
+- Giữ nguyên tiến độ 5/5 và khóa lưu `pondCount`. Chỉnh đường đi quanh bờ, điểm dừng của Mực và Husky, lối tới hộp thư và hạt sao.
+- Playwright trên Chromium đã kiểm tra sáu kích thước từ 320×568 đến 1280×800, hai ghế, cả hai lựa chọn, đóng hộp thoại, chế độ giảm chuyển động và cảnh đêm. Mô phỏng 132 tuyến đi giữa 12 điểm đều tới đích. Đã kiểm tra lại kết thúc 5/5, ba mèo, ba bí mật và Quầy bar.
+- Bước tiếp theo là thử thao tác chạm trong Instagram WebView trên điện thoại thật.
+
+## Bản trước — 2026-12-13 (Codex, tối ưu giao diện và hiệu năng trên nhánh `work`)
+
+- Đã kéo `work` đến `0b795f9`. Nhánh này chứa toàn bộ `feat/passion-garden` và 5 commit tiếp theo.
+- `src/core/layout.js` giữ tọa độ logic 320×320 hoặc 640×384, dùng bộ đệm tối đa 2× cho bản đồ và 2× cho Quầy bar. Vẽ sprite theo pixel gốc, lọc khi hiển thị. HUD gọn hơn, thông báo nằm trên bản đồ khi đủ chỗ, Tarot xếp ngang trên màn hình thấp.
+- `src/render/feedback.js` vẽ đường chấm và đích đến ở vườn lẫn trong nhà. Thêm lá rơi, phản hồi khi chọn và hỗ trợ giảm chuyển động. Chạm mèo đang đi sẽ theo đúng bé đã chọn. Nút tương tác xét khoảng cách khi mèo đứng sát cửa.
+- `src/core/frame-rate.js` điều tiết nhịp vẽ bầu trời, Quầy bar và Vườn đam mê. Tái sử dụng lớp công trình, phông quán và luống cây. Ngừng vẽ bản đồ sau máy game, trò chơi bàn và các hộp thoại toàn màn hình. HUD và bảng điểm chỉ cập nhật khi đổi dữ liệu.
+- So với `0b795f9`, đo trên Chromium ở 390×680 và 1280×800, mỗi cảnh 50 khung hình. Số lần gọi `fillRect` trung bình trên canvas của từng cảnh giảm khoảng 62% ở bản đồ, 43% ở quán và 90–91% ở vườn. Lúc máy game chờ, số thay đổi danh sách nút DOM trong 50 khung giảm từ 460 xuống 0. Các số này đo công việc lặp, không đại diện cho mức tăng FPS.
+- Đã kiểm tra cú pháp 52 module và Playwright trên 6 kích thước từ 320×568 đến 1280×800, có chế độ giảm chuyển động và mô phỏng cảm ứng. Đạt các luồng di chuyển, đổi kích thước, tưới cây, 6 đồ uống, Tarot, máy game, 5/5, 3 mèo, ao sen và 3 bí mật. Cả 66 thông điệp Tarot vừa khung trên 320×568, 375×667 và 390×680 với font dự phòng trong bài kiểm tra.
+- Tiếp theo nên thử trong Instagram WebView trên thiết bị thật, nhất là máy Android cấu hình thấp và khi tải xong IBM Plex Mono.
+
+## Bản trước — 2026-12-13 (Antigravity, nhánh `work` — 3 bé mèo Sữa · Mực · Husky + Hiệu ứng Đập chuột + Máy game thùng + Tarot + 1 Module Nội Dung)
+
+- **Nhánh hiện tại:** `work` (đã đồng bộ các bản nâng cấp hiệu ứng Đập chuột và 3 bé mèo Sữa · Mực · Husky lên `origin/work`; `feat/firebase-analytics` vẫn tách riêng).
+- **Mới nhất — 3 bé mèo trong vườn (`src/game/entities.js`, `update.js`, `collision.js`, `input.js`, `interactions.js`, `src/render/animals.js`, `render.js`, `bar.js`, `garden.js`, `src/data/content.js`, `src/core/audio.js`):**
+  - Mèo cam “Mướp” đổi thành **mèo mướp tên Sữa** (lông kem-nâu xám có sọc, chữ “M” trên trán, tất trắng). Đã đổi màu cả mèo ngủ trên quầy Bar và trong Vườn đam mê. Mọi chữ “Mướp” hiển thị đã đổi sang “Sữa”.
+  - Thêm **Mực** (mèo đen mắt vàng hổ phách) và **Husky** (mèo xám, mặt nạ trắng, mắt xanh băng). `pets[]` gồm 3 bé, mỗi bé có waypoint, tốc độ, giọng meo (`SFX.meow(pitch)`) và lời thoại riêng (`PET_DIALOGS.sua/muc/husky` trong `content.js`). `pet` và `PET_LINES` vẫn là alias của bé Sữa.
+  - Vuốt bé gần nhất (bán kính `32px`, chạm `24px`). Bé đó đi theo `10s`, khi nhiều bé cùng theo thì giãn khoảng cách theo thứ tự; có bước tách nhau để các bé không chồng lên nhau. Mỗi bé có nhãn tên nhỏ trên đầu.
+  - **Kiểm thử:** `node --check` + Playwright `scratch/qa_cats.py` trên 6 viewport (vuốt từng bé → toast đúng tên + bé đi theo, không tràn ngang): **PASS, 0 lỗi**. Chạy lại `qa_arcade.py` để kiểm tra hồi quy.
+- **Trước đó — Nâng cấp hiệu ứng âm thanh & hình ảnh cho Đập chuột (`src/core/audio.js`, `src/game/whack-mole.js`, `src/ui/arcade.js`, `index.html`, `styles/arcade.css`, `src/ui/sound-controls.js`):**
+  - **Hiệu ứng gõ búa (`drawHammerSwing` + `SFX.hammerThud`):** Búa đồ chơi pixel đỏ-vàng vung từ trên đập mạnh xuống hố đã chạm kèm vòng sóng va chạm, tia sao `BONK` và tiếng búa gỗ gõ xuống (thân búa trầm + tiếng cộc gỗ bandpass).
+  - **Chuột kêu khi bị gõ (`SFX.moleSqueak` + biểu cảm bị gõ):** Giữ nhịp hit-hold ngắn (`0.18s`) để thấy rõ chuột nhắm tịt mắt `><`, há miệng kêu, sao quay choáng trên đầu, chữ `"Chít! +10"` / `"Chít! +30 ★"` và tiếng chuột kêu `"chít chít!"` 8-bit (bản chuột vàng có thêm hợp âm lấp lánh).
+  - **Bom nổ khi bị gõ (`drawBombExplosion` + `SFX.bombExplode`):** Quả cầu lửa pixel 3 tầng có viền đậm + vòng sóng nổ + tia chớp trắng + tia lửa bắn tung tóe + khói đen bốc lên + vệt cháy sém quanh hố + rung màn hình giảm chấn (`±5.5px`, tự tắt khi `REDUCED_MOTION`) + lóe đỏ + `"💥 BÙM! -15"` cùng tiếng nổ sub-bass & nhiễu lọc Web Audio.
+  - **Nút bật/tắt loa ngay trong máy game (`#arc-btn-sound`):** Đồng bộ 2 chiều với `#btn-sound` ở HUD (vẫn giữ mặc định TẮT theo quy tắc `AGENTS.md`), gọn vừa 1 hàng ngay cả ở màn hình nhỏ `320×568`.
+- **Trước đó — Đổi đàn Piano góc trái phòng khách thành Máy chơi game thùng (`arcade`):**
+  - **Đồ họa & điều hướng phòng (`src/render/room-art.js`, `src/render/interior.js`, `src/data/world.js`):** Thay chiếc piano ở góc dưới trái (`x: 25..67, y: 210..266`) bằng máy game thùng 16-bit đỏ anh đào – chàm kèm ghế đôn, màn hình CRT hoạt ảnh gạch rơi, quầng sáng đèn xanh tím và biểu tượng tay cầm khi đứng gần (`ROOM_ACTORS.arcade`).
+  - **2 mini-game ES modules thuần (`src/game/tetris.js`, `src/game/whack-mole.js`, `src/ui/arcade.js`, `styles/arcade.css`):**
+    - **🧱 Tetris:** Bàn `10×20`, 7 khối gạch chuẩn (7-bag), wall kicks, bóng rơi (ghost piece), ô xem trước khối tiếp theo, tăng cấp độ; hỗ trợ phím mũi tên/`WASD`/`Space`/`P` lẫn 5 nút bấm cảm ứng trên mobile.
+    - **🐹 Đập chuột (Whack-a-Mole):** Sân cỏ `3×3` (9 hố) trong `30` giây gồm chuột nâu (`+10`), chuột vàng vương miện (`+30`), bom đỏ (`-15`), combo nhân điểm `×2/×3`, chạm trực tiếp `pointerdown` hoặc phím `1–9`.
+    - Lưu kỷ lục hai trò chơi cục bộ trong `localStorage` (`nam_arcade_scores_v1`, bọc `try/catch`); lời thoại tập trung tại `ARCADE_COPY` trong `src/data/content.js`.
+  - **Kiểm thử:** `node --check` + unit/audio check + Playwright **6 viewport** (`1280×800`, `390×844`, `390×680` Instagram IAB, `375×667`, `360×740`, `320×568`): **PASS (0 lỗi, 0 tràn ngang)**.
+- **0. Bốc bài Tarot tại Quầy bar (`src/render/tarot.js`, `src/ui/bar.js`, `src/data/content.js`, `styles/bar.css`):**
+  - Thêm bộ **22 lá Ẩn Chính (Major Arcana 0–XXI)** vào `BAR_TAROT_CARDS` trong `src/data/content.js`, mỗi lá có tên song ngữ, bảng màu riêng, từ khóa và **3 thông điệp ngẫu nhiên** (tổng 66 thông điệp) để dễ chỉnh sửa tập trung.
+  - Tạo renderer pixel thuần `src/render/tarot.js` vẽ mặt lưng bài mạ vàng (`drawTarotBack`), 22 biểu tượng pixel art 16-bit riêng cho từng lá (`drawTarotFront`), và ảnh lưu niệm `1080×1920` PNG (`makeTarotPrint`) chia sẻ qua `pngActions`.
+  - Xuất hiện tự nhiên trong lúc trò chuyện trước khi rời Quầy bar: ngay sau câu đáp của Nam (`🔮 Bốc bài Tarot`), trong mục `Ngồi thêm một lát`, trong màn hình `Hóa đơn 0đ`, trong `Khám phá quầy`, và chạm trực tiếp vào bộ bài Tarot đặt trên quầy gỗ bên cạnh Mướp (`[data-object="tarot"]`).
+- **1. Gom toàn bộ nội dung về 1 module duy nhất (`src/data/content.js`):**
+  - Hợp nhất toàn bộ nội dung từ `src/data/bar.js`, `src/data/garden.js` cùng các chuỗi hardcode rải rác trong `src/ui/bar.js`, `src/ui/receipt.js`, `src/ui/garden.js`, `src/ui/garden-games.js`, `src/render/garden-cards.js`, `src/ui/telescope.js`, `src/ui/board-games.js`, `src/ui/dialogs.js`, `src/ui/customizer.js`, `src/ui/sound-controls.js` về **`src/data/content.js`** (chia 7 mục có mục lục rõ ràng + object tổng `CONTENT`, đồng thời re-export `christmasRecords` từ `src/data/christmas.js`).
+  - Đã xóa `src/data/bar.js` và `src/data/garden.js`; trong `src/data/` nay chỉ còn đúng 3 file gọn gàng: `content.js` (100% nội dung chỉnh sửa), `world.js` (tọa độ/va chạm bản đồ), `christmas.js` (mảng nốt MIDI 8-bit).
+- **2. Tối ưu đồng bộ UI/UX across Phòng khách, Quầy bar, Vườn đam mê & HUD:**
+  - **Đồng nhất ngoại hình nhân vật Nam:** Vẽ lại sprite Nam trong `src/render/garden.js` trùng khớp `NAM_APPEARANCE` (tóc vàng mật không mũ rơm, áo kem + yếm xanh khu vườn cúc vàng + mầm lá nhỏ) để Nam nhất quán ở cả Phòng khách, Quầy bar lẫn Vườn đam mê.
+  - **Vườn đam mê:** Sửa lỗi căn lệch chữ Polaroid trong `photo()` (`src/render/garden-cards.js`, dùng `IBM Plex Mono` & căn giữa `x=120, y=204`); giảm mật độ hoa nhỏ gây nhiễu trên cỏ để 6 luống cây nổi bật rõ hơn; thêm hiệu ứng mở modal/sheet mượt, viền gợi ý khi rê/focus lên đồ vật ẩn, thanh cuộn & khoảng an toàn đáy.
+  - **Quầy bar:** Nâng cấp 6 nút thực đơn đồ uống sang **Flexbox** (`.bar-drink-btn`) căn hàng thẳng tắp từ `320px` đến `1280px`; thêm điểm lấp lánh tinh tế trên đĩa nhạc, sổ tay, bộ bài Tarot, ảnh, radio; bổ sung `aria-modal="true"`, thanh nắm vuốt xuống đóng trên mobile (`< 620px`) và sửa lỗi nháy chuyển màu trên thẻ `★ Nam gợi ý`.
+  - **HUD, Board Games & Customizer:** Tinh chỉnh `#toast` gọn hơn, tăng vùng chạm mobile cho pill âm thanh (`40px`) trong khi giữ tổng HUD chỉ `73px` (`<= 80px`), bảo vệ nút tiến độ khi sub-room đang mở, hỗ trợ wrap header Cờ Vua/Caro ở `320px` và tăng nhẹ độ thoải mái ô màu customizer.
+- **Kết quả kiểm thử:**
+  - `node --check` trên toàn bộ ES modules trong `src/`: **PASS**.
+  - Playwright 6 viewport (`1280×800`, `390×844`, Instagram IAB `390×680`, `375×667`, `360×740`, `320×568`): **PASS** toàn bộ 22 lá Tarot + 66 thông điệp + xuất PNG `1080×1920` + trọn luồng 5/5 góc → **Lá Thư Bí Mật** (0 lỗi console/pageerror, 0 tràn ngang, HUD mobile `73px`).
+- **Bước tiếp theo:** Nam duyệt lại nội dung thật trong `src/data/content.js` (link `CONTACT`, lời kể bar/Tarot/vườn, `NAM_TODOS`), push `work` hoặc merge `work` → `main` khi sẵn sàng.
+
+---
+
+## Bản trước — 2026-12-13 (Codex, `feat/passion-garden`)
+
+**Tiếp tục phát triển trên `feat/passion-garden`** để có cả Quầy bar và Vườn đam mê tương tác. Bản game đã đẩy lên GitHub ở [`34d1f56`](https://github.com/namdtp/My-Name/commit/34d1f56). `main` vẫn là nhánh mặc định. Chưa hợp nhất tính năng vườn vào `work` hay `main`. Các mục “Bản trước” bên dưới là nhật ký theo thời điểm, kể cả các kế hoạch đã hoàn thành sau đó.
+
+### 1. Các nhánh đã đối chiếu với GitHub
+
+Kho [namdtp/My-Name](https://github.com/namdtp/My-Name) có 5 nhánh tại thời điểm bàn giao. Các mã dưới đây là mốc đối chiếu, có thể thay đổi sau lần đẩy tiếp theo.
+
+| Nhánh | Commit | Quan hệ và phạm vi |
+| --- | --- | --- |
+| [`main`](https://github.com/namdtp/My-Name/tree/main) | `d11fca1` | Đã tách mô-đun, có phòng khách, trò chơi sofa và kính thiên văn. Đã bỏ thanh hướng dẫn `quest-wrap`. |
+| [`work`](https://github.com/namdtp/My-Name/tree/work) | `559305f` | Chứa toàn bộ `main` và thêm 7 commit. Đã bỏ hai thanh điều hướng nhanh, thêm Quầy bar, nhạc Giáng sinh và chế độ dọc. Vườn vẫn là danh sách sở thích. |
+| [`feat/passion-garden`](https://github.com/namdtp/My-Name/tree/feat/passion-garden) | `34d1f56` | Tách trực tiếp từ `559305f`, thêm 1 commit. Đây là bản game đầy đủ nhất trong 5 nhánh. |
+| [`feat/firebase-analytics`](https://github.com/namdtp/My-Name/tree/feat/firebase-analytics) | `9e51f32` | Tách từ `729a8ad`. Có mã theo dõi lượt ghé và các chặng, demo, quy tắc Firestore, kiểm thử và `docs/firebase-setup-guide.md`. Chưa tích hợp vào ba nhánh game trên. |
+| [`chore/env-setup`](https://github.com/namdtp/My-Name/tree/chore/env-setup) | `8a25dd9` | Tách từ `f77744f`, chỉ bổ sung `.agents/environment.json` cho môi trường phát triển. |
+
+**Khi nhận việc**, kiểm tra thay đổi chưa lưu trước khi chuyển nhánh. Bản clone trong môi trường Codex chỉ cấu hình fetch `main` mặc định. Dùng lệnh sau để lấy đủ nhánh mà không đổi cấu hình Git lâu dài. Nếu máy đã có nhánh local, `git switch` sẽ chọn lại nhánh đó.
+
+```bash
+git status -sb
+git remote -v
+git ls-remote --symref origin HEAD "refs/heads/*"
+git fetch --no-tags origin "refs/heads/*:refs/remotes/origin/*"
+git branch -avv
+git switch feat/passion-garden
+git log -1 --oneline
+git log --oneline origin/main..origin/feat/passion-garden
+```
+
+Nếu đây là lần đầu lấy nhánh và Git không tự tạo nhánh local, dùng `git switch -c feat/passion-garden origin/feat/passion-garden`. Để cập nhật nhánh đang làm việc khi cây làm việc sạch, dùng `git pull --ff-only origin feat/passion-garden`. Nếu lịch sử đã phân kỳ, xem các commit hai phía trước khi quyết định cách hợp nhất.
+
+### 2. Chạy thử và phân biệt phiên bản
+
+Từ thư mục chứa `index.html` (máy Windows của Nam dùng `D:\Game\My-Name`), chạy `python -m http.server 8765 --bind 0.0.0.0` để thử trong LAN tin cậy. Nếu chỉ kiểm tra trên máy tính, thay địa chỉ bind bằng `127.0.0.1`. Không cần bundler, cài npm hay Firebase.
+
+- Trên máy tính mở `http://localhost:8765/`. Điện thoại cùng Wi-Fi dùng IPv4 hiện tại của máy chủ, ví dụ `http://192.168.1.12:8765/` nếu IP chưa đổi. Địa chỉ khác nhau có vùng lưu trình duyệt riêng.
+- Nếu timeout, kiểm tra IP, mạng Wi-Fi riêng tư, tiến trình lắng nghe TCP 8765, quy tắc tường lửa Private/LocalSubnet và VPN. Trước đây máy chủ đã nhận `GET / 200` từ LAN nhưng người dùng vẫn báo timeout. Chưa xác định nguyên nhân cuối cùng.
+- Sau khi chuyển nhánh, tải lại bằng `Ctrl+F5`. Phím `2` mở Quầy bar, phím `3` mở vườn sáu luống. Nếu thấy danh sách sở thích, đối chiếu nhánh, commit và thư mục đang phục vụ. Điện thoại dùng joystick, nút A hoặc chạm công trình.
+
+### 3. Kiến trúc và luồng điều khiển
+
+Đọc [AGENTS.md](../AGENTS.md), [quy ước](conventions.md), [kiến trúc nền](architecture.md) và [định hướng hình ảnh](visual-direction.md). Tài liệu kiến trúc v1.4.4 mô tả nền game và Quầy bar. Phần dưới bổ sung các thay đổi đến `34d1f56`.
+
+| Khi cần sửa | Tệp và trách nhiệm |
+| --- | --- |
+| Khởi động, giao diện | [index.html](../index.html) khai báo canvas, HUD, điều khiển, hộp thoại và CSS theo tính năng. [src/main.js](../src/main.js) khởi tạo chế độ dọc, input, nhân vật, âm thanh, layout và màn chào. Mã chạy bằng ES modules gốc của trình duyệt. |
+| Cấu hình, nội dung | [world.js](../src/data/world.js) định nghĩa kích thước, công trình, vị trí tương tác và khóa lưu chung. [content.js](../src/data/content.js) chứa `D`, `QUEST_ORDER`, hồ sơ, liên hệ, bí mật và nội dung phòng. Giữ nguyên ID khi đổi tên hiển thị. |
+| Bản đồ và chuyển cảnh | [layout.js](../src/core/layout.js) quản lý camera. Ngoại cảnh 640×384, vùng nhìn điện thoại 320×320, nhà 320×320. [scene-state.js](../src/game/scene-state.js) giữ `currentScene` và `sceneFade`. [scene.js](../src/game/scene.js) chuyển giữa `outdoor_farm` và `room_home`. |
+| Điều khiển và di chuyển | Trong `src/game/`, `input.js` nhận phím và chạm, `controls.js` xử lý joystick, `navigation.js` chọn điểm đi, `collision.js` kiểm tra va chạm và mục tiêu, `interactions.js` xử lý tương tác. `entities.js` giữ nhân vật và hiệu ứng. |
+| Vòng lặp và hình ảnh | `requestAnimationFrame` giới hạn `dt` ở 0,05 giây. [update.js](../src/game/update.js) cập nhật game, [render.js](../src/render/render.js) phối cảnh từ các mô-đun bầu trời, địa hình, nhà, nhân vật và động vật trong `src/render/`. |
+| Hộp thoại và tiến trình | [dialogs.js](../src/ui/dialogs.js) điều phối lượt ghé và kết thúc. [overlays.js](../src/ui/overlays.js) chặn thao tác xuyên giao diện. `hud.js`, `customizer.js`, `telescope.js`, `board-games.js` quản lý các màn riêng. Luật cờ nằm trong `src/game/chess.js` và `caro.js`. |
+| Âm thanh và điện thoại | [audio.js](../src/core/audio.js) cung cấp `SFX` và `AMBIENT`, [sound-controls.js](../src/ui/sound-controls.js) đồng bộ loa. [portrait.js](../src/ui/portrait.js) thử khóa dọc sau lần bấm đầu trên thiết bị cảm ứng cạnh ngắn ≤550 px. Khi không khóa được, `#portrait-guide` nhắc xoay dọc và giữ bước hiện tại. |
+
+**Luồng 5 góc.** `QUEST_ORDER` gợi ý `home → shop → crops → board → mail`. Khách có thể đi khác thứ tự. `openBuildingDialog(id)` ghi nhận lần ghé đầu, lưu tiến trình, cập nhật HUD rồi mở giao diện phù hợp. `getNextQuestId()` chọn góc chưa ghé đầu tiên. Khi vừa đạt 5/5, `finishVisit()` mở Lá Thư Bí Mật sau khi đóng giao diện. Không bắt buộc hoàn tất mini game hay gieo hạt để tính chặng.
+
+**Hai giao diện riêng.** `shop` mở `<dialog id="room_shop">`, `crops` mở `<dialog id="passion">`. Cả hai có canvas và vòng vẽ riêng, giữ nguyên `currentScene`. Vòng lặp bản đồ tạm ngừng cập nhật khi một trong hai hộp thoại hoặc hướng dẫn xoay dọc đang mở. Khi đóng, dọn vòng vẽ, bộ hẹn giờ và âm thanh riêng, gọi hàm kết thúc lượt. Nút đi tiếp phát `bar:next` hoặc `garden:next` cho `input.js` gọi `walkToBuilding()`.
+
+### 4. Phần đã triển khai và nơi chỉnh sửa
+
+**Quầy bar · phím 2**
+
+- [Dữ liệu](../src/data/bar.js) gồm 4 tâm trạng, 5 đồ uống và lựa chọn “Nam chọn cho bạn”, câu chuyện, phản hồi, đồ vật, lời nhắn và lời chúc. [Điều khiển](../src/ui/bar.js), [vẽ quầy](../src/render/bar.js) và [bố cục](../styles/bar.css) tách riêng. Khách chọn món, xem pha chế, trò chuyện, khám phá đĩa nhạc, radio, ảnh, sổ tay, cửa sổ, Mướp và nhận [hóa đơn 0 đồng](../src/ui/receipt.js).
+- Màn hình thấp thu gọn cảnh quầy. Khi nội dung dài, chỉ khung nội dung cuộn, hai câu trả lời bám đáy. Đã bỏ cả thanh điều hướng nhanh desktop lẫn mobile.
+- [Bản nhạc](../src/data/christmas.js) chứa nốt, hợp âm, BPM của *Silent Night* và *It's Beginning to Look a Lot Like Christmas*. [Bộ tổng hợp](../src/core/chiptune.js) dựng vòng lặp Web Audio mono 22.050 Hz. Mức chốt ở `559305f` là `recordGain = 0.05 * 10 ** (3 / 20)`, `tempoScale = 0.85`. So với `91223cb`, nhạc tăng 3 dB, chậm 15%, giữ cao độ, dài lần lượt 65,16 và 72,79 giây. Ba đĩa cũ ở “Đĩa khác”. Chọn bài có thể bật loa đang tắt. Đổi bài, dừng, tắt loa hoặc rời quầy đều dừng đĩa cũ.
+
+**Vườn đam mê · phím 3**
+
+- [Dữ liệu](../src/data/garden.js) chứa `plants`, `dreams`, `walks`, `seeds` và `inks`. [Điều khiển](../src/ui/garden.js) quản lý chọn luống, tưới, nhật ký, gieo hạt, loa và thoát. [Cảnh vườn](../src/render/garden.js) vẽ canvas 240×184 theo giờ, nhà kính, Nam, Mướp, ong, bướm, nấm, cây lớn, bình tưới và đom đóm ban đêm. [CSS](../styles/garden.css) bố trí các nút chạm và bảng thao tác.
+- [Mini game](../src/ui/garden-games.js) gồm kéo khung ngắm chụp cảnh trong game ở luống hướng dương, vẽ biển 8×8 treo tại nhà kính ở luống tulip, chọn một trong ba chuyến đi ở luống bạc hà. Xương rồng cho dựng cây, anh đào mở ba dự định. Bộ đếm tưới 5 cây độc lập với 5 góc bản đồ.
+- Chậu thứ sáu cho chọn 1 trong 6 hạt, nhập tối đa 80 ký tự, gieo rồi tưới để lưu. Chỉ giữ một hạt cá nhân, có xác nhận xóa để gieo lại. [Tạo ảnh](../src/render/garden-cards.js) xuất ảnh chụp 960×888, tranh 800×800 và thẻ hạt giống 1080×1920. [png.js](../src/ui/png.js) dùng chung với hóa đơn, hỗ trợ tải PNG và Web Share khi trình duyệt cho phép.
+
+### 5. Dữ liệu và việc còn lại
+
+| Phạm vi | Nơi lưu | Lưu ý |
+| --- | --- | --- |
+| Hồ sơ và bản đồ | [profile.js](../src/core/profile.js) · `nam_garden_v2_state` | Đọc dự phòng `minh_farm_v1_1_state`. Lưu tên, ngoại hình, trạng thái chào và kết thúc, góc đã ghé, bí mật, số lần tương tác mèo và ao. |
+| Vườn | [garden.js](../src/core/garden.js) · `nam_passion_garden_v1` | `watered`, `straight`, `buds`, `pixels`, `seed` (loại, tên, ngày, lời nhắn). Dữ liệu dùng chung trên cùng trình duyệt và cùng origin, không tách theo tên khách. Khi không ghi được, chỉ giữ trong bộ nhớ trang. |
+| Quầy bar | Bộ nhớ của lượt ghé | Không lưu đơn nước, tâm trạng hoặc hội thoại sau khi đóng. Trạng thái đã ghé `shop` vẫn thuộc tiến trình chung. |
+
+- **Nội dung cần Nam duyệt.** Soát lời kể mẫu của Quầy bar và Vườn đam mê, ước mơ, `CONTACT`, `NAM_TODOS` và liên kết thật trước khi phát hành.
+- **Firebase đang chờ.** `emitProfileSavedHook()` cung cấp `window.NAM_GARDEN_PROFILE`, `window.FarmProfileHook` và sự kiện `farm:profile-saved`. Hiện chưa gửi hồ sơ hoặc hạt giống lên Firestore. Xem [roadmap](roadmap.md) cho khách quen Quầy bar và giai đoạn 5 của vườn. Tách dữ liệu cá nhân khỏi phân tích lượt ghé. Chỉ công khai hoa và lời ước khi khách đồng ý, không tự động nhập các hạt cũ vào vườn chung.
+
+### 6. Kiểm thử và các mốc thay đổi
+
+Kết quả sau được ghi nhận trong các lượt triển khai trước. Các kịch bản Playwright chạy ngoài repo, chưa có bộ kiểm thử giao diện đi kèm nhánh này.
+
+- Chromium với phông dự phòng ở 1280×800, 390×844, 390×680, 375×667, 360×740 và 320×568. Đã thử tương tác từng luống, ba mini game, gieo và xóa hạt, tải lại, chặn ghi, vuốt đóng, thoát giữa lúc tưới, tải PNG, mô phỏng chia sẻ và phương án tải thay thế.
+- Đã thử sáu lựa chọn đồ uống, đổi và dừng nhạc, nội dung dài, hóa đơn, đi từ quầy sang vườn, mở thư khi quầy hoặc vườn là chặng cuối. Mèo, ao và ba bí mật đã thử bằng cách đặt nhân vật tại điểm tương tác.
+- **Cần thử trên máy thật** với phông IBM Plex Mono, loa điện thoại, bàn phím khi nhập điều ước, vùng an toàn, xoay dọc và chia sẻ tệp từ Instagram. Kiểm tra lại sau mỗi thay đổi ở `input.js`, `dialogs.js` hoặc `main.js`.
+
+| Mốc Git | Thay đổi |
+| --- | --- |
+| `c178ae1` | Tách game thành ES modules và CSS theo chức năng. |
+| `1058ae4`, `05a789c` | Sofa cờ vua và caro, phòng khách, Nam đi theo, TV và kính thiên văn ngày đêm. |
+| `d11fca1`, `e051533` | Lần lượt bỏ thanh hướng dẫn hành trình và hai thanh điều hướng nhanh. |
+| `4c055af`, `4fa4ba0` | Quầy bar v1.4.4, hóa đơn, giao diện dọc và cuộn nội dung. |
+| `0237b3f`, `b77e528`, `91223cb`, `559305f` | Thêm hai đĩa Giáng sinh, làm mềm âm sắc, hạ về mức nền, sau đó tăng 3 dB và giảm tốc độ 15%. |
+| `34d1f56` | Vườn đam mê giai đoạn 0–4, tách tiện ích PNG dùng chung và ghi lộ trình giai đoạn 5. |
+
+---
+
+## Bản trước — 2026-12-13 (Codex, `feat/passion-garden`)
+
+- Tách từ `work` ở `559305f`. Gõ 3 hoặc chạm luống cây. Hộp thoại Vườn đam mê thay danh sách sở thích, vẫn tính một chặng ngay khi ghé. Lời kể trong `src/data/garden.js` là bản mẫu cần Nam duyệt.
+- Tưới 5 cây, chụp ảnh, vẽ biển 8×8, đi dạo 3 nơi, dựng xương rồng, mở nụ anh đào. Chậu thứ sáu lưu một hạt cá nhân trên trình duyệt, có thể xóa và gieo lại. Tranh, hạt và trạng thái cây dùng khóa `nam_passion_garden_v1` độc lập với tiến trình bản đồ. Không gửi dữ liệu lên mạng. Thẻ 1080×1920 và hóa đơn dùng chung `src/ui/png.js`.
+- Đã thử Chromium 1280×800, 390×844, 390×680, 375×667, 360×740, 320×568 với phông dự phòng. Đã kiểm tra trò chơi, tải PNG, mô phỏng Web Share, tải lại, xóa, chặn lưu, đóng giữa khi tưới, vuốt, vườn ở chặng 5/5, Quầy bar và các bí mật. Cần thử bàn phím và chia sẻ trên Instagram bằng máy thật.
+- Giai đoạn 5 chờ Firebase, xem [lộ trình](roadmap.md).
+
+## Bản trước — 2026-12-13 (Codex, `work`, Quầy bar)
+
+- Hai đĩa Giáng sinh tăng 3 dB so với `91223cb`, nhịp còn 0,85×, giữ cao độ. Đã đo thời lượng 65,16 và 72,79 giây. Cần nghe thử trên loa điện thoại.
+- Làm mềm tiếng chuông, bass và nối đuôi nốt trong `src/core/chiptune.js`. Giữ nguyên nhịp và giai điệu. Mức RMS hai đĩa giảm 7,5–7,6 dB so với `0237b3f`. Điều chỉnh âm lượng chung của hai đĩa bằng `recordGain`.
+- Quầy bar → Đĩa nhạc có hai bản Giáng sinh 8-bit, ba đĩa cũ ở mục Đĩa khác. Sửa nốt và hòa âm tại `src/data/christmas.js`, bộ tổng hợp âm tại `src/core/chiptune.js`. Tham khảo [giai điệu bài thứ hai](https://github.com/terrystackley/terrystackley.github.io/commit/2344bb4240eeabc87e244582adc4e31255a756c5). Không kèm tệp MIDI.
+- Đã kiểm tra phát, đổi đĩa, dừng, tắt tiếng và rời quầy trên Chromium ở 6 kích thước từ 320×568 đến 1280×800. Cần nghe thử âm lượng trên loa điện thoại thật.
+- `src/ui/portrait.js` yêu cầu khóa dọc trên điện thoại sau lần chạm đầu. Khi trình duyệt từ chối, hiện lời nhắc xoay dọc và giữ nguyên bước đang chọn. Đã mô phỏng xoay qua lại trên Chromium ở 390×844 và 375×667.
+- Chỉnh `styles/bar.css` để thu gọn cảnh quầy khi thiếu chiều cao, giữ bố cục dọc trên điện thoại. Chỉ khung nội dung cuộn khi cần, giữ hai nút trả lời trong tầm nhìn.
+- Đã đo thực đơn, hội thoại và khám phá trên các màn hình dọc và desktop 1280×800 trong Chromium với phông dự phòng, không tràn. Đã thử lời thoại dài gấp 25 lần, cả 6 món, hóa đơn và hành trình 5/5. Cần kiểm tra thêm trên điện thoại thật với IBM Plex Mono.
+
+## Bản trước — 2026-12-12 (Codex, `work`, v1.4.4)
+
+- Đổi `shop` thành Quầy bar. Nhấn 2 hoặc chạm biển BAR. Trải nghiệm từ ghế khách gồm 4 tâm trạng, 6 lựa chọn, pha chế, hội thoại, đồ vật, nhạc và hóa đơn 0 đồng. Chỉnh lời thoại mẫu tại `src/data/bar.js`.
+- Kiểm tra Chromium ở 1280×800, 390×844, 390×680, 375×667, 360×740. Đã thử tất cả các món, phản hồi, vật thể, đóng/mở liên tiếp, đi tiếp từ hóa đơn, luồng 5/5 kể cả khi ghé quầy cuối cùng. Đã kiểm tra logic mèo, ao, 3 vật phẩm tại vị trí đặt sẵn.
+- Xác nhận tải PNG 1080×1920, mô phỏng Web Share nhận tệp và thử trường hợp trình duyệt thiếu hỗ trợ. Cần kiểm thử chia sẻ trên điện thoại thật, đặc biệt qua Instagram.
+- v1.4.5 khách quen chờ Firebase, xem [roadmap](roadmap.md). Bản này chỉ lưu tiến trình 5 góc theo cơ chế sẵn có.
+
+## Bản trước — 2026-12-12 (Codex, nhánh `work`)
+
+- Đã bỏ hai thanh điều hướng nhanh và bộ đếm bí mật đi kèm. Desktop dùng phím 1–5, mobile dùng joystick, nút A và chạm bản đồ.
+- Chromium 1280×800 đạt 5/5 và mở thư. Đã thử mèo, ao và ba vật phẩm bằng cách đặt nhân vật tại điểm tương tác. Trên 390×844, 390×680, 375×667 và 360×740, điều khiển nằm trong màn hình và chạm quán mở đúng hộp thoại. Không ghi nhận lỗi JS.
+- Tiếp theo kiểm tra cảm ứng trong Instagram trên điện thoại thật.
+
+## Bản trước — 2026-12-12 (Antigravity, nhánh `work` — Bày biện phòng khách theo ảnh mẫu, Nam đi theo & Kính thiên văn Ngày/Đêm)
+
+- **Bày biện phòng khách `room_home` theo phong cách ảnh tham khảo:**
+  - Tường sau **xanh lá sage dịu** + **sàn gỗ mật ong sọc dọc** + **hốc lối vào bên phải** (thảm dệt chevron, móc treo áo vàng & túi xách, mũi tên ra vườn).
+  - Trục giữa phòng khách chuẩn tự nhiên: **Sofa 3 chỗ xanh than** sát tường sau (trên tường treo cụm tranh tối giản + **Bảng Todolist**; cạnh bên có **đèn cây đứng**) → **Thảm kem sọc tua rua + Bàn trà gỗ** (khay trà, remote, bàn cờ mini) → **Tivi quay mặt về phía Sofa** (mặt lưng TV + ổ cắm điện + ánh sáng màn hình hắt lên thảm theo màu kênh) kẹp giữa **2 chậu cây sứ trắng**.
+  - Hai cánh phòng: **Tủ sách đứng** góc trái trên, **Cửa sổ lớn + Kính thiên văn ngay sát cửa sổ**, **Bể cá thủy sinh** góc trên phải, **Bàn làm việc** và **Đàn Piano gỗ trang trí** dọc tường trái (**đã xóa tương tác với Piano** theo yêu cầu).
+- **Tính năng & tương tác mới:**
+  - **Nam đi theo người chơi (`namNpc`):** Khi vào phòng, Nam tự bước đi theo sau người chơi bằng hệ thống breadcrumb (`src/game/update.js`) tránh va chạm đồ đạc, dừng cách `36px` quay mặt về bạn và tự sang ngồi cạnh trên Sofa khi chơi Cờ Vua / Cờ Caro.
+  - **Tên trên đầu nhân vật (`drawPlayer` trong `src/render/avatars.js`):** Hiển thị đúng tên khách đã cài đặt (`getVisitorName()`) ngay trên đầu nhân vật cả ngoài vườn lẫn trong phòng.
+  - **3 kênh TV mới (`TV_CHANNELS`):** *Kênh 1 · T1 sắp thua Chung Kết Thế Giới*, *Kênh 2 · We Bare Bears*, *Kênh 3 · Vlog: Bao giờ bán được 1 triệu gói mè* (đổi màu ánh sáng hắt lên thảm theo từng kênh).
+  - **Bể cá cho cá ăn (`interactAquarium`):** Rắc 6 hạt thức ăn vàng rơi trong bể, cá bơi ùa lên mặt nước đớp mồi + bọt khí.
+  - **Kính thiên văn chia 2 chế độ theo thời gian (`src/ui/telescope.js`):** Ban ngày (`nightFactor <= 0.55`) mở khung **ngắm mặt trời lặn chiều tà** (mặt trời vàng cam lặn sau núi, sóng phản chiếu, mây hồng, chạm trời gọi đàn chim chiều); Ban đêm (`nightFactor > 0.55`) mở khung **ngắm bầu trời sao & gọi sao băng**.
+  - **Tự do khám phá:** Đã xóa thanh gợi ý `.quest-wrap` (`#quest-bar`) trên cả Desktop và Mobile để khung game rộng thoáng hơn và người chơi tự do khám phá.
+- **Kết quả kiểm thử:**
+  - `node --check` trên toàn bộ ES modules trong `src/`: PASS.
+  - Playwright trên 5 viewport (`1280×800`, `390×844`, Instagram IAB `390×680`, `375×667`, `360×740`): PASS (0 lỗi console/pageerror, 0 tràn ngang; xác minh đủ Nam đi theo, bảng tên, 3 kênh TV, cho cá ăn, piano không mở hộp thoại, kính thiên văn hoàng hôn ban ngày & sao ban đêm, sofa Cờ Vua/Caro).
+
+## Bản trước — 2026-12-12 (Antigravity, nhánh `work` — Dọn gọn phòng Nam + Sofa chơi Cờ Vua & Cờ Caro)
+
+- **Thiết kế lại phòng `room_home` gọn gàng (`320×320`):** Loại bỏ toàn bộ đồ lộn xộn cũ (bảng điện, lon nước đổ, hộp đồ nghề, thùng carton, ống công nghiệp); sắp xếp lại sạch sẽ, ấm cúng với đủ 8 hạng mục theo yêu cầu:
+  - **Bàn làm việc + NPC Nam** (`nam`) & **Bảng Todolist** (`todolist`) góc trên-trái.
+  - **Cửa sổ lớn có rèm** (bầu trời thật theo giờ + lá vườn) + **Kính thiên văn đặt ngay trước cửa sổ** (`telescope` → `#telescope-overlay`).
+  - **Tủ sách gọn gàng** (`bookshelf` → rút câu châm ngôn ngẫu nhiên `BOOK_QUOTES`).
+  - **Bể cá thủy sinh phát sáng** (`aquarium` → 3 chú cá bơi động + bong bóng + tương tác cho cá ăn).
+  - **Chiếc đàn Piano gỗ** (`piano` → mở đàn mini 8 phím Đô–Đô' có thể bấm chơi nhạc & phát khúc dạo).
+  - **Sofa 2 chỗ + bàn trà bàn cờ mini** (`sofa` → nhân vật ngồi lên sofa, Nam sang ngồi cạnh và mở modal **Chơi cờ cùng Nam** `#boardgame-overlay`).
+  - **Màn hình Tivi trên kệ gỗ** (`tv` → chuyển 3 kênh pixel động: Lofi Hoàng Hôn, Thời Tiết Khu Vườn, Hoạt Hình Mèo Mướp).
+- **Mini-game Cờ Vua & Cờ Caro cùng Nam (ES modules thuần, zero-dependency):**
+  - `src/game/chess.js`: Đầy đủ luật cờ vua chuẩn (lọc nước tự chiếu, nhập thành, bắt tốt qua đường, phong hậu, chiếu/chiếu bí/hòa) + AI Minimax Alpha-Beta kết hợp Piece-Square Tables.
+  - `src/game/caro.js`: Bàn `11×11` luật 5 quân liên tiếp, tô sáng hàng thắng + AI tấn công/phòng thủ chặn nước 3–4 mở.
+  - `src/ui/board-games.js` & `styles/board-games.css`: Modal `#boardgame-overlay` chuyển mượt giữa **♟️ Cờ Vua** (quân SVG pixel 16×16) và **⭕ Cờ Caro**, có lời thoại Nam theo nước đi, **↩ Đi lại**, **🔄 Ván mới**, **Đứng dậy** + phím `Esc`, tối ưu 1 hàng header gọn trên Instagram IAB `390×680`.
+- **Định tuyến phòng thông minh:** Nâng cấp `buildRoomWaypoints()` trong `src/game/navigation.js` chọn tuyến hành lang ngắn nhất tránh đồ đạc.
+- **Kết quả kiểm thử:**
+  - `node --check` trên toàn bộ file `.js` trong `src/`: PASS.
+  - Unit test logic `chess.js` (20 nước mở màn, en passant, chiếu bí Scholar's Mate, AI phản hồi, Undo) & `caro.js` (chặn 4 mở, phát hiện thắng 5 quân, Undo): PASS.
+  - Playwright 5 viewport (`1280×800`, `390×844`, Instagram IAB `390×680`, `375×667`, `360×740`): PASS (0 lỗi console/pageerror, 0 tràn ngang, tất cả đồ vật & Chess/Caro hoạt động mượt).
+
+## Bản trước — 2026-12-12 (Codex, nhánh `work`)
+
+- Tách bản `2e11e19` thành ES modules và CSS theo chức năng. Xem [bảng tra cứu](../README.md#chỉnh-sửa-theo-chức-năng). Chạy bằng server HTTP tại thư mục gốc.
+- Chromium desktop 1280×800 đã kiểm tra tạo nhân vật, 5 góc, thư kết thúc, tủ sách, bảng công việc, kính thiên văn và lưu tiến trình. Đã gọi logic tương tác với mèo, ao và 3 bí mật từ các vị trí đặt sẵn.
+- Mô phỏng 390×844, 390×680, 375×667, 360×740 đã kiểm tra bố cục, tạo nhân vật, âm thanh và chạm vào nhà gặp Nam. Cần kiểm tra thêm trên điện thoại thật qua LAN.
+
+## Bản trước — 2026-12-12 (v1.3.1 — Tủ sách châm ngôn, Bảng Todolist, Ngắm sao Kính thiên văn & Âm thanh Thiên nhiên)
+
+- **Nhánh hiện tại:** `main` (đã đồng bộ v1.3.1 với `origin/main`).
+- **Các nhánh khác trong repo:**
+  - `chore/env-setup` (PR #1 đang mở): Cấu hình `.agents/environment.json`.
+  - `feat/firebase-analytics` (`9e51f32`, trên remote): Backend Firebase Firestore cho phase đo lường (giữ tách riêng, chưa merge vào `main`).
+- **Thay đổi chính vừa bổ sung trong `index.html`:**
+  - **Tủ sách châm ngôn (`bookshelf`):** Nâng cấp kệ sách gỗ nhiều màu trong `room_home`; tương tác mở modal rút ngẫu nhiên 1 câu châm ngôn trong `BOOK_QUOTES` (không lặp liên tiếp) kèm nút `📖 Mở trang khác` và tiếng lật trang.
+  - **Tấm bảng Todolist của Nam (`todolist`):** Bảng ghim khung gỗ treo tường giữa bàn Nam và tủ sách; tương tác mở danh sách việc (`NAM_TODOS`) có thanh tiến độ hoàn thành (`3/6`) và nút `💪 Cổ vũ Nam!` (bắn tim trên đầu Nam).
+  - **Kính thiên văn ngắm bầu trời sao (`#telescope-overlay`):** Kích vào kính thiên văn mở khung ngắm bầu trời đêm (`#sky-canvas` `320×240`) với dải ngân hà, pha trăng thật, 88 ngôi sao lấp lánh + sao 4 cánh, sao băng tự động và chạm trời / bấm `🌠 Sao băng` để gửi điều ước.
+  - **Âm thanh nền thiên nhiên whitenoise (`AMBIENT` — 100% Web Audio API, mặc định TẮT):** Gồm 4 lớp tổng hợp: **🍃 Lá xào xạc** (pink-noise lọc bandpass quét LFO dịu), **🦗 Tiếng dế**, **🐸 Tiếng ếch** và **🐱 Mèo kêu**; tự bật mượt khi nhấn loa (`🔊`), tự dịu hơn khi vào trong phòng, kèm nút `🍃` (`#btn-ambient`) mở popover bật/tắt riêng từng âm thanh.
 
 ### Kết quả kiểm thử gần nhất
-- **Desktop (`1280×800`):** PASS — Onboarding, bản đồ `640×384`, bầu trời thời gian thực, bật/tắt âm thanh 8-bit, mở 5 công trình, nút tự đi tới chặng tiếp theo, pháo hoa & Mini-Ending `5/5`, 0 lỗi console.
-- **Mobile dọc (`390×844`):** PASS — Onboarding vừa khung, HUD 2 hàng cân giữa nằm hoàn toàn trong `0..390px` (đã sửa lỗi tràn ngang ban đầu), canvas `320×320` + joystick + nút `A` gọn gàng, đã sửa lỗi màu đất hàng 3 trong Vườn đam mê, tương tác Ao sen hoạt động mượt, 0 lỗi console.
+- **Cú pháp JS (`node --check`):** PASS.
+- **Playwright (0 lỗi console / 0 pageerror):**
+  - **Desktop (`1280×800`):** PASS — Tủ sách rút 2 câu châm ngôn khác nhau, bảng Todolist hiện đủ `6` việc (`3` hoàn thành) + cổ vũ Nam, kính thiên văn mở bầu trời sao (`639` pixel sáng sao/trăng) + sao băng, bộ âm thanh mặc định tắt và bật/tắt từng lớp trong `#ambient-pop` mượt mà.
+  - **Mobile (`390×844`, Instagram IAB `390×680`, `375×667`, `360×740`):** PASS — HUD giữ gọn `71px` dù có thêm nút `🍃`, 0 tràn ngang, khung ngắm sao & bảng âm thanh vừa khít trong `390×680`.
 
-### Hạn chế / Điểm có thể cải tiến tiếp
-1. **Pathfinding đơn giản:** Hiện `updateGame()` cho nhân vật đi thẳng tới `player.target`; nếu công trình mục tiêu nằm chếch sau một công trình rắn khác (ví dụ đi từ `crops` lên `home` hoặc qua `pond`), nhân vật có thể dừng giữa đường nếu vướng cạnh. Nâng cấp A* trên lưới `20×12` sẽ giúp tự động dẫn đường mượt 100% ở mọi vị trí.
-2. **Nội dung mẫu:** Toàn bộ chữ và liên kết trong `D` vẫn đang là nội dung mẫu của "Minh" (`instagram.com/`, `tiktok.com/`, `hello@example.com`) — chờ chủ dự án cung cấp nội dung thật để thay.
-3. **Bật GitHub Pages:** Có thể bật GitHub Pages cho nhánh `main` để kiểm thử trực tiếp trong trình duyệt tích hợp Instagram (iOS & Android).
+### Việc kế tiếp (v1.4)
+1. Thiết kế & triển khai 2 màn hình nội thất còn lại trong [`agents/visual-direction.md`](./visual-direction.md): `room_shop` (Quán nhỏ Góc yêu thích) và `room_secret` (Tầng hầm bí mật cảm hứng Ảnh 1).
+2. Cập nhật link mạng xã hội, nội dung thật & danh sách `NAM_TODOS` của Nam trong `src/data/content.js`.
+3. Khi chủ dự án yêu cầu nối Firebase, nối listener `farm:profile-saved` / `FarmProfileHook` với nhánh `feat/firebase-analytics`.
 
 ### Hướng dẫn nhanh cho hệ thống tiếp nhận
-1. Đọc `AGENTS.md` và `agents/architecture.md`.
+1. Đọc `AGENTS.md`, `agents/architecture.md` và `agents/visual-direction.md`.
 2. Kiểm tra `git status` và `git branch -av` trước khi sửa.
-3. Nếu cải tiến gameplay trên `index.html`, nhớ test lại cả `1280×800` và `390×844` rồi cập nhật mục **Trạng thái mới nhất** ở đầu file này.
+3. Nếu cải tiến gameplay hoặc thêm màn hình, nhớ test lại cả `1280×800` và `390×844` (cùng `360×740`) rồi cập nhật mục **Trạng thái mới nhất** ở đầu file này.

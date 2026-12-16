@@ -1,0 +1,397 @@
+#room_shop {
+  width: min(570px, 96vw);
+  max-width: none;
+  max-height: calc(100dvh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
+  overflow: hidden;
+  padding: 0;
+  color: var(--ink);
+  background: #281626;
+  border: 4px solid #351923;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px #c88042, 0 14px 40px #170d1fb8;
+  font: 500 15px/1.5 var(--font);
+  overscroll-behavior: contain;
+}
+
+#room_shop[open] {
+  display: flex;
+  flex-direction: column;
+  animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+#room_shop::backdrop {
+  background: #130e20c4;
+  animation: fadeIn 0.18s ease;
+}
+#room_shop header, #room_shop footer:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+  background: #43212a;
+}
+#room_shop header {
+  touch-action: none;
+  border-bottom: 2px solid #2b121c;
+}
+#room_shop footer:not([hidden]) {
+  border-top: 2px solid #2b121c;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+#room_shop h2 { color: #ffe5a7; margin: 0 auto 0 0; font-size: clamp(15px, 4vw, 18.5px); letter-spacing: -0.02em; }
+#room_shop button {
+  font: bold 13.5px/1.35 var(--font);
+  min-height: 44px;
+  border: 2px solid #773e29;
+  border-radius: 8px;
+  background: #ffdf96;
+  box-shadow: 0 3px #773e29;
+  color: #45232a;
+  cursor: pointer;
+  padding: 7px 10px;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, filter 0.14s ease;
+}
+
+#room_shop header button, #room_shop footer button {
+  background: #66333b;
+  color: #ffe7be;
+  border-color: #b9764e;
+  box-shadow: none;
+  font-size: 13px;
+  min-height: 40px;
+  min-width: 40px;
+}
+
+#room_shop footer button { flex: 1; min-height: 42px; }
+#room_shop #bar-bill { background: #ffca74; color: #40202c; border-color: #9e5f2c; }
+#room_shop button:is(:hover,:focus-visible) { filter: brightness(1.08); }
+#room_shop button:active { transform: translateY(2px); }
+#room_shop canvas { display: block; image-rendering: pixelated; }
+.bar-view {
+  position: relative;
+  flex: none;
+  width: min(100%, max(220px, 200dvh - 850px));
+  align-self: center;
+  background: #281626;
+}
+#room_shop .bar-view canvas { width: 100%; image-rendering: auto; }
+#room_shop .bar-view button {
+  position: absolute;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 6px;
+}
+
+.bar-view button:is(:hover,:focus-visible) {
+  outline: 2px dashed #ffdb84;
+  background: rgba(255, 224, 130, 0.12);
+}
+.bar-view [data-object="nam"] { inset: 15% 39% 3%; }
+.bar-view [data-object="window"] { inset: 10% 77% 46% 2%; }
+.bar-view [data-object="vinyl"] { inset: 56% 79% 19% 2%; }
+.bar-view [data-object="journal"] { inset: 58% 62% 16% 23%; }
+.bar-view [data-object="tarot"] { inset: 61% 22% 17% 68%; }
+.bar-view [data-object="photo"] { inset: 9% 2% 65% 77%; }
+.bar-view [data-object="radio"] { inset: 36% 2% 41% 77%; }
+.bar-view [data-object="cat"] { inset: 60% 2% 13% 76%; }
+
+#bar-panel {
+  background: var(--paper-light);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #975638 #f1d59c;
+  padding: 15px 16px 18px;
+  min-height: 0;
+  touch-action: pan-y;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+#bar-panel::-webkit-scrollbar { width: 7px; }
+#bar-panel::-webkit-scrollbar-track { background: #f1d59c; }
+#bar-panel::-webkit-scrollbar-thumb {
+  background: #975638;
+  border: 1px solid #f1d59c;
+  border-radius: 8px;
+}
+/* Keep replies visible when a longer story or larger type needs scrolling. */
+#bar-panel .bar-options:has(> button:nth-child(2):last-child) {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper-light);
+  box-shadow: 0 8px 0 8px var(--paper-light);
+}
+#bar-panel h3 { color: #814021; font-size: 16.5px; margin: 0; letter-spacing: -0.02em; }
+#bar-panel p { margin: 6px 0 13px; }
+#bar-panel p:empty { display: none; }
+.bar-options { display: grid; gap: 9px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bar-options button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#bar-panel button[aria-current="true"], #bar-panel button.recommended, #bar-panel button:only-child {
+  background: #336055;
+  color: #fff6d1;
+  border-color: #213f34;
+  box-shadow: 0 3px #213f34;
+}
+
+/* Structured Flexbox Drink Menu Cards */
+.bar-drink-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 6px 9px;
+}
+.bar-drink-btn canvas {
+  flex: none;
+  width: 34px;
+  height: auto;
+}
+.bar-drink-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.bar-drink-name {
+  display: block;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.bar-options small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  opacity: 0.9;
+}
+.bar-receipt { width: min(100%, 25vh, 215px); margin: 0 auto 14px; border-radius: 6px; }
+
+@media (max-width: 619px) {
+  #room_shop {
+    margin: auto auto max(6px, env(safe-area-inset-bottom));
+    border-radius: 16px;
+  }
+  #room_shop[open] {
+    animation: sheetUp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  #room_shop header {
+    padding-top: 13px;
+    position: relative;
+  }
+  #room_shop header::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 4px;
+    background: rgba(255, 229, 167, 0.5);
+    border-radius: 4px;
+  }
+}
+
+@media (max-width: 480px), (max-height: 730px) {
+  #room_shop { font-size: 14px; }
+  #room_shop header, #room_shop footer:not([hidden]) { gap: 6px; padding: 7px 9px; }
+  #room_shop header { padding-top: 12px; }
+  #room_shop footer:not([hidden]) { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  #bar-panel { padding: 11px 11px 14px; }
+  #room_shop button { font-size: 12.5px; padding: 6px 7px; }
+  .bar-drink-btn { gap: 6px; padding: 5px 7px; }
+  .bar-drink-btn canvas { width: 28px; }
+  .bar-drink-name { font-size: 12px; }
+}
+
+/* Give priority to the full set of choices on short screens. */
+@media (max-height: 660px), (max-width: 355px) {
+  #bar-panel { padding: 8px 10px 12px; }
+  #bar-panel p { margin: 4px 0 9px; line-height: 1.4; }
+  #bar-panel h3 { font-size: 15px; line-height: 1.3; }
+  .bar-options { gap: 7px; }
+  .bar-options small { display: none; }
+  .bar-drink-btn.recommended .bar-drink-name::before { content: "★ "; }
+  .bar-drink-btn canvas { width: 24px; }
+  #bar-panel button { padding: 4px 6px; line-height: 1.25; }
+}
+
+@media (max-height: 510px) and (max-width: 559px) {
+  #room_shop header, #room_shop footer:not([hidden]) { padding-block: 4px; }
+  .bar-view { width: min(100%, max(180px, 200dvh - 754px)); }
+}
+
+.bar-options[data-records="christmas"] button:nth-child(-n+2) {
+  grid-column: 1 / -1;
+}
+
+/* ---- Quầy bar Tarot Spread & Reading ---- */
+.bar-tarot-spread {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 320px;
+  margin: 0 auto 14px;
+}
+
+#room_shop .bar-tarot-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  padding: 5px 5px 6px;
+  background: #2f1a42;
+  color: #ffe9a8;
+  border: 2px solid #c99449;
+  border-radius: 9px;
+  box-shadow: 0 4px #1d102a;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+#room_shop .bar-tarot-pick:is(:hover, :focus-visible) {
+  transform: translateY(-4px);
+  box-shadow: 0 7px #1d102a, 0 0 14px rgba(248, 201, 98, 0.35);
+  filter: brightness(1.1);
+}
+
+#room_shop .bar-tarot-pick:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px #1d102a;
+}
+
+.bar-tarot-pick canvas {
+  width: 100%;
+  max-width: 78px;
+  height: auto;
+  border-radius: 4px;
+}
+
+.bar-tarot-slot {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #ffeab3;
+}
+
+.bar-tarot-result {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0 14px;
+  padding: 12px;
+  background: #fff7dc;
+  border: 2.5px solid #8a5131;
+  border-radius: 10px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 3px 0 rgba(92, 51, 23, 0.22);
+  animation: popIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.bar-tarot-front {
+  flex: none;
+  width: 112px;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(28, 14, 36, 0.35);
+}
+
+.bar-tarot-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bar-tarot-keywords {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 8px;
+  background: #36204a;
+  color: #ffe9a8;
+  border: 1.5px solid #b8813e;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bar-tarot-quote {
+  margin: 0;
+  padding: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  font-weight: 600;
+  color: #361c22;
+}
+
+.bar-tarot-note {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7a4b32;
+}
+
+.bar-tarot-status {
+  margin: 10px 0 0;
+  font-size: 12px;
+  text-align: center;
+  color: #6b3d26;
+}
+
+@media (max-width: 440px) {
+  .bar-tarot-spread {
+    gap: 8px;
+    max-width: 272px;
+    margin-bottom: 10px;
+  }
+  .bar-tarot-pick canvas {
+    max-width: 64px;
+  }
+  .bar-tarot-result {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+    padding: 10px;
+  }
+  .bar-tarot-front {
+    width: 104px;
+  }
+  .bar-tarot-keywords {
+    align-self: center;
+  }
+  .bar-tarot-quote {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-height: 660px), (max-width: 355px) {
+  .bar-tarot-spread {
+    gap: 6px;
+    max-width: 228px;
+    margin-bottom: 8px;
+  }
+  .bar-tarot-pick canvas {
+    max-width: 52px;
+  }
+  .bar-tarot-slot {
+    font-size: 10px;
+  }
+  .bar-tarot-result {
+    flex-direction: row;
+    text-align: left;
+    padding: 8px;
+    margin: 7px 0 10px;
+    gap: 8px;
+  }
+  .bar-tarot-front { width: clamp(62px, 20vw, 86px); }
+  .bar-tarot-info { gap: 5px; }
+  .bar-tarot-keywords { align-self: flex-start; }
+  .bar-tarot-quote { line-height: 1.4; }
+  .bar-tarot-note { line-height: 1.3; overflow-wrap: anywhere; }
+}

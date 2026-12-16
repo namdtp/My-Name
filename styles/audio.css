@@ -1,0 +1,87 @@
+/* Ambient Nature Soundscape Popover (Lá, Dế, Ếch, Mèo) */
+.pill-ambient.on {
+  background: linear-gradient(180deg, #dff7cb, #b8e69a);
+  border-color: #265928;
+}
+.ambient-pop {
+  position: fixed;
+  top: max(54px, calc(env(safe-area-inset-top) + 48px));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 32;
+  width: 256px;
+  max-width: calc(100vw - 20px);
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  background: linear-gradient(180deg, var(--paper-light), var(--paper));
+  border: 3px solid #2b180c;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--wood-light), 0 6px 0 #2b180c, 0 16px 34px rgba(0, 0, 0, 0.55);
+  color: var(--ink);
+}
+.ambient-pop.open {
+  display: flex;
+  animation: popIn 0.16s ease;
+}
+.ambient-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.ambient-close {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  background: var(--paper-dark);
+  border: 2px solid #2b180c;
+  border-radius: 6px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ambient-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.amb-chip {
+  min-height: 38px;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--paper-light);
+  border: 2px solid var(--wood-mid);
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.amb-chip.active {
+  background: linear-gradient(180deg, #dff7cb, #b4e696);
+  border-color: #245726;
+  box-shadow: 0 2px 0 #245726;
+  color: #1c3d1e;
+}
+.ambient-note {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+@media (max-width: 619px) {
+  .ambient-pop {
+    top: max(76px, calc(env(safe-area-inset-top) + 72px));
+    right: 10px;
+  }
+}

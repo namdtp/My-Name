@@ -1,28 +1,46 @@
-# 🌿 Nông Trại Của Minh (v1.1)
+# 🌿 Khu Vườn Của Nam (v1.5)
 
-Repo chứa trang giới thiệu cá nhân tương tác phong cách Stardew Valley (`index.html`), tối ưu cho trình duyệt di động (Instagram in-app browser) và máy tính — **1 file HTML duy nhất**, không framework, không build, không ảnh ngoài.
+Repo chứa trang giới thiệu cá nhân tương tác phong cách pixel art 16-bit (*Stardew Valley* / *Eastward*) dùng ES modules và CSS theo chức năng — tối ưu cho trình duyệt tích hợp Instagram (mobile dọc) và máy tính, không framework, không build, không ảnh ngoài.
 
-## Điểm mới ở bản v1.1 (Cải tiến hành trình người chơi)
+## Tính năng nổi bật (v1.5)
 
-- **Dẫn dắt mở màn (Onboarding) & chỉ đường trực quan:** Lời chào theo khung giờ thật, dấu `!` vàng nhấp nháy trên mái nhà chưa ghé, mũi tên la bàn ở rìa màn hình mobile 320×320 và thanh gợi ý hành trình có thể bấm để tự đi tới góc tiếp theo.
-- **Hành trình có mạch dẫn (Quest Flow):** 5 góc (`home` → `shop` → `crops` → `board` → `mail`) liên kết nhau bằng hộp gợi ý cuối mỗi hộp thoại và nút tự đi tới điểm tiếp theo — nhưng vẫn hoàn toàn tự do khám phá theo bất kỳ thứ tự nào.
-- **Bản đồ sống động:**
-  - **Mèo Mướp (NPC):** Tự đi dạo quanh đường đất, chạm hoặc bấm `A`/`E` để vuốt ve (tim bay, câu thoại dễ thương, chạy theo người chơi 10 giây).
-  - **Ao sen tương tác:** Ném sỏi tạo sóng nước, ngắm cá koi bơi & nhận câu quote chill theo khung giờ thực (sáng / trưa / hoàng hôn / đêm).
-  - **3 vật phẩm bí mật (Easter eggs):** 🍀 Cỏ bốn lá, ⭐ Hạt sao rơi, 🔑 Chìa khóa đồng giấu quanh vườn — tìm đủ 3/3 sẽ mở thêm mật thư bonus trong Mini-Ending.
-- **Mini-Ending khi đủ 5/5 góc:** Hiệu ứng pháo hoa pixel toàn bản đồ + **Lá Thư Bí Mật Của Minh** kèm thống kê hành trình và nút kết nối Instagram / TikTok / Email.
-- **Cảm giác chơi & âm thanh 8-bit:** Hạt bụi bước chân, vòng sáng điểm chạm, hiệu ứng chữ chạy, hỗ trợ `prefers-reduced-motion` và bộ âm thanh Web Audio API (mặc định tắt `🔇`, bật bằng nút loa trên HUD).
+- **Một tệp nội dung duy nhất (`src/data/content.js`):** Toàn bộ chữ, liên kết cá nhân (`CONTACT`), 5 góc khu vườn (`D`), thực đơn & hội thoại Quầy bar (`BAR_*`), cây trồng & hạt giống Vườn đam mê (`GARDEN_*`), châm ngôn Tủ sách, Todolist, 3 kênh TV, Kính thiên văn và ngoại hình nhân vật đều gom về đúng 1 file để chỉnh sửa cực nhanh.
+- **Quầy bar của Nam (phím `2`):** Ngồi xuống quầy gỗ ánh đèn vàng, chọn tâm trạng, gọi 1 trong 6 món (có gợi ý theo tâm trạng), xem pha chế, trò chuyện, nghe nhạc Giáng sinh 8-bit & đĩa lofi, **bốc bài Tarot (22 lá Ẩn Chính + thông điệp ngẫu nhiên & lưu ảnh PNG)** trước khi về, khám phá đồ vật quanh quầy và tải/chia sẻ **Hóa đơn 0đ PNG**.
+- **Vườn đam mê tương tác (phím `3`):** Chăm 5 luống cây gắn với sở thích & dự định của Nam (chụp ảnh Polaroid góc vườn, vẽ biển pixel `8×8` treo lên nhà kính, đi dạo 3 cung đường, dựng cây xương rồng, mở 3 nụ anh đào) và tự **gieo hạt giống cá nhân** ở chậu thứ 6 để nhận **Thẻ hạt giống PNG `1080×1920`**.
+- **Màn hình Loading & Tạo nhân vật cá nhân hóa:** Tự chọn mũ/phụ kiện (4 kiểu), màu tóc (6), tông da (4), trang phục (6) với bản xem trước pixel 4 hướng và đặt tên hiển thị ngay trên đầu nhân vật; lưu tự động trong `localStorage` và sẵn sàng hook `farm:profile-saved` cho giai đoạn nối Firebase sau.
+- **Phòng khách `Nhà của Nam` (phím `1`):** Nam chủ động đi theo bạn quanh phòng, ngồi **Sofa chơi Cờ Vua / Cờ Caro** cùng Nam, ghé góc trái chơi **Máy game thùng (🧱 Tetris & 🐹 Đập chuột có hiệu ứng gõ búa, chuột kêu, bom nổ)** lưu kỷ lục, **cho cá ăn**, đổi **3 kênh TV**, đọc **Tủ sách châm ngôn**, xem **Todolist** và ngắm **mặt trời lặn (ban ngày) / bầu trời sao (ban đêm)** qua kính thiên văn ngay cửa sổ.
+- **Khu vườn tương tác:** 3 bé mèo **Sữa** (mèo mướp), **Mực** (mèo đen mắt vàng) và **Husky** (mèo xám mắt xanh) dạo quanh vườn với lời thoại & giọng meo riêng; **Ao cá koi mở rộng** có ghế gỗ dưới ô sọc để ngồi nghỉ, **cho cá ăn** (`F` / nút `B`) và **ném sỏi** (`E` / nút `A`) trực tiếp ngay trên bản đồ; cùng 3 vật phẩm bí mật & lá thư Mini-Ending 5/5.
+- **Tối ưu Mobile Thumb-Zone & âm thanh 8-bit / thiên nhiên:** Khung nhìn `320×320` đo động theo `visualViewport`, chạm bản đồ, joystick + cặp nút `A/B` gọn gàng cả trên Instagram IAB (`390×680`) và `320×568`, hộp thoại Bottom Sheet vuốt xuống để đóng, âm thanh mặc định tắt (`🔇`).
 
-## Cá nhân hóa nội dung
+## Chạy thử
 
-Mở `index.html` và sửa object `D`, `PET_LINES`, `POND_QUOTES`, `SECRETS` ở ngay đầu thẻ `<script>`.
+Từ thư mục chứa `index.html`, chạy `python -m http.server 8765 --bind 0.0.0.0` và mở http://localhost:8765/. Trên điện thoại cùng Wi-Fi, dùng IPv4 của máy tính thay cho `localhost`. Trình duyệt tải ES modules qua HTTP. Khi triển khai, đặt cả `src/` và `styles/` cạnh `index.html`.
+
+## Chỉnh sửa theo chức năng
+
+| Bạn muốn sửa | Tệp phụ trách |
+|---|---|
+| **Toàn bộ nội dung, lời thoại, liên kết, thực đơn bar, 22 lá Tarot, cây vườn, TV, sách, Todolist, máy game thùng, ngoại hình** | **[src/data/content.js](src/data/content.js)** (`CONTACT`, `D`, `BAR_*`, `BAR_TAROT_CARDS`, `GARDEN_*`, `BOOK_QUOTES`, `NAM_TODOS`, `TV_CHANNELS`, `ARCADE_COPY`, `SECRETS`, `APPEARANCE_OPTIONS`...) |
+| Vị trí nhà, cây, vật cản và nội thất | [src/data/world.js](src/data/world.js) |
+| Bản nhạc chiptune Giáng sinh 8-bit | [src/data/christmas.js](src/data/christmas.js) |
+| Đồ họa & điều khiển Quầy bar, bốc bài Tarot, hóa đơn 0đ | [src/render/bar.js](src/render/bar.js), [src/render/tarot.js](src/render/tarot.js), [src/ui/bar.js](src/ui/bar.js), [src/ui/receipt.js](src/ui/receipt.js) |
+| Đồ họa, mini-game & thẻ PNG Vườn đam mê | [src/render/garden.js](src/render/garden.js), [src/render/garden-cards.js](src/render/garden-cards.js), [src/ui/garden.js](src/ui/garden.js), [src/ui/garden-games.js](src/ui/garden-games.js), [src/core/garden.js](src/core/garden.js) |
+| Bố cục và kiểu hiển thị | [index.html](index.html) và [styles/](styles/) |
+| Tạo nhân vật, HUD, hộp thoại, kính thiên văn, cờ sofa, máy game thùng | [src/ui/](src/ui/) · `customizer.js`, `hud.js`, `dialogs.js`, `telescope.js`, `board-games.js`, `arcade.js` |
+| Di chuyển, va chạm, tương tác & mini-game phòng khách | [src/game/](src/game/) · `navigation.js`, `collision.js`, `interactions.js`, `chess.js`, `caro.js`, `tetris.js`, `whack-mole.js` |
+| Vẽ ngoại cảnh, nhân vật, phòng | [src/render/](src/render/) · `terrain.js`, `buildings.js`, `character.js`, `room-art.js`, `interior.js` |
+| Âm thanh, lưu tiến trình, camera | [src/core/](src/core/) · `audio.js`, `chiptune.js`, `profile.js`, `layout.js` |
+
+[src/main.js](src/main.js) khởi tạo giao diện và chạy vòng lặp cập nhật, vẽ từng khung hình.
 
 ## Các nhánh trong repo
 
-- `main` — Bản game **v1.1** hoàn chỉnh (`index.html`).
+- `main` — Nhánh phát hành game (chưa tích hợp Firebase).
 - `feat/firebase-analytics` — Backend Firebase Firestore theo dõi IP & phễu Stage (đã lưu sẵn cho phase sau).
 
 ## Làm việc cùng các hệ thống AI khác
 
 Xem [`AGENTS.md`](./AGENTS.md) và thư mục [`agents/`](./agents/) để nắm kiến trúc, quy ước thiết kế, lộ trình và nhật ký bàn giao mới nhất.
 
+
+Khách quen v1.4.5 chờ Firebase. Xem [lộ trình và các mốc mở khóa](agents/roadmap.md).

@@ -1,0 +1,47 @@
+/* B joins A at the right edge without shifting the joystick or A. */
+#btn-feed[hidden] { display: none; }
+#btn-feed {
+  margin-left: auto;
+  margin-right: 12px;
+  translate: 0 10px;
+  background: radial-gradient(circle at 35% 30%, #91f5d8, #2ca993);
+  color: #0c3932;
+  border-color: #135447;
+  box-shadow: 0 5px 0 #103f36, 0 0 18px #62efcf70;
+}
+#btn-feed, #btn-feed:not([hidden]) + #btn-action {
+  padding: 0;
+  white-space: nowrap;
+  animation: none;
+}
+#btn-feed:active, #btn-feed:not([hidden]) + #btn-action:active {
+  box-shadow: 0 1px 0 #173821;
+}
+@media (max-width: 355px) and (min-height: 701px) {
+  #btn-feed, #btn-feed:not([hidden]) + #btn-action {
+    width: 68px;
+    height: 68px;
+  }
+  #btn-feed { margin-right: 8px; }
+  #btn-feed .btn-sub, #btn-feed:not([hidden]) + #btn-action .btn-sub { font-size: 9px; }
+}
+
+/* Desktop shortcuts are passive so clicks still reach the map. */
+#pond-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #10251ed9;
+  color: #fff5d6;
+  font: 500 12px/1.5 var(--font);
+  text-align: right;
+  pointer-events: none;
+  z-index: 5;
+}
+#pond-hint kbd {
+  color: #ffe28a;
+  font: 700 1em var(--font);
+}
+#pond-nearby:not(:empty) { display: block; }

@@ -1,0 +1,370 @@
+/* Dialog & Onboarding Overlay (Modal on Desktop, Bottom Sheet on Mobile) */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(16, 10, 6, 0.62);
+  backdrop-filter: blur(2px);
+  overscroll-behavior: contain;
+}
+.overlay.open {
+  display: flex;
+  animation: fadeIn 0.18s ease;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 460px;
+  max-height: min(86dvh, 620px);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 4px solid #2b180c;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 2px var(--wood-light),
+    0 8px 0 #2b180c,
+    0 20px 44px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 var(--paper-light);
+  overflow: hidden;
+  animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  will-change: transform;
+}
+
+.dialog.ending-dialog {
+  border-color: #8c5308;
+  background: linear-gradient(180deg, #fff5d1 0%, #f6dfa4 100%);
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 8px 0 #6e3d05,
+    0 20px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* Grab handle pill for mobile Bottom Sheet */
+.sheet-handle {
+  display: none;
+  width: 100%;
+  padding: 9px 0 4px;
+  background: var(--paper-light);
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+.sheet-handle span {
+  display: block;
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(92, 51, 23, 0.42);
+  transition: width 0.14s ease, background-color 0.14s ease;
+}
+.dialog.is-dragging .sheet-handle span {
+  width: 58px;
+  background: rgba(92, 51, 23, 0.72);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, var(--paper-light), var(--paper-dark));
+  border-bottom: 3px solid #2b180c;
+  flex-shrink: 0;
+}
+
+.portrait {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  background: linear-gradient(180deg, #9ed8f7, var(--sky-card));
+  border: 3px solid #2b180c;
+  border-radius: 9px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 3px 0 var(--wood-mid);
+}
+
+.dialog-titles {
+  flex: 1;
+  min-width: 0;
+}
+.dialog-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.dialog-title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.dialog-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.dialog-body p { margin: 0 0 10px; }
+.dialog-body p:last-child { margin-bottom: 0; }
+
+/* Documented helper styles for object D.*.html */
+.item {
+  padding: 9px 11px;
+  margin: 0 0 9px;
+  background: var(--paper-light);
+  border: 2.5px solid var(--wood-mid);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgba(92, 51, 23, 0.25);
+}
+.item:last-child { margin-bottom: 0; }
+.item h3 {
+  margin: 0 0 3px;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.item small {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+.tag {
+  display: inline-block;
+  padding: 1px 7px;
+  margin: 0 4px 4px 0;
+  background: #e6c67c;
+  border: 1.5px solid var(--wood-mid);
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pips {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 5px;
+  vertical-align: middle;
+}
+.pips i {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1.5px solid var(--wood);
+  background: #e1cc97;
+}
+.pips i.f {
+  background: var(--leaf-bright);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+[hidden] {
+  display: none !important;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 13px;
+  background: var(--paper-light);
+  border: 2.5px solid #2b180c;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 #2b180c;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, background-color 0.12s ease;
+}
+.btn:hover { background: #fff9e3; }
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2b180c;
+}
+.btn-primary {
+  background: var(--leaf-bright);
+  border-color: #1e4d1e;
+  box-shadow: 0 3px 0 #1e4d1e;
+  color: #0e2e0f;
+}
+.btn-primary:hover { background: #7dd96e; }
+
+/* Story clue card inside building dialogs */
+.clue-box {
+  margin-top: 12px;
+  padding: 10px 11px;
+  background: #fff4c9;
+  border: 2px dashed var(--wood-mid);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.clue-box strong { color: #7a3e09; }
+.clue-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--paper-dark);
+  border-top: 3px solid #2b180c;
+  flex-shrink: 0;
+}
+.dialog-foot-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  min-width: 0;
+}
+#dlg-close {
+  flex-shrink: 0;
+}
+
+/* Native-feeling Bottom Sheet on Mobile Portrait (< 620px) */
+@media (max-width: 619px) {
+  .overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .dialog {
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 18px 18px 0 0;
+    border-bottom: 0;
+    border-left-width: 3px;
+    border-right-width: 3px;
+    box-shadow:
+      0 -2px 0 var(--wood-light),
+      0 -10px 34px rgba(0, 0, 0, 0.52);
+    animation: sheetUp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .sheet-handle {
+    display: flex;
+  }
+  .dialog-head {
+    padding: 5px 14px 9px;
+    touch-action: none;
+  }
+  .portrait {
+    width: 44px;
+    height: 44px;
+    font-size: 23px;
+  }
+  .dialog-title {
+    font-size: 15.5px;
+  }
+  .dialog-body {
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .dialog-body p {
+    margin-bottom: 8px;
+  }
+  .item {
+    padding: 8px 10px;
+    margin-bottom: 7px;
+  }
+  .clue-box {
+    margin-top: 9px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+  .btn {
+    min-height: 42px;
+    padding: 8px 14px;
+  }
+  .clue-actions .btn {
+    width: 100%;
+  }
+  .dialog-foot {
+    padding: 9px 14px max(11px, env(safe-area-inset-bottom));
+  }
+  #dlg-close {
+    min-height: 44px;
+  }
+}
+
+/* Onboarding modal tweaks */
+.onboard-steps {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0;
+}
+.onboard-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--paper-light);
+  border: 2px solid var(--wood-mid);
+  border-radius: 7px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.onboard-step span:first-child {
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+.ending-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 10px 0;
+}
+.stat-tile {
+  padding: 8px 6px;
+  text-align: center;
+  background: var(--paper-light);
+  border: 2px solid var(--wood-mid);
+  border-radius: 8px;
+}
+.stat-tile strong {
+  display: block;
+  font-size: 17px;
+  color: var(--ink);
+}
+.stat-tile small {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
