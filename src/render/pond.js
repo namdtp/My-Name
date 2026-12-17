@@ -163,17 +163,27 @@ export function drawPond(ctx, ts, timeSec) {
   if (night > 0.32) {
     const lampX = (POND.seats[0] + POND.seats[1]) / 2;
     const lampY = POND.seatY - 25;
-    const glow = ctx.createRadialGradient(lampX, lampY, 2, lampX, lampY, 38);
-    glow.addColorStop(0, "rgba(255, 199, 95, " + night * 0.58 + ")");
-    glow.addColorStop(1, "rgba(255, 184, 77, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(lampX - 38, lampY - 38, 76, 76);
+    ctx.save();
+    ctx.globalAlpha = night * 0.58;
+    ctx.drawImage(POND_LAMP_GLOW, lampX - 38, lampY - 38);
+    ctx.restore();
     ctx.fillStyle = "#ffcb5e";
     ctx.fillRect(lampX - 3, lampY - 5, 7, 8);
     ctx.fillStyle = "#ffface";
     ctx.fillRect(lampX - 1, lampY - 4, 3, 6);
   }
 }
+
+const POND_LAMP_GLOW = (() => {
+  const c = makeOffscreen(76, 76);
+  const g = c.getContext("2d");
+  const glow = g.createRadialGradient(38, 38, 2, 38, 38, 38);
+  glow.addColorStop(0, "rgba(255, 199, 95, 1)");
+  glow.addColorStop(1, "rgba(255, 184, 77, 0)");
+  g.fillStyle = glow;
+  g.fillRect(0, 0, 76, 76);
+  return c;
+})();
 
 // Static shoreline and seating share one transparent layer.
 const viewX = 294, viewY = 129, viewW = 232, viewH = 180;

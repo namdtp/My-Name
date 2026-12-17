@@ -664,6 +664,20 @@ function renderMole(timeSec) {
   g.restore();
 }
 
+function handleTetrisOver() {
+  SFX.close();
+  vibrate(25);
+  const isNewBest = updateBest("tetris", tetrisState.score);
+  if (isNewBest && tetrisState.score > 0) setNamRoomSpeech(NAM_ROOM_REACTIONS.arcadeRecord, 4.2);
+  emitGardenEvent("garden:arcade-score", {
+    game: "tetris",
+    score: tetrisState.score,
+    best: bestScores.tetris,
+    isNewBest
+  });
+  setSpeech(ARCADE_COPY.tetris.over(tetrisState.score, bestScores.tetris));
+}
+
 // ---- Main Arcade Frame Loop ----
 function tick(now) {
   if (!arcadeOpen) return;
@@ -680,19 +694,7 @@ function tick(now) {
     } else if (res.locked) {
       SFX.pieceMove(false);
     }
-    if (res.over) {
-      SFX.close();
-      vibrate(25);
-      const isNewBest = updateBest("tetris", tetrisState.score);
-      if (isNewBest && tetrisState.score > 0) setNamRoomSpeech(NAM_ROOM_REACTIONS.arcadeRecord, 4.2);
-      emitGardenEvent("garden:arcade-score", {
-        game: "tetris",
-        score: tetrisState.score,
-        best: bestScores.tetris,
-        isNewBest
-      });
-      setSpeech(ARCADE_COPY.tetris.over(tetrisState.score, bestScores.tetris));
-    }
+    if (res.over) handleTetrisOver();
     renderTetris();
   } else {
     const res = stepMole(moleState, dtMs / 1000);
@@ -791,11 +793,7 @@ function doTetrisAction(action) {
   } else if (res.locked) {
     SFX.pieceMove(false);
   }
-  if (res.over) {
-    SFX.close();
-    updateBest("tetris", tetrisState.score);
-    setSpeech(ARCADE_COPY.tetris.over(tetrisState.score, bestScores.tetris));
-  }
+  if (res.over) handleTetrisOver();
   renderTetris();
   syncStatsAndOverlay();
 }

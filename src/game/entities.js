@@ -28,7 +28,6 @@ export const namNpc = {
   dir: "right",
   walkPhase: 0,
   moving: false,
-  trail: [],
   path: [],
   goal: null,
   speech: null,
@@ -47,7 +46,6 @@ export function resetNamFollower(x = 222, y = 196, dir = "right") {
   namNpc.dir = dir;
   namNpc.walkPhase = 0;
   namNpc.moving = false;
-  namNpc.trail.length = 0;
   namNpc.path.length = 0;
   namNpc.goal = null;
   namNpc.speech = null;
@@ -146,22 +144,6 @@ export function spawnHearts(x, y) {
       color: "#ff5c7a",
       life: 0.95,
       maxLife: 0.95
-    });
-  }
-}
-
-export function spawnNotes(x, y, count = 4) {
-  const cols = ["#ffe26a", "#ff8fa3", "#7ce8ff", "#a7f28a"];
-  for (let i = 0; i < count; i++) {
-    particles.push({
-      x: x + (Math.random() - 0.5) * 26,
-      y: y - 14,
-      vx: (Math.random() - 0.5) * 14,
-      vy: -20 - Math.random() * 14,
-      kind: "note",
-      color: cols[i % cols.length],
-      life: 1.05,
-      maxLife: 1.05
     });
   }
 }

@@ -308,7 +308,7 @@ export function bindInput() {
 
   if (btnAvatar) {
     btnAvatar.addEventListener("click", () => {
-      if (loadingActive || dialogOpen || telescopeOpen || boardGameOpen || arcadeOpen || sceneFade.active) return;
+      if (isUiBlocking()) return;
       SFX.pick();
       openSetupScreen(true);
     });
@@ -322,11 +322,12 @@ export function bindInput() {
   }
 
   btnProgress.addEventListener("click", () => {
-    if (loadingActive || setupOpen || gardenRoom.open || barRoom.open) return;
+    if (isUiBlocking()) return;
     if (progress.visited.length >= QUEST_ORDER.length) {
       openEndingDialog();
     } else {
       const nextId = getNextQuestId();
+      if (!nextId) return;
       const left = QUEST_ORDER.length - progress.visited.length;
       showToast(UI_TOASTS.progressHint(progress.visited.length, left, D[nextId].name, D[nextId].por), 3000);
     }

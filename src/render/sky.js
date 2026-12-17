@@ -106,28 +106,156 @@ export function resizeBgCanvas() {
   if (bgCanvas.height !== h) bgCanvas.height = h;
 }
 
-export function drawBackdrop(ts, dt, timeSec) {
-  const w = bgCanvas.width;
-  const h = bgCanvas.height;
-  const ctx = bgCtx;
+let bgCacheKey = "";
+const bgSkyCache = document.createElement("canvas");
+const bgHorizonCache = document.createElement("canvas");
 
-  // Cozy dark studio void behind cutaway house interior (Eastward mood)
-  if (currentScene === "room_home") {
+function rebuildStaticBackdrop(ts, w, h, isRoom) {
+  if (bgSkyCache.width !== w || bgSkyCache.height !== h) {
+    bgSkyCache.width = w;
+    bgSkyCache.height = h;
+    bgHorizonCache.width = w;
+    bgHorizonCache.height = h;
+  }
+  const sctx = bgSkyCache.getContext("2d");
+  const hctx = bgHorizonCache.getContext("2d");
+  hctx.clearRect(0, 0, w, h);
+
+  if (isRoom) {
     const bands = 10;
     const bandH = Math.ceil(h / bands);
     for (let i = 0; i < bands; i++) {
       const p = i / (bands - 1);
       const col = lerpRgb([11, 9, 18], [24, 17, 32], p);
-      ctx.fillStyle = rgbStr(col);
-      ctx.fillRect(0, i * bandH, w, bandH + 1);
+      sctx.fillStyle = rgbStr(col);
+      sctx.fillRect(0, i * bandH, w, bandH + 1);
     }
-    // Subtle warm ambient candle/lamp aura centered behind frame
-    const aura = ctx.createRadialGradient(w * 0.5, h * 0.48, 8, w * 0.5, h * 0.48, Math.max(w, h) * 0.52);
+    const aura = sctx.createRadialGradient(w * 0.5, h * 0.48, 8, w * 0.5, h * 0.48, Math.max(w, h) * 0.52);
     aura.addColorStop(0, "rgba(210, 140, 74, 0.14)");
     aura.addColorStop(1, "rgba(11, 9, 18, 0)");
-    ctx.fillStyle = aura;
-    ctx.fillRect(0, 0, w, h);
+    sctx.fillStyle = aura;
+    sctx.fillRect(0, 0, w, h);
+    return;
+  }
 
+  // 14-band pixel sky gradient
+  const bands = 14;
+  const bandH = Math.ceil(h / bands);
+  for (let i = 0; i < bands; i++) {
+    const p = i / (bands - 1);
+    const col = p < 0.5 ? lerpRgb(ts.top, ts.mid, p * 2) : lerpRgb(ts.mid, ts.bot, (p - 0.5) * 2);
+    sctx.fillStyle = rgbStr(col);
+    sctx.fillRect(0, i * bandH, w, bandH + 1);
+  }
+
+  // Real-time Sun (05:30 - 18:30)
+  if (ts.h >= 5.5 && ts.h <= 18.5) {
+    const sunProg = (ts.h - 5.5) / 13;
+    const sx = Math.floor(w * (0.08 + sunProg * 0.84));
+    const arc = Math.sin(sunProg * Math.PI);
+    const sy = Math.floor(h * (0.58 - arc * 0.44));
+    const sunCol = lerpRgb([255, 118, 72], [255, 238, 128], Math.min(1, arc * 1.4));
+    sctx.fillStyle = rgbStr(sunCol, 0.22);
+    sctx.fillRect(sx - 9, sy - 6, 18, 12);
+    sctx.fillRect(sx - 6, sy - 9, 12, 18);
+    sctx.fillStyle = rgbStr(sunCol);
+    sctx.fillRect(sx - 6, sy - 4, 12, 8);
+    sctx.fillRect(sx - 4, sy - 6, 8, 12);
+    sctx.fillStyle = "rgba(255,255,235,0.88)";
+    sctx.fillRect(sx - 3, sy - 3, 6, 6);
+  }
+
+  // Real-time Moon (18:00 - 06:00) with lunar phase
+  if (ts.h >= 18 || ts.h <= 6) {
+    const moonH = ts.h >= 18 ? ts.h - 18 : ts.h + 6;
+    const moonProg = moonH / 12;
+    const mx = Math.floor(w * (0.1 + moonProg * 0.8));
+    const arc = Math.sin(moonProg * Math.PI);
+    const my = Math.floor(h * (0.54 - arc * 0.4));
+    const phase = getLunarPhase(ts.now);
+    const r = 6;
+    const illum = Math.cos(phase * Math.PI * 2);
+    sctx.fillStyle = "rgba(244, 240, 206, 0.2)";
+    sctx.fillRect(mx - r - 2, my - r - 2, (r + 2) * 2, (r + 2) * 2);
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (dx * dx + dy * dy <= r * r) {
+          const lit = phase < 0.5 ? dx >= -r * illum : dx <= r * illum;
+          sctx.fillStyle = lit ? "#faf4d0" : rgbStr(ts.top);
+          sctx.fillRect(mx + dx, my + dy, 1, 1);
+        }
+      }
+    }
+  }
+
+  // Static horizon layer (mountains, hills, pines, windmill tower, cottage, fence)
+  const horizonY = Math.floor(h * 0.66);
+  const mtCol = lerpRgb([74, 110, 134], [22, 32, 62], ts.nightFactor);
+  hctx.fillStyle = rgbStr(mtCol);
+  for (let x = 0; x < w; x += 4) {
+    const peak = Math.floor(Math.sin(x * 0.045) * 14 + Math.cos(x * 0.022) * 10 + 18);
+    hctx.fillRect(x, horizonY - peak, 4, peak + h - horizonY);
+  }
+
+  const hillY = Math.floor(h * 0.74);
+  const hillCol = lerpRgb([72, 138, 76], [24, 52, 46], ts.nightFactor);
+  hctx.fillStyle = rgbStr(hillCol);
+  for (let x = 0; x < w; x += 3) {
+    const rise = Math.floor(Math.sin(x * 0.035 + 1.2) * 8 + 8);
+    hctx.fillRect(x, hillY - rise, 3, h - (hillY - rise));
+  }
+
+  const pineCol = lerpRgb([42, 92, 52], [14, 34, 32], ts.nightFactor);
+  hctx.fillStyle = rgbStr(pineCol);
+  for (let x = 6; x < w; x += 14) {
+    const py = hillY - Math.floor(Math.sin(x * 0.035 + 1.2) * 8 + 8);
+    hctx.fillRect(x, py - 9, 2, 10);
+    hctx.fillRect(x - 2, py - 7, 6, 3);
+    hctx.fillRect(x - 3, py - 4, 8, 4);
+  }
+
+  const wmX = Math.floor(w * 0.16);
+  const wmY = hillY - 11;
+  hctx.fillStyle = rgbStr(lerpRgb([140, 102, 74], [48, 42, 54], ts.nightFactor));
+  hctx.fillRect(wmX - 3, wmY - 12, 6, 14);
+  hctx.fillStyle = rgbStr(lerpRgb([184, 82, 66], [62, 34, 48], ts.nightFactor));
+  hctx.fillRect(wmX - 4, wmY - 15, 8, 3);
+
+  const ctX = Math.floor(w * 0.82);
+  const ctY = hillY - 8;
+  hctx.fillStyle = rgbStr(lerpRgb([214, 188, 148], [64, 58, 72], ts.nightFactor));
+  hctx.fillRect(ctX - 6, ctY - 7, 12, 9);
+  hctx.fillStyle = rgbStr(lerpRgb([178, 74, 58], [66, 36, 48], ts.nightFactor));
+  hctx.fillRect(ctX - 8, ctY - 11, 16, 4);
+  hctx.fillStyle = ts.nightFactor > 0.35 ? "#ffd466" : rgbStr(lerpRgb([84, 116, 136], [36, 46, 68], ts.nightFactor));
+  hctx.fillRect(ctX - 4, ctY - 5, 3, 3);
+  hctx.fillRect(ctX + 1, ctY - 5, 3, 3);
+
+  const fenceY = h - 12;
+  hctx.fillStyle = rgbStr(lerpRgb([106, 68, 38], [32, 24, 24], ts.nightFactor));
+  hctx.fillRect(0, fenceY + 3, w, 2);
+  hctx.fillRect(0, fenceY + 7, w, 2);
+  for (let x = 4; x < w; x += 16) {
+    hctx.fillRect(x, fenceY, 3, 12);
+  }
+}
+
+export function drawBackdrop(ts, dt, timeSec) {
+  const w = bgCanvas.width;
+  const h = bgCanvas.height;
+  const ctx = bgCtx;
+  const isRoom = currentScene === "room_home";
+  const minute = Math.floor(ts.second / 60);
+  const key = `${isRoom ? "r" : "o"}:${w}x${h}:${isRoom ? 0 : minute}`;
+  if (key !== bgCacheKey) {
+    rebuildStaticBackdrop(ts, w, h, isRoom);
+    bgCacheKey = key;
+  }
+
+  ctx.drawImage(bgSkyCache, 0, 0);
+
+  // Cozy dark studio void behind cutaway house interior (Eastward mood)
+  if (isRoom) {
     if (!REDUCED_MOTION) {
       for (let i = 0; i < 16; i++) {
         const mx = Math.floor(((i * 67 + timeSec * (1.2 + (i % 3) * 0.4)) % w));
@@ -138,16 +266,6 @@ export function drawBackdrop(ts, dt, timeSec) {
       }
     }
     return;
-  }
-
-  // 14-band pixel sky gradient
-  const bands = 14;
-  const bandH = Math.ceil(h / bands);
-  for (let i = 0; i < bands; i++) {
-    const p = i / (bands - 1);
-    const col = p < 0.5 ? lerpRgb(ts.top, ts.mid, p * 2) : lerpRgb(ts.mid, ts.bot, (p - 0.5) * 2);
-    ctx.fillStyle = rgbStr(col);
-    ctx.fillRect(0, i * bandH, w, bandH + 1);
   }
 
   // Stars + occasional shooting star at night
@@ -176,46 +294,6 @@ export function drawBackdrop(ts, dt, timeSec) {
         ctx.fillRect(Math.floor(shootingStar.x - k * 3), Math.floor(shootingStar.y - k * 1.3), 2, 1);
       }
       if (shootingStar.life <= 0) shootingStar = null;
-    }
-  }
-
-  // Real-time Sun (05:30 - 18:30)
-  if (ts.h >= 5.5 && ts.h <= 18.5) {
-    const sunProg = (ts.h - 5.5) / 13;
-    const sx = Math.floor(w * (0.08 + sunProg * 0.84));
-    const arc = Math.sin(sunProg * Math.PI);
-    const sy = Math.floor(h * (0.58 - arc * 0.44));
-    const sunCol = lerpRgb([255, 118, 72], [255, 238, 128], Math.min(1, arc * 1.4));
-    ctx.fillStyle = rgbStr(sunCol, 0.22);
-    ctx.fillRect(sx - 9, sy - 6, 18, 12);
-    ctx.fillRect(sx - 6, sy - 9, 12, 18);
-    ctx.fillStyle = rgbStr(sunCol);
-    ctx.fillRect(sx - 6, sy - 4, 12, 8);
-    ctx.fillRect(sx - 4, sy - 6, 8, 12);
-    ctx.fillStyle = "rgba(255,255,235,0.88)";
-    ctx.fillRect(sx - 3, sy - 3, 6, 6);
-  }
-
-  // Real-time Moon (18:00 - 06:00) with lunar phase
-  if (ts.h >= 18 || ts.h <= 6) {
-    const moonH = ts.h >= 18 ? ts.h - 18 : ts.h + 6;
-    const moonProg = moonH / 12;
-    const mx = Math.floor(w * (0.1 + moonProg * 0.8));
-    const arc = Math.sin(moonProg * Math.PI);
-    const my = Math.floor(h * (0.54 - arc * 0.4));
-    const phase = getLunarPhase(ts.now);
-    const r = 6;
-    ctx.fillStyle = "rgba(244, 240, 206, 0.2)";
-    ctx.fillRect(mx - r - 2, my - r - 2, (r + 2) * 2, (r + 2) * 2);
-    for (let dy = -r; dy <= r; dy++) {
-      for (let dx = -r; dx <= r; dx++) {
-        if (dx * dx + dy * dy <= r * r) {
-          const illum = Math.cos(phase * Math.PI * 2);
-          const lit = phase < 0.5 ? dx >= -r * illum : dx <= r * illum;
-          ctx.fillStyle = lit ? "#faf4d0" : rgbStr(ts.top);
-          ctx.fillRect(mx + dx, my + dy, 1, 1);
-        }
-      }
     }
   }
 
@@ -251,41 +329,13 @@ export function drawBackdrop(ts, dt, timeSec) {
     }
   }
 
-  // Distant mountain range
-  const horizonY = Math.floor(h * 0.66);
-  const mtCol = lerpRgb([74, 110, 134], [22, 32, 62], ts.nightFactor);
-  ctx.fillStyle = rgbStr(mtCol);
-  for (let x = 0; x < w; x += 4) {
-    const peak = Math.floor(Math.sin(x * 0.045) * 14 + Math.cos(x * 0.022) * 10 + 18);
-    ctx.fillRect(x, horizonY - peak, 4, peak + h - horizonY);
-  }
+  // Composite static horizon (mountains, hills, pines, windmill tower, cottage, fence)
+  ctx.drawImage(bgHorizonCache, 0, 0);
 
-  // Rolling green hills
+  // Rotating windmill blades on left ridge
   const hillY = Math.floor(h * 0.74);
-  const hillCol = lerpRgb([72, 138, 76], [24, 52, 46], ts.nightFactor);
-  ctx.fillStyle = rgbStr(hillCol);
-  for (let x = 0; x < w; x += 3) {
-    const rise = Math.floor(Math.sin(x * 0.035 + 1.2) * 8 + 8);
-    ctx.fillRect(x, hillY - rise, 3, h - (hillY - rise));
-  }
-
-  // Pine tree silhouette row
-  const pineCol = lerpRgb([42, 92, 52], [14, 34, 32], ts.nightFactor);
-  ctx.fillStyle = rgbStr(pineCol);
-  for (let x = 6; x < w; x += 14) {
-    const py = hillY - Math.floor(Math.sin(x * 0.035 + 1.2) * 8 + 8);
-    ctx.fillRect(x, py - 9, 2, 10);
-    ctx.fillRect(x - 2, py - 7, 6, 3);
-    ctx.fillRect(x - 3, py - 4, 8, 4);
-  }
-
-  // Distant pixel windmill (left ridge)
   const wmX = Math.floor(w * 0.16);
   const wmY = hillY - 11;
-  ctx.fillStyle = rgbStr(lerpRgb([140, 102, 74], [48, 42, 54], ts.nightFactor));
-  ctx.fillRect(wmX - 3, wmY - 12, 6, 14);
-  ctx.fillStyle = rgbStr(lerpRgb([184, 82, 66], [62, 34, 48], ts.nightFactor));
-  ctx.fillRect(wmX - 4, wmY - 15, 8, 3);
   const angle = REDUCED_MOTION ? 0.4 : timeSec * 0.65;
   ctx.fillStyle = rgbStr(lerpRgb([242, 224, 186], [130, 132, 148], ts.nightFactor));
   for (let b = 0; b < 4; b++) {
@@ -293,26 +343,6 @@ export function drawBackdrop(ts, dt, timeSec) {
     for (let r = 1; r <= 9; r++) {
       ctx.fillRect(Math.round(wmX + Math.cos(a) * r), Math.round(wmY - 11 + Math.sin(a) * r), 1, 1);
     }
-  }
-
-  // Distant cottage (right ridge) with warm glowing windows after dusk
-  const ctX = Math.floor(w * 0.82);
-  const ctY = hillY - 8;
-  ctx.fillStyle = rgbStr(lerpRgb([214, 188, 148], [64, 58, 72], ts.nightFactor));
-  ctx.fillRect(ctX - 6, ctY - 7, 12, 9);
-  ctx.fillStyle = rgbStr(lerpRgb([178, 74, 58], [66, 36, 48], ts.nightFactor));
-  ctx.fillRect(ctX - 8, ctY - 11, 16, 4);
-  ctx.fillStyle = ts.nightFactor > 0.35 ? "#ffd466" : rgbStr(lerpRgb([84, 116, 136], [36, 46, 68], ts.nightFactor));
-  ctx.fillRect(ctX - 4, ctY - 5, 3, 3);
-  ctx.fillRect(ctX + 1, ctY - 5, 3, 3);
-
-  // Foreground rustic wooden fence
-  const fenceY = h - 12;
-  ctx.fillStyle = rgbStr(lerpRgb([106, 68, 38], [32, 24, 24], ts.nightFactor));
-  ctx.fillRect(0, fenceY + 3, w, 2);
-  ctx.fillRect(0, fenceY + 7, w, 2);
-  for (let x = 4; x < w; x += 16) {
-    ctx.fillRect(x, fenceY, 3, 12);
   }
 
   // Nighttime fireflies in foreground

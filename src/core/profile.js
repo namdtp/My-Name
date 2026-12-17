@@ -1,4 +1,4 @@
-import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, D, SECRETS } from "../data/content.js";
+import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, QUEST_ORDER, SECRETS } from "../data/content.js";
 import { emitGardenEvent } from "./hooks.js";
 
 export function sanitizeAppearance(raw) {
@@ -45,9 +45,13 @@ export function getProgressSnapshot() {
 
 export function hydrateProgress(remote) {
   if (!remote || typeof remote !== "object") return progress;
-  const cleanName = typeof remote.visitorName === "string" ? remote.visitorName.trim().slice(0, 24) : "";
-  progress.visited = Array.isArray(remote.visited) ? remote.visited.filter((id) => D[id]) : [];
-  progress.secrets = Array.isArray(remote.secrets) ? remote.secrets.filter((id) => SECRETS.some((s) => s.id === id)) : [];
+  const cleanName = typeof remote.visitorName === "string" ? remote.visitorName.trim().slice(0, 24).trim() : "";
+  progress.visited = Array.isArray(remote.visited)
+    ? [...new Set(remote.visited.filter((id) => typeof id === "string" && QUEST_ORDER.includes(id)))]
+    : [];
+  progress.secrets = Array.isArray(remote.secrets)
+    ? [...new Set(remote.secrets.filter((id) => typeof id === "string" && SECRETS.some((s) => s.id === id)))]
+    : [];
   progress.seenWelcome = Boolean(remote.seenWelcome);
   progress.seenEnding = Boolean(remote.seenEnding);
   progress.petCount = Math.max(0, Number(remote.petCount) || 0);

@@ -6,6 +6,12 @@ import { progress, getVisitorName } from "../core/profile.js";
 import { currentScene } from "../game/scene-state.js";
 import { INK_OUTLINE } from "./terrain.js";
 
+let cachedPlayerLabel = "";
+let cachedPlayerLabelW = 0;
+if (typeof document !== "undefined" && document.fonts?.ready) {
+  document.fonts.ready.then(() => { cachedPlayerLabel = ""; }).catch(() => {});
+}
+
 export function drawPlayer(timeSec) {
   const x = Math.round(player.x);
   const y = Math.round(player.y);
@@ -28,8 +34,11 @@ export function drawPlayer(timeSec) {
   const rawName = getVisitorName();
   const label = rawName.length > 12 ? rawName.slice(0, 11) + "…" : rawName;
   ctx.font = "bold 8px 'IBM Plex Mono', monospace";
-  const tw = Math.ceil(ctx.measureText(label).width);
-  const pw = tw + 8;
+  if (label !== cachedPlayerLabel) {
+    cachedPlayerLabel = label;
+    cachedPlayerLabelW = Math.ceil(ctx.measureText(label).width);
+  }
+  const pw = cachedPlayerLabelW + 8;
   const px = Math.round(x - pw / 2);
   const py = y - 42 - bob;
   ctx.fillStyle = "rgba(22, 14, 24, 0.85)";

@@ -3,7 +3,7 @@ import { getTimeState, drawBackdrop } from "./render/sky.js";
 import { updateClockHud, refreshHud } from "./ui/hud.js";
 import { updateGame } from "./game/update.js";
 import { renderGame } from "./render/render.js";
-import { setupOpen, renderSetupPreview, initCustomizerUi, runLoadingSplash } from "./ui/customizer.js";
+import { setupOpen, loadingActive, renderSetupPreview, initCustomizerUi, runLoadingSplash } from "./ui/customizer.js";
 import { telescopeOpen, renderTelescopeSky } from "./ui/telescope.js";
 import { bindInput } from "./game/input.js";
 import { renderHudAvatar } from "./render/avatars.js";
@@ -27,6 +27,7 @@ const cacheCleanup = initNoLocalCacheGuard();
 
 // Main loop
 const skyDue = frameLimiter(REDUCED_MOTION ? 1 : 24);
+const setupPreviewDue = frameLimiter(REDUCED_MOTION ? 1 : 24);
 let lastSky = -Infinity;
 let skyScene;
 let drawnLayout = -1;
@@ -36,6 +37,7 @@ function frame(now) {
   lastTs = now;
   const resized = drawnLayout !== layoutVersion;
   const covered = arcadeOpen || boardGameOpen || gardenRoom.open || barRoom.open || portraitGuide.open;
+  const worldPaused = covered || setupOpen || loadingActive || telescopeOpen;
   if (document.hidden || (covered && !resized)) {
     requestAnimationFrame(frame);
     return;
@@ -43,17 +45,21 @@ function frame(now) {
   const timeSec = now / 1000;
   const ts = getTimeState();
   updateClockHud(ts);
-  // Clouds move slowly. Keep input and movement at the display refresh rate.
-  const skyElapsed = now - lastSky;
-  if (skyDue(now) || resized || skyScene !== currentScene) {
-    drawBackdrop(ts, Math.min(0.1, skyElapsed / 1000), timeSec);
-    lastSky = now;
-    skyScene = currentScene;
+
+  // Tạm dừng vẽ thế giới phía sau khi màn tạo nhân vật / loading / kính thiên văn đang che
+  // để tránh ép trình duyệt blur lại toàn canvas 60 lần/giây trên mobile.
+  if (!worldPaused || resized) {
+    const skyElapsed = now - lastSky;
+    if (skyDue(now) || resized || skyScene !== currentScene) {
+      drawBackdrop(ts, Math.min(0.1, skyElapsed / 1000), timeSec);
+      lastSky = now;
+      skyScene = currentScene;
+    }
+    drawnLayout = layoutVersion;
+    if (!worldPaused) updateGame(dt);
+    renderGame(ts, timeSec);
   }
-  drawnLayout = layoutVersion;
-  if (!covered) updateGame(dt);
-  renderGame(ts, timeSec);
-  if (setupOpen) renderSetupPreview(timeSec);
+  if (setupOpen && (setupPreviewDue(now) || resized)) renderSetupPreview(timeSec);
   if (telescopeOpen) renderTelescopeSky(ts, dt, timeSec);
   requestAnimationFrame(frame);
 }

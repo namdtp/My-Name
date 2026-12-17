@@ -3,6 +3,11 @@ import { ctx } from "../core/canvas.js";
 import { INK_OUTLINE } from "./terrain.js";
 import { progress } from "../core/profile.js";
 
+const petNameWidths = new Map();
+if (typeof document !== "undefined" && document.fonts?.ready) {
+  document.fonts.ready.then(() => { petNameWidths.clear(); }).catch(() => {});
+}
+
 const CAT_PALETTES = {
   tabby: {
     // Mèo mướp Sữa: lông kem-be ấm với vằn mướp nâu xám đậm & tất trắng sữa
@@ -227,7 +232,11 @@ export function drawPet(cat, timeSec, nearPet, nightFactor = 0) {
   // Miniature pixel nameplate so Sữa, Mực, and Husky are recognizable at a glance
   if (cat.name) {
     ctx.font = "bold 8px 'IBM Plex Mono', monospace";
-    const tw = Math.ceil(ctx.measureText(cat.name).width);
+    let tw = petNameWidths.get(cat.name);
+    if (tw === undefined) {
+      tw = Math.ceil(ctx.measureText(cat.name).width);
+      petNameWidths.set(cat.name, tw);
+    }
     const pw = tw + 6;
     const px = Math.round(x - pw / 2);
     const py = hy - 29;

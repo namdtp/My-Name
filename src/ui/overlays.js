@@ -38,12 +38,14 @@ export function trapFocusIn(container, e) {
   }
 }
 
-export function bindSheetSwipe(sheetEl, handleEl, onDismiss) {
-  if (!sheetEl || !handleEl) return () => {};
+export function bindSheetSwipe(sheetEl, handleEl, onDismiss, opts = {}) {
+  const handles = (Array.isArray(handleEl) ? handleEl : [handleEl]).filter(Boolean);
+  if (!sheetEl || !handles.length) return () => {};
   const drag = { active: false, id: null, startY: 0, startTime: 0, deltaY: 0 };
 
   const onDown = (e) => {
     if (window.innerWidth >= 620) return;
+    if (opts.canDrag && !opts.canDrag()) return;
     if (e.target.closest("button, a, input, textarea")) return;
     drag.active = true;
     drag.id = e.pointerId;
@@ -52,7 +54,7 @@ export function bindSheetSwipe(sheetEl, handleEl, onDismiss) {
     drag.deltaY = 0;
     sheetEl.style.transition = "none";
     sheetEl.classList.add("is-dragging");
-    try { handleEl.setPointerCapture(e.pointerId); } catch {}
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
   };
 
   const onMove = (e) => {
@@ -60,6 +62,7 @@ export function bindSheetSwipe(sheetEl, handleEl, onDismiss) {
     const dy = Math.max(0, e.clientY - drag.startY);
     drag.deltaY = dy;
     sheetEl.style.transform = `translate3d(0, ${dy.toFixed(0)}px, 0)`;
+    if (opts.onDrag) opts.onDrag(dy);
   };
 
   const onUp = (e) => {
@@ -73,25 +76,32 @@ export function bindSheetSwipe(sheetEl, handleEl, onDismiss) {
     if (dy > 72 || (dy > 38 && velocity > 0.45)) {
       sheetEl.style.transform = "";
       sheetEl.style.transition = "";
+      if (opts.onReset) opts.onReset();
       onDismiss();
     } else {
+      if (opts.onReset) opts.onReset();
       sheetEl.style.transition = "transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1)";
       sheetEl.style.transform = "translate3d(0, 0, 0)";
     }
   };
 
-  handleEl.addEventListener("pointerdown", onDown);
-  handleEl.addEventListener("pointermove", onMove);
-  handleEl.addEventListener("pointerup", onUp);
-  handleEl.addEventListener("pointercancel", onUp);
+  for (const el of handles) {
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+  }
 
   return () => {
-    handleEl.removeEventListener("pointerdown", onDown);
-    handleEl.removeEventListener("pointermove", onMove);
-    handleEl.removeEventListener("pointerup", onUp);
-    handleEl.removeEventListener("pointercancel", onUp);
+    for (const el of handles) {
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+    }
     sheetEl.style.transform = "";
     sheetEl.style.transition = "";
     sheetEl.classList.remove("is-dragging");
+    if (opts.onReset) opts.onReset();
   };
 }

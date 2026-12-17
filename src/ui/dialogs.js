@@ -19,6 +19,7 @@ import { spawnBurst, spawnHearts, namNpc, launchCelebrationFireworks } from "../
 import { currentScene } from "../game/scene-state.js";
 import { openGarden } from "./garden.js";
 import { openBar } from "./bar.js";
+import { isUiBlocking, bindSheetSwipe } from "./overlays.js";
 import { emitGardenEvent, mountExtensions } from "../core/hooks.js";
 
 const overlay = document.getElementById("overlay");
@@ -38,7 +39,15 @@ export let dialogOpen = false;
 
 let lastFocusEl = null;
 let pendingEndingAfterClose = false;
+let endingTimer = null;
 let lastBookQuoteIdx = -1;
+
+function clearPendingEndingTimer() {
+  if (endingTimer) {
+    clearTimeout(endingTimer);
+    endingTimer = null;
+  }
+}
 
 function finishTypewriter() {
   if (!typeQueue) return;
@@ -87,7 +96,8 @@ dlgBody.addEventListener("click", (e) => {
 });
 
 function openModal({ por, kicker, title, html, meta, ending = false, closeLabel = DIALOG_COPY.defaultClose, primaryClose = false }) {
-  lastFocusEl = document.activeElement;
+  clearPendingEndingTimer();
+  if (!dialogOpen) lastFocusEl = document.activeElement;
   dialogOpen = true;
   dialogEl.style.transform = "";
   dialogEl.style.transition = "";
@@ -135,54 +145,22 @@ function finishVisit() {
   }
 }
 
-// Mobile Bottom Sheet swipe-down to dismiss gesture (velocity + distance aware)
-const sheetDrag = { active: false, id: null, startY: 0, startTime: 0, deltaY: 0 };
-function onSheetDown(e) {
-  if (!dialogOpen || window.innerWidth >= 620) return;
-  sheetDrag.active = true;
-  sheetDrag.id = e.pointerId;
-  sheetDrag.startY = e.clientY;
-  sheetDrag.startTime = performance.now();
-  sheetDrag.deltaY = 0;
-  dialogEl.style.transition = "none";
-  dialogEl.classList.add("is-dragging");
-  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
-}
-function onSheetMove(e) {
-  if (!sheetDrag.active || e.pointerId !== sheetDrag.id) return;
-  const dy = Math.max(0, e.clientY - sheetDrag.startY);
-  sheetDrag.deltaY = dy;
-  dialogEl.style.transform = `translate3d(0, ${dy.toFixed(0)}px, 0)`;
-  const fade = Math.max(0.18, 0.62 * (1 - dy / 320));
-  overlay.style.background = `rgba(16, 10, 6, ${fade.toFixed(2)})`;
-}
-function onSheetUp(e) {
-  if (!sheetDrag.active || e.pointerId !== sheetDrag.id) return;
-  sheetDrag.active = false;
-  dialogEl.classList.remove("is-dragging");
-  const dy = sheetDrag.deltaY;
-  const elapsed = Math.max(16, performance.now() - sheetDrag.startTime);
-  const velocity = dy / elapsed; // px per ms
-  sheetDrag.deltaY = 0;
-  if (dy > 76 || (dy > 40 && velocity > 0.45)) {
-    closeModal();
-  } else {
+// Mobile Bottom Sheet swipe-down to dismiss gesture (shared with Bar & Garden)
+bindSheetSwipe(dialogEl, [sheetHandle, dlgHead], closeModal, {
+  canDrag: () => dialogOpen,
+  onDrag: (dy) => {
+    const fade = Math.max(0.18, 0.62 * (1 - dy / 320));
+    overlay.style.background = `rgba(16, 10, 6, ${fade.toFixed(2)})`;
+  },
+  onReset: () => {
     overlay.style.background = "";
-    dialogEl.style.transition = "transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1)";
-    dialogEl.style.transform = "translate3d(0, 0, 0)";
   }
-}
-for (const el of [sheetHandle, dlgHead]) {
-  if (!el) continue;
-  el.addEventListener("pointerdown", onSheetDown);
-  el.addEventListener("pointermove", onSheetMove);
-  el.addEventListener("pointerup", onSheetUp);
-  el.addEventListener("pointercancel", onSheetUp);
-}
+});
 
 export function openBuildingDialog(id) {
   const info = D[id];
   if (!info) return;
+  clearPendingEndingTimer();
   vibrate(15);
   SFX.open();
 
@@ -228,7 +206,7 @@ export function openBuildingDialog(id) {
   const remaining = QUEST_ORDER.length - progress.visited.length;
   let clueHtml = "";
   if (nextId) {
-    const baseClue = QUEST_CLUES[nextId] || info.clue || "";
+    const baseClue = QUEST_CLUES[nextId] || "";
     const dynamicClue = remaining === 1
       ? QUEST_CLUE_COPY.lastStopPrefix + baseClue + QUEST_CLUE_COPY.lastStopSuffix
       : baseClue;
@@ -366,7 +344,11 @@ function triggerMiniEnding() {
     launchCelebrationFireworks();
   }
   showToast(ENDING_COPY.toast, 2600);
-  setTimeout(openEndingDialog, REDUCED_MOTION ? 80 : 950);
+  clearPendingEndingTimer();
+  endingTimer = setTimeout(() => {
+    endingTimer = null;
+    if (!isUiBlocking()) openEndingDialog();
+  }, REDUCED_MOTION ? 80 : 950);
 }
 
 export function openEndingDialog() {

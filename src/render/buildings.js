@@ -329,22 +329,13 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
       ctx.fillRect(x + 15, ry + 2, w - 30, 10);
       for (let c = 0; c < 6; c++) {
         const cxp = x + 21 + c * 21;
-        const sway = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 2 + c + r) * 1);
         if (r === 0) {
-          // Detailed 16-bit sunflowers
+          // Detailed 16-bit sunflower stems (swaying flower heads drawn live below)
           ctx.fillStyle = "#265924";
           ctx.fillRect(cxp + 3, ry + 5, 4, 9);
           ctx.fillStyle = "#48a63f";
           ctx.fillRect(cxp + 4, ry + 6, 2, 7);
           ctx.fillRect(cxp + 1, ry + 8, 3, 2);
-          ctx.fillStyle = INK_OUTLINE;
-          ctx.fillRect(cxp - 1 + sway, ry - 4, 12, 11);
-          ctx.fillStyle = "#ffca2b";
-          ctx.fillRect(cxp + sway, ry - 3, 10, 9);
-          ctx.fillStyle = "#ffe875";
-          ctx.fillRect(cxp + 1 + sway, ry - 3, 8, 3);
-          ctx.fillStyle = "#5c2e14";
-          ctx.fillRect(cxp + 3 + sway, ry, 4, 4);
         } else if (r === 1) {
           // Lush strawberry bushes with blossoms & ruby berries
           ctx.fillStyle = "#1d4f22";
@@ -361,13 +352,7 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
           ctx.fillStyle = "#fff8dc";
           ctx.fillRect(cxp + 5, ry + 3, 2, 2);
         } else {
-          // Carrots peeking from soil with feathery tops
-          ctx.fillStyle = "#1f5425";
-          ctx.fillRect(cxp + 1 + sway, ry - 2, 9, 7);
-          ctx.fillStyle = "#52ba45";
-          ctx.fillRect(cxp + 2 + sway, ry - 1, 7, 5);
-          ctx.fillStyle = "#8ee060";
-          ctx.fillRect(cxp + 3 + sway, ry - 1, 3, 2);
+          // Carrot roots in soil (feathery tops drawn live below)
           ctx.fillStyle = INK_OUTLINE;
           ctx.fillRect(cxp + 2, ry + 5, 7, 8);
           ctx.fillStyle = "#f27d24";
@@ -443,10 +428,34 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
   }
 }
 
-// Cache each facade at native pixel resolution. Keep water, smoke, highlights
-// and progress markers live. Only the latest lighting/door variant is retained.
+// Cache each facade at native pixel resolution. Keep water, smoke, swaying crop tops,
+// highlights and progress markers live. Only the latest lighting/door variant is retained.
 const facades = new Map();
-const cropFrames = new Map();
+
+function drawSwayingCrops(x, y, timeSec) {
+  const rySun = y + 16;
+  const ryCar = y + 64;
+  for (let c = 0; c < 6; c++) {
+    const cxp = x + 21 + c * 21;
+    const swaySun = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 2 + c) * 1);
+    ctx.fillStyle = INK_OUTLINE;
+    ctx.fillRect(cxp - 1 + swaySun, rySun - 4, 12, 11);
+    ctx.fillStyle = "#ffca2b";
+    ctx.fillRect(cxp + swaySun, rySun - 3, 10, 9);
+    ctx.fillStyle = "#ffe875";
+    ctx.fillRect(cxp + 1 + swaySun, rySun - 3, 8, 3);
+    ctx.fillStyle = "#5c2e14";
+    ctx.fillRect(cxp + 3 + swaySun, rySun, 4, 4);
+
+    const swayCar = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 2 + c + 2) * 1);
+    ctx.fillStyle = "#1f5425";
+    ctx.fillRect(cxp + 1 + swayCar, ryCar - 2, 9, 7);
+    ctx.fillStyle = "#52ba45";
+    ctx.fillRect(cxp + 2 + swayCar, ryCar - 1, 7, 5);
+    ctx.fillStyle = "#8ee060";
+    ctx.fillRect(cxp + 3 + swayCar, ryCar - 1, 3, 2);
+  }
+}
 
 export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
   const x = b.tx * TILE;
@@ -459,18 +468,9 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
     drawPond(ctx, ts, timeSec);
   } else {
     const crops = b.id === "crops";
-    const cache = crops ? cropFrames : facades;
-    // The eight diagonals of the flower bed each sway by -1, 0 or 1 pixel.
-    let key = b.id;
-    if (crops) {
-      key = 0;
-      if (!REDUCED_MOTION) {
-        for (let i = 0; i < 8; i++) key = key * 3 + 1 + Math.round(Math.sin(timeSec * 2 + i));
-      }
-    }
     const variant = crops ? 0 : (night > 0.28 ? 2 : night > 0.25 ? 1 : 0)
       + (isNearby ? 4 : 0) + (isQuestTarget ? 8 : 0);
-    let item = cache.get(key);
+    let item = facades.get(b.id);
     const pad = 16;
     if (!item || item.variant !== variant) {
       const image = makeOffscreen(w + pad * 2, h + pad * 2);
@@ -478,9 +478,10 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
       g.translate(pad - x, pad - y);
       paintBuilding(g, b, ts, timeSec, isNearby, isQuestTarget);
       item = { image, variant };
-      cache.set(key, item);
+      facades.set(b.id, item);
     }
     ctx.drawImage(item.image, x - pad, y - pad);
+    if (crops) drawSwayingCrops(x, y, timeSec);
   }
 
   if (b.id === "home" && !REDUCED_MOTION) {

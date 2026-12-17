@@ -105,19 +105,23 @@ export const SFX = (() => {
     },
     rain() {
       if (!enabled || !ensureCtx()) return null;
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
-      const samples = buffer.getChannelData(0);
-      for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() - 0.5) * 0.04;
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 1800;
-      source.connect(filter);
-      filter.connect(ctx.destination);
-      source.start();
-      return source;
+      try {
+        const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() - 0.5) * 0.04;
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 1800;
+        source.connect(filter);
+        filter.connect(ctx.destination);
+        source.start();
+        return source;
+      } catch (_) {
+        return null;
+      }
     },
     gardenNote(freq) {
       tone(freq, 1.8, "triangle", 0.011);

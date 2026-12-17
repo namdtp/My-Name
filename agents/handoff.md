@@ -2,7 +2,38 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-16 (Antigravity, đưa bản chuốt thoại + UI/UX P0–P2 + Ô bí mật Quầy bar lên nhánh `work`, giữ liên hệ thật & không lưu cache)
+## Trạng thái mới nhất — 2026-12-17 (Antigravity / `/ponytail`, sửa trọn bộ 12 mục review: logic, an toàn, tối ưu FPS, dọn code & thêm `node:test` trên `work`)
+
+- **Nhánh hiện tại:** `work` (đã hoàn tất trọn bộ 5 đợt sửa 12 mục review, qua toàn bộ QA + audit hậu chỉnh sửa và push lên `origin/work`; 100% tĩnh, không lưu cache cục bộ, giữ nguyên liên hệ thật `@nvon.5` / `dotranphuongnam@gmail.com` và 0 mã Firebase).
+- **Đợt 1 — Logic & an toàn (đã xong mục 2, 3, 4, 5, 7, 8, 9):**
+  - [`src/core/profile.js`](../src/core/profile.js): `hydrateProgress()` lọc trùng bằng `new Set` và đối chiếu `QUEST_ORDER.includes(id)` để chặn khóa trùng hoặc khóa prototype (`"toString"`).
+  - [`src/ui/dialogs.js`](../src/ui/dialogs.js): Quản lý `endingTimer` (hủy khi mở hộp thoại/công trình khác và chỉ mở Lá Thư Bí Mật khi `!isUiBlocking()`); giữ đúng `lastFocusEl` khi mở lồng Tủ sách (`if (!dialogOpen)`).
+  - [`src/ui/arcade.js`](../src/ui/arcade.js): Gom `handleTetrisOver()` dùng chung cho cả rơi tự động lẫn thả cứng/mềm (`Space`/`ArrowDown`) để luôn phát `garden:arcade-score`, rung và bật bóng thoại Nam.
+  - [`src/ui/bar.js`](../src/ui/bar.js) & [`src/core/audio.js`](../src/core/audio.js): Chỉ ghi nhận mở khóa món bí mật (`openedSecrets`) trong `serve()` khi ly thật sự được phục vụ; bọc `try/catch` cho `SFX.rain()`/`stopRecord()` và tạm dừng nốt nhạc đĩa cổ điển khi `document.hidden`.
+  - [`src/game/input.js`](../src/game/input.js): Dùng chung `isUiBlocking()` cho `#btn-avatar` và `#btn-progress`.
+- **Đợt 2 — Tối ưu khung hình & chống giật mobile (đã xong mục 1, 6, 12):**
+  - [`src/main.js`](../src/main.js): Tạm dừng nền và vòng lặp thế giới phía sau `#setup-screen`, `#loading-screen` và `#telescope-overlay` (`worldPaused`), đồng thời giới hạn nhịp preview tạo nhân vật ở `24fps` (`setupPreviewDue`).
+  - [`src/render/render.js`](../src/render/render.js), [`src/render/pond.js`](../src/render/pond.js), [`src/render/buildings.js`](../src/render/buildings.js): Cache sprite ánh đèn (`LAMP_GLOW_SPRITE`, `POND_LAMP_GLOW`) và viền tối (`getVignetteCache`), cắt vùng vẽ `mapCache`/tint theo camera, loại bỏ mảng 32 canvas `cropFrames` (giữ 1 luống tĩnh + vẽ động 12 ngọn cây bằng `drawSwayingCrops`).
+  - [`src/render/sky.js`](../src/render/sky.js), [`src/render/avatars.js`](../src/render/avatars.js), [`src/render/animals.js`](../src/render/animals.js): Cache nền trời tĩnh (`bgSkyCache`) & đường chân trời (`bgHorizonCache`) theo `(scene, w, h, minute)`, và cache độ rộng tên nhân vật / 3 bé mèo (reset sau `document.fonts.ready`).
+  - **Đo lại benchmark `4× CPU` (`390×680`, DPR 2 — trước → sau):**
+    - `SETUP_SCREEN`: `46.06ms` (`p95 66.6ms`, `29/35` > 33ms) → **`16.66ms`** (`p95 16.7ms`, **`0/97`** > 33ms, khóa 60 FPS).
+    - `OUTDOOR_NIGHT`: `37.83ms` (`p95 50.1ms`, `26/53` > 33ms) → **`24.02ms`** (`p50 16.8ms`, `p95 33.4ms`, `9/84` > 33ms).
+    - `OUTDOOR_DAY`: `35.73ms` (`p95 50.0ms`, `max 66.6ms`, `20/56` > 33ms) → **`24.80ms`** (`p95 33.4ms`, `max 33.4ms`, `12/81` > 33ms).
+    - `TELESCOPE_OPEN`: `26.86ms` (`38/60` > 20ms) → **`19.76ms`** (`p50 16.7ms`, `1/81` > 33ms).
+    - `ROOM_HOME_NIGHT`: `17.01ms` → **`16.49ms`** (`0/98` > 20ms); `BAR_OPEN`: `16.53ms` → **`16.51ms`** (`0/97` > 20ms).
+- **Đợt 3 — Gộp code lặp & dọn code/CSS chết (đã xong mục 10):**
+  - [`src/ui/overlays.js`](../src/ui/overlays.js) & [`src/ui/dialogs.js`](../src/ui/dialogs.js): Mở rộng `bindSheetSwipe` hỗ trợ nhiều tay cầm + callback `canDrag`/`onDrag`/`onReset`, xóa khối vuốt bottom-sheet lặp 43 dòng trong `dialogs.js`.
+  - [`src/game/entities.js`](../src/game/entities.js), [`src/game/update.js`](../src/game/update.js), [`src/data/content.js`](../src/data/content.js): Xóa `spawnNotes`, `namNpc.trail` và 3 chuỗi `D.home/board/mail.clue` không còn dùng.
+  - [`styles/dialogs.css`](../styles/dialogs.css) & [`styles/room.css`](../styles/room.css): Xóa các class CSS chết `.nam-quote-bar`, `.nam-quote-badge`, `.quote-page-label`, `.todo-note`. (`WAVE3_SYNTAX_OK`, `ZERO_DEAD_REFS`).
+- **Đợt 4 — Bộ kiểm thử tự động không dependency (đã xong mục 11):**
+  - Thêm [`tests/core.test.mjs`](../tests/core.test.mjs) chạy bằng `node --test` (8 test phủ `hydrateProgress` + chống khóa prototype, `clearLocalGameCache`, ràng buộc `CONTACT`/`QUEST_CLUES`/`BAR_SECRET_DRINKS` và 4 engine Cờ Vua/Caro/Tetris/Đập chuột) — **8/8 PASS** (`0.28s`). Đồng thời chỉnh `hydrateProgress` trong [`src/core/profile.js`](../src/core/profile.js) cắt sạch khoảng trắng cuối sau `slice(0, 24)`.
+- **Đợt 5 — Kiểm thử toàn diện & `/ponytail-review` + `/ponytail-audit` hậu chỉnh sửa:**
+  - `node --check` toàn bộ 57 module `src/**/*.js`, `node --test tests/core.test.mjs` (**8/8 PASS**), 0 mã Firebase/`fetch(`/TikTok, 0 truy cập `localStorage.`/`sessionStorage.` ngoài `src/core/cache.js`, 0 sink bảo mật (`eval`, `document.write`, link `_blank` thiếu `rel="noopener"`), 0 timer `setInterval` rò rỉ.
+  - Playwright 3 bộ: `qa_work_release.py` (**7/7 viewport PASS**, HUD mobile `80px`), `qa_secret_bar.py` (**7/7 viewport + `prefers-reduced-motion` + 8/8 món bí mật PASS**), `qa_wave1_regressions.py` (**PASS**: hủy rót giữa chừng Quầy bar không mở khóa sớm, phục vụ xong mới mở `1/8`, `#btn-avatar` bị chặn bởi `isUiBlocking()`, vuốt `#sheet-handle` dùng chung `bindSheetSwipe`, mở lồng Tủ sách trả đúng focus về nút mở).
+  - Rà soát hậu chỉnh sửa theo `/ponytail-review` & `/ponytail-audit`: giữ `LAMP_GLOW_SPRITE` nội bộ trong `render.js`, xác nhận tọa độ `drawSwayingCrops` khớp từng pixel, xác nhận mọi `setInterval` đều kiểm tra `document.hidden` và được dọn sạch khi đóng overlay.
+  - **Bước tiếp theo gợi ý:** Test thực tế trên Instagram In-App Browser (iOS/Android thật) trước khi quyết định merge `work` sang `main` hoặc nối Phase 2 Firebase.
+
+## Bản trước — 2026-12-16 (Antigravity, đưa bản chuốt thoại + UI/UX P0–P2 + Ô bí mật Quầy bar lên nhánh `work`, giữ liên hệ thật & không lưu cache)
 
 - **Nhánh hiện tại:** `work` (100% tĩnh, không chứa mã Firebase hay lời gọi mạng; giữ nguyên liên hệ thật Instagram `@nvon.5` / `dotranphuongnam@gmail.com`, đã bỏ TikTok và giữ trọn cơ chế tự xóa cache cục bộ `src/core/cache.js` — mọi trạng thái phiên nằm trong RAM).
 - **3 nhóm thay đổi chính:**

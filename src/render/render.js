@@ -10,13 +10,58 @@ import { isMobileView, camera } from "../core/layout.js";
 import { currentScene, sceneFade } from "../game/scene-state.js";
 import { renderRoomHome } from "./interior.js";
 import { ctx } from "../core/canvas.js";
-import { mapCache } from "./terrain.js";
+import { mapCache, makeOffscreen } from "./terrain.js";
 import { player, pets, particles } from "../game/entities.js";
 import { BUILDINGS, TILE, TREES, WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
 import { drawBuilding, drawTree } from "./buildings.js";
 import { SECRETS, POND_COPY } from "../data/content.js";
 import { drawSecretItem, drawPet } from "./animals.js";
 import { drawPlayer } from "./avatars.js";
+
+// Pre-rendered soft golden glow sprite reused by outdoor lamps (avoids 10 radial gradients/frame)
+const LAMP_GLOW_SPRITE = (() => {
+  const c = makeOffscreen(64, 64);
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+  grad.addColorStop(0, "rgba(255, 224, 128, 1)");
+  grad.addColorStop(0.45, "rgba(255, 174, 72, 0.42)");
+  grad.addColorStop(1, "rgba(255, 140, 40, 0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  return c;
+})();
+
+let vignetteCache = null;
+let vignetteKey = "";
+function getVignetteCache(w, h) {
+  const key = `${w}x${h}`;
+  if (vignetteCache && vignetteKey === key) return vignetteCache;
+  const c = makeOffscreen(w, h);
+  const g = c.getContext("2d");
+  const vig = g.createRadialGradient(
+    w / 2, h / 2, Math.min(w, h) * 0.38,
+    w / 2, h / 2, Math.max(w, h) * 0.72
+  );
+  vig.addColorStop(0, "rgba(0,0,0,0)");
+  vig.addColorStop(1, "rgba(18, 12, 8, 0.22)");
+  g.fillStyle = vig;
+  g.fillRect(0, 0, w, h);
+  vignetteCache = c;
+  vignetteKey = key;
+  return c;
+}
+
+const OUTDOOR_LAMPS = [
+  { x: 89,  y: 88,  r: 38, a: 0.40 }, // Home left window
+  { x: 163, y: 88,  r: 38, a: 0.40 }, // Home right window
+  { x: 146, y: 105, r: 34, a: 0.46 }, // Home porch lantern
+  { x: 128, y: 132, r: 36, a: 0.24 }, // Home doorstep warm spill
+  { x: 368, y: 96,  r: 54, a: 0.46 }, // Café showcase window
+  { x: 368, y: 132, r: 44, a: 0.26 }, // Café window ground spill
+  { x: 318, y: 106, r: 30, a: 0.34 }, // Café glass door
+  { x: 538, y: 86,  r: 26, a: 0.36 }, // Notice board lantern
+  { x: 516, y: 270, r: 30, a: 0.42 }  // Mailbox lantern
+];
 
 // Include overhanging roofs, tree crowns and quest markers at viewport edges.
 function visible(b) {
@@ -48,12 +93,14 @@ export function renderGame(ts, timeSec) {
     return;
   }
 
+  const camX = Math.round(camera.x);
+  const camY = Math.round(camera.y);
   ctx.save();
   ctx.clearRect(0, 0, camera.w, camera.h);
-  ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+  ctx.translate(-camX, -camY);
 
-  // 1. Static ground layer
-  ctx.drawImage(mapCache, 0, 0);
+  // 1. Static ground layer (draw only visible slice on mobile)
+  ctx.drawImage(mapCache, camX, camY, camera.w, camera.h, camX, camY, camera.w, camera.h);
 
   // 2. Draw the crops and pond beneath Y-sorted actors
   for (const b of BUILDINGS) {
@@ -118,10 +165,10 @@ export function renderGame(ts, timeSec) {
   }
   ctx.globalAlpha = 1;
 
-  // 6. Synchronized real-time ambient daylight / twilight / night tint
+  // 6. Synchronized real-time ambient daylight / twilight / night tint (camera slice only)
   if (ts.ambient[3] > 0.01) {
     ctx.fillStyle = `rgba(${ts.ambient[0]},${ts.ambient[1]},${ts.ambient[2]},${ts.ambient[3].toFixed(3)})`;
-    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    ctx.fillRect(camX, camY, camera.w, camera.h);
   }
 
   // 6b. Diagonal warm sunbeams & sunlit drifting pollen (morning / day / golden sunset)
@@ -136,6 +183,7 @@ export function renderGame(ts, timeSec) {
       { x: 474 + drift * 1.1, w: 58 }
     ];
     for (const bm of beams) {
+      if (bm.x + bm.w + 118 < camX || bm.x > camX + camera.w) continue;
       const grad = ctx.createLinearGradient(bm.x, 0, bm.x + 110, WORLD_H);
       grad.addColorStop(0, `rgba(${beamRGB}, ${beamStrength.toFixed(3)})`);
       grad.addColorStop(0.7, `rgba(${beamRGB}, ${(beamStrength * 0.38).toFixed(3)})`);
@@ -153,6 +201,7 @@ export function renderGame(ts, timeSec) {
     if (!REDUCED_MOTION) {
       for (let i = 0; i < 14; i++) {
         const mx = ((i * 97 + timeSec * (5 + (i % 3) * 2)) % (WORLD_W - 24)) + 12;
+        if (mx < camX - 4 || mx > camX + camera.w + 4) continue;
         const my = 32 + ((i * 53 + Math.sin(timeSec * 0.9 + i) * 14 + WORLD_H) % (WORLD_H - 56));
         const ma = (0.28 + 0.35 * Math.sin(timeSec * 2 + i * 1.3)) * (1 - ts.nightFactor);
         ctx.fillStyle = `rgba(255, 250, 206, ${Math.max(0, ma).toFixed(2)})`;
@@ -162,33 +211,17 @@ export function renderGame(ts, timeSec) {
     ctx.restore();
   }
 
-  // 6c. Warm golden radial light pools from windows & lanterns (Eastward mood at dusk/night)
+  // 6c. Warm golden light pools using cached glow sprite + camera culling
   if (ts.nightFactor > 0.22) {
     const glowPower = Math.min(1, (ts.nightFactor - 0.18) / 0.65);
-    const lamps = [
-      { x: 89,  y: 88,  r: 38, a: 0.40 }, // Home left window
-      { x: 163, y: 88,  r: 38, a: 0.40 }, // Home right window
-      { x: 146, y: 105, r: 34, a: 0.46 }, // Home porch lantern
-      { x: 128, y: 132, r: 36, a: 0.24 }, // Home doorstep warm spill
-      { x: 368, y: 96,  r: 54, a: 0.46 }, // Café showcase window
-      { x: 368, y: 132, r: 44, a: 0.26 }, // Café window ground spill
-      { x: 318, y: 106, r: 30, a: 0.34 }, // Café glass door
-      { x: 538, y: 86,  r: 26, a: 0.36 }, // Notice board lantern
-      { x: 516, y: 270, r: 30, a: 0.42 }  // Mailbox lantern
-    ];
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    for (const lp of lamps) {
+    for (const lp of OUTDOOR_LAMPS) {
+      if (lp.x + lp.r < camX || lp.x - lp.r > camX + camera.w ||
+          lp.y + lp.r < camY || lp.y - lp.r > camY + camera.h) continue;
       const flicker = REDUCED_MOTION ? 1 : 0.93 + 0.07 * Math.sin(timeSec * 4.5 + lp.x);
-      const alpha = lp.a * glowPower * flicker;
-      const g = ctx.createRadialGradient(lp.x, lp.y, 2, lp.x, lp.y, lp.r);
-      g.addColorStop(0, `rgba(255, 224, 128, ${alpha.toFixed(3)})`);
-      g.addColorStop(0.45, `rgba(255, 174, 72, ${(alpha * 0.42).toFixed(3)})`);
-      g.addColorStop(1, "rgba(255, 140, 40, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(lp.x, lp.y, lp.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = Math.min(1, lp.a * glowPower * flicker);
+      ctx.drawImage(LAMP_GLOW_SPRITE, lp.x - lp.r, lp.y - lp.r, lp.r * 2, lp.r * 2);
     }
     ctx.restore();
   }
@@ -198,15 +231,8 @@ export function renderGame(ts, timeSec) {
 
   ctx.restore();
 
-  // 7b. Subtle cinematic edge vignette inside the game viewport
-  const vig = ctx.createRadialGradient(
-    camera.w / 2, camera.h / 2, Math.min(camera.w, camera.h) * 0.38,
-    camera.w / 2, camera.h / 2, Math.max(camera.w, camera.h) * 0.72
-  );
-  vig.addColorStop(0, "rgba(0,0,0,0)");
-  vig.addColorStop(1, "rgba(18, 12, 8, 0.22)");
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, camera.w, camera.h);
+  // 7b. Cached subtle edge vignette inside the game viewport
+  ctx.drawImage(getVignetteCache(camera.w, camera.h), 0, 0);
 
   // 8. Off-screen compass indicator on mobile 320x320 viewport when next quest is outside view
   if (isMobileView && nextQuestId) {

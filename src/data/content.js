@@ -37,7 +37,6 @@ export const D = {
     name: "Nhà của Nam",
     por: "🏡",
     title: "Chào bạn đã ghé nhà Nam!",
-    clue: "Bước ra cửa vườn rồi rẽ phải sẽ thấy <strong>Quầy bar</strong> — Nam mời bạn một ly nhé!",
     html: (safeName) => `
       <p class="tw">Chào ${safeName}! Mình là Nam — chủ nhân của khu vườn nhỏ này. Rất vui khi thấy ${safeName} ghé tận phòng khách nhỏ của mình!</p>
       <div class="item">
@@ -64,7 +63,6 @@ export const D = {
     name: "Bảng thông báo",
     por: "📋",
     title: "Vài cột mốc nho nhỏ",
-    clue: "Xuống góc dưới bên phải mở <strong>Hộp thư</strong> để kết nối với Nam nhé!",
     html: `
       <p class="tw">Tấm bảng gỗ ghi lại vài dấu mốc vui vui mà Nam muốn giữ lại.</p>
       <div class="item">
@@ -85,7 +83,6 @@ export const D = {
     name: "Hộp thư",
     por: "📮",
     title: "Nhắn cho Nam một câu nhé!",
-    clue: "Ghé nốt những góc còn lại để mở <strong>Lá Thư Bí Mật</strong> nhé!",
     html: `
       <p class="tw">Cảm ơn bạn đã đi dạo tới tận chiếc hộp thư cuối vườn. Thích gì hay muốn rủ đi cà phê thì cứ nhắn Nam nha!</p>
       <div class="row">

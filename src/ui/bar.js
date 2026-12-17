@@ -86,18 +86,12 @@ export function openBar(onLeave, nextId) {
       : fallback.length ? fallback
       : secretDrinks;
     const chosen = pool[Math.floor(Math.random() * pool.length)];
-    lastSecretId = chosen.id;
-    if (VALID_SECRET_IDS.has(chosen.id)) {
-      openedSecrets.add(chosen.id);
-      syncOpenedSecrets();
-    }
     const twist = chosen.mood === moodKey ? "" : (moodTwists[moodKey] || "");
     const craftNote = twist ? `${chosen.craft} ${twist}` : chosen.craft;
     return {
       ...chosen,
       moodLabel: currentMood.label,
       craftNote,
-      openedCount: openedSecrets.size,
       secretTotal: secretDrinks.length
     };
   }
@@ -114,7 +108,7 @@ export function openBar(onLeave, nextId) {
   }
 
   function stopRecord() {
-    stopMusic?.();
+    try { stopMusic?.(); } catch {}
     stopMusic = null;
     state.playing = false;
   }
@@ -221,6 +215,12 @@ export function openBar(onLeave, nextId) {
   function serve() {
     state.pouring = false;
     state.fill = 1;
+    if (state.drink?.secret && VALID_SECRET_IDS.has(state.drink.id)) {
+      lastSecretId = state.drink.id;
+      openedSecrets.add(state.drink.id);
+      state.drink.openedCount = openedSecrets.size;
+      syncOpenedSecrets();
+    }
     SFX.pianoArpeggio();
     emitGardenEvent("garden:bar-served", {
       drinkId: state.drink?.id || "",
@@ -467,12 +467,15 @@ export function openBar(onLeave, nextId) {
       const [title, notes, tempo] = record;
       const rain = record === records[0] ? SFX.rain() : null;
       let beat = 0;
-      const play = () => SFX.pianoNote(notes[beat++ % notes.length]);
+      const play = () => {
+        if (document.hidden) return;
+        SFX.pianoNote(notes[beat++ % notes.length]);
+      };
       play();
       const timer = setInterval(play, tempo);
       stopMusic = () => {
         clearInterval(timer);
-        rain?.stop();
+        try { rain?.stop(); } catch {}
       };
       state.playing = title;
     } else {

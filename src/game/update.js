@@ -102,7 +102,6 @@ function updateNamFollower(dt) {
     namNpc.y = ROOM_ACTORS.sofa.seatY;
     namNpc.dir = "down";
     namNpc.moving = false;
-    namNpc.trail.length = 0;
     namNpc.path.length = 0;
     namNpc.goal = null;
     return;
