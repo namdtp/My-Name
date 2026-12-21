@@ -1,4 +1,5 @@
 import { SFX, AMBIENT } from "../core/audio.js";
+import { BGM } from "../core/bgm.js";
 import { showToast } from "./hud.js";
 import { loadingActive } from "./customizer.js";
 import { AMBIENT_LABELS as AMB_LABELS, UI_TOASTS } from "../data/content.js";
@@ -57,9 +58,11 @@ export function toggleSound(announce = true) {
   const on = SFX.toggle();
   if (on) {
     AMBIENT.start();
+    BGM.start();
     if (announce) showToast(UI_TOASTS.soundOn, 2600);
   } else {
     AMBIENT.stop();
+    BGM.stop();
     if (announce) showToast(UI_TOASTS.soundOff, 1800);
   }
   syncAudioUi();

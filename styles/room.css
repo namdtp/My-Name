@@ -4,7 +4,7 @@
   padding: 13px 14px 12px;
   margin: 6px 0 10px;
   background: linear-gradient(180deg, #fffbe8, #f7e6b7);
-  border: 2.5px solid #2b180c;
+  border: 2.5px solid #12213d;
   border-radius: 10px;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 3px 0 rgba(74, 41, 18, 0.25);
 }
@@ -20,7 +20,7 @@
   font-size: 13.5px;
   line-height: 1.65;
   font-weight: 600;
-  color: #2b180c;
+  color: #12213d;
 }
 .quote-author {
   margin-top: 8px;
@@ -48,14 +48,14 @@
   flex: 1 1 auto;
   height: 10px;
   background: #4d2c15;
-  border: 2px solid #2b180c;
+  border: 2px solid #12213d;
   border-radius: 5px;
   overflow: hidden;
 }
 .todo-bar > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #4fa844, #87e063);
+  background: linear-gradient(90deg, #1f7a4d, #4fd18b);
 }
 .todo-list {
   display: flex;
@@ -78,7 +78,7 @@
   color: var(--ink);
 }
 .todo-row.done {
-  background: #f1f6dd;
+  background: #e8f7ff;
   border-color: #6b994c;
 }
 .todo-row.done .todo-txt {
@@ -92,7 +92,7 @@
   margin-top: 1px;
   display: grid;
   place-items: center;
-  border: 2px solid #2b180c;
+  border: 2px solid #12213d;
   border-radius: 5px;
   font-size: 11px;
   font-weight: 700;

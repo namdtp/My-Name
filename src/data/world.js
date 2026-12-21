@@ -78,5 +78,6 @@ export const ROOM_SOLIDS = [
   { x0: 24,  y0: 138, x1: 72,  y1: 184 }, // Left tidy work desk & stool
   { x0: 24,  y0: 210, x1: 68,  y1: 266 }, // Lower-left retro arcade cabinet & stool
   { x0: 124, y0: 158, x1: 182, y1: 188 }, // Center oak coffee table with mini chessboard
-  { x0: 92,  y0: 236, x1: 214, y1: 278 }  // Bottom back-facing TV stand & two potted plants
+  { x0: 92,  y0: 236, x1: 214, y1: 278 }, // Bottom back-facing TV stand & two potted plants
+  { x0: 222, y0: 236, x1: 254, y1: 290 }  // Christmas tree in the bottom-right corner
 ];

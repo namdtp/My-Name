@@ -76,12 +76,12 @@ export function renderRecord(ctx, song) {
   return buffer;
 }
 
-export function playRecord(ctx, song) {
+export function playRecord(ctx, song, destination = ctx.destination) {
   const source = ctx.createBufferSource();
   source.buffer = renderRecord(ctx, song);
   source.loop = true;
   const volume = ctx.createGain();
-  source.connect(volume).connect(ctx.destination);
+  source.connect(volume).connect(destination);
   source.start();
   return () => {
     volume.gain.setTargetAtTime(0, ctx.currentTime, 0.009);

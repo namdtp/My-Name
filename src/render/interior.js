@@ -7,7 +7,8 @@ import { drawCharacterSprite } from "./character.js";
 import { NAM_APPEARANCE, TV_CHANNELS } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { isMobileView, camera } from "../core/layout.js";
-import { roomHomeCache } from "./room-art.js";
+import { roomHomeCache, ROOM_LIGHTS } from "./room-art.js";
+import { lightColor } from "../data/season.js";
 import { drawPlayer } from "./avatars.js";
 
 function drawRoomWindow(ts, timeSec) {
@@ -15,49 +16,50 @@ function drawRoomWindow(ts, timeSec) {
   const wy = 45;
   const ww = 42;
   const wh = 30;
-  // Dynamic real-time sky inside the living room window
-  if (ts.nightFactor > 0.55) {
-    ctx.fillStyle = "#172042";
-    ctx.fillRect(wx, wy, ww, wh);
-    ctx.fillStyle = "#22305c";
-    ctx.fillRect(wx, wy + 15, ww, wh - 15);
+  const night = ts.nightFactor > 0.55;
+  // Cold winter sky outside (contrasts with the warm room)
+  ctx.fillStyle = night ? "#10193a" : (ts.period === "sunset" ? "#b8a3c4" : "#a9c6e4");
+  ctx.fillRect(wx, wy, ww, wh);
+  ctx.fillStyle = night ? "#1e2c58" : (ts.period === "sunset" ? "#f0c4b0" : "#d6e8f6");
+  ctx.fillRect(wx, wy + 15, ww, wh - 15);
+  if (night) {
+    const tw = 0.55 + 0.45 * Math.sin(timeSec * 3);
     ctx.fillStyle = "#fff5c2";
     ctx.fillRect(wx + 8, wy + 5, 4, 4);
-    ctx.fillStyle = "#172042";
+    ctx.fillStyle = "#10193a";
     ctx.fillRect(wx + 10, wy + 5, 2, 3);
-    const tw = 0.55 + 0.45 * Math.sin(timeSec * 3);
     ctx.fillStyle = `rgba(255, 250, 210, ${tw.toFixed(2)})`;
     ctx.fillRect(wx + 23, wy + 5, 2, 2);
     ctx.fillRect(wx + 33, wy + 9, 1, 1);
-    ctx.fillRect(wx + 17, wy + 12, 1, 1);
-  } else {
-    const skyTop = ts.period === "sunset" ? "#f29d57" : ts.period === "morning" ? "#8cd0f2" : "#7cc8f0";
-    const skyBot = ts.period === "sunset" ? "#ffd178" : "#d4f2ff";
-    ctx.fillStyle = skyTop;
-    ctx.fillRect(wx, wy, ww, 15);
-    ctx.fillStyle = skyBot;
-    ctx.fillRect(wx, wy + 15, ww, wh - 15);
-    const cx = wx + 10 + (REDUCED_MOTION ? 0 : Math.floor((timeSec * 2.2) % 20));
-    ctx.fillStyle = "rgba(255, 252, 240, 0.78)";
-    ctx.fillRect(cx, wy + 6, 9, 3);
-    ctx.fillRect(cx + 2, wy + 5, 5, 2);
   }
-  // Swaying green garden leaves outside the window
-  const sway = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 1.8) * 1);
-  const leafDark = ts.nightFactor > 0.55 ? "#1b4d36" : "#3a8f3e";
-  const leafMid  = ts.nightFactor > 0.55 ? "#296b49" : "#62bf49";
-  const leafHi   = ts.nightFactor > 0.55 ? "#438c5f" : "#a3e864";
-  ctx.fillStyle = leafDark;
-  ctx.fillRect(wx + 8 + sway, wy + 16, 8, 14);
-  ctx.fillRect(wx + 19 - sway, wy + 13, 9, 17);
-  ctx.fillRect(wx + 31, wy + 17, 8, 13);
-  ctx.fillStyle = leafMid;
-  ctx.fillRect(wx + 10 + sway, wy + 14, 5, 14);
-  ctx.fillRect(wx + 21 - sway, wy + 11, 6, 16);
-  ctx.fillRect(wx + 32, wy + 15, 6, 13);
-  ctx.fillStyle = leafHi;
-  ctx.fillRect(wx + 12 + sway, wy + 15, 2, 7);
-  ctx.fillRect(wx + 23 - sway, wy + 13, 2, 8);
+  // Snowy hills and frosted pine trees outside
+  ctx.fillStyle = night ? "#8fa9cc" : "#f4f9ff";
+  ctx.fillRect(wx, wy + 24, ww, 6);
+  ctx.fillRect(wx + 4, wy + 22, 14, 2);
+  ctx.fillRect(wx + 24, wy + 21, 16, 3);
+  const pineA = night ? "#0f2a24" : "#1f5438";
+  const pineB = night ? "#1d4538" : "#2a6b47";
+  for (const px of [wx + 12, wx + 30]) {
+    ctx.fillStyle = pineA;
+    ctx.fillRect(px - 1, wy + 12, 3, 12);
+    ctx.fillRect(px - 3, wy + 17, 7, 5);
+    ctx.fillRect(px - 5, wy + 20, 11, 4);
+    ctx.fillStyle = pineB;
+    ctx.fillRect(px - 2, wy + 18, 2, 3);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(px - 1, wy + 12, 2, 1);
+    ctx.fillRect(px - 3, wy + 17, 2, 1);
+    ctx.fillRect(px - 5, wy + 20, 2, 1);
+    ctx.fillRect(px + 2, wy + 22, 2, 1);
+  }
+  // Falling snowflakes (few, cheap)
+  ctx.fillStyle = "#ffffff";
+  for (let i = 0; i < 9; i++) {
+    const drift = REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.3 + i) * 2;
+    const fx = Math.round(wx + ((i * 13 + 3) % (ww - 4)) + drift);
+    const fy = REDUCED_MOTION ? wy + ((i * 7) % (wh - 6)) : wy + ((timeSec * (7 + (i % 3) * 3) + i * 11) % (wh - 2));
+    ctx.fillRect(Math.max(wx, Math.min(wx + ww - 1, fx)), Math.round(fy), i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1);
+  }
 
   // Wooden window crossbars
   ctx.fillStyle = "rgba(150, 96, 46, 0.78)";
@@ -71,9 +73,48 @@ function drawRoomWindow(ts, timeSec) {
   ctx.fillStyle = "#ded2b6";
   ctx.fillRect(wx + 3, wy, 1, wh);
   ctx.fillRect(wx + ww - 4, wy, 1, wh);
-  ctx.fillStyle = "#d99d4e";
+  ctx.fillStyle = "#c62f3a";
   ctx.fillRect(wx, wy + 19, 4, 2);
   ctx.fillRect(wx + ww - 4, wy + 19, 4, 2);
+
+  // Frosted glass corners
+  ctx.fillStyle = "rgba(240, 250, 255, 0.7)";
+  ctx.fillRect(wx + 4, wy, 6, 1);
+  ctx.fillRect(wx + 4, wy + 1, 3, 1);
+  ctx.fillRect(wx + 4, wy + 2, 1, 2);
+  ctx.fillRect(wx + ww - 10, wy, 6, 1);
+  ctx.fillRect(wx + ww - 7, wy + 1, 3, 1);
+  ctx.fillRect(wx + ww - 5, wy + 2, 1, 2);
+  ctx.fillRect(wx + 4, wy + wh - 1, 8, 1);
+  ctx.fillRect(wx + 4, wy + wh - 2, 4, 1);
+  ctx.fillRect(wx + ww - 12, wy + wh - 1, 8, 1);
+  ctx.fillRect(wx + ww - 8, wy + wh - 2, 4, 1);
+
+  // Holly wreath hanging on the window crossbar
+  const wcx = wx + 21;
+  const wcy = wy + 14;
+  ctx.fillStyle = INK_OUTLINE;
+  ctx.fillRect(wcx - 7, wcy - 6, 14, 12);
+  ctx.fillStyle = "#1f7a4d";
+  ctx.fillRect(wcx - 6, wcy - 5, 12, 10);
+  ctx.fillStyle = "#3a835a";
+  ctx.fillRect(wcx - 5, wcy - 5, 4, 2);
+  ctx.fillRect(wcx + 2, wcy + 2, 4, 2);
+  ctx.fillStyle = night ? "#8fa9cc" : "#cfdceb";
+  ctx.fillRect(wcx - 3, wcy - 2, 6, 4);
+  ctx.fillStyle = "#c62f3a";
+  ctx.fillRect(wcx - 4, wcy - 4, 2, 2);
+  ctx.fillRect(wcx + 3, wcy + 1, 2, 2);
+  ctx.fillRect(wcx - 1, wcy + 3, 2, 2);
+  ctx.fillRect(wcx - 3, wcy + 5, 6, 2);
+
+  // Candle on the window sill (flame live)
+  ctx.fillStyle = INK_OUTLINE;
+  ctx.fillRect(wx + 33, wy + 21, 5, 10);
+  ctx.fillStyle = "#fff3d6";
+  ctx.fillRect(wx + 34, wy + 23, 3, 7);
+  ctx.fillStyle = "#c62f3a";
+  ctx.fillRect(wx + 34, wy + 22, 3, 1);
 
   // Animated code glow on left side-desk monitor (x: 34..39, y: 150..170)
   const blink = Math.floor(timeSec * 2.4) % 2 === 0;
@@ -84,6 +125,57 @@ function drawRoomWindow(ts, timeSec) {
   ctx.fillRect(35, 158, 3, 4);
   ctx.fillStyle = "#ffe278";
   ctx.fillRect(35, 164, blink ? 3 : 2, 3);
+}
+
+function drawRoomFestive(ts, timeSec) {
+  const night = ts.nightFactor;
+  // Twinkling string lights: garland, window and tree
+  const groups = [ROOM_LIGHTS.wall, ROOM_LIGHTS.window, ROOM_LIGHTS.tree];
+  let n = 0;
+  for (const list of groups) {
+    for (const b of list) {
+      const col = lightColor(n, timeSec, REDUCED_MOTION);
+      ctx.fillStyle = col;
+      ctx.fillRect(b.x, b.y, 2, 2);
+      ctx.save();
+      ctx.globalAlpha = 0.18 + night * 0.18;
+      ctx.fillRect(b.x - 1, b.y - 1, 4, 4);
+      ctx.restore();
+      n++;
+    }
+  }
+  // Tree star twinkle
+  const st = ROOM_LIGHTS.star;
+  const tw = REDUCED_MOTION ? 0.6 : 0.5 + 0.5 * Math.sin(timeSec * 3.4);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.fillStyle = `rgba(255, 224, 120, ${(0.12 + tw * 0.18).toFixed(3)})`;
+  ctx.fillRect(st.x - 7, st.y - 5, 14, 12);
+  ctx.restore();
+  ctx.fillStyle = "#fffbd0";
+  ctx.fillRect(st.x - 1, st.y - 1, 2, 2);
+
+  // Hearth flames (3 tongues, wiggle live)
+  const w1 = REDUCED_MOTION ? 0 : Math.sin(timeSec * 9);
+  const w2 = REDUCED_MOTION ? 0 : Math.sin(timeSec * 11 + 1.7);
+  const w3 = REDUCED_MOTION ? 0 : Math.sin(timeSec * 7.3 + 3.1);
+  const tongues = [[265, 8 + Math.round(w1 * 2)], [269, 11 + Math.round(w2 * 2)], [273, 7 + Math.round(w3 * 2)]];
+  for (const [fx, fh] of tongues) {
+    ctx.fillStyle = "#e0451f";
+    ctx.fillRect(fx, 161 - fh, 4, fh);
+    ctx.fillStyle = "#ff9a2e";
+    ctx.fillRect(fx + 1, 161 - fh + 2, 2, fh - 2);
+    ctx.fillStyle = "#ffe27a";
+    ctx.fillRect(fx + 1, 161 - Math.floor(fh / 2), 2, Math.floor(fh / 2));
+  }
+  // Candle flames (mantle x2, window sill)
+  const cf = REDUCED_MOTION ? 1 : (Math.floor(timeSec * 6) % 2);
+  for (const [cx, cy] of [[258, 116], [281, 116], [57 + 35, 45 + 20]]) {
+    ctx.fillStyle = "#ff9a2e";
+    ctx.fillRect(cx, cy - cf, 1, 3 + cf);
+    ctx.fillStyle = "#ffe27a";
+    ctx.fillRect(cx, cy + 1 - cf, 1, 1 + cf);
+  }
 }
 
 function drawRoomAquarium(timeSec, isNearby) {
@@ -556,7 +648,7 @@ export function renderRoomHome(ts, timeSec, nearest) {
   // 6. Soft sunlit window rays (day) OR cozy evening tint (night)
   if (ts.nightFactor < 0.72) {
     const beamAlpha = (1 - ts.nightFactor) * (ts.period === "sunset" ? 0.18 : 0.13);
-    const beamCol = ts.period === "sunset" ? "255, 198, 126" : "255, 245, 200";
+    const beamCol = ts.period === "sunset" ? "255, 214, 186" : "214, 234, 255";
     ctx.save();
     const shaftGrad = ctx.createLinearGradient(78, 52, 78, 160);
     shaftGrad.addColorStop(0, `rgba(${beamCol}, ${(beamAlpha * 1.15).toFixed(3)})`);
@@ -566,10 +658,12 @@ export function renderRoomHome(ts, timeSec, nearest) {
     ctx.fillRect(57, 76, 42, 86);
     ctx.restore();
   } else {
-    ctx.fillStyle = "rgba(12, 10, 26, 0.34)";
+    ctx.fillStyle = "rgba(10, 14, 36, 0.34)";
     ctx.fillRect(22, 30, 232, 260);
     ctx.fillRect(254, 116, 46, 96);
   }
+
+  drawRoomFestive(ts, timeSec);
 
   // Warm standing floor lamp, desk lamp & glowing aquarium light pools
   ctx.save();
@@ -579,10 +673,12 @@ export function renderRoomHome(ts, timeSec, nearest) {
     { x: 203, y: 76,  r: 44, a: lampStrength * 1.15 }, // Standing floor lamp beside sofa!
     { x: 51,  y: 145, r: 30, a: lampStrength * 0.85 }, // Side work desk lamp
     { x: 233, y: 80,  r: 34, a: 0.14 + ts.nightFactor * 0.18, rgb: "102, 232, 242" }, // Aquarium glow
-    { x: 54,  y: 234, r: 32, a: 0.13 + ts.nightFactor * 0.22, rgb: "136, 178, 255" }  // Retro arcade CRT glow
+    { x: 54,  y: 234, r: 32, a: 0.13 + ts.nightFactor * 0.22, rgb: "136, 178, 255" },  // Retro arcade CRT glow
+    { x: 269, y: 158, r: 52, a: 0.30 + ts.nightFactor * 0.30, rgb: "255, 150, 70" },   // Hearth fire glow
+    { x: 238, y: 262, r: 40, a: 0.12 + ts.nightFactor * 0.20, rgb: "255, 214, 140" }   // Christmas tree glow
   ];
   for (const lp of roomLamps) {
-    const fl = REDUCED_MOTION ? 1 : 0.94 + 0.06 * Math.sin(timeSec * 4.2 + lp.x);
+    const fl = REDUCED_MOTION ? 1 : 0.94 + 0.06 * Math.sin(timeSec * (lp.x === 269 ? 9 : 4.2) + lp.x);
     const col = lp.rgb || "255, 212, 128";
     const g = ctx.createRadialGradient(lp.x, lp.y, 2, lp.x, lp.y, lp.r);
     g.addColorStop(0, `rgba(${col}, ${(lp.a * fl).toFixed(3)})`);

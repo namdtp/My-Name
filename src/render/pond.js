@@ -2,6 +2,10 @@ import { POND, TILE, REDUCED_MOTION } from "../data/world.js";
 import { makeOffscreen, INK_OUTLINE } from "./terrain.js";
 import { pondTosses, flightTime } from "../game/pond.js";
 import { lerpRgb, rgbStr, lerp } from "./sky.js";
+import { WINTER_PALETTE } from "../data/season.js";
+
+const SNOW = WINTER_PALETTE.snow;
+const ICE = WINTER_PALETTE.ice;
 
 // Pre-rendered organic stone-rimmed pond frame (transparent water basin interior)
 function buildPondRimCache() {
@@ -26,12 +30,20 @@ function buildPondRimCache() {
     for (let px = 0; px < w; px += 2) {
       const d = pondNorm(px + 1, py + 1);
       if (d <= 0.96 && d > 0.8 && py < cy + 8) {
-        g.fillStyle = "rgba(14, 42, 56, 0.34)";
+        g.fillStyle = "rgba(14, 42, 66, 0.34)";
         g.fillRect(px, py, 2, 2);
+      }
+      if (d <= 0.97 && d > 0.84) {
+        // Thin ice rim hugging the shore (open water stays in the middle)
+        const k = ((px * 7 + py * 13) >> 1) % 5;
+        if (d > 0.91 || k < 2) {
+          g.fillStyle = d > 0.91 ? "rgba(232, 247, 255, 0.82)" : "rgba(191, 230, 247, 0.6)";
+          g.fillRect(px, py, 2, 2);
+        }
       } else if (d > 0.95 && d <= 1.15) {
-        // Outer mossy earth bank around stone rim
+        // Snowy bank around the stone rim
         const edge = d > 1.09;
-        g.fillStyle = edge ? "rgba(22, 48, 22, 0.35)" : "#386b30";
+        g.fillStyle = edge ? "rgba(143, 169, 204, 0.5)" : (((px + py) >> 1) % 7 === 0 ? SNOW[2] : SNOW[1]);
         g.fillRect(px, py, 2, 2);
       }
     }
@@ -59,6 +71,11 @@ function buildPondRimCache() {
     g.fillRect(x0 + 2, y0 + 1, Math.max(2, rw - 5), 2);
     g.fillStyle = "#4b5452";
     g.fillRect(x0, y0 + rh - 2, rw, 2);
+    // Snow cap on the stone
+    g.fillStyle = SNOW[0];
+    g.fillRect(x0, y0 - 1, rw, 3);
+    g.fillStyle = SNOW[2];
+    g.fillRect(x0 + 1, y0 + 2, rw - 2, 1);
   }
 
   // Cattail reeds on top-left and bottom-right banks
@@ -66,7 +83,7 @@ function buildPondRimCache() {
   for (const [rx, ry] of reeds) {
     g.fillStyle = INK_OUTLINE;
     g.fillRect(rx - 1, ry - 11, 4, 15);
-    g.fillStyle = "#3b8236";
+    g.fillStyle = "#7d8a5e";
     g.fillRect(rx, ry - 6, 2, 10);
     g.fillRect(rx - 3, ry - 2, 3, 2);
     g.fillRect(rx + 2, ry - 4, 3, 2);
@@ -74,6 +91,8 @@ function buildPondRimCache() {
     g.fillRect(rx - 1, ry - 11, 4, 5);
     g.fillStyle = "#a86438";
     g.fillRect(rx, ry - 10, 2, 3);
+    g.fillStyle = SNOW[0];
+    g.fillRect(rx - 1, ry - 12, 4, 2);
   }
   return c;
 }
@@ -85,9 +104,9 @@ export function drawPond(ctx, ts, timeSec) {
   const w = POND.tw * TILE, h = POND.th * TILE;
   const night = ts.nightFactor;
   // Organic curved water basin synchronized with real-time sky
-  const waterDeep = lerpRgb([36, 108, 148], ts.top, 0.32 + night * 0.48);
-  const waterMid = lerpRgb([58, 152, 194], ts.top, 0.34 + night * 0.45);
-  const waterLit = lerpRgb([96, 188, 222], ts.mid, 0.28 + night * 0.45);
+  const waterDeep = lerpRgb([26, 84, 128], ts.top, 0.32 + night * 0.48);
+  const waterMid = lerpRgb([48, 122, 170], ts.top, 0.34 + night * 0.45);
+  const waterLit = lerpRgb([104, 178, 216], ts.mid, 0.28 + night * 0.45);
 
   ctx.save();
   ctx.beginPath();
@@ -124,37 +143,31 @@ export function drawPond(ctx, ts, timeSec) {
 
   drawKoi(ctx, timeSec);
 
-  // Detailed notched lotus pads & layered pink lotus flowers
-  const pads = [
-    { px: x + 24, py: y + 70, flower: true },
-    { px: x + 103, py: y + 23, flower: true },
-    { px: x + 116, py: y + 74, flower: false }
+  // Floating ice plates (bobbing slowly) with a dusting of snow
+  const plates = [
+    { px: x + 24, py: y + 70, w: 16 },
+    { px: x + 103, py: y + 23, w: 16 },
+    { px: x + 116, py: y + 74, w: 13 },
+    { px: x + 66, py: y + 56, w: 10 }
   ];
-  for (const pad of pads) {
-    const dy = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 1.6 + pad.px) * 1);
-    // Underside water shadow
-    ctx.fillStyle = "rgba(14, 46, 54, 0.35)";
-    ctx.fillRect(pad.px, pad.py + 3 + dy, 16, 10);
-    // Pad outline + leaf tones
-    ctx.fillStyle = "#184724";
-    ctx.fillRect(pad.px - 1, pad.py - 1 + dy, 16, 12);
-    ctx.fillStyle = "#359446";
-    ctx.fillRect(pad.px, pad.py + dy, 14, 10);
-    ctx.fillStyle = "#5bc45c";
-    ctx.fillRect(pad.px + 2, pad.py + 1 + dy, 8, 4);
-    // Characteristic lily pad notch
-    ctx.fillStyle = rgbStr(waterMid);
-    ctx.fillRect(pad.px + 10, pad.py + 4 + dy, 5, 2);
-    if (pad.flower) {
-      ctx.fillStyle = "#8a2949";
-      ctx.fillRect(pad.px + 2, pad.py - 4 + dy, 10, 8);
-      ctx.fillStyle = "#ff85ad";
-      ctx.fillRect(pad.px + 3, pad.py - 3 + dy, 8, 6);
-      ctx.fillStyle = "#ffc4da";
-      ctx.fillRect(pad.px + 4, pad.py - 3 + dy, 6, 3);
-      ctx.fillStyle = "#ffe566";
-      ctx.fillRect(pad.px + 5, pad.py - 1 + dy, 4, 2);
-    }
+  for (const pl of plates) {
+    const dy = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 1.2 + pl.px) * 1);
+    const px = pl.px, py = pl.py + dy, pw = pl.w;
+    ctx.fillStyle = "rgba(14, 46, 76, 0.35)";
+    ctx.fillRect(px + 1, py + 7, pw, 4);
+    ctx.fillStyle = "#3d7aa4";
+    ctx.fillRect(px - 1, py + 1, pw + 2, 8);
+    ctx.fillRect(px + 2, py - 1, pw - 4, 12);
+    ctx.fillStyle = ICE[1];
+    ctx.fillRect(px, py + 1, pw, 7);
+    ctx.fillRect(px + 3, py, pw - 6, 9);
+    ctx.fillStyle = ICE[0];
+    ctx.fillRect(px + 2, py + 1, pw - 6, 2);
+    ctx.fillStyle = SNOW[0];
+    ctx.fillRect(px + 3, py, pw - 7, 2);
+    ctx.fillRect(px + 1, py + 2, 4, 1);
+    ctx.fillStyle = ICE[3];
+    ctx.fillRect(px + pw - 4, py + 6, 3, 2);
   }
   ctx.restore();
 
@@ -198,16 +211,17 @@ function paintPatio(g) {
   // Shore grasses with pale seed heads, reeds and small blue irises.
   for (const [x,y] of [[321,222],[346,256],[358,269],[375,283],[401,298],
                         [463,299],[484,288],[506,268],[505,236],[483,208],[405,205]]) {
-    box(shade,x-9,y-2,19,5);
+    box("rgba(143,169,204,.5)",x-9,y-2,19,5);
+    box(SNOW[1],x-8,y-3,17,3);
     for (let i=-3; i<=3; i++) {
       const h = 5 + (x + i*i*5) % 10;
       const dx = x + i*2, tip = dx + Math.sign(i)*2;
-      box("#205038",dx,y-h,2,h);
-      box("#57993b",tip,y-h-3,2,6);
-      box("#acd955",tip,y-h-3,2,2);
+      box("#4a6e5a",dx,y-h,2,h);
+      box("#a2c0ac",tip,y-h-3,2,6);
+      box("#f4f9ff",tip,y-h-3,2,2);
       if (i === 1 && x%2) {
-        box("#534494",dx-2,y-h-6,6,4);
-        box("#bdabff",dx,y-h-8,2,5);
+        box("#6aa9d0",dx-2,y-h-6,6,4);
+        box("#e8f7ff",dx,y-h-8,2,5);
         box("#fff4b6",dx,y-h-4,2,2);
       }
     }
@@ -237,6 +251,10 @@ function paintPatio(g) {
       box(wood,x+side,floor-12,4,8);
       box("#ffcb72",x+side,floor-12,4,2);
     }
+    // Snow piled on backrest and seat
+    box(SNOW[0],x-11,floor-24,22,3);
+    box(SNOW[1],x-12,floor-11,24,3);
+    box(SNOW[3],x-11,floor-8,22,1);
   }
   // Scalloped canvas with five alternating panels and a brass finial.
   box(wood,mid-2,-63,5,6);
@@ -255,6 +273,14 @@ function paintPatio(g) {
       box(color[i<3?0:i<9?1:2],mid+left,y+2,right-left,2);
     }
   });
+  // Snow on the canopy and a fringe of drips along the hem
+  widths.forEach((r,i) => {
+    if (i > 5) return;
+    box(SNOW[0],mid-r,-59+i*2+1,2*r,2);
+  });
+  box(SNOW[1],mid-3,-65,7,3);
+  box(SNOW[0],mid-1,-67,3,3);
+  for (let j=0;j<8;j++) box(SNOW[1],mid-37+j*10,-37,5,2);
   for (let j=0;j<5;j++) {
     const x=mid-40+j*16;
     box(wood,x,-37,16,5);

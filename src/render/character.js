@@ -1,5 +1,6 @@
 import { DEFAULT_APPEARANCE, APPEARANCE_OPTIONS } from "../data/content.js";
 import { INK_OUTLINE } from "./terrain.js";
+import { WINTER_PALETTE as WP } from "../data/season.js";
 
 export function getAppearancePalette(app) {
   const a = app || DEFAULT_APPEARANCE;
@@ -25,6 +26,7 @@ export function drawCharacterSprite(g, x, y, {
   const hair = pal.hair;
   const skin = pal.skin;
   const outfit = pal.outfit;
+  const side = dir === "right" ? -1 : 1; // phía rủ của chóp mũ Noel
 
   // Soft elliptical ground shadow
   if (shadowColor) {
@@ -55,6 +57,17 @@ export function drawCharacterSprite(g, x, y, {
   } else if (hat === "headband") {
     g.fillRect(x - 8, y - 25 - bob, 16, 6);
     g.fillRect(x - 6, y - 27 - bob, 12, 3);
+  } else if (hat === "santa") {
+    g.fillRect(x - 8, y - 27 - bob, 16, 8);
+    g.fillRect(x - 6, y - 29 - bob, 12, 3);
+    g.fillRect(x + side * 6 - 4, y - 31 - bob, 8, 8);
+  } else if (hat === "reindeer") {
+    g.fillRect(x - 8, y - 25 - bob, 16, 6);
+    g.fillRect(x - 6, y - 27 - bob, 12, 3);
+    g.fillRect(x - 9, y - 35 - bob, 6, 11);
+    g.fillRect(x + 3, y - 35 - bob, 6, 11);
+    g.fillRect(x - 11, y - 34 - bob, 3, 4);
+    g.fillRect(x + 8, y - 34 - bob, 3, 4);
   } else {
     g.fillRect(x - 8, y - 25 - bob, 16, 6);
     g.fillRect(x - 6, y - 27 - bob, 12, 3);
@@ -95,6 +108,28 @@ export function drawCharacterSprite(g, x, y, {
   g.fillStyle = outfit.btn;
   g.fillRect(x - 4, y - 7 - bob, 2, 2);
   g.fillRect(x + 2, y - 7 - bob, 2, 2);
+
+  // Winter scarf (neck) with hanging tail
+  g.fillStyle = WP.red;
+  g.fillRect(x - 6, y - 10 - bob, 12, 2);
+  g.fillStyle = WP.redDark;
+  g.fillRect(x - 4, y - 10 - bob, 1, 2);
+  g.fillRect(x, y - 10 - bob, 1, 2);
+  g.fillRect(x + 4, y - 10 - bob, 1, 2);
+  if (dir !== "up") {
+    const tx = dir === "right" ? x - 6 : x + 3;
+    g.fillStyle = WP.red;
+    g.fillRect(tx, y - 8 - bob, 3, 4);
+    g.fillStyle = WP.cream;
+    g.fillRect(tx, y - 5 - bob, 3, 1);
+  }
+  // Snow dusting on shoulders
+  g.fillStyle = WP.snow[0];
+  g.fillRect(x - 8, y - 11 - bob, 3, 1);
+  g.fillRect(x + 5, y - 11 - bob, 3, 1);
+  g.fillStyle = WP.snow[2];
+  g.fillRect(x - 7, y - 10 - bob, 1, 1);
+  g.fillRect(x + 6, y - 10 - bob, 1, 1);
 
   // Face & hair base
   g.fillStyle = skin.main;
@@ -167,6 +202,57 @@ export function drawCharacterSprite(g, x, y, {
     if (dir !== "up") {
       g.fillStyle = "#ffe169";
       g.fillRect(x - 1, y - 23 - bob, 3, 3);
+    }
+  } else if (hat === "santa") {
+    // Santa cap: red body, white brim, drooping tip with pom-pom
+    g.fillStyle = hair.main;
+    g.fillRect(x - 6, y - 21 - bob, 12, 2);
+    g.fillStyle = WP.red;
+    g.fillRect(x - 7, y - 27 - bob, 14, 6);
+    g.fillRect(x - 5, y - 29 - bob, 10, 3);
+    g.fillStyle = WP.redDark;
+    g.fillRect(x - 7, y - 23 - bob, 14, 1);
+    g.fillStyle = "#e5535c";
+    g.fillRect(x - 5, y - 27 - bob, 6, 2);
+    // drooping tip
+    g.fillStyle = WP.red;
+    g.fillRect(x + side * 6 - 3, y - 29 - bob, 6, 5);
+    g.fillStyle = WP.redDark;
+    g.fillRect(x + side * 6 - 3, y - 25 - bob, 6, 1);
+    // pom-pom
+    g.fillStyle = WP.snow[0];
+    g.fillRect(x + side * 6 - 3, y - 31 - bob, 6, 5);
+    g.fillStyle = WP.snow[3];
+    g.fillRect(x + side * 6 + (side > 0 ? 1 : -3), y - 28 - bob, 2, 2);
+    // white fur brim
+    g.fillStyle = WP.snow[0];
+    g.fillRect(x - 8, y - 22 - bob, 16, 3);
+    g.fillStyle = WP.snow[3];
+    g.fillRect(x - 6, y - 20 - bob, 3, 1);
+    g.fillRect(x + 1, y - 20 - bob, 4, 1);
+  } else if (hat === "reindeer") {
+    // Hair crown + brown antler headband, optional red nose
+    g.fillStyle = hair.main;
+    g.fillRect(x - 7, y - 24 - bob, 14, 4);
+    g.fillRect(x - 5, y - 26 - bob, 10, 3);
+    g.fillStyle = hair.hi;
+    g.fillRect(x - 4, y - 25 - bob, 6, 2);
+    g.fillStyle = "#6b4226";
+    g.fillRect(x - 7, y - 22 - bob, 14, 2);
+    // antlers (left & right)
+    g.fillStyle = "#8a5a33";
+    g.fillRect(x - 8, y - 34 - bob, 4, 11);
+    g.fillRect(x + 4, y - 34 - bob, 4, 11);
+    g.fillRect(x - 10, y - 33 - bob, 2, 3);
+    g.fillRect(x + 8, y - 33 - bob, 2, 3);
+    g.fillRect(x - 7, y - 36 - bob, 2, 2);
+    g.fillRect(x + 5, y - 36 - bob, 2, 2);
+    g.fillStyle = "#b07a47";
+    g.fillRect(x - 8, y - 33 - bob, 1, 9);
+    g.fillRect(x + 4, y - 33 - bob, 1, 9);
+    if (dir !== "up") {
+      g.fillStyle = WP.red;
+      g.fillRect(x - 1 + (dir === "left" ? -2 : dir === "right" ? 2 : 0), y - 15 - bob, 2, 2);
     }
   } else {
     // No hat: full fluffy layered hair crown

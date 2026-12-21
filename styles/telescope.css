@@ -26,10 +26,10 @@
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, #1b182b, #110f1d);
-  border: 3.5px solid #c9924b;
+  border: 3.5px solid #ffd247;
   border-radius: 16px;
   box-shadow:
-    0 0 0 2px #2b180c,
+    0 0 0 2px #12213d,
     0 8px 0 #090710,
     0 24px 60px rgba(0, 0, 0, 0.8);
   color: #fff6dc;
@@ -69,7 +69,7 @@
   aspect-ratio: 4 / 3;
   display: block;
   background: #060918;
-  border: 3px solid #c9924b;
+  border: 3px solid #ffd247;
   border-radius: 12px;
   box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.7), 0 0 22px rgba(105, 146, 255, 0.22);
   image-rendering: pixelated;

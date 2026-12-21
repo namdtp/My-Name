@@ -5,17 +5,18 @@ const bgCanvas = document.getElementById("bg-canvas");
 const bgCtx = bgCanvas.getContext("2d");
 
 const SKY_STOPS = [
-  { h: 0,    top: [10, 15, 38],   mid: [20, 30, 62],   bot: [32, 46, 86],   ambient: [18, 28, 66, 0.42] },
-  { h: 4.5,  top: [14, 20, 48],   mid: [30, 38, 76],   bot: [56, 56, 98],   ambient: [22, 30, 72, 0.36] },
-  { h: 5.5,  top: [44, 52, 104],  mid: [148, 92, 118], bot: [242, 146, 102], ambient: [244, 154, 96, 0.16] },
-  { h: 6.5,  top: [78, 128, 204], mid: [164, 184, 224],bot: [255, 198, 134], ambient: [255, 196, 124, 0.10] },
-  { h: 8.5,  top: [68, 154, 232], mid: [122, 198, 248],bot: [188, 232, 255], ambient: [255, 250, 230, 0.02] },
-  { h: 12,   top: [52, 144, 230], mid: [108, 194, 248],bot: [178, 228, 255], ambient: [255, 255, 240, 0.00] },
-  { h: 15.5, top: [64, 150, 226], mid: [128, 196, 242],bot: [202, 228, 246], ambient: [255, 236, 190, 0.04] },
-  { h: 17.5, top: [72, 96, 168],  mid: [188, 116, 116],bot: [252, 152, 92],  ambient: [245, 134, 72, 0.18] },
-  { h: 18.8, top: [34, 42, 92],   mid: [108, 66, 110], bot: [208, 104, 98],  ambient: [84, 52, 104, 0.28] },
-  { h: 20,   top: [16, 24, 56],   mid: [30, 42, 82],   bot: [52, 62, 106],   ambient: [20, 30, 72, 0.38] },
-  { h: 24,   top: [10, 15, 38],   mid: [20, 30, 62],   bot: [32, 46, 86],   ambient: [18, 28, 66, 0.42] }
+  { h: 0,    top: [10, 18, 46],   mid: [20, 42, 84],   bot: [48, 76, 124],  ambient: [20, 34, 74, 0.40] },
+  { h: 4.5,  top: [12, 22, 54],   mid: [26, 48, 92],   bot: [58, 80, 130],  ambient: [24, 38, 80, 0.34] },
+  { h: 6,    top: [58, 70, 128],  mid: [182, 134, 156],bot: [250, 188, 150], ambient: [250, 190, 160, 0.14] },
+  { h: 7.2,  top: [126, 164, 212],mid: [190, 212, 236],bot: [238, 226, 226], ambient: [236, 232, 240, 0.06] },
+  { h: 9,    top: [150, 184, 222],mid: [196, 218, 238],bot: [232, 240, 248], ambient: [232, 240, 255, 0.02] },
+  { h: 12,   top: [150, 186, 226],mid: [200, 222, 242],bot: [236, 243, 250], ambient: [240, 246, 255, 0.00] },
+  { h: 15,   top: [146, 178, 220],mid: [196, 212, 236],bot: [232, 236, 246], ambient: [238, 238, 250, 0.03] },
+  { h: 16.6, top: [112, 130, 188],mid: [226, 170, 176],bot: [255, 190, 140], ambient: [255, 176, 130, 0.16] },
+  { h: 17.6, top: [52, 60, 116],  mid: [176, 100, 128],bot: [244, 140, 108], ambient: [214, 110, 120, 0.26] },
+  { h: 18.6, top: [24, 34, 76],   mid: [60, 70, 116],  bot: [128, 100, 128], ambient: [60, 56, 112, 0.34] },
+  { h: 20,   top: [12, 20, 50],   mid: [22, 44, 86],   bot: [50, 78, 124],   ambient: [20, 34, 74, 0.38] },
+  { h: 24,   top: [10, 18, 46],   mid: [20, 42, 84],   bot: [48, 76, 124],   ambient: [20, 34, 74, 0.40] }
 ];
 
 export function lerp(a, b, t) { return a + (b - a) * t; }
@@ -90,11 +91,48 @@ const bgBirds = Array.from({ length: 4 }, (_, i) => ({
   phase: i * 1.4
 }));
 
-const bgFireflies = Array.from({ length: 18 }, (_, i) => ({
+// Slow drifting snow in the backdrop (mutated in place, no per-frame allocation)
+const bgFlakes = Array.from({ length: 34 }, (_, i) => ({
   x: ((i * 59 + 13) % 100) / 100,
-  y: 0.68 + ((i * 23) % 28) / 100,
-  phase: i * 0.93
+  y: ((i * 37 + 7) % 100) / 100,
+  speed: 0.012 + (i % 4) * 0.005,
+  phase: i * 0.93,
+  big: i % 6 === 0
 }));
+
+// Aurora ribbons are rendered once per canvas size and only nudged when compositing
+const aurora = { canvas: document.createElement("canvas"), w: 0, h: 0, bandH: 0 };
+const AURORA_BANDS = [
+  { rgb: [90, 240, 190], y: 0.10, a: 0.30, k: 0.07, ph: 0.0 },
+  { rgb: [90, 200, 240], y: 0.18, a: 0.24, k: 0.05, ph: 1.9 },
+  { rgb: [170, 130, 240], y: 0.26, a: 0.18, k: 0.06, ph: 3.7 }
+];
+
+function buildAurora(w, h) {
+  const bandH = Math.max(12, Math.floor(h * 0.22));
+  aurora.canvas.width = w;
+  aurora.canvas.height = bandH * AURORA_BANDS.length;
+  aurora.w = w;
+  aurora.h = h;
+  aurora.bandH = bandH;
+  const g = aurora.canvas.getContext("2d");
+  AURORA_BANDS.forEach((b, bi) => {
+    const grad = g.createLinearGradient(0, 0, 0, bandH);
+    const c = b.rgb;
+    grad.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},0)`);
+    grad.addColorStop(0.45, `rgba(${c[0]},${c[1]},${c[2]},1)`);
+    grad.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`);
+    g.fillStyle = grad;
+    for (let x = 0; x < w; x += 2) {
+      const wave = Math.sin(x * b.k + b.ph) * 3 + Math.sin(x * 0.021 + b.ph * 2) * 4;
+      g.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(x * 0.03 + b.ph));
+      g.setTransform(1, 0, 0, 1, 0, bi * bandH + Math.round(wave));
+      g.fillRect(x, 0, 2, bandH - 6);
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+  });
+}
 
 let shootingStar = null;
 
@@ -154,7 +192,7 @@ function rebuildStaticBackdrop(ts, w, h, isRoom) {
     const sx = Math.floor(w * (0.08 + sunProg * 0.84));
     const arc = Math.sin(sunProg * Math.PI);
     const sy = Math.floor(h * (0.58 - arc * 0.44));
-    const sunCol = lerpRgb([255, 118, 72], [255, 238, 128], Math.min(1, arc * 1.4));
+    const sunCol = lerpRgb([255, 150, 110], [255, 246, 206], Math.min(1, arc * 1.4));
     sctx.fillStyle = rgbStr(sunCol, 0.22);
     sctx.fillRect(sx - 9, sy - 6, 18, 12);
     sctx.fillRect(sx - 6, sy - 9, 12, 18);
@@ -188,55 +226,89 @@ function rebuildStaticBackdrop(ts, w, h, isRoom) {
     }
   }
 
-  // Static horizon layer (mountains, hills, pines, windmill tower, cottage, fence)
+  // Static horizon layer: snow-capped mountains, snowy hills, snow-laden pines, cottage, fence
+  const nf = ts.nightFactor;
   const horizonY = Math.floor(h * 0.66);
-  const mtCol = lerpRgb([74, 110, 134], [22, 32, 62], ts.nightFactor);
-  hctx.fillStyle = rgbStr(mtCol);
+  const mtCol = lerpRgb([112, 134, 168], [24, 34, 68], nf);
+  const capCol = lerpRgb([240, 246, 252], [120, 140, 186], nf);
+  const capShade = lerpRgb([196, 212, 232], [78, 96, 146], nf);
+  const peaks = [];
   for (let x = 0; x < w; x += 4) {
-    const peak = Math.floor(Math.sin(x * 0.045) * 14 + Math.cos(x * 0.022) * 10 + 18);
-    hctx.fillRect(x, horizonY - peak, 4, peak + h - horizonY);
+    peaks.push(Math.floor(Math.sin(x * 0.045) * 14 + Math.cos(x * 0.022) * 10 + 18));
+  }
+  hctx.fillStyle = rgbStr(mtCol);
+  for (let i = 0, x = 0; x < w; x += 4, i++) {
+    hctx.fillRect(x, horizonY - peaks[i], 4, peaks[i] + h - horizonY);
+  }
+  // Snow caps: the higher the peak, the deeper the snow, with ragged lower edge
+  for (let i = 0, x = 0; x < w; x += 4, i++) {
+    const pk = peaks[i];
+    if (pk < 22) continue;
+    const depth = Math.floor((pk - 20) * 0.7) + ((i * 7) % 3);
+    hctx.fillStyle = rgbStr(capCol);
+    hctx.fillRect(x, horizonY - pk, 4, depth);
+    hctx.fillStyle = rgbStr(capShade);
+    hctx.fillRect(x, horizonY - pk + depth, 4, 1 + (i % 2));
   }
 
   const hillY = Math.floor(h * 0.74);
-  const hillCol = lerpRgb([72, 138, 76], [24, 52, 46], ts.nightFactor);
-  hctx.fillStyle = rgbStr(hillCol);
+  const hillCol = lerpRgb([226, 236, 247], [40, 56, 98], nf);
+  const hillShade = lerpRgb([190, 208, 232], [30, 44, 84], nf);
   for (let x = 0; x < w; x += 3) {
     const rise = Math.floor(Math.sin(x * 0.035 + 1.2) * 8 + 8);
+    hctx.fillStyle = rgbStr(hillCol);
     hctx.fillRect(x, hillY - rise, 3, h - (hillY - rise));
+    hctx.fillStyle = rgbStr(hillShade);
+    hctx.fillRect(x, hillY - rise + 3, 3, 1);
   }
 
-  const pineCol = lerpRgb([42, 92, 52], [14, 34, 32], ts.nightFactor);
-  hctx.fillStyle = rgbStr(pineCol);
+  const pineCol = lerpRgb([30, 78, 56], [12, 30, 36], nf);
+  const pineSnow = lerpRgb([246, 250, 255], [140, 160, 204], nf);
   for (let x = 6; x < w; x += 14) {
     const py = hillY - Math.floor(Math.sin(x * 0.035 + 1.2) * 8 + 8);
+    hctx.fillStyle = rgbStr(pineCol);
     hctx.fillRect(x, py - 9, 2, 10);
     hctx.fillRect(x - 2, py - 7, 6, 3);
     hctx.fillRect(x - 3, py - 4, 8, 4);
+    hctx.fillStyle = rgbStr(pineSnow);
+    hctx.fillRect(x, py - 10, 2, 2);
+    hctx.fillRect(x - 2, py - 7, 6, 1);
+    hctx.fillRect(x - 3, py - 4, 8, 1);
   }
 
   const wmX = Math.floor(w * 0.16);
   const wmY = hillY - 11;
-  hctx.fillStyle = rgbStr(lerpRgb([140, 102, 74], [48, 42, 54], ts.nightFactor));
+  hctx.fillStyle = rgbStr(lerpRgb([150, 128, 112], [48, 42, 54], nf));
   hctx.fillRect(wmX - 3, wmY - 12, 6, 14);
-  hctx.fillStyle = rgbStr(lerpRgb([184, 82, 66], [62, 34, 48], ts.nightFactor));
+  hctx.fillStyle = rgbStr(lerpRgb([184, 82, 66], [62, 34, 48], nf));
   hctx.fillRect(wmX - 4, wmY - 15, 8, 3);
+  hctx.fillStyle = rgbStr(capCol);
+  hctx.fillRect(wmX - 4, wmY - 16, 8, 2);
 
   const ctX = Math.floor(w * 0.82);
   const ctY = hillY - 8;
-  hctx.fillStyle = rgbStr(lerpRgb([214, 188, 148], [64, 58, 72], ts.nightFactor));
+  hctx.fillStyle = rgbStr(lerpRgb([214, 188, 148], [64, 58, 72], nf));
   hctx.fillRect(ctX - 6, ctY - 7, 12, 9);
-  hctx.fillStyle = rgbStr(lerpRgb([178, 74, 58], [66, 36, 48], ts.nightFactor));
+  hctx.fillStyle = rgbStr(lerpRgb([178, 74, 58], [66, 36, 48], nf));
   hctx.fillRect(ctX - 8, ctY - 11, 16, 4);
-  hctx.fillStyle = ts.nightFactor > 0.35 ? "#ffd466" : rgbStr(lerpRgb([84, 116, 136], [36, 46, 68], ts.nightFactor));
+  hctx.fillStyle = rgbStr(capCol);
+  hctx.fillRect(ctX - 8, ctY - 13, 16, 3);
+  hctx.fillRect(ctX + 3, ctY - 16, 3, 4); // snowy chimney
+  hctx.fillStyle = nf > 0.35 ? "#ffd466" : rgbStr(lerpRgb([96, 128, 156], [36, 46, 68], nf));
   hctx.fillRect(ctX - 4, ctY - 5, 3, 3);
   hctx.fillRect(ctX + 1, ctY - 5, 3, 3);
 
   const fenceY = h - 12;
-  hctx.fillStyle = rgbStr(lerpRgb([106, 68, 38], [32, 24, 24], ts.nightFactor));
+  hctx.fillStyle = rgbStr(lerpRgb([106, 68, 38], [32, 24, 24], nf));
   hctx.fillRect(0, fenceY + 3, w, 2);
   hctx.fillRect(0, fenceY + 7, w, 2);
   for (let x = 4; x < w; x += 16) {
     hctx.fillRect(x, fenceY, 3, 12);
+  }
+  hctx.fillStyle = rgbStr(capCol);
+  hctx.fillRect(0, fenceY + 2, w, 1);
+  for (let x = 4; x < w; x += 16) {
+    hctx.fillRect(x, fenceY - 1, 3, 2);
   }
 }
 
@@ -256,14 +328,16 @@ export function drawBackdrop(ts, dt, timeSec) {
 
   // Cozy dark studio void behind cutaway house interior (Eastward mood)
   if (isRoom) {
+    // Faint snowflakes drifting past the dark cozy window-void
     if (!REDUCED_MOTION) {
+      ctx.fillStyle = "#e6f0ff";
       for (let i = 0; i < 16; i++) {
-        const mx = Math.floor(((i * 67 + timeSec * (1.2 + (i % 3) * 0.4)) % w));
-        const my = Math.floor(((i * 43 + Math.sin(timeSec * 0.6 + i) * 5 + h) % h));
-        const ma = 0.14 + 0.18 * Math.sin(timeSec * 1.4 + i * 1.1);
-        ctx.fillStyle = `rgba(255, 224, 168, ${Math.max(0, ma).toFixed(2)})`;
-        ctx.fillRect(mx, my, 1, 1);
+        const mx = Math.floor((i * 67 + Math.sin(timeSec * 0.5 + i * 1.7) * 6 + w * 2) % w);
+        const my = Math.floor((i * 43 + timeSec * (3 + (i % 4) * 1.5)) % h);
+        ctx.globalAlpha = 0.12 + 0.12 * Math.sin(timeSec * 1.2 + i * 1.1);
+        ctx.fillRect(mx, my, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
       }
+      ctx.globalAlpha = 1;
     }
     return;
   }
@@ -295,6 +369,20 @@ export function drawBackdrop(ts, dt, timeSec) {
       }
       if (shootingStar.life <= 0) shootingStar = null;
     }
+  }
+
+  // Soft aurora ribbons at night (cached bands, gentle sway; static when reduced motion)
+  if (ts.nightFactor > 0.5) {
+    if (aurora.w !== w || aurora.h !== h) buildAurora(w, h);
+    const bh = aurora.bandH;
+    for (let i = 0; i < AURORA_BANDS.length; i++) {
+      const b = AURORA_BANDS[i];
+      const sway = REDUCED_MOTION ? 0 : Math.sin(timeSec * 0.25 + b.ph);
+      const pulse = REDUCED_MOTION ? 0.8 : 0.7 + 0.3 * Math.sin(timeSec * 0.4 + b.ph * 1.3);
+      ctx.globalAlpha = (ts.nightFactor - 0.5) * 2 * b.a * pulse;
+      ctx.drawImage(aurora.canvas, 0, i * bh, w, bh, Math.round(sway * 3), Math.floor(h * b.y + sway * 2), w, bh);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // Drifting clouds tinted by sky
@@ -345,31 +433,41 @@ export function drawBackdrop(ts, dt, timeSec) {
     }
   }
 
-  // Nighttime fireflies in foreground
-  if (ts.nightFactor > 0.35) {
-    for (const ff of bgFireflies) {
-      const glow = REDUCED_MOTION ? 0.7 : 0.3 + 0.7 * Math.abs(Math.sin(timeSec * 2 + ff.phase));
-      const fx = Math.floor(ff.x * w + (REDUCED_MOTION ? 0 : Math.sin(timeSec + ff.phase) * 4));
-      const fy = Math.floor(ff.y * h + (REDUCED_MOTION ? 0 : Math.cos(timeSec * 1.3 + ff.phase) * 3));
-      ctx.fillStyle = `rgba(255, 240, 120, ${(ts.nightFactor * glow).toFixed(3)})`;
-      ctx.fillRect(fx, fy, 2, 2);
+  // Slow drifting snow in the foreground of the backdrop
+  ctx.fillStyle = "#ffffff";
+  const flakeAlpha = 0.5 + ts.nightFactor * 0.3;
+  for (const f of bgFlakes) {
+    if (!REDUCED_MOTION) {
+      f.y += f.speed * dt;
+      if (f.y > 1.02) { f.y = -0.02; }
     }
+    const fx = Math.floor(f.x * w + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 0.7 + f.phase) * 4));
+    const fy = Math.floor(f.y * h);
+    ctx.globalAlpha = flakeAlpha * (f.big ? 1 : 0.75);
+    ctx.fillRect(fx, fy, f.big ? 2 : 1, f.big ? 2 : 1);
   }
+  ctx.globalAlpha = 1;
 }
 
-// The first seven lights hover over the pond, the others over the garden.
+// Twinkling snow glints on the pond bank (first seven) and the garden (the rest).
+// Name/signature kept for render.js; world-space ctx.
 export function drawFireflies(ctx, ts, timeSec, count = 14) {
-  if (ts.nightFactor > 0.35) {
-    for (let i = 0; i < count; i++) {
-      const baseX = i < 7 ? 402 + (i * 22) % 108 : 96 + (i * 29) % 162;
-      const baseY = i < 7 ? 222 + (i * 19) % 94 : 226 + (i * 17) % 92;
-      const fx = Math.round(baseX + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.4 + i) * 10));
-      const fy = Math.round(baseY + (REDUCED_MOTION ? 0 : Math.cos(timeSec * 1.8 + i) * 7));
-      const glow = REDUCED_MOTION ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(timeSec * 2.5 + i));
-      ctx.fillStyle = `rgba(255, 224, 96, ${(ts.nightFactor * glow * 0.28).toFixed(2)})`;
-      ctx.fillRect(fx - 3, fy - 3, 8, 8);
-      ctx.fillStyle = `rgba(255, 248, 160, ${(ts.nightFactor * glow).toFixed(2)})`;
-      ctx.fillRect(fx, fy, 2, 2);
+  ctx.fillStyle = "#ffffff";
+  const base = 0.45 + ts.nightFactor * 0.45;
+  for (let i = 0; i < count; i++) {
+    const baseX = i < 7 ? 402 + (i * 22) % 108 : 96 + (i * 29) % 162;
+    const baseY = i < 7 ? 222 + (i * 19) % 94 : 226 + (i * 17) % 92;
+    const tw = REDUCED_MOTION ? 0.7 : Math.sin(timeSec * 1.6 + i * 2.3);
+    if (tw < 0.2) continue;
+    const fx = Math.round(baseX + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 0.3 + i) * 4));
+    const fy = Math.round(baseY + (REDUCED_MOTION ? 0 : Math.cos(timeSec * 0.35 + i) * 3));
+    ctx.globalAlpha = base * tw;
+    ctx.fillRect(fx, fy, 2, 2);
+    if (tw > 0.65) {
+      ctx.globalAlpha = base * (tw - 0.4) * 0.8;
+      ctx.fillRect(fx - 2, fy, 6, 2);
+      ctx.fillRect(fx, fy - 2, 2, 6);
     }
   }
+  ctx.globalAlpha = 1;
 }

@@ -13,7 +13,9 @@ import { ctx } from "../core/canvas.js";
 import { mapCache, makeOffscreen } from "./terrain.js";
 import { player, pets, particles } from "../game/entities.js";
 import { BUILDINGS, TILE, TREES, WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
-import { drawBuilding, drawTree } from "./buildings.js";
+import { drawBuilding, drawTree, STRING_LIGHTS } from "./buildings.js";
+import { drawSnowfall } from "./snow.js";
+import { WINTER_PALETTE, lightColor } from "../data/season.js";
 import { SECRETS, POND_COPY } from "../data/content.js";
 import { drawSecretItem, drawPet } from "./animals.js";
 import { drawPlayer } from "./avatars.js";
@@ -30,6 +32,35 @@ const LAMP_GLOW_SPRITE = (() => {
   g.fillRect(0, 0, 64, 64);
   return c;
 })();
+
+// Tinted soft glows for Christmas string lights (one cached sprite per bulb colour).
+const BULB_GLOWS = WINTER_PALETTE.lights.map((hex) => {
+  const c = makeOffscreen(16, 16);
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(8, 8, 0, 8, 8, 8);
+  grad.addColorStop(0, hex);
+  grad.addColorStop(0.35, hex + "99");
+  grad.addColorStop(1, hex + "00");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 16, 16);
+  return c;
+});
+
+// Fixed sparkle spots on the snow (cold glints replace the old sunlit pollen).
+const GLINTS = (() => {
+  const out = [];
+  let s = 7331;
+  for (let i = 0; i < 22; i++) {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    const x = 12 + (s % (WORLD_W - 24));
+    s = (s * 1664525 + 1013904223) >>> 0;
+    const y = 28 + (s % (WORLD_H - 44));
+    out.push({ x, y, ph: i * 1.37 });
+  }
+  return out;
+})();
+
+let lastSnowT = -1;
 
 let vignetteCache = null;
 let vignetteKey = "";
@@ -173,8 +204,8 @@ export function renderGame(ts, timeSec) {
 
   // 6b. Diagonal warm sunbeams & sunlit drifting pollen (morning / day / golden sunset)
   if (ts.nightFactor < 0.72) {
-    const beamStrength = (1 - ts.nightFactor) * (ts.period === "sunset" || ts.period === "morning" ? 0.14 : 0.085);
-    const beamRGB = ts.period === "sunset" ? "255, 198, 112" : ts.period === "morning" ? "255, 224, 152" : "255, 248, 200";
+    const beamStrength = (1 - ts.nightFactor) * (ts.period === "sunset" || ts.period === "morning" ? 0.09 : 0.055);
+    const beamRGB = ts.period === "sunset" ? "255, 214, 200" : ts.period === "morning" ? "226, 238, 255" : "232, 244, 255";
     const drift = REDUCED_MOTION ? 0 : Math.sin(timeSec * 0.25) * 6;
     ctx.save();
     const beams = [
@@ -197,23 +228,25 @@ export function renderGame(ts, timeSec) {
       ctx.closePath();
       ctx.fill();
     }
-    // Subtle sunlit pollen motes floating slowly
-    if (!REDUCED_MOTION) {
-      for (let i = 0; i < 14; i++) {
-        const mx = ((i * 97 + timeSec * (5 + (i % 3) * 2)) % (WORLD_W - 24)) + 12;
-        if (mx < camX - 4 || mx > camX + camera.w + 4) continue;
-        const my = 32 + ((i * 53 + Math.sin(timeSec * 0.9 + i) * 14 + WORLD_H) % (WORLD_H - 56));
-        const ma = (0.28 + 0.35 * Math.sin(timeSec * 2 + i * 1.3)) * (1 - ts.nightFactor);
-        ctx.fillStyle = `rgba(255, 250, 206, ${Math.max(0, ma).toFixed(2)})`;
-        ctx.fillRect(Math.round(mx), Math.round(my), 2, 2);
+    // Cold snow glints twinkling on the ground
+    for (let i = 0; i < GLINTS.length; i++) {
+      const gl = GLINTS[i];
+      if (gl.x < camX - 4 || gl.x > camX + camera.w + 4 || gl.y < camY - 4 || gl.y > camY + camera.h + 4) continue;
+      const tw = REDUCED_MOTION ? 0.5 : Math.sin(timeSec * 1.6 + gl.ph);
+      if (tw < 0.25) continue;
+      ctx.fillStyle = `rgba(255, 255, 255, ${((tw - 0.25) * 1.2 * (1 - ts.nightFactor)).toFixed(2)})`;
+      ctx.fillRect(gl.x, gl.y, 2, 2);
+      if (tw > 0.8) {
+        ctx.fillRect(gl.x - 1, gl.y, 4, 1);
+        ctx.fillRect(gl.x, gl.y - 1, 2, 4);
       }
     }
     ctx.restore();
   }
 
-  // 6c. Warm golden light pools using cached glow sprite + camera culling
-  if (ts.nightFactor > 0.22) {
-    const glowPower = Math.min(1, (ts.nightFactor - 0.18) / 0.65);
+  // 6c. Warm golden light pools (faint by day, full at night) + coloured string-light glows
+  {
+    const glowPower = Math.max(0.16, Math.min(1, (ts.nightFactor - 0.18) / 0.65));
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     for (const lp of OUTDOOR_LAMPS) {
@@ -223,8 +256,23 @@ export function renderGame(ts, timeSec) {
       ctx.globalAlpha = Math.min(1, lp.a * glowPower * flicker);
       ctx.drawImage(LAMP_GLOW_SPRITE, lp.x - lp.r, lp.y - lp.r, lp.r * 2, lp.r * 2);
     }
+    const lightPower = 0.22 + 0.78 * Math.min(1, ts.nightFactor / 0.6);
+    const nColors = WINTER_PALETTE.lights.length;
+    for (let i = 0; i < STRING_LIGHTS.length; i++) {
+      const sl = STRING_LIGHTS[i];
+      if (sl.x + 8 < camX || sl.x - 8 > camX + camera.w || sl.y + 8 < camY || sl.y - 8 > camY + camera.h) continue;
+      const tw = REDUCED_MOTION ? 1 : 0.55 + 0.45 * Math.sin(timeSec * 3.2 + sl.i * 2.1);
+      ctx.globalAlpha = Math.min(1, 0.5 * lightPower * tw);
+      const idx = WINTER_PALETTE.lights.indexOf(lightColor(sl.i, timeSec, REDUCED_MOTION));
+      ctx.drawImage(BULB_GLOWS[idx < 0 ? 0 : idx % nColors], sl.x - 8, sl.y - 8);
+    }
     ctx.restore();
   }
+
+  // 6d. Falling snow (world space inside the camera transform, after the tint, before the vignette)
+  const snowDt = lastSnowT < 0 ? 0 : timeSec - lastSnowT;
+  lastSnowT = timeSec;
+  drawSnowfall(ctx, camera, snowDt, timeSec);
 
   // 7. Farm fireflies with soft halos around pond & garden at night
   drawFireflies(ctx, ts, timeSec);

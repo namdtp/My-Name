@@ -5,6 +5,7 @@ import { ctx } from "../core/canvas.js";
 import { progress, getVisitorName } from "../core/profile.js";
 import { currentScene } from "../game/scene-state.js";
 import { INK_OUTLINE } from "./terrain.js";
+import { WINTER_PALETTE as WP } from "../data/season.js";
 
 let cachedPlayerLabel = "";
 let cachedPlayerLabelW = 0;
@@ -61,9 +62,9 @@ export function renderHudAvatar() {
   const g = hudAvatarCtx;
   g.clearRect(0, 0, 20, 20);
   // Subtle sky-meadow mini badge background
-  g.fillStyle = "#b8e6fa";
+  g.fillStyle = WP.ice[1];
   g.fillRect(0, 0, 20, 14);
-  g.fillStyle = "#76ba54";
+  g.fillStyle = WP.snow[1];
   g.fillRect(0, 14, 20, 6);
 
   const pal = getAppearancePalette(progress.appearance);
@@ -74,6 +75,9 @@ export function renderHudAvatar() {
   g.fillRect(5, 16, 10, 4);
   g.fillStyle = pal.outfit.shirt;
   g.fillRect(7, 16, 6, 2);
+
+  g.fillStyle = WP.red;
+  g.fillRect(5, 16, 10, 1);
 
   // Mini head outline + face
   g.fillStyle = INK_OUTLINE;
@@ -122,6 +126,32 @@ export function renderHudAvatar() {
     g.fillRect(5, 6, 10, 2);
     g.fillStyle = "#ffe169";
     g.fillRect(9, 6, 2, 2);
+  } else if (pal.hat === "santa") {
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(3, 3, 14, 5);
+    g.fillRect(11, 0, 8, 5);
+    g.fillStyle = WP.red;
+    g.fillRect(5, 3, 10, 3);
+    g.fillRect(12, 1, 5, 3);
+    g.fillStyle = WP.snow[0];
+    g.fillRect(4, 6, 12, 2);
+    g.fillRect(16, 0, 3, 3);
+  } else if (pal.hat === "reindeer") {
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(4, 4, 12, 4);
+    g.fillRect(3, 0, 4, 5);
+    g.fillRect(13, 0, 4, 5);
+    g.fillStyle = pal.hair.main;
+    g.fillRect(5, 5, 10, 3);
+    g.fillStyle = "#6b4226";
+    g.fillRect(5, 6, 10, 2);
+    g.fillStyle = "#8a5a33";
+    g.fillRect(4, 1, 2, 5);
+    g.fillRect(14, 1, 2, 5);
+    g.fillRect(3, 2, 1, 1);
+    g.fillRect(16, 2, 1, 1);
+    g.fillStyle = WP.red;
+    g.fillRect(9, 12, 2, 2);
   } else {
     g.fillStyle = INK_OUTLINE;
     g.fillRect(4, 4, 12, 4);

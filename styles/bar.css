@@ -1,14 +1,21 @@
 #room_shop {
+  --bar-panel: #f6f9fd;
+  --bar-panel-edge: #dbe8f5;
+  --bar-red: #c62f3a;
+  --bar-red-dark: #8f1d2a;
+  --bar-green: #1f7a4d;
+  --bar-navy: #1b2d5a;
+  --bar-gold: #ffd247;
   width: min(570px, 96vw);
   max-width: none;
   max-height: calc(100dvh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
   overflow: hidden;
   padding: 0;
   color: var(--ink);
-  background: #281626;
-  border: 4px solid #351923;
+  background: #101c3a;
+  border: 4px solid #0c1530;
   border-radius: 14px;
-  box-shadow: 0 0 0 2px #c88042, 0 14px 40px #170d1fb8;
+  box-shadow: 0 0 0 2px #ffd247, 0 14px 40px #070f26b8;
   font: 500 15px/1.5 var(--font);
   overscroll-behavior: contain;
 }
@@ -19,7 +26,7 @@
   animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
 }
 #room_shop::backdrop {
-  background: #130e20c4;
+  background: #070f26c4;
   animation: fadeIn 0.18s ease;
 }
 #room_shop header, #room_shop footer:not([hidden]) {
@@ -28,26 +35,38 @@
   gap: 8px;
   padding: 8px 12px;
   flex-shrink: 0;
-  background: #43212a;
+  background: #1b2d5a;
 }
 #room_shop header {
+  position: relative;
   touch-action: none;
-  border-bottom: 2px solid #2b121c;
+  border-bottom: 2px solid #0f1b3a;
+}
+/* Dải kẹo gậy dưới tiêu đề */
+#room_shop header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: repeating-linear-gradient(135deg, #c62f3a 0 6px, #fff3d6 6px 12px);
+  pointer-events: none;
 }
 #room_shop footer:not([hidden]) {
-  border-top: 2px solid #2b121c;
+  border-top: 2px solid #0f1b3a;
   padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 
-#room_shop h2 { color: #ffe5a7; margin: 0 auto 0 0; font-size: clamp(15px, 4vw, 18.5px); letter-spacing: -0.02em; }
+#room_shop h2 { color: #fff3d6; margin: 0 auto 0 0; font-size: clamp(15px, 4vw, 18.5px); letter-spacing: -0.02em; }
 #room_shop button {
   font: bold 13.5px/1.35 var(--font);
   min-height: 44px;
-  border: 2px solid #773e29;
+  border: 2px solid #8f1d2a;
   border-radius: 8px;
-  background: #ffdf96;
-  box-shadow: 0 3px #773e29;
-  color: #45232a;
+  background: #fff3d6;
+  box-shadow: 0 3px #8f1d2a;
+  color: #3a1218;
   cursor: pointer;
   padding: 7px 10px;
   touch-action: manipulation;
@@ -55,9 +74,9 @@
 }
 
 #room_shop header button, #room_shop footer button {
-  background: #66333b;
-  color: #ffe7be;
-  border-color: #b9764e;
+  background: #2a4378;
+  color: #fff3d6;
+  border-color: #8fb4de;
   box-shadow: none;
   font-size: 13px;
   min-height: 40px;
@@ -65,7 +84,7 @@
 }
 
 #room_shop footer button { flex: 1; min-height: 42px; }
-#room_shop #bar-bill { background: #ffca74; color: #40202c; border-color: #9e5f2c; }
+#room_shop #bar-bill { background: #ffd247; color: #3a1218; border-color: #b8860b; }
 #room_shop button:is(:hover,:focus-visible) { filter: brightness(1.08); }
 #room_shop button:active { transform: translateY(2px); }
 #room_shop canvas { display: block; image-rendering: pixelated; }
@@ -74,7 +93,7 @@
   flex: none;
   width: min(100%, max(220px, 200dvh - 850px));
   align-self: center;
-  background: #281626;
+  background: #101c3a;
 }
 #room_shop .bar-view canvas { width: 100%; image-rendering: auto; }
 #room_shop .bar-view button {
@@ -88,7 +107,7 @@
 }
 
 .bar-view button:is(:hover,:focus-visible) {
-  outline: 2px dashed #ffdb84;
+  outline: 2px dashed #ffd247;
   background: rgba(255, 224, 130, 0.12);
 }
 .bar-view [data-object="nam"] { inset: 15% 39% 3%; }
@@ -101,11 +120,11 @@
 .bar-view [data-object="cat"] { inset: 60% 2% 13% 76%; }
 
 #bar-panel {
-  background: var(--paper-light);
+  background: var(--bar-panel);
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #975638 #f1d59c;
+  scrollbar-color: #6aa9d0 #e1eefa;
   padding: 15px 16px 18px;
   min-height: 0;
   touch-action: pan-y;
@@ -114,10 +133,10 @@
 }
 
 #bar-panel::-webkit-scrollbar { width: 7px; }
-#bar-panel::-webkit-scrollbar-track { background: #f1d59c; }
+#bar-panel::-webkit-scrollbar-track { background: #e1eefa; }
 #bar-panel::-webkit-scrollbar-thumb {
-  background: #975638;
-  border: 1px solid #f1d59c;
+  background: #6aa9d0;
+  border: 1px solid #e1eefa;
   border-radius: 8px;
 }
 /* Keep replies visible when a longer story or larger type needs scrolling. */
@@ -126,19 +145,19 @@
   bottom: 0;
   z-index: 2;
   padding-top: 6px;
-  background: var(--paper-light);
-  box-shadow: 0 10px 0 8px var(--paper-light);
+  background: var(--bar-panel);
+  box-shadow: 0 10px 0 8px var(--bar-panel);
 }
-#bar-panel h3 { color: #814021; font-size: 16.5px; margin: 0; letter-spacing: -0.02em; }
+#bar-panel h3 { color: #8f1d2a; font-size: 16.5px; margin: 0; letter-spacing: -0.02em; }
 #bar-panel p { margin: 6px 0 13px; }
 #bar-panel p:empty { display: none; }
 .bar-options { display: grid; gap: 9px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bar-options button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #bar-panel button[aria-current="true"], #bar-panel button.recommended, #bar-panel button:only-child {
-  background: #336055;
+  background: #1f7a4d;
   color: #fff6d1;
-  border-color: #213f34;
-  box-shadow: 0 3px #213f34;
+  border-color: #14472e;
+  box-shadow: 0 3px #14472e;
 }
 
 /* Structured Flexbox Drink Menu Cards */
@@ -173,10 +192,10 @@
   opacity: 0.9;
 }
 #bar-panel button.secret-slot {
-  background: linear-gradient(135deg, #331b4a 0%, #4b2868 100%);
+  background: linear-gradient(135deg, #14224a 0%, #2d4a8c 100%);
   color: #ffe9a8;
-  border-color: #c99449;
-  box-shadow: 0 3px #1d102a;
+  border-color: #ffd247;
+  box-shadow: 0 3px #0a1230;
 }
 #bar-panel button.secret-slot small {
   color: #f6d78a;
@@ -185,10 +204,10 @@
 .bar-secret-card {
   margin: 8px 0 10px;
   padding: 9px 11px;
-  background: #fff7dc;
-  border: 2px solid #b57b3c;
+  background: #fffaf0;
+  border: 2px solid #c9a24a;
   border-radius: 9px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 0 rgba(92, 51, 23, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 0 rgba(27, 45, 90, 0.18);
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -203,9 +222,9 @@
   display: inline-block;
   padding: 2px 7px;
   border-radius: 5px;
-  background: #36204a;
+  background: #1b2d5a;
   color: #ffe9a8;
-  border: 1.5px solid #b8813e;
+  border: 1.5px solid #ffd247;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -215,9 +234,9 @@
   display: inline-block;
   padding: 2px 7px;
   border-radius: 5px;
-  background: #f3dfb0;
-  color: #6b3b20;
-  border: 1px solid #c9995a;
+  background: #e1eefa;
+  color: #8f1d2a;
+  border: 1px solid #a3bfdc;
   font-size: 10.5px;
   font-weight: 700;
   line-height: 1.3;
@@ -225,10 +244,10 @@
 .bar-secret-row {
   font-size: 12.5px;
   line-height: 1.42;
-  color: #3d1f26;
+  color: #1c2440;
 }
 .bar-secret-row b {
-  color: #7c3c1e;
+  color: #8f1d2a;
 }
 .bar-receipt { width: min(100%, 25vh, 215px); margin: 0 auto 14px; border-radius: 6px; }
 
@@ -253,13 +272,13 @@
     transform: translateX(-50%);
     width: 38px;
     height: 4px;
-    background: rgba(255, 229, 167, 0.5);
+    background: rgba(223, 238, 255, 0.55);
     border-radius: 4px;
     transition: width 0.14s ease, background-color 0.14s ease;
   }
   #room_shop.is-dragging header::before {
     width: 54px;
-    background: rgba(255, 229, 167, 0.88);
+    background: rgba(255, 243, 214, 0.9);
   }
 }
 
@@ -315,6 +334,11 @@
   gap: 10px;
   max-width: 320px;
   margin: 0 auto 14px;
+  padding: 10px;
+  background: linear-gradient(180deg, #14224a, #1b2d5a);
+  border: 2px solid #ffd247;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px #0f1b3a, 0 0 0 2px #c62f3a;
 }
 
 #room_shop .bar-tarot-pick {
@@ -324,23 +348,23 @@
   gap: 5px;
   min-height: 0;
   padding: 5px 5px 6px;
-  background: #2f1a42;
+  background: #14224a;
   color: #ffe9a8;
-  border: 2px solid #c99449;
+  border: 2px solid #ffd247;
   border-radius: 9px;
-  box-shadow: 0 4px #1d102a;
+  box-shadow: 0 4px #0a1230;
   transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
 }
 
 #room_shop .bar-tarot-pick:is(:hover, :focus-visible) {
   transform: translateY(-4px);
-  box-shadow: 0 7px #1d102a, 0 0 14px rgba(248, 201, 98, 0.35);
+  box-shadow: 0 7px #0a1230, 0 0 14px rgba(255, 210, 71, 0.4);
   filter: brightness(1.1);
 }
 
 #room_shop .bar-tarot-pick:active {
   transform: translateY(1px);
-  box-shadow: 0 2px #1d102a;
+  box-shadow: 0 2px #0a1230;
 }
 
 .bar-tarot-pick canvas {
@@ -363,10 +387,10 @@
   gap: 14px;
   margin: 10px 0 14px;
   padding: 12px;
-  background: #fff7dc;
-  border: 2.5px solid #8a5131;
+  background: #fffaf0;
+  border: 2.5px solid #1f7a4d;
   border-radius: 10px;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 3px 0 rgba(92, 51, 23, 0.22);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 0 0 2px #c62f3a, 0 3px 0 2px rgba(27, 45, 90, 0.25);
   animation: popIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
 }
 
@@ -375,7 +399,7 @@
   width: 112px;
   height: auto;
   border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(28, 14, 36, 0.35);
+  box-shadow: 0 4px 12px rgba(10, 18, 48, 0.4);
 }
 
 .bar-tarot-info {
@@ -390,9 +414,9 @@
   display: inline-block;
   align-self: flex-start;
   padding: 3px 8px;
-  background: #36204a;
+  background: #1b2d5a;
   color: #ffe9a8;
-  border: 1.5px solid #b8813e;
+  border: 1.5px solid #ffd247;
   border-radius: 6px;
   font-size: 11px;
   font-weight: 700;
@@ -405,21 +429,21 @@
   font-size: 13.5px;
   line-height: 1.55;
   font-weight: 600;
-  color: #361c22;
+  color: #1c2440;
 }
 
 .bar-tarot-note {
   display: block;
   font-size: 11px;
   font-weight: 600;
-  color: #7a4b32;
+  color: #5a3a52;
 }
 
 .bar-tarot-status {
   margin: 10px 0 0;
   font-size: 12px;
   text-align: center;
-  color: #6b3d26;
+  color: #8f1d2a;
 }
 
 @media (max-width: 440px) {
@@ -473,4 +497,11 @@
   .bar-tarot-keywords { align-self: flex-start; }
   .bar-tarot-quote { line-height: 1.4; }
   .bar-tarot-note { line-height: 1.3; overflow-wrap: anywhere; }
+}
+
+/* Giảm chuyển động: tắt hiệu ứng mở và nhún nút */
+@media (prefers-reduced-motion: reduce) {
+  #room_shop[open], #room_shop::backdrop, .bar-tarot-result { animation: none; }
+  #room_shop button, #room_shop .bar-tarot-pick, #room_shop header::before { transition: none; }
+  #room_shop button:active, #room_shop .bar-tarot-pick:is(:hover, :focus-visible) { transform: none; }
 }

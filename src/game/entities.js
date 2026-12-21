@@ -112,6 +112,26 @@ export const pets = [
     waypoints: [
       [274, 232], [312, 246], [341, 267], [332, 294], [282, 298]
     ]
+  },
+  {
+    id: "xam",
+    name: "Xám",
+    coat: "brown_tabby", // Mèo vằn nâu xám, ngực trắng, mắt hổ phách (theo ảnh mẫu)
+    pitch: 0.97,
+    x: 440,
+    y: 330,
+    dir: -1,
+    state: "idle",
+    timer: 1.4,
+    targetX: 470,
+    targetY: 340,
+    followTimer: 0,
+    walkPhase: 3.9,
+    heartTimer: 0,
+    lineIdx: 0,
+    waypoints: [
+      [384, 326], [430, 334], [486, 330], [452, 350], [410, 344]
+    ]
   }
 ];
 

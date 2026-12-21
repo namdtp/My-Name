@@ -1,6 +1,6 @@
 /* Ambient Nature Soundscape Popover (Lá, Dế, Ếch, Mèo) */
 .pill-ambient.on {
-  background: linear-gradient(180deg, #dff7cb, #b8e69a);
+  background: linear-gradient(180deg, #e8f7ff, #bfe6f7);
   border-color: #265928;
 }
 .ambient-pop {
@@ -15,9 +15,9 @@
   gap: 8px;
   padding: 10px 11px;
   background: linear-gradient(180deg, var(--paper-light), var(--paper));
-  border: 3px solid #2b180c;
+  border: 3px solid #12213d;
   border-radius: 12px;
-  box-shadow: 0 0 0 2px var(--wood-light), 0 6px 0 #2b180c, 0 16px 34px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 2px var(--wood-light), 0 6px 0 #12213d, 0 16px 34px rgba(0, 0, 0, 0.55);
   color: var(--ink);
 }
 .ambient-pop.open {
@@ -37,7 +37,7 @@
   min-height: 34px;
   padding: 0;
   background: var(--paper-dark);
-  border: 2px solid #2b180c;
+  border: 2px solid #12213d;
   border-radius: 6px;
   font-family: var(--font);
   font-size: 12.5px;
@@ -77,9 +77,9 @@
   opacity: 0.92;
 }
 .amb-chip.active {
-  background: linear-gradient(180deg, #dff7cb, #b4e696);
-  border-color: #245726;
-  box-shadow: 0 2px 0 #245726;
+  background: linear-gradient(180deg, #e8f7ff, #bfe6f7);
+  border-color: #0f4a2e;
+  box-shadow: 0 2px 0 #0f4a2e;
   color: #1c3d1e;
 }
 .ambient-note {

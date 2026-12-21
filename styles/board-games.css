@@ -76,7 +76,7 @@
   display: inline-flex;
   gap: 3px;
   padding: 3px;
-  background: rgba(92, 51, 23, 0.14);
+  background: rgba(31, 58, 99, 0.14);
   border: 2px solid var(--wood-mid);
   border-radius: 10px;
 }
@@ -135,9 +135,9 @@
 .bg-nam-badge {
   flex-shrink: 0;
   padding: 2px 6px;
-  background: #459641;
+  background: #1f7a4d;
   color: #fffbe6;
-  border: 1.5px solid #2b180c;
+  border: 1.5px solid #12213d;
   border-radius: 6px;
   font-size: 10px;
   font-weight: 700;
@@ -181,7 +181,7 @@
   white-space: nowrap;
 }
 .bg-status-pill.tone-win {
-  background: #d8f5c4;
+  background: #e8f7ff;
   border-color: #367d39;
   color: #1f4f22;
 }
@@ -245,7 +245,7 @@
 }
 .chess-sq.is-selected {
   box-shadow: inset 0 0 0 3px #2e8a47;
-  background: #d6ed95 !important;
+  background: #e8f7ff !important;
 }
 .chess-sq.is-check {
   background: #e86b66 !important;

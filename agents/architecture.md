@@ -40,7 +40,7 @@
 | `shop` | Quầy bar | `9, 1, 4, 3` | Có | `352, 144` | Chặng 2 · Gọi nước, trò chuyện, nghe đĩa nhạc, nhận hóa đơn 0đ PNG |
 | `crops` | Vườn đam mê | `3, 7, 5, 3` | Không | `176, 206` | Chặng 3 · Tưới 5 luống cây, 3 mini-game, gieo hạt & nhận thẻ PNG |
 | `board` | Bảng thông báo | `15, 2, 2, 2` | Có | `512, 144` | Chặng 4: Cột mốc cuộc sống |
-| `mail` | Hộp thư | `16, 8, 1, 1` | Có | `528, 306` | Chặng 5: Link Instagram, TikTok, Email |
+| `mail` | Hộp thư | `16, 8, 1, 1` | Có | `528, 306` | Chặng 5: Link Instagram, Email (đã bỏ TikTok) |
 | `pond` | Ao cá | `11, 6, 5, 3.5` | Theo đường bờ | `448, 190` hoặc hai ghế | Ngồi dưới ô, cho cá ăn hoặc thả sỏi |
 
 ### Trong phòng `room_home` (`ROOM_ACTORS`, tọa độ `320×320`)
@@ -61,7 +61,7 @@
 ### Thực thể phụ & Easter Eggs (`outdoor_farm`)
 - **Ao cá** hoạt động ngay trong `outdoor_farm`. `src/data/world.js` định nghĩa đường bờ và hai ghế tại `(329, 200)`, `(361, 200)`. `src/game/pond.js` kiểm tra khoảng cách, quản lý tư thế ngồi và tối đa 32 hiệu ứng đồng thời trong `pondTosses`. `src/render/pond.js` vẽ cá, đường ném, hạt thức ăn và sóng nước. Mỗi lượt cho ăn hoặc ném sỏi tăng `pondCount` một lần, độc lập với 5 chặng.
 - `src/ui/pond.js` hiện nút tròn B (`#btn-feed`) cạnh A (`#btn-action`) bên phải trên điện thoại. B cho cá ăn, A ném sỏi ngay cả khi có mèo đi ngang. Chạm vào mèo để vuốt ve. Cả hai nút nhận đa chạm qua `bindTouchAction` trong `src/game/controls.js`. Máy tính chỉ hiện lời nhắc `#pond-hint` ở góc dưới bên phải. Khi gần ao, F cho ăn và E ném sỏi. Nếu có thêm đối tượng ở gần, Space hoặc Enter tương tác với đối tượng đó. Chạm mặt nước để chọn điểm ném, chạm ghế hoặc ô để ngồi và di chuyển để đứng dậy.
-- **3 bé mèo (`pets` — Sữa mèo mướp, Mực mèo đen, Husky mèo xám):** mỗi bé có waypoint, giọng meo (`pitch`) và lời thoại riêng trong `PET_DIALOGS`; vuốt ve (bán kính `32px`, chọn bé gần nhất) → tim bay, âm thanh meo (nếu bật), đi theo người chơi `10s`. `pet` vẫn là alias của `pets[0]`.
+- **4 bé mèo (`pets` — Sữa mèo mướp, Mực mèo đen, Husky mèo xám, Xám mèo vằn nâu):** mỗi bé có waypoint, giọng meo (`pitch`) và lời thoại riêng trong `PET_DIALOGS`; vuốt ve (bán kính `32px`, chọn bé gần nhất) → tim bay, âm thanh meo (nếu bật), đi theo người chơi `10s`. `pet` vẫn là alias của `pets[0]`.
 - **3 Vật phẩm bí mật (`SECRETS`):** `clover` `(76, 332)`, `star` `(438, 344)`, `key` `(588, 162)` — tự nhặt khi đi ngang (`18px`) hoặc chạm/bấm `A` (`26px`).
 
 ## 3. Luồng hành trình, Điều hướng & Mini-Ending
@@ -74,7 +74,7 @@
 ## 4. Hợp đồng dữ liệu nội dung, Lưu trữ & Hook Firebase tương lai
 
 - **Nội dung dễ cá nhân hóa** trong `src/data/content.js`: `D`, `PET_LINES`, `POND_QUOTES`, `POND_COPY`, `TELESCOPE_QUOTES`, `BOOK_QUOTES`, `NAM_TODOS`, `SECRETS`, `APPEARANCE_OPTIONS`, `NAM_APPEARANCE`.
-- **Lưu trạng thái `localStorage` của hồ sơ:**
+- **Lưu trạng thái hồ sơ** (nhánh `main` dùng `localStorage`; nhánh `work` KHÔNG ghi `localStorage`, chỉ giữ trong RAM và phát `garden:state-sync`, `src/core/cache.js` tự xóa khóa cũ):
   - Key: `nam_garden_v2_state` (tự động migrate đọc lại từ `minh_farm_v1_1_state` nếu có, bọc `try/catch`).
   - Schema: `{ visited, secrets, seenWelcome, seenEnding, petCount, pondCount, visitorName, profileSaved, appearance: { hat, hair, skin, outfit } }`.
 - **Hook sẵn sàng nối Firebase sau (`emitProfileSavedHook` — chưa gửi mạng trên `main`):**

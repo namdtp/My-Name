@@ -20,6 +20,7 @@ import {
 } from "../data/content.js";
 import { playRecord } from "../core/chiptune.js";
 import { SFX } from "../core/audio.js";
+import { BGM } from "../core/bgm.js";
 import { emitGardenEvent } from "../core/hooks.js";
 import { getVisitorName } from "../core/profile.js";
 import { REDUCED_MOTION } from "../data/world.js";
@@ -111,6 +112,8 @@ export function openBar(onLeave, nextId) {
     try { stopMusic?.(); } catch {}
     stopMusic = null;
     state.playing = false;
+    SFX.setMusicFocus(false);
+    BGM.release("bar");
   }
 
   function screen(title, message, options, tools = true) {
@@ -459,17 +462,23 @@ export function openBar(onLeave, nextId) {
 
   function listen(record, classic) {
     stopRecord();
+    BGM.hold("bar");
     if (!SFX.enabled) toggleSound(false);
     syncAudioUi();
     const ctx = SFX.getCtx();
-    if (!ctx) return detail(BAR_COPY.recordsClassicTitle, BAR_COPY.audioUnsupported);
+    SFX.setMusicFocus(true);
+    if (!ctx) {
+      SFX.setMusicFocus(false);
+      BGM.release("bar");
+      return detail(BAR_COPY.recordsClassicTitle, BAR_COPY.audioUnsupported);
+    }
     if (classic) {
       const [title, notes, tempo] = record;
       const rain = record === records[0] ? SFX.rain() : null;
       let beat = 0;
       const play = () => {
         if (document.hidden) return;
-        SFX.pianoNote(notes[beat++ % notes.length]);
+        SFX.recordNote(notes[beat++ % notes.length]);
       };
       play();
       const timer = setInterval(play, tempo);
@@ -479,7 +488,7 @@ export function openBar(onLeave, nextId) {
       };
       state.playing = title;
     } else {
-      stopMusic = playRecord(ctx, record);
+      stopMusic = playRecord(ctx, record, SFX.musicBus || ctx.destination);
       state.playing = record.title;
     }
     showRecords(classic);

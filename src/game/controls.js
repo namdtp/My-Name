@@ -22,6 +22,32 @@ export function resetControls() {
   resetJoystick();
 }
 
+// Release-click guard (touch and mouse). Many actions fire on pointerdown (the A button, a tap on the
+// game canvas) and open a full-screen overlay or dialog under the finger. The click that follows the
+// release then lands on whatever just appeared there: the backdrop ("tap outside to close") or a button
+// inside it, so the panel closes at once or a choice is picked by accident. A click is only genuine when
+// the press started on the same element, or on one related to it (child/ancestor).
+const pressTargets = new Map();
+let lastPress = null;
+window.addEventListener("pointerdown", event => {
+  if (pressTargets.size > 16) pressTargets.clear();
+  pressTargets.set(event.pointerId, event.target);
+  lastPress = event.target;
+}, true);
+window.addEventListener("pointercancel", event => pressTargets.delete(event.pointerId), true);
+window.addEventListener("click", event => {
+  // detail 0 = keyboard or assistive activation, which has no press to compare with.
+  if (event.detail === 0) return;
+  const press = pressTargets.get(event.pointerId) ?? lastPress;
+  pressTargets.delete(event.pointerId);
+  lastPress = null;
+  const target = event.target;
+  if (!press || !press.isConnected || !(target instanceof Node)) return;
+  if (press === target || press.contains(target) || target.contains(press)) return;
+  event.stopPropagation();
+  event.preventDefault();
+}, true);
+
 // A secondary touch may never produce a click while the joystick is held.
 export function bindTouchAction(button, onPress) {
   button.addEventListener("pointerdown", event => {

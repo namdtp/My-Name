@@ -242,3 +242,38 @@ test("whack-mole: hitting active mole scores, missing increments misses, timer e
   assert.equal(end.finished, true);
   assert.equal(state.status, "over");
 });
+
+test("hooks: emit reaches listeners, unsubscribe works, throwing listener is isolated, recent log capped", async () => {
+  globalThis.CustomEvent ??= class { constructor(t, o) { this.type = t; this.detail = o?.detail; } };
+  window.dispatchEvent ??= () => true;
+  const { onGardenEvent, emitGardenEvent, getRecentGardenEvents } = await import("../src/core/hooks.js");
+  const seen = [];
+  onGardenEvent("t:bad", () => { throw new Error("boom"); });
+  const off = onGardenEvent("t:ok", (p) => seen.push(p.n));
+  assert.doesNotThrow(() => emitGardenEvent("t:bad", {}));
+  emitGardenEvent("t:ok", { n: 1 });
+  off();
+  emitGardenEvent("t:ok", { n: 2 });
+  assert.deepEqual(seen, [1]);
+  for (let i = 0; i < 40; i++) emitGardenEvent("t:flood", { i });
+  assert.ok(getRecentGardenEvents().length <= 24);
+});
+
+test("christmas: hats contract, default appearance validity and playlist bar lengths", async () => {
+  const content = await import("../src/data/content.js");
+  assert.ok(content.APPEARANCE_OPTIONS.hats.includes("santa"));
+  assert.ok(content.APPEARANCE_OPTIONS.hats.includes("reindeer"));
+  const a = content.DEFAULT_APPEARANCE;
+  assert.ok(content.APPEARANCE_OPTIONS.hats.includes(a.hat));
+  assert.ok(content.APPEARANCE_OPTIONS.outfits.some((o) => o.id === a.outfit));
+  assert.deepEqual(content.SECRETS.map((s) => s.id), ["clover", "star", "key"]);
+  assert.ok(content.christmasPlaylist.length >= 2);
+  for (const song of content.christmasPlaylist) {
+    const need = song.beats * song.ticks;
+    for (const bar of song.bars) {
+      let t = 0;
+      for (let i = 1; i < bar.length; i += 2) t += bar[i + 1];
+      assert.equal(t, need, `${song.title} bar length`);
+    }
+  }
+});

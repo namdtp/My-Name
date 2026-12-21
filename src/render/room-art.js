@@ -67,6 +67,210 @@ function drawPottedPlant(g, cx, cy, style = "palm") {
   }
 }
 
+// Bulb positions for runtime twinkle (drawn live in interior.js via lightColor).
+export const ROOM_LIGHTS = { wall: [], window: [], tree: [], star: { x: 238, y: 225 } };
+
+function drawSwag(g, x0, x1, baseY, dip, swagW, thick, list) {
+  for (let x = x0; x < x1; x++) {
+    const f = ((x - x0) % swagW) / swagW;
+    const yy = baseY + Math.round(dip * Math.sin(Math.PI * f));
+    g.fillStyle = "#173f2c";
+    g.fillRect(x, yy, 1, thick + 1);
+    g.fillStyle = (x % 3 === 0) ? "#3a835a" : "#2a6b47";
+    g.fillRect(x, yy, 1, thick);
+    if ((x - x0) % 8 === 4) list.push({ x, y: yy + thick + 1 });
+  }
+}
+
+function drawBow(g, x, y) {
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(x - 4, y - 1, 9, 6);
+  g.fillStyle = "#c62f3a";
+  g.fillRect(x - 3, y, 3, 4);
+  g.fillRect(x + 1, y, 3, 4);
+  g.fillStyle = "#ffd247";
+  g.fillRect(x - 1, y + 1, 2, 2);
+}
+
+function drawTree(g, cx) {
+  const tiers = [[255, 281, 15], [241, 262, 11], [229, 247, 7]];
+  // soft shadow + red tree skirt + trunk
+  g.fillStyle = "rgba(20, 10, 8, 0.28)";
+  g.fillRect(cx - 18, 284, 36, 6);
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(cx - 4, 278, 8, 8);
+  g.fillStyle = "#5a3a22";
+  g.fillRect(cx - 3, 279, 6, 6);
+  for (const [top, bot, hw] of tiers) {
+    for (let y = top; y <= bot; y++) {
+      const w = Math.ceil(hw * (y - top + 1) / (bot - top + 1));
+      g.fillStyle = INK_OUTLINE;
+      g.fillRect(cx - w - 1, y, 2 * w + 2, 1);
+    }
+  }
+  for (const [top, bot, hw] of tiers) {
+    for (let y = top; y <= bot; y++) {
+      const w = Math.ceil(hw * (y - top + 1) / (bot - top + 1));
+      g.fillStyle = "#1f5438";
+      g.fillRect(cx - w, y, 2 * w, 1);
+      g.fillStyle = "#2a6b47";
+      g.fillRect(cx - w + 1, y, Math.max(1, Math.floor(w * 0.9)), 1);
+      g.fillStyle = "#173f2c";
+      g.fillRect(cx + Math.floor(w * 0.5), y, Math.ceil(w * 0.5), 1);
+      if (hash2(cx + y, w) > 0.72) {
+        g.fillStyle = "#3a835a";
+        g.fillRect(cx - w + 2 + Math.floor(hash2(y, 5) * (2 * w - 5)), y, 2, 1);
+      }
+    }
+    // snow dusting on branch tips
+    g.fillStyle = "#f4f9ff";
+    for (let k = 0; k < 4; k++) {
+      const y = top + 3 + k * Math.floor((bot - top) / 4);
+      const w = Math.ceil(hw * (y - top + 1) / (bot - top + 1));
+      g.fillRect(cx - w, y, 3, 1);
+      g.fillRect(cx + w - 3, y + 1, 3, 1);
+    }
+  }
+  // gold tinsel zigzag
+  g.fillStyle = "#ffd247";
+  [[268, 12], [252, 8], [237, 5]].forEach(([y, hw]) => {
+    for (let i = -hw; i <= hw; i += 2) g.fillRect(cx + i, y + ((i / 2) & 1) * 2, 2, 1);
+  });
+  // ornaments
+  const orn = [[-9, 272, "#c62f3a"], [7, 268, "#ffd247"], [-3, 262, "#5ab8ff"], [10, 275, "#c62f3a"],
+    [-12, 277, "#ffd247"], [3, 254, "#c62f3a"], [-6, 250, "#ffd247"], [6, 240, "#5ab8ff"], [-3, 235, "#c62f3a"], [2, 232, "#ffd247"]];
+  for (const [dx, y, col] of orn) {
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(cx + dx - 1, y - 1, 4, 4);
+    g.fillStyle = col;
+    g.fillRect(cx + dx, y, 2, 2);
+    g.fillStyle = "#ffffff";
+    g.fillRect(cx + dx, y, 1, 1);
+  }
+  // tree lights positions
+  for (const [dx, y] of [[-13, 276], [0, 273], [12, 278], [-7, 265], [8, 259], [-9, 255], [0, 247], [5, 245], [-6, 242], [2, 237], [-4, 231]]) {
+    ROOM_LIGHTS.tree.push({ x: cx + dx, y });
+  }
+  // star on top
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(cx - 4, 221, 8, 8);
+  g.fillRect(cx - 2, 219, 4, 2);
+  g.fillStyle = "#ffd247";
+  g.fillRect(cx - 3, 223, 6, 4);
+  g.fillRect(cx - 1, 220, 2, 8);
+  g.fillStyle = "#fff3a0";
+  g.fillRect(cx - 1, 223, 2, 2);
+  // skirt
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(cx - 19, 283, 38, 7);
+  g.fillStyle = "#c62f3a";
+  g.fillRect(cx - 18, 284, 36, 5);
+  g.fillStyle = "#f4f9ff";
+  g.fillRect(cx - 18, 284, 36, 1);
+  g.fillStyle = "#8f1d2a";
+  g.fillRect(cx - 18, 288, 36, 1);
+}
+
+function drawGift(g, x, y, w, h, wrap, ribbon) {
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(x - 1, y - 1, w + 2, h + 2);
+  g.fillStyle = wrap;
+  g.fillRect(x, y, w, h);
+  g.fillStyle = "rgba(255,255,255,0.28)";
+  g.fillRect(x, y, w, 1);
+  g.fillStyle = ribbon;
+  g.fillRect(x + Math.floor(w / 2) - 1, y, 2, h);
+  g.fillRect(x, y + Math.floor(h / 2) - 1, w, 2);
+  g.fillRect(x + Math.floor(w / 2) - 2, y - 2, 2, 2);
+  g.fillRect(x + Math.floor(w / 2), y - 2, 2, 2);
+}
+
+function drawChristmasDecor(g) {
+  // Warm red/green border on the cream rug
+  g.fillStyle = "#b8323a";
+  g.fillRect(110, 142, 86, 2);
+  g.fillRect(110, 204, 86, 2);
+  g.fillRect(110, 142, 2, 64);
+  g.fillRect(194, 142, 2, 64);
+  g.fillStyle = "#1f7a4d";
+  g.fillRect(112, 144, 82, 1);
+  g.fillRect(112, 203, 82, 1);
+  g.fillRect(112, 144, 1, 60);
+  g.fillRect(193, 144, 1, 60);
+
+  // Throw blanket (red/cream/green plaid) draped over the left sofa armrest
+  for (let y = 90; y <= 118; y++) {
+    const w = 15 - Math.floor((y - 90) / 4);
+    for (let x = 0; x < w; x++) {
+      const px = 113 + x;
+      let col = "#c62f3a";
+      if ((px - 113) % 5 === 2) col = "#fff3d6";
+      if ((y - 90) % 7 === 3) col = "#1f7a4d";
+      g.fillStyle = col;
+      g.fillRect(px, y, 1, 1);
+    }
+  }
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(112, 89, 17, 1);
+  g.fillStyle = "#fff3d6";
+  for (let x = 114; x < 124; x += 2) g.fillRect(x, 119, 1, 3);
+
+  // Santa hat on the floor lamp shade
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(197, 59, 12, 11);
+  g.fillRect(204, 55, 6, 5);
+  g.fillStyle = "#c62f3a";
+  g.fillRect(198, 62, 10, 7);
+  g.fillRect(203, 58, 6, 5);
+  g.fillRect(205, 56, 4, 3);
+  g.fillStyle = "#e5535b";
+  g.fillRect(199, 63, 3, 4);
+  g.fillStyle = "#ffffff";
+  g.fillRect(195, 67, 16, 3);
+  g.fillRect(207, 53, 4, 4);
+
+  // Gifts on the rug corners (clear of the coffee table)
+  drawGift(g, 112, 192, 9, 9, "#c62f3a", "#ffd247");
+  drawGift(g, 122, 196, 7, 6, "#1f7a4d", "#fff3d6");
+  drawGift(g, 184, 190, 10, 10, "#3f78c4", "#fff3d6");
+  drawGift(g, 177, 196, 6, 6, "#ffd247", "#c62f3a");
+
+  // Christmas card string on the wall above the aquarium
+  g.fillStyle = "#8a6a3a";
+  for (let x = 214; x <= 252; x++) g.fillRect(x, 44 + Math.round(2 * Math.sin(((x - 214) / 38) * Math.PI)), 1, 1);
+  [[217, "#c62f3a"], [226, "#fff3d6"], [235, "#1f7a4d"], [244, "#c62f3a"]].forEach(([x, col], _i) => {
+    const y = 46 + Math.round(2 * Math.sin(((x - 214) / 38) * Math.PI));
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(x - 1, y, 8, 11);
+    g.fillStyle = col;
+    g.fillRect(x, y + 1, 6, 9);
+    g.fillStyle = col === "#fff3d6" ? "#c62f3a" : "#fff3d6";
+    g.fillRect(x + 2, y + 3, 2, 2);
+    g.fillRect(x + 1, y + 7, 4, 1);
+    g.fillStyle = "#ffd247";
+    g.fillRect(x + 2, y, 2, 1);
+  });
+
+  // Snow resting on the window sill
+  g.fillStyle = "#f4f9ff";
+  g.fillRect(55, 75, 46, 2);
+  g.fillStyle = "#ffffff";
+  for (const sx of [58, 68, 79, 90, 97]) g.fillRect(sx, 74, 5, 2);
+  g.fillStyle = "#c6dbee";
+  g.fillRect(55, 77, 46, 1);
+
+  // Pine garland across the top wall (lights twinkle live) + bows at the joints
+  drawSwag(g, 22, 256, 31, 4, 39, 2, ROOM_LIGHTS.wall);
+  for (let k = 0; k <= 6; k++) drawBow(g, Math.min(248, 22 + k * 39 + (k === 0 ? 4 : 0)), 30);
+  // Window garland draped along the top of the window frame
+  drawSwag(g, 52, 104, 41, 3, 26, 2, ROOM_LIGHTS.window);
+
+  // Christmas tree in the free bottom-right corner (non-solid, behind the player)
+  drawTree(g, 238);
+  drawGift(g, 224, 281, 8, 7, "#c62f3a", "#ffd247");
+  drawGift(g, 245, 282, 7, 6, "#1f7a4d", "#fff3d6");
+}
+
 function buildRoomHomeCache() {
   const c = makeOffscreen(ROOM_W, ROOM_H);
   const g = c.getContext("2d");
@@ -168,20 +372,79 @@ function buildRoomHomeCache() {
   g.fillRect(254, 168, 46, 3);
 
   // 4. Right Entryway Vestibule Props (matching reference image: hooks, yellow raincoat, satchel, welcome mat)
-  // Dark button hook & brass coat hook with yellow jacket/hoodie hanging on sage wall
+  // Stone fireplace (hearth) on the vestibule wall: x 254..284, y 124..168. Flame is animated live in interior.js.
   g.fillStyle = INK_OUTLINE;
-  g.fillRect(267, 140, 5, 5);
+  g.fillRect(255, 133, 28, 36);
+  g.fillStyle = "#9a8f86";
+  g.fillRect(256, 134, 26, 34);
+  for (let by = 135; by < 167; by += 5) {
+    for (let bx = 256 + ((by / 5) % 2) * 3; bx < 282; bx += 7) {
+      g.fillStyle = hash2(bx, by) > 0.5 ? "#b3a89e" : "#867b72";
+      g.fillRect(bx, by, 5, 3);
+    }
+  }
+  g.fillStyle = "#6e645c";
+  g.fillRect(256, 134, 26, 1);
+  // Dark firebox with logs
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(261, 145, 16, 22);
+  g.fillStyle = "#1c0f0b";
+  g.fillRect(262, 146, 14, 21);
+  g.fillStyle = "#3b2314";
+  g.fillRect(263, 162, 12, 3);
+  g.fillStyle = "#6b4426";
+  g.fillRect(263, 161, 12, 2);
+  g.fillStyle = "#8a5b33";
+  g.fillRect(265, 160, 8, 1);
+  g.fillStyle = "#ff8a2a";
+  g.fillRect(266, 164, 6, 1);
+  // Wooden mantle shelf with pine garland and berries
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(252, 128, 34, 7);
+  g.fillStyle = "#8c5734";
+  g.fillRect(253, 129, 32, 5);
+  g.fillStyle = "#b57a4c";
+  g.fillRect(253, 129, 32, 1);
+  g.fillStyle = "#1f5438";
+  g.fillRect(254, 126, 30, 3);
+  g.fillStyle = "#3a835a";
+  g.fillRect(255, 126, 28, 1);
+  g.fillStyle = "#c62f3a";
+  for (const bx of [258, 263, 271, 276, 281]) g.fillRect(bx, 126, 2, 2);
+  // Candles on the mantle (flames live)
+  for (const cx of [257, 280]) {
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(cx - 1, 118, 5, 9);
+    g.fillStyle = "#fff3d6";
+    g.fillRect(cx, 120, 3, 6);
+    g.fillStyle = "#e8d9b0";
+    g.fillRect(cx + 2, 120, 1, 6);
+  }
+  // Three stockings pinned under the mantle
+  const stockCols = [["#c62f3a", "#fff3d6"], ["#1f7a4d", "#fff3d6"], ["#c62f3a", "#ffd247"]];
+  [[257, 135], [267, 135], [277, 135]].forEach(([sx, sy], i) => {
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(sx - 1, sy, 6, 8);
+    g.fillRect(sx + 2, sy + 7, 5, 4);
+    g.fillStyle = stockCols[i][0];
+    g.fillRect(sx, sy + 1, 4, 7);
+    g.fillRect(sx + 2, sy + 8, 4, 2);
+    g.fillStyle = stockCols[i][1];
+    g.fillRect(sx - 1, sy, 6, 2);
+  });
+  // Coat hook with yellow jacket moved beside the fireplace
+  g.fillStyle = INK_OUTLINE;
+  g.fillRect(289, 136, 6, 5);
   g.fillStyle = "#525866";
-  g.fillRect(268, 141, 3, 3);
+  g.fillRect(290, 137, 4, 3);
   g.fillStyle = INK_OUTLINE;
-  g.fillRect(281, 138, 6, 5);
-  g.fillRect(277, 143, 14, 17);
+  g.fillRect(286, 141, 12, 18);
   g.fillStyle = "#e8b931";
-  g.fillRect(278, 144, 12, 15);
+  g.fillRect(287, 142, 10, 16);
   g.fillStyle = "#ffe066";
-  g.fillRect(280, 144, 4, 13);
+  g.fillRect(288, 142, 3, 14);
   g.fillStyle = "#b8821d";
-  g.fillRect(285, 147, 2, 12);
+  g.fillRect(294, 145, 2, 12);
   // Warm tan satchel / bag resting near vestibule entrance
   g.fillStyle = INK_OUTLINE;
   g.fillRect(257, 169, 18, 10);
@@ -354,9 +617,9 @@ function buildRoomHomeCache() {
   g.fillStyle = INK_OUTLINE;
   g.fillRect(167, 94, 10, 10);
   g.fillRect(176, 97, 9, 9);
-  g.fillStyle = "#4f9464";
+  g.fillStyle = "#c62f3a";
   g.fillRect(168, 95, 8, 8);
-  g.fillStyle = "#75bd8b";
+  g.fillStyle = "#ee6a70";
   g.fillRect(169, 96, 4, 3);
   g.fillStyle = "#eef2e6";
   g.fillRect(177, 98, 7, 7);
@@ -605,6 +868,8 @@ function buildRoomHomeCache() {
   g.fillRect(127, 233, 1, 2);
   g.fillRect(127, 237, 1, 2);
   g.fillRect(127, 240, 1, 2);
+
+  drawChristmasDecor(g);
 
   return c;
 }

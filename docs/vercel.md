@@ -8,7 +8,7 @@ Hướng dẫn này áp dụng cho **game tĩnh v1.5**. Khi triển khai [kiến
 
 Ngày 13/12/2026, `main` là nhánh mặc định của GitHub. `main` và `work` cùng trỏ tới [`3c82e55`](https://github.com/namdtp/My-Name/commit/3c82e55ee95f6319408e28808e6d0852c9319e1a). Có thể nhập thẳng `main` từ GitHub. Không cần bật máy Windows, chạy Python hay mở cổng router khi khách truy cập Vercel.
 
-**Trước khi chia sẻ link**, sửa ba giá trị trong [`CONTACT` ở src/data/content.js](../src/data/content.js#L24-L31). Instagram và TikTok đang trỏ về trang chủ, còn email là `hello@example.com`. Hộp thư và Lá Thư Bí Mật cùng đọc ba giá trị này. Dùng thông tin liên hệ bạn muốn công khai. Đẩy thay đổi lên GitHub và đưa vào `main` nếu muốn chúng xuất hiện trên trang chính.
+**Trước khi chia sẻ link**, sửa các giá trị liên hệ (Instagram, email) trong [`CONTACT` ở src/data/content.js](../src/data/content.js#L24-L31). Trên nhánh `work`, Instagram và email đã là liên hệ thật và TikTok đã bỏ; trên bản cũ Instagram và TikTok trỏ về trang chủ, còn email là `hello@example.com`. Hộp thư và Lá Thư Bí Mật cùng đọc các giá trị này. Dùng thông tin liên hệ bạn muốn công khai. Đẩy thay đổi lên GitHub và đưa vào `main` nếu muốn chúng xuất hiện trên trang chính.
 
 ## 2. Kết nối GitHub
 
@@ -39,7 +39,7 @@ Với Output Directory là `.`, các tệp tài liệu trong repo có thể truy
 mkdir -p dist && cp -R index.html src styles dist/
 ```
 
-Tất cả mã và dữ liệu gửi cho trình duyệt đều có thể xem được. Không đặt khóa bí mật trong `src/`. Phiên bản hiện tại không cần Firebase, API, máy chủ Python, `vercel.json` hay quy tắc chuyển mọi URL về `index.html`.
+Tất cả mã và dữ liệu gửi cho trình duyệt đều có thể xem được. Không đặt khóa bí mật trong `src/`. Phiên bản hiện tại không cần Firebase, API, máy chủ Python hay quy tắc chuyển mọi URL về `index.html`. `vercel.json` chỉ khai báo header bảo mật (CSP kèm `frame-ancestors`, HSTS, `nosniff`, Referrer-Policy, Permissions-Policy); sau khi triển khai Preview, kiểm tra bằng `curl -sI <url>`. Chuỗi CSP phải giống thẻ `<meta http-equiv="Content-Security-Policy">` trong `index.html` (thêm `frame-ancestors`, thẻ meta không hỗ trợ).
 
 ## 4. Kiểm tra sau khi deploy
 
@@ -48,7 +48,7 @@ Tất cả mã và dữ liệu gửi cho trình duyệt đều có thể xem đ�
 - Thử **1 → gặp Nam → 2 → 3 → 4 → 5**, đóng từng giao diện trước khi mở góc kế. Sau khi đóng góc thứ năm, kiểm tra thư và chạm 5/5 để đọc lại.
 - Ở Ao cá, thử F/E trên PC, B/A ở điện thoại. Tại Quầy bar, thử lưu hóa đơn. Trong Vườn đam mê, thử tạo thẻ hạt giống.
 - Mở Hộp thư kiểm tra cả ba đích liên hệ. Dùng điện thoại thật và trình duyệt trong Instagram để thử âm thanh, chia sẻ ảnh và bàn phím. Khi trình duyệt không hỗ trợ chia sẻ tệp, dùng **Lưu PNG**.
-- Nếu hồ sơ cũ mất khi đổi từ localhost sang Vercel, đó là hành vi bình thường của `localStorage`. URL Preview, tên miền production và tên miền riêng lưu dữ liệu độc lập.
+- Nếu hồ sơ cũ mất khi đổi từ localhost sang Vercel, đó là hành vi bình thường của `localStorage` trên `main` (nhánh `work` không lưu cục bộ). URL Preview, tên miền production và tên miền riêng lưu dữ liệu độc lập.
 
 ## 5. Cập nhật các lần sau
 

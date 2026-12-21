@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+scratch/
+node_modules/

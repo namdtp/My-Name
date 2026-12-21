@@ -1,10 +1,10 @@
 /* Scene-aware dark frame & 1-tap exit pill when inside Nam's house */
 .game-frame.in-room {
-  background: #0c0a12;
-  border-color: #3d2415;
+  background: #0b1730;
+  border-color: #1f3a63;
   box-shadow:
-    0 0 0 2px #8c5a34,
-    0 7px 0 #1a0f09,
+    0 0 0 2px #ffd247,
+    0 7px 0 #0b1730,
     0 18px 40px rgba(0, 0, 0, 0.72);
 }
 
@@ -18,10 +18,10 @@
   gap: 4px;
   min-height: 36px;
   padding: 5px 10px;
-  background: rgba(246, 223, 164, 0.95);
-  border: 2px solid #2b180c;
+  background: rgba(255, 247, 226, 0.96);
+  border: 2px solid #12213d;
   border-radius: 8px;
-  box-shadow: 0 2px 0 #2b180c, 0 4px 10px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 2px 0 #12213d, 0 4px 10px rgba(0, 0, 0, 0.38);
   font-family: var(--font);
   font-size: 11.5px;
   font-weight: 700;
