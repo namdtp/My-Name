@@ -223,7 +223,7 @@ export const PET_DIALOGS = {
     "Husky: Gừ rừ~ Sữa hiền nhất vườn, Mực ngầu nhất vườn, còn Husky là chú tuần lộc năng động nhất!"
   ],
   xam: [
-    "Xám: Meo~ Mình là Xám, bé mèo cái của Thanh nè! Mình nặng tròn 6kg rồi nha, tròn như cục bông gòn biết đi 🐾",
+    "Xám: Meo~ Mình là Xám, bé mèo nhà Thanh nè! Mình nặng tròn 6kg rồi nha, tròn như cục bông gòn biết đi 🐾",
     "Xám: Thanh gửi mình sang chơi trong khu vườn của Nam vài hôm đó. Mình ngoan lắm, chỉ nghịch tuyết với đuổi mấy bóng đèn dây thôi à ✨",
     "Xám: Yếm trắng của mình trông như chiếc khăn choàng Giáng sinh vậy đó 🧣 Còn 6kg thì... là 6kg chắc nịch, đừng hỏi thêm nha 😽",
     "Xám: Mình hay lượn ở góc phía nam vườn, gần Ao cá, nơi tuyết rơi êm nhất. Ngắm cá bơi dưới lớp băng mỏng vui lắm đó 🐟",
@@ -833,7 +833,7 @@ export const BAR_CATS = [
   {
     id: "xam", name: "Xám", pitch: 0.97,
     objectLabel: "Vuốt Xám",
-    keepsake: ["Xám", "Bé Xám, mèo cái 6kg của Thanh đang được gửi sang chơi ở vườn Nam, chễm chệ nằm ườn chiếm nửa quầy gỗ. Xám dụi cằm vào tay bạn, kêu rừ rừ như chiếc lò sưởi nhỏ rồi ngủ tiếp."]
+    keepsake: ["Xám", "Bé Xám, mèo nhà Thanh nặng 6kg, đang được gửi sang chơi ở vườn Nam, chễm chệ nằm ườn chiếm nửa quầy gỗ. Xám dụi cằm vào tay bạn, kêu rừ rừ như chiếc lò sưởi nhỏ rồi ngủ tiếp."]
   }
 ];
 
