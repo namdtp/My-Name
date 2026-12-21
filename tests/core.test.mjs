@@ -277,3 +277,33 @@ test("christmas: hats contract, default appearance validity and playlist bar len
     }
   }
 });
+
+test("pond: no walker (follower or wanderer cat) can enter the pond", async () => {
+  const fakeCtx = new Proxy(function () {}, { get: () => fakeCtx, apply: () => fakeCtx, set: () => true });
+  const fakeEl = new Proxy({}, {
+    get: (_, k) => (k === "getContext" ? () => fakeCtx : k === "style" || k === "classList" || k === "dataset" ? fakeEl : () => fakeEl),
+    set: () => true
+  });
+  globalThis.document ??= { getElementById: () => fakeEl, querySelector: () => fakeEl, querySelectorAll: () => [], createElement: () => fakeEl, addEventListener: () => {}, fonts: null, hidden: false };
+  const { stepWalker, isBlocked } = await import("../src/game/collision.js");
+  const { pondDistance, POND } = await import("../src/data/world.js");
+  const { pets } = await import("../src/game/entities.js");
+
+  // Follower aimed straight across the pond: from south shore to the north shore, both directions.
+  for (const [sx, sy, tx, ty] of [[432, 330, 432, 170], [432, 170, 432, 330], [340, 248, 520, 248], [520, 250, 340, 246]]) {
+    const cat = { x: sx, y: sy };
+    for (let i = 0; i < 4000; i++) {
+      const dx = tx - cat.x, dy = ty - cat.y, d = Math.hypot(dx, dy);
+      if (d < 4) break;
+      stepWalker(cat, (dx / d) * 66 / 60, (dy / d) * 66 / 60);
+      assert.ok(pondDistance(cat.x, cat.y) >= 5, `cat entered pond at ${cat.x.toFixed(1)},${cat.y.toFixed(1)}`);
+    }
+    assert.ok(Math.hypot(tx - cat.x, ty - cat.y) < 8, `follower should get around the pond (${sx},${sy}) -> (${tx},${ty}), ended ${cat.x.toFixed(1)},${cat.y.toFixed(1)}`);
+  }
+  // All cat spawn points and wander waypoints are walkable.
+  for (const p of pets) {
+    assert.ok(!isBlocked(p.x, p.y), `${p.id} spawn blocked`);
+    for (const [wx, wy] of p.waypoints) assert.ok(!isBlocked(wx, wy), `${p.id} waypoint ${wx},${wy} blocked`);
+  }
+  assert.ok(POND.rx > 0);
+});

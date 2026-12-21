@@ -223,11 +223,12 @@ export const PET_DIALOGS = {
     "Husky: Gừ rừ~ Sữa hiền nhất vườn, Mực ngầu nhất vườn, còn Husky là chú tuần lộc năng động nhất!"
   ],
   xam: [
-    "Xám: Meo~ Mình là Xám, mèo vằn nâu mắt hổ phách, yếm trắng như đeo khăn choàng Giáng sinh 🧣",
-    "Xám: Mình hay nằm khoanh chân ngắm bạn đi qua, ánh mắt nhìn thẳng thôi chứ không dữ đâu nha 👀",
-    "Xám: Gừ gừ~ Mình ở góc phía nam vườn, gần Ao cá, nơi tuyết rơi êm nhất!",
-    "Xám: Vuốt cằm giúp mình với~ Mình sẽ đi theo bạn một đoạn, đuôi vằn vẫy vẫy luôn 🐾"
-  ]
+    "Xám: Meo~ Mình là Xám, bé mèo cái của Thanh nè! Mình nặng tròn 6kg rồi nha, tròn như cục bông gòn biết đi 🐾",
+    "Xám: Thanh gửi mình sang chơi trong khu vườn của Nam vài hôm đó. Mình ngoan lắm, chỉ nghịch tuyết với đuổi mấy bóng đèn dây thôi à ✨",
+    "Xám: Yếm trắng của mình trông như chiếc khăn choàng Giáng sinh vậy đó 🧣 Còn 6kg thì... là 6kg chắc nịch, đừng hỏi thêm nha 😽",
+    "Xám: Mình hay lượn ở góc phía nam vườn, gần Ao cá, nơi tuyết rơi êm nhất. Ngắm cá bơi dưới lớp băng mỏng vui lắm đó 🐟",
+    "Xám: Vuốt cằm giúp mình với~ Mình sẽ lon ton đi theo bạn một đoạn, đuôi vằn vẫy vẫy luôn. Nam hay chia mình cá khô, Thanh mà biết là ghen đó nha 💕"
+  ],
 };
 
 // Giữ alias PET_LINES trỏ về Sữa để tương thích ngược
@@ -316,16 +317,16 @@ export const AQUARIUM_LINES = [
 
 // Kính thiên văn trong nhà Nam (ban ngày ngắm góc hoàng hôn tuyết phủ, ban đêm ngắm sao và rình xe tuần lộc)
 export const TELESCOPE_QUOTES = {
-  morning: "🌇 Qua ống kính của Nam buổi sáng: dãy núi xa phủ tuyết ửng hồng — chạm trời để gọi đàn chim chiều nhé.",
-  day:     "🌇 Qua ống kính ngay cửa sổ: nắng đông dịu dàng phủ khắp thung lũng tuyết, từng đàn chim nhỏ bay ngang vầng nắng.",
-  sunset:  "🌇 Khoảnh khắc đẹp nhất trong ngày — mặt trời đỏ cam chạm đường chân trời, nhuộm hồng những mái nhà phủ tuyết!",
+  morning: "❄️ Qua ống kính của Nam buổi sáng: dãy núi xa phủ tuyết ửng hồng, hồ băng lấp lánh — chạm trời để gọi đàn chim nhé.",
+  day:     "🏔️ Qua ống kính ngay cửa sổ: nắng đông dịu dàng phủ khắp thung lũng tuyết, bông tuyết nhỏ rơi nhẹ trên mặt hồ băng.",
+  sunset:  "🌨️ Khoảnh khắc đẹp nhất ngày đông — vầng nắng hồng nhạt chạm rặng núi tuyết, khói ấm bay lên từ mái nhà gỗ phủ trắng!",
   night:   "🔭 Ngắm bầu trời đêm đông qua kính thiên văn: trăng sáng cùng hàng chục ngôi sao nhấp nháy, biết đâu thấy cả xe tuần lộc bay ngang ✨"
 };
 
 export const TELESCOPE_COPY = {
-  daySub: "Ban ngày · Góc ngắm hoàng hôn trên tuyết",
+  daySub: "Ban ngày · Hoàng hôn mùa đông trên núi tuyết",
   nightSub: "Ban đêm · Ngắm sao đêm đông & chờ xe tuần lộc",
-  dayHint: "🌇 Chạm trời gọi đàn chim chiều",
+  dayHint: "❄️ Chạm trời gọi đàn chim chiều",
   nightHint: "✨ Chạm trời gửi điều ước Giáng sinh",
   dayBtn: "🕊️ Đàn chim",
   nightBtn: "🌠 Sao băng"
@@ -339,9 +340,9 @@ export const SKY_WISH_LINES = [
 ];
 
 export const SUNSET_LINES = [
-  "🌇 Từng đàn chim chiều sải cánh bay ngang vầng mặt trời lặn đỏ cam trên nền tuyết...",
-  "🧡 Nắng cuối ngày nhuộm hồng cả những mái nhà phủ tuyết, nhìn qua kính thiên văn thật dịu mắt.",
-  "🌅 Gió đông thổi nhẹ qua rặng thông xa, mọi mệt mỏi dường như tan theo ánh hoàng hôn.",
+  "🕊️ Từng đàn chim chiều sải cánh bay ngang rặng núi tuyết, để lại những bông tuyết khẽ rung theo cánh...",
+  "🧡 Nắng cuối ngày nhuộm hồng mặt hồ băng và những đỉnh núi trắng, nhìn qua kính thiên văn thật dịu mắt.",
+  "🏠 Khói bếp từ căn nhà gỗ nhỏ cuối thung lũng bay lên giữa trời tuyết, chắc ai đó đang pha cacao nóng rồi.",
   "🛷 Ngắm hoàng hôn xong nhớ quay lại buổi tối để rình xe tuần lộc bay ngang qua chiếc kính này nha!"
 ];
 
@@ -456,6 +457,7 @@ export const ARCADE_COPY = {
 export const BAR_DRINKS = [
   {
     id: "ca-cao-nong",
+    brew: "milk", // kiểu âm thanh pha chế
     name: "Cacao nóng marshmallow",
     title: "Buổi sáng tuyết đầu mùa",
     color: "#692f27",
@@ -470,6 +472,7 @@ export const BAR_DRINKS = [
   },
   {
     id: "matcha-bac-ha",
+    brew: "milk", // kiểu âm thanh pha chế
     name: "Latte matcha bạc hà",
     title: "Một chút bình yên giữa tuyết",
     color: "#74a245",
@@ -484,6 +487,7 @@ export const BAR_DRINKS = [
   },
   {
     id: "soda-nam-viet-quat",
+    brew: "shake", // kiểu âm thanh pha chế
     name: "Soda nam việt quất",
     title: "Tiếng chuông leng keng",
     color: "#c0304a",
@@ -498,6 +502,7 @@ export const BAR_DRINKS = [
   },
   {
     id: "eggnog",
+    brew: "shake", // kiểu âm thanh pha chế
     name: "Eggnog sữa trứng quế",
     title: "Đêm Giáng sinh bên lò sưởi",
     color: "#e8c97a",
@@ -512,6 +517,7 @@ export const BAR_DRINKS = [
   },
   {
     id: "vang-nong-tao-que",
+    brew: "tea", // kiểu âm thanh pha chế
     name: "Vang nóng táo quế",
     title: "Đêm dài nhiều suy nghĩ",
     color: "#8a2a3c",
@@ -553,6 +559,7 @@ export const BAR_MOOD_TWISTS = {
 export const BAR_SECRET_DRINKS = [
   {
     id: "peppermint-mocha",
+    brew: "latte", // kiểu âm thanh pha chế
     secret: true,
     surprise: true,
     mood: "happy",
@@ -574,6 +581,7 @@ export const BAR_SECRET_DRINKS = [
   },
   {
     id: "soda-dau-keo-gay",
+    brew: "shake", // kiểu âm thanh pha chế
     secret: true,
     surprise: true,
     mood: "happy",
@@ -595,6 +603,7 @@ export const BAR_SECRET_DRINKS = [
   },
   {
     id: "latte-banh-gung",
+    brew: "latte", // kiểu âm thanh pha chế
     secret: true,
     surprise: true,
     mood: "tired",
@@ -616,6 +625,7 @@ export const BAR_SECRET_DRINKS = [
   },
   {
     id: "tra-tao-que-mat-ong",
+    brew: "tea", // kiểu âm thanh pha chế
     secret: true,
     surprise: true,
     mood: "tired",
@@ -637,6 +647,7 @@ export const BAR_SECRET_DRINKS = [
   },
   {
     id: "tra-xanh-dem-sao",
+    brew: "tea", // kiểu âm thanh pha chế
     secret: true,
     surprise: true,
     mood: "thoughtful",
@@ -658,6 +669,7 @@ export const BAR_SECRET_DRINKS = [
   },
   {
     id: "ca-phe-cam-que",
+    brew: "espresso", // kiểu âm thanh pha chế
     secret: true,
     surprise: true,
     mood: "thoughtful",
@@ -679,6 +691,7 @@ export const BAR_SECRET_DRINKS = [
   },
   {
     id: "tra-sua-tran-chau-caramel",
+    brew: "shake", // kiểu âm thanh pha chế
     secret: true,
     surprise: true,
     mood: "curious",
@@ -700,6 +713,7 @@ export const BAR_SECRET_DRINKS = [
   },
   {
     id: "cacao-trang-nguoi-tuyet",
+    brew: "milk", // kiểu âm thanh pha chế
     secret: true,
     surprise: true,
     mood: "curious",
@@ -797,6 +811,31 @@ export const BAR_OBJECTS = {
   cat:     "Vuốt Sữa",
   tarot:   "🔮 Bài Tarot"
 };
+
+// Mỗi lần mở Quầy bar, một bé mèo luân phiên nằm trên quầy (thứ tự xoay vòng).
+// pitch khớp với giọng meo ngoài vườn (entities.js).
+export const BAR_CATS = [
+  {
+    id: "sua", name: "Sữa", pitch: 1.05,
+    objectLabel: "Vuốt Sữa",
+    keepsake: ["Sữa", "Mèo mướp Sữa đội mũ Noel hé một mắt, dụi đầu vào tay bạn rồi cuộn tròn ngủ tiếp bên cạnh ly cacao."]
+  },
+  {
+    id: "muc", name: "Mực", pitch: 0.85,
+    objectLabel: "Vuốt Mực",
+    keepsake: ["Mực", "Mèo đen Mực hé đôi mắt vàng, gừ gừ khe khẽ rồi gác cằm lên tay bạn. Cái đuôi đen vắt qua cạnh ly cacao như đang canh quầy giúp Nam."]
+  },
+  {
+    id: "husky", name: "Husky", pitch: 1.16,
+    objectLabel: "Vuốt Husky",
+    keepsake: ["Husky", "Husky vểnh đôi tai xám, chớp đôi mắt xanh băng rồi cuộn mình thành chiếc bánh tròn trên quầy gỗ. Đuôi trắng phe phẩy quét rơi vài hạt đường lấp lánh."]
+  },
+  {
+    id: "xam", name: "Xám", pitch: 0.97,
+    objectLabel: "Vuốt Xám",
+    keepsake: ["Xám", "Bé Xám, mèo cái 6kg của Thanh đang được gửi sang chơi ở vườn Nam, chễm chệ nằm ườn chiếm nửa quầy gỗ. Xám dụi cằm vào tay bạn, kêu rừ rừ như chiếc lò sưởi nhỏ rồi ngủ tiếp."]
+  }
+];
 
 export const BAR_RECEIPT_COPY = {
   header: "QUẦY BAR CỦA NAM · NOEL",

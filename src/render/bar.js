@@ -360,7 +360,15 @@ backdrop.width = 320;
 backdrop.height = 160;
 let backdropMinute = -1;
 
-export function drawBar(g, { drink, fill, time, playing, petting, seated, pouring }) {
+// Màu của bé mèo nằm trên quầy, khớp bảng màu ngoài vườn (render/animals.js).
+const BAR_CAT_COATS = {
+  sua:   { tail: "#cfc0aa", stripe: "#6a5c4e", body: "#e3d6c2", ear: "#c7b8a1", inner: "#f2aeb9", belly: "#fffaf0", nose: "#d9788b", eye: ink, rim: null },
+  muc:   { tail: "#2d2f40", stripe: "#444861", body: "#2d2f40", ear: "#3a3d52", inner: "#d9879b", belly: "#454963", nose: "#cf7a8b", eye: "#ffd64d", rim: "#5a5f7d" },
+  husky: { tail: "#8b96a6", stripe: "#5f6978", body: "#8692a3", ear: "#677282", inner: "#e6a8b6", belly: "#f7f9fc", nose: "#c97f90", eye: "#2c6f9a", rim: null },
+  xam:   { tail: "#9a8b76", stripe: "#3f362e", body: "#a3957f", ear: "#8a7a66", inner: "#e3a8a0", belly: "#efe8da", nose: "#b9786c", eye: "#3b3024", rim: null }
+};
+
+export function drawBar(g, { drink, fill, time, playing, petting, seated, pouring, cat = "sua" }) {
   const minute = Math.floor(getTimeState().second / 60);
   if (minute !== backdropMinute) {
     paintBackdrop(backdrop.getContext("2d"));
@@ -492,23 +500,25 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
       }
     }
   }
-  // Mèo mướp Sữa cuộn tròn ngủ trên quầy bar
+  // Bé mèo luân phiên (Sữa · Mực · Husky · Xám) cuộn tròn ngủ trên quầy bar
+  const c = BAR_CAT_COATS[cat] || BAR_CAT_COATS.sua;
   const y = petting ? 99 : 105;
-  disc(g, "#cfc0aa", 272, 106, 14);
-  box("#6a5c4e", 264, 98, 3, 8);
-  box("#6a5c4e", 270, 96, 3, 9);
-  box("#e3d6c2", 274, y - 10, 21, 19);
-  box("#6a5c4e", 280, y - 10, 2, 4);
-  box("#6a5c4e", 284, y - 10, 2, 4);
-  box("#6a5c4e", 288, y - 10, 2, 4);
-  box("#fffaf0", 279, y + 2, 11, 5);
+  if (c.rim) box(c.rim, 273, y - 11, 23, 1);
+  disc(g, c.tail, 272, 106, 14);
+  box(c.stripe, 264, 98, 3, 8);
+  box(c.stripe, 270, 96, 3, 9);
+  box(c.body, 274, y - 10, 21, 19);
+  box(c.stripe, 280, y - 10, 2, 4);
+  box(c.stripe, 284, y - 10, 2, 4);
+  box(c.stripe, 288, y - 10, 2, 4);
+  box(c.belly, 279, y + 2, 11, 5);
   for (const x of [274, 290]) {
-    box("#c7b8a1", x, y - 15, 5, 6);
-    box("#f2aeb9", x + 1, y - 13, 3, 3);
-    box(ink, x === 274 ? 278 : 287, y, 4, petting ? 3 : 1);
+    box(c.ear, x, y - 15, 5, 6);
+    box(c.inner, x + 1, y - 13, 3, 3);
+    box(c.eye, x === 274 ? 278 : 287, y, 4, petting ? 3 : 1);
   }
-  box("#d9788b", 283, y + 3, 3, 2);
-  // Mũ ông già Noel của Mướp
+  box(c.nose, 283, y + 3, 3, 2);
+  // Mũ ông già Noel (cả bốn bé đều đội giống ngoài vườn)
   box(P.red, 277, y - 23, 15, 5);
   box(P.red, 280, y - 27, 10, 4);
   box(P.red, 291, y - 27, 4, 3);

@@ -4,7 +4,7 @@ import { applySceneSwitch, exitHouseToGarden } from "./scene.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { keys, joy } from "./controls.js";
 import { player, spawnDust, pets, namNpc, roomState, particles } from "./entities.js";
-import { isBlocked } from "./collision.js";
+import { isBlocked, stepWalker } from "./collision.js";
 import { buildRoomWaypoints } from "./navigation.js";
 import { SFX } from "../core/audio.js";
 import { SECRETS } from "../data/content.js";
@@ -338,11 +338,10 @@ export function updateGame(dt) {
         const dist = Math.hypot(dx, dy);
         if (dist > followDist) {
           const spd = cat.id === "husky" ? 74 : 66;
-          cat.x += (dx / dist) * spd * dt;
-          cat.y += (dy / dist) * spd * dt;
+          const moved = stepWalker(cat, (dx / dist) * spd * dt, (dy / dist) * spd * dt);
           cat.dir = dx >= 0 ? 1 : -1;
-          cat.state = "walk";
-          cat.walkPhase += dt;
+          cat.state = moved ? "walk" : "idle";
+          if (moved) cat.walkPhase += dt;
         } else {
           cat.state = "idle";
         }
@@ -373,10 +372,10 @@ export function updateGame(dt) {
           const dist = Math.hypot(dx, dy);
           if (dist > 4) {
             const spd = cat.id === "husky" ? 40 : 33;
-            cat.x += (dx / dist) * spd * dt;
-            cat.y += (dy / dist) * spd * dt;
+            const moved = stepWalker(cat, (dx / dist) * spd * dt, (dy / dist) * spd * dt);
             cat.dir = dx >= 0 ? 1 : -1;
-            cat.walkPhase += dt;
+            if (moved) cat.walkPhase += dt;
+            else cat.state = "idle"; // blocked (pond / building): pick a new waypoint soon
           } else {
             cat.state = "idle";
           }
@@ -394,10 +393,11 @@ export function updateGame(dt) {
         const d = Math.hypot(dx, dy);
         if (d > 0.01 && d < 18) {
           const push = ((18 - d) * 0.5) * Math.min(1, dt * 6);
-          a.x -= (dx / d) * push;
-          a.y -= (dy / d) * push;
-          b.x += (dx / d) * push;
-          b.y += (dy / d) * push;
+          // Separation must never shove a cat into the pond or a building.
+          const ax = a.x - (dx / d) * push, ay = a.y - (dy / d) * push;
+          const bx = b.x + (dx / d) * push, by = b.y + (dy / d) * push;
+          if (!isBlocked(ax, ay)) { a.x = ax; a.y = ay; }
+          if (!isBlocked(bx, by)) { b.x = bx; b.y = by; }
         }
       }
     }

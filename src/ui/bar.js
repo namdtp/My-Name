@@ -13,6 +13,7 @@ import {
   BAR_WINDOW_QUOTES as windowQuotes,
   BAR_CLASSIC_RECORDS as records,
   BAR_OBJECTS as objects,
+  BAR_CATS as barCats,
   BAR_RECEIPT_COPY,
   BAR_COPY,
   BAR_TAROT_CARDS as tarotCards,
@@ -44,6 +45,9 @@ function syncOpenedSecrets() {
   });
 }
 
+// Bé mèo nằm trên quầy luân phiên theo từng lần mở bar (chỉ giữ trong RAM phiên hiện tại).
+let barCatTurn = 0;
+
 export const barRoom = document.getElementById("room_shop");
 const header = barRoom.querySelector("header");
 const panel = document.getElementById("bar-panel");
@@ -60,7 +64,12 @@ export function openBar(onLeave, nextId) {
   if (barRoom.open) return;
   setAmbientPopOpen(false);
   const visitor = getVisitorName();
-  const state = { seated: false, drink: null, fill: 0, pouring: false, playing: false, petting: false };
+  const barCat = barCats[barCatTurn++ % barCats.length];
+  const state = { seated: false, drink: null, fill: 0, pouring: false, playing: false, petting: false, cat: barCat.id };
+  let brewing = null;
+  let stopAmbience = null;
+  const catButton = view.querySelector('[data-object="cat"]');
+  if (catButton) catButton.setAttribute("aria-label", barCat.objectLabel);
   let resume = welcome;
   let animation;
   const shouldDraw = frameLimiter(30);
@@ -204,18 +213,34 @@ export function openBar(onLeave, nextId) {
     }
   }
 
+  function stopBrew() {
+    try { brewing?.stop(); } catch {}
+    brewing = null;
+  }
+
   function mix(drink) {
     receipt = null;
     state.drink = drink;
     state.pouring = true;
     started = performance.now();
-    SFX.pour();
+    stopBrew();
+    brewing = SFX.brew(drink.brew);
+    if (!brewing) SFX.pour();
     if (REDUCED_MOTION) return serve();
     const title = drink.secret ? BAR_COPY.secretMixingTitle(drink.name) : drink.name;
-    screen(title, drink.recipe, [[BAR_COPY.serveNowBtn, serve]], false);
+    screen(title, drink.recipe, [[BAR_COPY.serveNowBtn, () => serve(true)]], false);
   }
 
-  function serve() {
+  // cut = true when the guest taps "serve now": fade the barista sounds out.
+  // On natural completion the sequence is left to finish its last second.
+  function serve(cut = false) {
+    if (cut === true) stopBrew();
+    else brewing = null;
+    if (state.pouring) {
+      // Reduced motion serves instantly: let the barista sounds run before the cup clink.
+      const justStarted = performance.now() - started < 400 && cut !== true;
+      setTimeout(() => SFX.cupClink(), justStarted ? 1500 : 0);
+    }
     state.pouring = false;
     state.fill = 1;
     if (state.drink?.secret && VALID_SECRET_IDS.has(state.drink.id)) {
@@ -511,14 +536,14 @@ export function openBar(onLeave, nextId) {
     } else if (id === "window") {
       detail(BAR_COPY.windowTitle, windowQuotes[getTimeState().period]);
     } else {
-      if (id === "cat") SFX.meow();
-      detail(...keepsakes[id]);
+      if (id === "cat") SFX.meow(barCat.pitch);
+      detail(...(id === "cat" ? barCat.keepsake : keepsakes[id]));
       state.petting = id === "cat";
     }
   }
 
   explore.onclick = () => {
-    const options = Object.entries(objects).map(([id, label]) => [label, () => inspect(id)]);
+    const options = Object.entries(objects).map(([id, label]) => [id === "cat" ? barCat.objectLabel : label, () => inspect(id)]);
     options.push([BAR_COPY.backBtn, returnToCounter]);
     screen(BAR_COPY.exploreTitle, BAR_COPY.explorePrompt, options, false);
   };
@@ -557,6 +582,9 @@ export function openBar(onLeave, nextId) {
     barRoom.onclick = null;
     barRoom.oncancel = null;
     stopRecord();
+    stopBrew();
+    stopAmbience?.();
+    stopAmbience = null;
     SFX.close();
     onLeave();
     if (walkNext) barRoom.dispatchEvent(new CustomEvent("bar:next", { detail: nextId }));
@@ -564,6 +592,7 @@ export function openBar(onLeave, nextId) {
 
   view.hidden = false;
   syncAudioUi();
+  stopAmbience = SFX.barAmbience(() => state.pouring);
   barRoom.showModal();
   welcome();
   render(performance.now());

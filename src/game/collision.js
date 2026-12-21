@@ -1,5 +1,5 @@
 import { pondRange } from "./pond.js";
-import { pondDistance, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS } from "../data/world.js";
+import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS } from "../data/world.js";
 import { currentScene } from "./scene-state.js";
 import { POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
@@ -31,6 +31,44 @@ export function isBlocked(nx, ny) {
     const x1 = (b.tx + b.tw) * TILE - 6;
     const y1 = (b.ty + b.th) * TILE - 4;
     if (nx + 6 > x0 && nx - 6 < x1 && ny + 4 > y0 && ny - 4 < y1) return true;
+  }
+  return false;
+}
+
+// Moves any walker (the garden cats) by (dx, dy) while respecting isBlocked(), so
+// nobody can walk through the pond. Axes are tried separately so the walker slides
+// along the shore; when both are blocked (walker aimed straight at the water) it
+// steps along the pond's ellipse tangent. The tangent side is remembered in
+// `walker.slide` so a follower does not flip sides each frame.
+export function stepWalker(walker, dx, dy) {
+  const step = Math.hypot(dx, dy);
+  const x0 = walker.x;
+  const y0 = walker.y;
+  if (!isBlocked(x0 + dx, y0)) walker.x += dx;
+  if (!isBlocked(walker.x, y0 + dy)) walker.y += dy;
+  // A sliver of motion along one axis (aimed almost straight at the water) is not
+  // progress: fall through to the tangent step so the walker keeps going around.
+  if (Math.hypot(walker.x - x0, walker.y - y0) >= step * 0.35) {
+    walker.slide = 0;
+    return true;
+  }
+  if (pondDistance(walker.x, walker.y) > 16) return walker.x !== x0 || walker.y !== y0;
+  const px = walker.x - POND.cx;
+  const py = walker.y - POND.cy;
+  const nx = px / (POND.rx * POND.rx);
+  const ny = py / (POND.ry * POND.ry);
+  const nl = Math.hypot(nx, ny) || 1;
+  const tx = -ny / nl;
+  const ty = nx / nl;
+  if (!walker.slide) walker.slide = tx * dx + ty * dy >= 0 ? 1 : -1;
+  // Small outward bias: pondDistance() is an approximation of the ellipse distance,
+  // so a pure tangent step could graze the blocked band and stall.
+  const sx = (tx * walker.slide + (nx / nl) * 0.4) * step;
+  const sy = (ty * walker.slide + (ny / nl) * 0.4) * step;
+  if (!isBlocked(walker.x + sx, walker.y + sy)) {
+    walker.x += sx;
+    walker.y += sy;
+    return true;
   }
   return false;
 }

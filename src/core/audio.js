@@ -124,6 +124,136 @@ export const SFX = (() => {
     } catch (_) {}
   }
 
+  // ---- Bar barista sounds (grinder, espresso, steam frother, shaker, tea pour, clinks) ----
+  // Every sequence goes through its own gain node so it can be faded out (serve now / leave).
+  // Everything is quiet and band-limited to stay cozy; muted sound = nothing is allocated.
+  let brewNoiseBuf = null;
+  function brewNoise(ac) {
+    if (brewNoiseBuf && brewNoiseBuf.sampleRate === ac.sampleRate) return brewNoiseBuf;
+    const len = Math.floor(ac.sampleRate * 1.2);
+    brewNoiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = brewNoiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return brewNoiseBuf;
+  }
+
+  function makeBrewBus(ac) {
+    const master = ac.createGain();
+    master.gain.value = 1;
+    master.connect(out(ac));
+    const sources = [];
+    return {
+      ac, master, sources,
+      stop() {
+        const t = ac.currentTime;
+        try {
+          master.gain.cancelScheduledValues(t);
+          master.gain.setTargetAtTime(0, t, 0.05);
+        } catch (_) {}
+        setTimeout(() => {
+          for (const src of sources) { try { src.stop(); } catch (_) {} }
+          try { master.disconnect(); } catch (_) {}
+        }, 260);
+      }
+    };
+  }
+
+  // Filtered noise with a soft attack/decay envelope. `sweep` glides the filter frequency.
+  function brewNoiseBurst(bus, { at = 0, dur = 0.3, type = "bandpass", freq = 1200, sweep = null, q = 1, gain = 0.02, attack = 0.04 }) {
+    const ac = bus.ac;
+    const t0 = ac.currentTime + at;
+    const src = ac.createBufferSource();
+    src.buffer = brewNoise(ac);
+    src.loop = true;
+    const filter = ac.createBiquadFilter();
+    filter.type = type;
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(freq, t0);
+    if (sweep) filter.frequency.linearRampToValueAtTime(sweep, t0 + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + Math.min(attack, dur * 0.5));
+    g.gain.setTargetAtTime(0.0001, t0 + dur * 0.62, Math.max(0.02, dur * 0.18));
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(bus.master);
+    src.start(t0, Math.random() * 0.6);
+    src.stop(t0 + dur + 0.25);
+    bus.sources.push(src);
+  }
+
+  function brewTone(bus, freq, dur, { type = "sine", gain = 0.02, at = 0, slideTo = null } = {}) {
+    const ac = bus.ac;
+    const t0 = ac.currentTime + at;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(bus.master);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+    bus.sources.push(osc);
+  }
+
+  function spoonClink(bus, at = 0, gain = 0.016) {
+    brewTone(bus, 3136, 0.16, { at, gain });
+    brewTone(bus, 4699, 0.1, { at, gain: gain * 0.5 });
+  }
+
+  function grinder(bus, at) {
+    // Low, short burr-grinder rumble plus a soft tamp.
+    brewNoiseBurst(bus, { at, dur: 0.5, type: "bandpass", freq: 520, sweep: 700, q: 2.2, gain: 0.03, attack: 0.08 });
+    brewTone(bus, 74, 0.5, { at, type: "triangle", gain: 0.018, slideTo: 92 });
+    brewTone(bus, 150, 0.09, { at: at + 0.56, type: "triangle", gain: 0.03, slideTo: 90 });
+  }
+
+  function espressoPump(bus, at) {
+    // Warm pump hum, thin crema stream and a few drips into the cup.
+    brewTone(bus, 96, 0.78, { at, type: "triangle", gain: 0.014, slideTo: 104 });
+    brewNoiseBurst(bus, { at: at + 0.06, dur: 0.7, type: "bandpass", freq: 1500, sweep: 1100, q: 1.4, gain: 0.011, attack: 0.1 });
+    for (let i = 0; i < 4; i++) brewTone(bus, 900 + i * 140, 0.05, { at: at + 0.12 + i * 0.17, gain: 0.014, slideTo: 1500 + i * 120 });
+  }
+
+  function steamFrother(bus, at) {
+    // Hiss that climbs as the milk thickens, with soft bubbling underneath.
+    brewNoiseBurst(bus, { at, dur: 0.95, type: "bandpass", freq: 2100, sweep: 3300, q: 1.1, gain: 0.014, attack: 0.1 });
+    for (let i = 0; i < 6; i++) {
+      brewTone(bus, 260 + Math.random() * 120, 0.07, { at: at + 0.1 + i * 0.13, gain: 0.012, slideTo: 440 + Math.random() * 120 });
+    }
+  }
+
+  function shaker(bus, at) {
+    // Ice and tin: rhythmic soft rattles with tiny glassy ticks.
+    for (let i = 0; i < 7; i++) {
+      const t = at + i * 0.115;
+      brewNoiseBurst(bus, { at: t, dur: 0.09, type: "highpass", freq: 3000, q: 0.7, gain: 0.02, attack: 0.012 });
+      if (i % 2 === 0) brewTone(bus, 2400 + Math.random() * 1200, 0.05, { at: t + 0.02, gain: 0.008 });
+    }
+    brewTone(bus, 220, 0.12, { at: at + 0.85, type: "triangle", gain: 0.02, slideTo: 150 });
+  }
+
+  function teaPour(bus, at) {
+    // Kettle stream into a cup, then a gentle spoon stir.
+    brewNoiseBurst(bus, { at, dur: 0.85, type: "bandpass", freq: 1300, sweep: 1700, q: 1.6, gain: 0.014, attack: 0.1 });
+    for (let i = 0; i < 6; i++) brewTone(bus, 500 + i * 85, 0.1, { at: at + 0.1 + i * 0.12, gain: 0.011, slideTo: 760 + i * 90 });
+    spoonClink(bus, at + 0.92, 0.014);
+    spoonClink(bus, at + 1.1, 0.011);
+    spoonClink(bus, at + 1.3, 0.009);
+  }
+
+  const BREW_PLANS = {
+    espresso: (b) => { grinder(b, 0); espressoPump(b, 0.55); },
+    latte:    (b) => { grinder(b, 0); espressoPump(b, 0.5); steamFrother(b, 1.05); },
+    milk:     (b) => { steamFrother(b, 0.1); spoonClink(b, 1.25, 0.012); },
+    shake:    (b) => { shaker(b, 0.1); },
+    tea:      (b) => { teaPour(b, 0.1); }
+  };
+
   return {
     get enabled() { return enabled; },
     getCtx() { return ensureCtx(); },
@@ -177,6 +307,62 @@ export const SFX = (() => {
     meow(pitch = 1) {
       tone(620 * pitch, 0.12, "triangle", 0.065, 0, 880 * pitch);
       tone(880 * pitch, 0.16, "triangle", 0.055, 0.1, 520 * pitch);
+    },
+    // Barista sequence for a drink type; returns { stop() } (or null when muted).
+    brew(kind = "milk") {
+      if (!enabled) return null;
+      const ac = ensureCtx();
+      if (!ac) return null;
+      try {
+        const bus = makeBrewBus(ac);
+        (BREW_PLANS[kind] || BREW_PLANS.milk)(bus);
+        return { stop: () => bus.stop() };
+      } catch (_) {
+        return null;
+      }
+    },
+    // Cup set down on the saucer when a drink is served.
+    cupClink() {
+      if (!enabled) return;
+      tone(2637, 0.14, "sine", 0.028, 0);
+      tone(3951, 0.09, "sine", 0.012, 0.005);
+      tone(210, 0.07, "triangle", 0.025, 0, 150);
+    },
+    // Quiet background bar life while the bar is open; returns a stop() function.
+    barAmbience(isBusy = () => false) {
+      let timer = null;
+      let alive = true;
+      // Nam making something for another guest: quiet machine snippets in the background.
+      const SNIPPETS = [
+        (bus) => { bus.master.gain.value = 0.4; grinder(bus, 0); espressoPump(bus, 0.55); },
+        (bus) => { bus.master.gain.value = 0.35; steamFrother(bus, 0); },
+        (bus) => { bus.master.gain.value = 0.4; shaker(bus, 0); },
+        (bus) => { bus.master.gain.value = 0.5; teaPour(bus, 0); },
+        (bus) => spoonClink(bus, 0, 0.009),
+        (bus) => { brewTone(bus, 2637, 0.12, { gain: 0.008 }); brewTone(bus, 190, 0.06, { type: "triangle", gain: 0.012, slideTo: 140 }); }
+      ];
+      let last = -1;
+      const next = () => {
+        timer = setTimeout(() => {
+          if (!alive) return;
+          if (enabled && !(typeof document !== "undefined" && document.hidden) && !musicFocus && !isBusy()) {
+            const ac = ensureCtx();
+            if (ac) {
+              try {
+                let i = Math.floor(Math.random() * SNIPPETS.length);
+                if (i === last) i = (i + 1) % SNIPPETS.length;
+                last = i;
+                const bus = makeBrewBus(ac);
+                SNIPPETS[i](bus);
+                setTimeout(() => bus.stop(), 2600);
+              } catch (_) {}
+            }
+          }
+          next();
+        }, 4500 + Math.random() * 5000);
+      };
+      next();
+      return () => { alive = false; clearTimeout(timer); };
     },
     pour() {
       for (let i = 0; i < 10; i++) {
