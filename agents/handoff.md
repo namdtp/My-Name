@@ -2,7 +2,23 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-17 (Antigravity / `/ponytail`, sửa trọn bộ 12 mục review: logic, an toàn, tối ưu FPS, dọn code & thêm `node:test` trên `work`)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, bàn giao toàn dự án: `work` đã được `feat/winter` kế thừa)
+
+- **Hiện trạng `work`:** không đổi code từ 17/12; `tests/core.test.mjs` đạt 8/8. Đây là bản **không có giao diện Giáng sinh**, dùng làm nền khi hết mùa.
+- **Lưu ý:** các bản sửa sau 17/12 (mèo không đi xuyên ao, chạm nhanh trên mobile, lưu PNG trong Instagram, header bảo mật, 3 lần chỉnh Tarot) chỉ có ở `feat/winter`, chưa đưa ngược về đây.
+- **Bước tiếp theo:** làm tiếp tính năng game trên `feat/winter`. Khi hết mùa, hoặc thêm công tắc mùa ở `feat/winter`, hoặc đưa các bản sửa trên về `work`.
+- **Bản đồ nhánh** (`A → B` nghĩa là B chứa toàn bộ A): `main` → `work` → `feat/winter` → `feat/firebase-v2`.
+
+  | Nhánh | Commit code | Nội dung |
+  |---|---|---|
+  | `main` | `7623912` | Bản ổn định 14/12. Liên hệ vẫn là mẫu (`instagram.com`, `hello@example.com`) |
+  | `work` | `01ae6bd` | Lời thoại mới, liên hệ thật, món bí mật quầy bar, tối ưu FPS, không lưu `localStorage` |
+  | `feat/winter` | `6aa89e1` | **Bản game mới nhất**: giao diện Giáng sinh, mèo Xám, nhạc Noel, Tarot bỏ từ khóa |
+  | `feat/firebase-v2` | `6c956c5` | Game mùa đông + backend: nhớ tên khách, lượt ghé, hộp thư riêng |
+  | `chore/env-setup` | `af400b7` | Chỉ thêm `.agents/environment.json`, PR số 1 đang mở |
+  | `feat/passion-garden`, `feat/firebase-analytics` | `87a01a6`, `9e51f32` | Không dùng nữa: nhánh đầu đã gộp hết vào `main`, nhánh sau đã có `feat/firebase-v2` thay thế |
+
+## Bản trước — 2026-12-17 (Antigravity / `/ponytail`, sửa trọn bộ 12 mục review: logic, an toàn, tối ưu FPS, dọn code & thêm `node:test` trên `work`)
 
 - **Nhánh hiện tại:** `work` (đã hoàn tất trọn bộ 5 đợt sửa 12 mục review, qua toàn bộ QA + audit hậu chỉnh sửa và push lên `origin/work`; 100% tĩnh, không lưu cache cục bộ, giữ nguyên liên hệ thật `@nvon.5` / `dotranphuongnam@gmail.com` và 0 mã Firebase).
 - **Đợt 1 — Logic & an toàn (đã xong mục 2, 3, 4, 5, 7, 8, 9):**
