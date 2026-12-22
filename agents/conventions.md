@@ -1,7 +1,7 @@
 # Quy Ước Code, Thiết Kế & Kiểm Thử (Conventions)
 
 ## 1. Kiến trúc & Mã nguồn
-- Dùng ES modules trong `src/`, CSS trong `styles/` và server tĩnh. Không kéo thêm npm packages, React/Vue hay file ảnh PNG/JPG ngoài.
+- Dùng ES modules trong `src/`, CSS trong `styles/` và server tĩnh. Không kéo thêm npm packages, React/Vue hay file ảnh PNG/JPG ngoài (trừ hai ảnh `og:image` trong `src/share/`).
 - **Chuẩn hóa theo `deltaTime`:** Mọi chuyển động (nhân vật, mèo, hạt, sóng nước, mây, cối xay gió) đều nhân theo `dt` (kẹp `dt <= 0.05`) để mượt đồng đều trên màn hình 60Hz và 120Hz.
 - **Phòng thủ môi trường trình duyệt:** Mọi thao tác `localStorage`, `navigator.vibrate`, `AudioContext`, `focus()` phải bọc `try/catch` để không lỗi trong Instagram/TikTok in-app browser hoặc chế độ ẩn danh.
 - **Bảo toàn comment & khả năng chỉnh sửa:** Giữ object `D` dễ đọc cho người không chuyên sửa chữ/link; mọi link ngoài luôn có `target="_blank" rel="noopener"`.

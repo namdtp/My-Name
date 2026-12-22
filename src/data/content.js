@@ -1,3 +1,6 @@
+import { WINTER } from "./season.js";
+import { greenContent } from "./content-green.js";
+
 // ============================================================================
 // KHU VƯỜN CỦA NAM · BẢN GIÁNG SINH — TRUNG TÂM NỘI DUNG DUY NHẤT (SINGLE SOURCE OF TRUTH)
 // ============================================================================
@@ -1471,3 +1474,25 @@ export const CONTENT = {
   privacy: PRIVACY_COPY,
   mailbox: MAILBOX_COPY
 };
+
+// Mùa thường: đè những câu khác mùa đông lên chính các đối tượng ở trên (xem content-green.js).
+function overlay(target, patch) {
+  for (const [key, value] of Object.entries(patch)) {
+    if (value && typeof value === "object" && target[key] && typeof target[key] === "object") overlay(target[key], value);
+    else target[key] = value;
+  }
+}
+if (!WINTER) {
+  overlay({
+    AMBIENT_LABELS, AQUARIUM_LINES, BAR_CATS, BAR_CONVERSATIONS, BAR_DRINKS, BAR_KEEPSAKES,
+    BAR_MOODS, BAR_MOOD_TWISTS, BAR_RECEIPT_COPY, BAR_SECRET_DRINKS, BAR_THOUGHTS,
+    BAR_WINDOW_QUOTES, BAR_WISHES, BOOK_QUOTES, D, DEFAULT_APPEARANCE, DIALOG_COPY, ENDING_COPY,
+    GARDEN_COPY, GARDEN_DISCOVERIES, GARDEN_DREAMS, GARDEN_PLANTS, GARDEN_SEEDS, GARDEN_WALKS,
+    LOADING_STEPS, NAM_APPEARANCE, NAM_ROOM_REACTIONS, NAM_TODOS, PET_DIALOGS, POND_COPY,
+    POND_QUOTES, QUEST_CLUES, QUEST_CLUE_COPY, SECRETS, SKY_WISH_LINES, SUNSET_LINES,
+    TELESCOPE_COPY, TELESCOPE_QUOTES, TV_CHANNELS, UI_TOASTS
+  }, greenContent(CONTACT));
+  // Đồ Giáng sinh chỉ có trong tủ đồ mùa đông.
+  APPEARANCE_OPTIONS.hats = APPEARANCE_OPTIONS.hats.filter((hat) => hat !== "santa" && hat !== "reindeer");
+  APPEARANCE_OPTIONS.outfits = APPEARANCE_OPTIONS.outfits.filter(({ id }) => id !== "noel" && id !== "scarf");
+}

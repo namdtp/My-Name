@@ -5,7 +5,7 @@ import { ctx } from "../core/canvas.js";
 import { progress, getVisitorName } from "../core/profile.js";
 import { currentScene } from "../game/scene-state.js";
 import { INK_OUTLINE } from "./terrain.js";
-import { WINTER_PALETTE as WP } from "../data/season.js";
+import { WINTER, WINTER_PALETTE as WP } from "../data/season.js";
 
 let cachedPlayerLabel = "";
 let cachedPlayerLabelW = 0;
@@ -62,9 +62,9 @@ export function renderHudAvatar() {
   const g = hudAvatarCtx;
   g.clearRect(0, 0, 20, 20);
   // Subtle sky-meadow mini badge background
-  g.fillStyle = WP.ice[1];
+  g.fillStyle = WINTER ? WP.ice[1] : "#b8e6fa";
   g.fillRect(0, 0, 20, 14);
-  g.fillStyle = WP.snow[1];
+  g.fillStyle = WINTER ? WP.snow[1] : "#76ba54";
   g.fillRect(0, 14, 20, 6);
 
   const pal = getAppearancePalette(progress.appearance);
@@ -75,9 +75,10 @@ export function renderHudAvatar() {
   g.fillRect(5, 16, 10, 4);
   g.fillStyle = pal.outfit.shirt;
   g.fillRect(7, 16, 6, 2);
-
-  g.fillStyle = WP.red;
-  g.fillRect(5, 16, 10, 1);
+  if (WINTER) {
+    g.fillStyle = WP.red;
+    g.fillRect(5, 16, 10, 1);
+  }
 
   // Mini head outline + face
   g.fillStyle = INK_OUTLINE;

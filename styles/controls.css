@@ -14,12 +14,19 @@
   position: relative;
   width: 128px;
   height: 128px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 35%, rgba(232, 247, 255, 0.36), rgba(10, 20, 44, 0.48));
-  border: 3px solid rgba(232, 247, 255, 0.8);
   box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.32);
   touch-action: none;
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+:where([data-season="winter"]) .joystick {
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, rgba(232, 247, 255, 0.36), rgba(10, 20, 44, 0.48));
+  border: 3px solid rgba(232, 247, 255, 0.8);
+}
+:where([data-season="green"]) .joystick {
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, rgba(246, 223, 164, 0.36), rgba(43, 24, 12, 0.48));
+  border: 3px solid rgba(246, 223, 164, 0.8);
 }
 .joystick.active {
   border-color: #ffe478;
@@ -52,22 +59,25 @@
   width: 52px;
   height: 52px;
   margin: -26px 0 0 -26px;
+  pointer-events: none;
+  will-change: transform;
+}
+:where([data-season="winter"]) .joy-knob {
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ffb3b8, #c62f3a);
   border: 3px solid #12213d;
   box-shadow: 0 4px 0 #12213d, 0 6px 12px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-  will-change: transform;
+}
+:where([data-season="green"]) .joy-knob {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff4cf, #d8a556);
+  border: 3px solid #2b180c;
+  box-shadow: 0 4px 0 #2b180c, 0 6px 12px rgba(0, 0, 0, 0.35);
 }
 
 .action-btn {
   width: 84px;
   height: 84px;
-  border-radius: 50%;
-  border: 4px solid #12213d;
-  background: radial-gradient(circle at 35% 30%, #ff8f99, #c62f3a);
-  box-shadow: 0 5px 0 #12213d, 0 8px 18px rgba(0, 0, 0, 0.38);
-  color: var(--cream);
   font-family: var(--font);
   display: flex;
   flex-direction: column;
@@ -77,6 +87,20 @@
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 0.1s ease, background 0.18s ease;
+}
+:where([data-season="winter"]) .action-btn {
+  border-radius: 50%;
+  border: 4px solid #12213d;
+  background: radial-gradient(circle at 35% 30%, #ff8f99, #c62f3a);
+  box-shadow: 0 5px 0 #12213d, 0 8px 18px rgba(0, 0, 0, 0.38);
+  color: var(--cream);
+}
+:where([data-season="green"]) .action-btn {
+  border-radius: 50%;
+  border: 4px solid #2b180c;
+  background: radial-gradient(circle at 35% 30%, #f8e5b0, #cf9f52);
+  box-shadow: 0 5px 0 #2b180c, 0 8px 18px rgba(0, 0, 0, 0.38);
+  color: var(--ink);
 }
 .action-btn .btn-key {
   font-size: 26px;
@@ -92,14 +116,26 @@
 }
 .action-btn:active {
   transform: translateY(4px) scale(0.95);
+}
+:where([data-season="winter"]) .action-btn:active {
   box-shadow: 0 1px 0 #12213d;
 }
+:where([data-season="green"]) .action-btn:active {
+  box-shadow: 0 1px 0 #2b180c;
+}
 .action-btn.ready {
-  background: radial-gradient(circle at 35% 30%, #6fe0a0, #1f7a4d);
   color: #103212;
+  animation: btnBounce 1.1s ease-in-out infinite;
+}
+:where([data-season="winter"]) .action-btn.ready {
+  background: radial-gradient(circle at 35% 30%, #6fe0a0, #1f7a4d);
   border-color: #0f4a2e;
   box-shadow: 0 5px 0 #0f4a2e, 0 0 18px rgba(122, 238, 102, 0.55);
-  animation: btnBounce 1.1s ease-in-out infinite;
+}
+:where([data-season="green"]) .action-btn.ready {
+  background: radial-gradient(circle at 35% 30%, #98f07e, #419b3e);
+  border-color: #1e4d1e;
+  box-shadow: 0 5px 0 #1e4d1e, 0 0 18px rgba(122, 238, 102, 0.55);
 }
 
 /* Compact controls for shorter Instagram IAB (390x680) & iPhone SE (375x667) */
@@ -119,10 +155,10 @@
 }
 
 /* ===== Winter layer: ice joystick, ornament buttons ===== */
-.joystick { background: radial-gradient(circle at 38% 35%, rgba(232, 247, 255, 0.4), rgba(10, 20, 44, 0.55)); }
-.joystick.active { border-color: #ffd247; }
-.joy-knob { background: radial-gradient(circle at 35% 30%, #ffb3b8, #c62f3a); }
-.joy-knob::before {
+:where([data-season="winter"]) .joystick { background: radial-gradient(circle at 38% 35%, rgba(232, 247, 255, 0.4), rgba(10, 20, 44, 0.55)); }
+:where([data-season="winter"]) .joystick.active { border-color: #ffd247; }
+:where([data-season="winter"]) .joy-knob { background: radial-gradient(circle at 35% 30%, #ffb3b8, #c62f3a); }
+:where([data-season="winter"]) .joy-knob::before {
   content: "";
   position: absolute;
   left: 50%; top: -6px;
@@ -132,8 +168,8 @@
   border: 2px solid #12213d;
   border-bottom: 0;
 }
-.action-btn { background: radial-gradient(circle at 35% 30%, #ff8f99, #c62f3a); color: var(--cream); }
-.action-btn.ready {
+:where([data-season="winter"]) .action-btn { background: radial-gradient(circle at 35% 30%, #ff8f99, #c62f3a); color: var(--cream); }
+:where([data-season="winter"]) .action-btn.ready {
   background: radial-gradient(circle at 35% 30%, #6fe0a0, #1f7a4d);
   color: #fff;
   border-color: #12213d;

@@ -2,7 +2,16 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, bàn giao toàn dự án: `feat/firebase-v2` có game mùa đông và nhớ tên khách quen)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, trả nợ: đổi mùa, hình cây, ảnh chia sẻ, âm lượng)
+
+- **Đổi mùa chạy thật:** sửa `data-season` trong `index.html` (xem mục "Đổi mùa" ở `architecture.md`). Mùa thường lấy lại hình, chữ, CSS, tiếng nền của `work`, giữ các bản sửa lỗi sau này. Mèo Xám có ở cả hai mùa; đồ Noel chỉ có ở mùa đông.
+- **Vườn đam mê:** vẽ lại Hoa tuyết, Cây tầm gửi, Cây trạng nguyên, Mầm sương giá cho khớp tên.
+- **Ảnh chia sẻ:** `src/share/{winter,green}.png` cùng thẻ `og:image`, `twitter:card`. Địa chỉ tuyệt đối theo `namthugian.vercel.app`; đổi tên miền thì sửa lại.
+- **Âm thanh:** tiếng nền mùa đông trước đây câm hoàn toàn (`AMBIENT` gọi biến nằm trong `SFX`), đã sửa. Nhạc nền từ khoảng −57 lên −34 LUFS, đĩa nhạc từ −41 lên −32 LUFS, đỉnh dưới −18 dBFS.
+- **Kiểm tra:** so từng điểm ảnh hai mùa với `feat/winter` và `work` (chỉ khác 4 cây vẽ lại), test tự động, `tests/e2e/instagram-check.cjs` đạt 5 cỡ màn hình ở cả hai mùa.
+- **Chưa kiểm:** Instagram trên điện thoại thật, nghe thật bằng tai, bản xem trước đường dẫn sau khi lên `main`.
+
+## Bản trước — 2026-12-22 (Claude Code, bàn giao toàn dự án: `feat/firebase-v2` có game mùa đông và nhớ tên khách quen)
 
 - **Đã xong:** khách bấm "OK, nhớ mình" ở lần đầu, các lần sau vào thẳng vườn. Nhận diện bằng cookie `nam_guest` đã ký (HttpOnly, 90 ngày). Lưu tên, nhân vật, lượt ghé, tỉnh/thành gần đúng; **không lưu và không nhận diện bằng IP**. Chi tiết ở mục ngay bên dưới.
 - **Kiểm tra:** `node --test tests/*.test.mjs` 18 đạt, 1 bỏ qua; `backend.test.mjs` trên Firestore Emulator 8/8; Playwright 6 viewport đủ luồng mới / quay lại / sửa / quên / từ chối. Vercel deploy thành công.

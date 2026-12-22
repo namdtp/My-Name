@@ -1,6 +1,6 @@
 import { plant, paintPixels } from "./garden.js";
 import { GARDEN_SEEDS as seeds, GARDEN_COPY } from "../data/content.js";
-import { WINTER_PALETTE as P } from "../data/season.js";
+import { WINTER, WINTER_PALETTE as P } from "../data/season.js";
 
 // Bông tuyết pixel: dấu cộng + 4 điểm chéo.
 function flake(g, c, x, y, big = false) {
@@ -47,9 +47,11 @@ function print(width, height, scale) {
   g.textAlign = "center";
   g.fillStyle = "#fff2cb";
   g.fillRect(0, 0, width, height);
-  if (width >= 200 && width < 300) {
-    border(g, width, height, 6);
-    for (const [fx, fy] of [[9, 9], [width - 10, 9], [9, height - 10], [width - 10, height - 10]]) flake(g, "#7fa8d0", fx, fy, true);
+  if (WINTER) {
+    if (width >= 200 && width < 300) {
+      border(g, width, height, 6);
+      for (const [fx, fy] of [[9, 9], [width - 10, 9], [9, height - 10], [width - 10, height - 10]]) flake(g, "#7fa8d0", fx, fy, true);
+    }
   }
   return g;
 }
@@ -78,11 +80,13 @@ export function seedCard({ type, name, date, wish }) {
     g.font = "bold " + size + "px 'IBM Plex Mono', monospace";
     g.fillText(value, 180, y, 282);
   }
-  rect("#13264d", 0, 0, 360, 640);
-  rect("#d9a93f", 17, 24, 326, 592);
+  rect(WINTER ? "#13264d" : "#153e35", 0, 0, 360, 640);
+  rect(WINTER ? "#d9a93f" : "#bd914b", 17, 24, 326, 592);
   rect("#fff1c7", 20, 27, 320, 586);
-  rect("#1d3f6e", 30, 37, 300, 252);
-  border(g, 360, 640, 8);
+  rect(WINTER ? "#1d3f6e" : "#245647", 30, 37, 300, 252);
+  if (WINTER) {
+    border(g, 360, 640, 8);
+  }
   for (let i = 0; i < 23; i++) {
     const x = 42 + (i * 151) % 275, y = 98 + (i * 41) % 160;
     rect(color, x, y, 3, 3);
@@ -91,8 +95,10 @@ export function seedCard({ type, name, date, wish }) {
       rect(color, x + 1, y - 3, 1, 9);
     }
   }
-  for (const [fx, fy, big] of [[44, 54, 1], [316, 58, 0], [52, 270, 0], [310, 272, 1], [92, 112, 0], [270, 120, 0], [40, 180, 1], [320, 200, 0], [66, 232, 0], [296, 236, 0]]) flake(g, "#e8f4ff", fx, fy, !!big);
-  for (let x = 24; x < 340; x += 24) flake(g, "#7fa8d0", x, 600, x % 48 === 0);
+  if (WINTER) {
+    for (const [fx, fy, big] of [[44, 54, 1], [316, 58, 0], [52, 270, 0], [310, 272, 1], [92, 112, 0], [270, 120, 0], [40, 180, 1], [320, 200, 0], [66, 232, 0], [296, 236, 0]]) flake(g, "#e8f4ff", fx, fy, !!big);
+    for (let x = 24; x < 340; x += 24) flake(g, "#7fa8d0", x, 600, x % 48 === 0);
+  }
   line(GARDEN_COPY.cardHeader, 75, 19, "#fff1c7");
   g.save();
   g.translate(180, 258);

@@ -1,7 +1,12 @@
 /* Ambient Nature Soundscape Popover (Lá, Dế, Ếch, Mèo) */
 .pill-ambient.on {
-  background: linear-gradient(180deg, #e8f7ff, #bfe6f7);
   border-color: #265928;
+}
+:where([data-season="winter"]) .pill-ambient.on {
+  background: linear-gradient(180deg, #e8f7ff, #bfe6f7);
+}
+:where([data-season="green"]) .pill-ambient.on {
+  background: linear-gradient(180deg, #dff7cb, #b8e69a);
 }
 .ambient-pop {
   position: fixed;
@@ -15,10 +20,17 @@
   gap: 8px;
   padding: 10px 11px;
   background: linear-gradient(180deg, var(--paper-light), var(--paper));
+  color: var(--ink);
+}
+:where([data-season="winter"]) .ambient-pop {
   border: 3px solid #12213d;
   border-radius: 12px;
   box-shadow: 0 0 0 2px var(--wood-light), 0 6px 0 #12213d, 0 16px 34px rgba(0, 0, 0, 0.55);
-  color: var(--ink);
+}
+:where([data-season="green"]) .ambient-pop {
+  border: 3px solid #2b180c;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--wood-light), 0 6px 0 #2b180c, 0 16px 34px rgba(0, 0, 0, 0.55);
 }
 .ambient-pop.open {
   display: flex;
@@ -37,14 +49,20 @@
   min-height: 34px;
   padding: 0;
   background: var(--paper-dark);
-  border: 2px solid #12213d;
-  border-radius: 6px;
   font-family: var(--font);
   font-size: 12.5px;
   font-weight: 700;
   color: var(--ink);
   cursor: pointer;
   touch-action: manipulation;
+}
+:where([data-season="winter"]) .ambient-close {
+  border: 2px solid #12213d;
+  border-radius: 6px;
+}
+:where([data-season="green"]) .ambient-close {
+  border: 2px solid #2b180c;
+  border-radius: 6px;
 }
 .ambient-grid {
   display: grid;
@@ -77,10 +95,17 @@
   opacity: 0.92;
 }
 .amb-chip.active {
+  color: #1c3d1e;
+}
+:where([data-season="winter"]) .amb-chip.active {
   background: linear-gradient(180deg, #e8f7ff, #bfe6f7);
   border-color: #0f4a2e;
   box-shadow: 0 2px 0 #0f4a2e;
-  color: #1c3d1e;
+}
+:where([data-season="green"]) .amb-chip.active {
+  background: linear-gradient(180deg, #dff7cb, #b4e696);
+  border-color: #245726;
+  box-shadow: 0 2px 0 #245726;
 }
 .ambient-note {
   margin: 0;
