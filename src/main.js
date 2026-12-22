@@ -12,6 +12,8 @@ import { syncAudioUi } from "./ui/sound-controls.js";
 import { resizeLayout, layoutVersion } from "./core/layout.js";
 import { gardenRoom } from "./ui/garden.js";
 import { barRoom } from "./ui/bar.js";
+import { memoryRoom } from "./ui/memory-room.js";
+import "./core/journey.js";
 import { initPortraitMode, portraitGuide } from "./ui/portrait.js";
 
 import { arcadeOpen } from "./ui/arcade.js";
@@ -38,7 +40,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - lastTs) / 1000);
   lastTs = now;
   const resized = drawnLayout !== layoutVersion;
-  const covered = arcadeOpen || boardGameOpen || gardenRoom.open || barRoom.open || portraitGuide.open;
+  const covered = arcadeOpen || boardGameOpen || gardenRoom.open || barRoom.open || memoryRoom.open || portraitGuide.open;
   const worldPaused = covered || setupOpen || loadingActive || telescopeOpen;
   if (document.hidden || (covered && !resized)) {
     requestAnimationFrame(frame);

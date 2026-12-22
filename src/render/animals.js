@@ -1,9 +1,10 @@
 import { REDUCED_MOTION } from "../data/world.js";
-import { ctx } from "../core/canvas.js";
+import { ctx as gameCtx } from "../core/canvas.js";
 import { INK_OUTLINE } from "./terrain.js";
 import { progress } from "../core/profile.js";
 import { WINTER, WINTER_PALETTE as WP } from "../data/season.js";
 
+const ctx = gameCtx;
 const petNameWidths = new Map();
 if (typeof document !== "undefined" && document.fonts?.ready) {
   document.fonts.ready.then(() => { petNameWidths.clear(); }).catch(() => {});
@@ -84,7 +85,7 @@ const CAT_PALETTES = {
   }
 };
 
-export function drawPet(cat, timeSec, nearPet, nightFactor = 0) {
+export function drawPet(cat, timeSec, nearPet, nightFactor = 0, ctx = gameCtx) {
   const pal = CAT_PALETTES[cat.coat] || CAT_PALETTES.tabby;
   const x = Math.round(cat.x);
   const y = Math.round(cat.y);
@@ -291,7 +292,7 @@ export function drawPet(cat, timeSec, nearPet, nightFactor = 0) {
   }
 
   // Miniature pixel nameplate so Sữa, Mực, and Husky are recognizable at a glance
-  if (cat.name) {
+  if (cat.name && !cat.noTag) {
     ctx.font = "bold 8px 'IBM Plex Mono', monospace";
     let tw = petNameWidths.get(cat.name);
     if (tw === undefined) {

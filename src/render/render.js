@@ -12,13 +12,16 @@ import { renderRoomHome } from "./interior.js";
 import { ctx } from "../core/canvas.js";
 import { mapCache, makeOffscreen } from "./terrain.js";
 import { player, pets, particles } from "../game/entities.js";
-import { BUILDINGS, TILE, TREES, WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
+import { BUILDINGS, TILE, TREES, WORLD_W, WORLD_H, REDUCED_MOTION, GATE } from "../data/world.js";
 import { drawBuilding, drawTree, STRING_LIGHTS } from "./buildings.js";
 import { drawSnowfall } from "./snow.js";
 import { WINTER, WINTER_PALETTE, lightColor } from "../data/season.js";
 import { SECRETS, POND_COPY } from "../data/content.js";
 import { drawSecretItem, drawPet } from "./animals.js";
 import { drawPlayer } from "./avatars.js";
+import { drawGate } from "./farewell.js";
+import { drawOldBox } from "./old-box.js";
+import { oldBox } from "../game/old-box.js";
 
 // Pre-rendered soft golden glow sprite reused by outdoor lamps (avoids 10 radial gradients/frame)
 const LAMP_GLOW_SPRITE = (() => {
@@ -158,6 +161,12 @@ export function renderGame(ts, timeSec) {
     if (t.x + 40 < camera.x || t.x - 40 > camera.x + camera.w) continue;
     const yOff = t.kind === "oak" ? 4 : t.kind === "bush" ? 2 : 3;
     drawables.push({ y: t.y + yOff, draw: () => drawTree(t, timeSec) });
+  }
+  const still = REDUCED_MOTION ? 0 : timeSec;
+  drawables.push({ y: GATE.y, draw: () => drawGate(ctx, GATE, nearest?.kind === "gate") });
+  const box = oldBox.spot;
+  if (box?.scene === "outdoor_farm") {
+    drawables.push({ y: box.y, draw: () => drawOldBox(ctx, box.x, box.y, still, nearest?.kind === "oldbox") });
   }
   for (const s of SECRETS) {
     drawables.push({ y: s.y, draw: () => drawSecretItem(s, timeSec) });

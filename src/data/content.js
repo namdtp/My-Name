@@ -122,6 +122,7 @@ export const ENDING_COPY = {
   title: "Lá Thư Giáng Sinh Của Nam",
   closeLabel: "Dạo chơi tiếp ❄️",
   toast: "🎄 Hoàn thành 5/5 góc! Đang mở Lá Thư Giáng Sinh...",
+  filmBtn: "🎞️ Xem lại chuyến ghé hôm nay",
   intro: (safeName) =>
     `Giáng sinh an lành ${safeName}! Cảm ơn bạn thật nhiều vì đã lội tuyết qua hết cả 5 góc nhỏ trong khu vườn của Nam. Với Nam, món quà đẹp nhất mùa này chính là có người ghé chơi và ngồi lại một lát bên ánh đèn.`,
   meta: (visitorName) => `Giáng sinh ấm áp nhé ${visitorName}! 🎄`,
@@ -167,6 +168,7 @@ export const UI_TOASTS = {
   roomHint: "🧭 Chạm hoặc lại gần đồ vật trong phòng (Sofa, Máy game, TV, Sách, Kính…) nhé!",
   outdoorHint: (name) => `🧭 Chạm công trình có dấu ! hoặc đi tới ${name} nhé!`,
   progressHint: (visited, left, name, por) => `🧭 Đã ghé ${visited}/5 góc (còn ${left}) · Gợi ý: ${name} ${por}`,
+  mucKiss: "💋 Mực nhón chân hôn lén bạn một cái, rồi quay đi như chưa có gì.",
   secretFound: (icon, name, count, note) => `${icon} Nhặt được ${name} (${count}/3)! ${note}`,
   soundOn: "🔊 Đã bật nhạc Giáng sinh 8-bit & tiếng gió đông!",
   soundOff: "🔇 Đã tắt toàn bộ âm thanh",
@@ -1431,6 +1433,126 @@ export const MAILBOX_COPY = {
   recalledMsg: "🧹 Đã thu hồi và xóa thư vừa gửi khỏi hộp thư.",
   emptyErr: "Bạn hãy viết vài chữ (tối đa 500 ký tự) trước khi gửi nhé.",
   offlineErr: "Chưa kết nối được hộp thư máy chủ lúc này — lời nhắn của bạn vẫn được giữ nguyên để thử lại sau hoặc nhắn qua Instagram bên dưới."
+};
+
+// ============================================================================
+// KỶ NIỆM: CHIẾC HỘP ĐỒ CŨ · CUỘN PHIM RA VỀ · CĂN PHÒNG CỦA NHỮNG SUY NGHĨ
+// ============================================================================
+// Chỗ nào còn `draft: true` là chữ tạm: Nam viết câu thật vào rồi xóa `draft: true` đi.
+export const MEMORY_COPY = {
+  exitBtn: "Ra vườn",
+  draftItem: "✏️ Chữ tạm: Nam chưa kể chuyện của món đồ này.",
+  draftThought: "✏️ Chữ tạm: Nam chưa viết suy nghĩ này ra."
+};
+
+export const OLD_BOX_ITEMS = [
+  { id: "chess",  name: "Quân cờ vua cũ",                memory: "", draft: true },
+  { id: "ball",   name: "Quả bóng rổ đã sờn",            memory: "", draft: true },
+  { id: "ticket", name: "Chiếc vé của một chuyến đi",    memory: "", draft: true },
+  { id: "badge",  name: "Tấm thẻ nhân viên đầu tiên",    memory: "", draft: true },
+  { id: "book",   name: "Cuốn sách mua ở tiệm sách cũ",  memory: "", draft: true },
+  { id: "muc",    name: "Một món đồ của Mực",            memory: "", draft: true }
+];
+
+export const OLD_BOX_COPY = {
+  title: "Chiếc hộp đồ cũ",
+  sceneLabel: "Bên trong hộp carton có sáu món đồ cũ",
+  hint: "Mở chiếc hộp đồ cũ 📦",
+  action: "Mở",
+  introTitle: "Trong hộp có gì đó…",
+  introText: "Chạm vào từng món để nghe chuyện của nó.",
+  allSeen: "Bạn đã xem hết đồ trong hộp rồi. Cứ xem lại món nào bạn thích nhé.",
+  putBackBtn: "Đặt lại vào hộp",
+  appear: (place) => `📦 Sột soạt… Hình như có gì đó vừa hiện ra ${place}.`,
+  places: {
+    crops: "bên trái Vườn đam mê",
+    board: "bên phải tấm bảng gỗ",
+    pond: "ở bờ dưới Ao cá",
+    shelf: "giữa bàn làm việc và tấm thảm",
+    arcade: "cạnh máy chơi game",
+    tv: "bên phải cái tivi"
+  }
+};
+
+export const FAREWELL_COPY = {
+  gateSign: "Ra về",
+  gateHint: "Ra về và xem lại chuyến ghé 🎞️",
+  gateAction: "Ra về",
+  title: "Cuộn phim hôm nay",
+  filmLabel: "Cuộn phim pixel kể lại chuyến ghé thăm",
+  lead: "Hôm nay, sốp đã…",
+  nextLabel: "Sang cảnh tiếp theo",
+  skipBtn: "Xem ảnh luôn →",
+  quietVisit: "Ghé ngang vườn và đứng yên một lát.",
+  albumTitle: "Ảnh kỷ niệm của mình nè!",
+  albumText: "Ảnh khổ 9:16, vừa khít Instagram Story.",
+  privacyNote: "Muốn thêm gì lên ảnh thì bật nhé. Mặc định là không hiện.",
+  choices: { name: "Tên của mình", tarot: "Lá Tarot", wish: "Điều ước đã gieo" },
+  saveBtn: "💾 Lưu ảnh",
+  shareBtn: "📤 Chia sẻ",
+  instagramBtn: "📸 Instagram của Nam",
+  stayBtn: "Ở lại chơi tiếp",
+  photoTitle: "Khu Vườn Của Nam",
+  photoLead: (name) => `Hôm nay, ${name} đã…`,
+  seeYou: "Hẹn gặp lại nha!",
+  photoFooter: "namthugian.vercel.app",
+  photoLabel: (list) => `Ảnh kỷ niệm chuyến ghé thăm. ${list}`,
+  tarotLine: (card) => `🔮 ${card}`,
+  wishLine: (wish) => `“${wish}”`,
+  // Mỗi việc khách đã làm: [biểu tượng, câu kể]. `m` là dữ liệu của việc đó (src/core/journey.js).
+  moments: {
+    drink: (m) => ["☕", `Uống một ly ${m.name}.`],
+    pet: (m) => ["🐈", `Vuốt ve ${m.names.join(", ")}.`],
+    kiss: () => ["💋", "Được Mực hôn lén."],
+    boardgame: (m) => ["♟️", `${{ win: "Thắng Nam", draw: "Hòa Nam", lose: "Nhường Nam" }[m.outcome]} một ván ${m.game === "chess" ? "cờ vua" : "caro"}.`],
+    arcade: (m) => ["🕹️", `Ghi ${m.score} điểm ${m.game === "tetris" ? "xếp gạch" : "đập chuột"}.`],
+    seed: (m) => ["🌱", `Gieo một hạt ${m.name}.`],
+    sky: (m) => (m.night ? ["🌙", "Ngắm bầu trời đêm."] : ["🌇", "Ngắm mặt trời lặn."]),
+    pond: (m) => ["🐟", m.feed ? "Cho cá trong ao ăn." : "Ném sỏi xuống ao."],
+    tarot: () => ["🔮", "Bốc một lá Tarot."],
+    secret: (m) => ["✨", `Nhặt được ${m.count} món bí mật.`],
+    fish: () => ["🐠", "Cho cá trong bể ăn."],
+    book: () => ["📖", "Đọc một trang sách cũ."],
+    cheer: () => ["💛", "Cổ vũ Nam một câu."],
+    oldbox: () => ["📦", "Mở chiếc hộp đồ cũ."],
+    thoughts: (m) => ["💭", `Đọc ${m.count} suy nghĩ của Nam.`],
+    corners: (m) => ["🏡", `Dạo qua ${m.count} góc vườn.`]
+  }
+};
+
+export const THOUGHT_GROUPS = {
+  work:     { icon: "💼", name: "Công việc" },
+  love:     { icon: "💗", name: "Tình cảm" },
+  undone:   { icon: "🌫️", name: "Chưa làm được" },
+  question: { icon: "❔", name: "Chưa lời giải" },
+  game:     { icon: "🎮", name: "Ý tưởng game" },
+  silly:    { icon: "🤪", name: "Đần đần :v" }
+};
+
+// Mỗi nhóm viết bao nhiêu câu cũng được; trong phòng luôn có tối đa sáu suy nghĩ trôi cùng lúc.
+export const NIGHT_THOUGHTS = [
+  { group: "work",     text: "", draft: true },
+  { group: "love",     text: "", draft: true },
+  { group: "undone",   text: "", draft: true },
+  { group: "question", text: "", draft: true },
+  { group: "game",     text: "", draft: true },
+  { group: "silly",    text: "", draft: true }
+];
+
+export const THOUGHTS_COPY = {
+  title: "Căn phòng của những suy nghĩ",
+  sceneLabel: "Bàn làm việc của Nam trong đêm, vài suy nghĩ đang trôi",
+  nightHint: "Ngồi vào bàn làm việc của Nam 💭",
+  dayHint: "Nhìn bàn làm việc của Nam 💻",
+  action: "Bàn",
+  daySpeech: "Tối quay lại đây nha 🌙",
+  dayToast: "💻 Ban ngày bàn này chỉ có việc thôi. Tối ghé lại, Nam cho xem thứ khác.",
+  introTitle: "Khuya rồi mà đầu vẫn chưa chịu ngủ",
+  introText: "Chạm vào một suy nghĩ để đọc. Đọc xong thì nó tan đi.",
+  endBtn: "Ngồi yên một chút",
+  endTitle: "Yên rồi",
+  endText: "Cảm ơn bạn đã ngồi nghe. Trong đầu Nam nhẹ hơn một chút.",
+  leaveBtn: "Tắt đèn bàn, ra ngoài"
 };
 
 // Gom nhóm toàn bộ nội dung thành 1 object tổng cho ai muốn tra cứu trực quan

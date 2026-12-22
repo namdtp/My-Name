@@ -8,6 +8,8 @@ import { NAM_APPEARANCE, TV_CHANNELS } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { isMobileView, camera } from "../core/layout.js";
 import { roomHomeCache, ROOM_LIGHTS } from "./room-art.js";
+import { drawOldBox } from "./old-box.js";
+import { oldBox } from "../game/old-box.js";
 import { WINTER, lightColor } from "../data/season.js";
 import { drawPlayer } from "./avatars.js";
 
@@ -672,6 +674,10 @@ export function renderRoomHome(ts, timeSec, nearest) {
     { y: player.y + 5, draw: () => drawPlayer(timeSec) },
     { y: 184, draw: () => drawCenterCoffeeTable(timeSec, Boolean(nearest && nearest.kind === "sofa")) }
   ];
+  const box = oldBox.spot;
+  if (box?.scene === "room_home") {
+    actors.push({ y: box.y, draw: () => drawOldBox(ctx, box.x, box.y, REDUCED_MOTION ? 0 : timeSec, nearest?.kind === "oldbox") });
+  }
   actors.sort((a, b) => a.y - b.y);
   for (const a of actors) a.draw();
 
@@ -744,6 +750,24 @@ export function renderRoomHome(ts, timeSec, nearest) {
     ctx.fill();
   }
   ctx.restore();
+
+  // Late at night a few thoughts drift up from the desk: the only hint that it opens.
+  if (ts.nightFactor > 0.55) {
+    for (let i = 0; i < 4; i++) {
+      const rise = REDUCED_MOTION ? 6 + i * 6 : (timeSec * 5 + i * 8) % 30;
+      ctx.fillStyle = `rgba(255, 233, 176, ${(0.75 * (1 - rise / 30)).toFixed(2)})`;
+      ctx.fillRect(Math.round(42 + i * 5 + Math.sin(rise * 0.3 + i) * 3), Math.round(144 - rise), 2, 2);
+    }
+  }
+  if (nearest?.kind === "desk") {
+    const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 5) * 2);
+    ctx.fillStyle = INK_OUTLINE;
+    ctx.fillRect(38, 122 + bob, 16, 11);
+    ctx.fillStyle = "#fff7d6";
+    ctx.fillRect(39, 123 + bob, 14, 9);
+    ctx.fillStyle = "#5c4a7a";
+    for (const dx of [42, 45, 48]) ctx.fillRect(dx, 126 + bob, 2, 2);
+  }
 
   // Subtle pulsing rightward arrow on right entryway welcome mat so exit is unmistakable
   const exitBob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 4) * 1.5);

@@ -1,10 +1,11 @@
 import { pondRange } from "./pond.js";
-import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS } from "../data/world.js";
+import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS, GATE } from "../data/world.js";
 import { currentScene } from "./scene-state.js";
-import { POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
+import { FAREWELL_COPY, OLD_BOX_COPY, THOUGHTS_COPY, POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { player, pets, namNpc } from "./entities.js";
 import { getTimeState } from "../render/sky.js";
+import { oldBox } from "./old-box.js";
 
 function isBlockedRoom(nx, ny) {
   // Right entryway vestibule corridor (matching living room reference)
@@ -20,6 +21,7 @@ function isBlockedRoom(nx, ny) {
 export function isBlocked(nx, ny) {
   if (currentScene === "room_home") return isBlockedRoom(nx, ny);
   if (nx < 16 || nx > WORLD_W - 16 || ny < 36 || ny > WORLD_H - 14) return true;
+  if (Math.abs(nx - GATE.x) < 32 && ny > GATE.y - 26) return true;
   for (const b of BUILDINGS) {
     if (!b.solid) continue;
     if (b.isPond) {
@@ -78,6 +80,10 @@ export function getNextQuestId() {
 }
 
 export function findNearestInteractive() {
+  const box = oldBox.spot;
+  if (box?.scene === currentScene && Math.hypot(player.x - box.x, player.y - box.y) <= 24) {
+    return { kind: "oldbox", label: OLD_BOX_COPY.hint, btnSub: OLD_BOX_COPY.action };
+  }
   if (currentScene === "room_home") {
     const isNight = getTimeState().nightFactor > 0.55;
     // Tier 1: Room interactive areas/props ALWAYS take priority over following NPC Nam
@@ -88,6 +94,7 @@ export function findNearestInteractive() {
       { kind: "bookshelf", pt: ROOM_ACTORS.bookshelf, maxR: 32, label: "Đọc châm ngôn từ tủ sách 📚",  btnSub: "Đọc"  },
       { kind: "aquarium",  pt: ROOM_ACTORS.aquarium,  maxR: 32, label: "Cho cá ăn 🐠",                 btnSub: "Cho ăn" },
       { kind: "arcade",    pt: ROOM_ACTORS.arcade,    maxR: 38, label: "Chơi máy game (Tetris / Đập chuột) 🕹️", btnSub: "Chơi" },
+      { kind: "desk",      pt: ROOM_ACTORS.desk,      maxR: 27, label: isNight ? THOUGHTS_COPY.nightHint : THOUGHTS_COPY.dayHint, btnSub: THOUGHTS_COPY.action },
       { kind: "tv",        pt: ROOM_ACTORS.tv,        maxR: 40, label: "Chuyển kênh Tivi 📺",          btnSub: "Kênh" },
       { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 24, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   }
     ];
@@ -143,6 +150,9 @@ export function findNearestInteractive() {
   }
   if (nearCat) {
     return { kind: "pet", pet: nearCat, label: `Vuốt ve mèo ${nearCat.name} 🐱`, btnSub: "Vuốt" };
+  }
+  if (Math.hypot(player.x - GATE.doorX, player.y - GATE.doorY) <= 26) {
+    return { kind: "gate", label: FAREWELL_COPY.gateHint, btnSub: FAREWELL_COPY.gateAction };
   }
   if (closest) {
     if (closest.isPond) {

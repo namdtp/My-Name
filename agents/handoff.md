@@ -2,7 +2,18 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, trả nợ: đổi mùa, hình cây, ảnh chia sẻ, âm lượng)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, Chiếc hộp đồ cũ, Cuộn phim ra về, Căn phòng của những suy nghĩ)
+
+- **Đã làm** (chi tiết ở mục "Kỷ niệm" trong `architecture.md`):
+  - **Chiếc hộp đồ cũ:** mỗi lượt bốc ngầm một trong 5 việc; khách làm đúng việc đó thì hộp hiện ở chỗ ngẫu nhiên. Bên trong có 6 món.
+  - **Cuộn phim:** cổng "Ra về" ở mép nam và nút trong lá thư 5/5. Phim chỉ kể việc khách đã làm, cuối phim có ảnh 1080×1920. Tên, lá Tarot, điều ước mặc định không lên ảnh.
+  - **Căn phòng của những suy nghĩ:** bàn làm việc trong nhà, chỉ mở ban đêm, có nhạc jazz riêng. Ban ngày Nam hẹn tối quay lại.
+  - Vuốt Mực thỉnh thoảng được hôn lén.
+- **Chờ Nam viết chữ thật:** 6 món trong `OLD_BOX_ITEMS` và 6 nhóm trong `NIGHT_THOUGHTS` (`src/data/content.js`) còn `draft: true`, trong game hiện câu bắt đầu bằng "✏️ Chữ tạm". Điền chữ rồi xóa `draft`. **Không tự bịa kỷ niệm.** `tests/memories.test.mjs` in ra danh sách còn thiếu.
+- **Kiểm tra:** `tests/memories.test.mjs`, `tests/e2e/memories-check.cjs` (5 cỡ màn hình, đủ 5 việc gọi hộp, UA Instagram, giảm chuyển động), các bài kiểm thử cũ và luồng Firebase 6 cỡ màn hình đều đạt. Nhạc jazz −32,5 LUFS, ngang đĩa nhạc.
+- **Chưa kiểm:** điện thoại thật, nghe thật bằng tai.
+
+## Bản trước — 2026-12-22 (Claude Code, trả nợ: đổi mùa, hình cây, ảnh chia sẻ, âm lượng)
 
 - **Đổi mùa chạy thật:** sửa `data-season` trong `index.html` (xem mục "Đổi mùa" ở `architecture.md`). Mùa thường lấy lại hình, chữ, CSS, tiếng nền của `work`, giữ các bản sửa lỗi sau này. Mèo Xám có ở cả hai mùa; đồ Noel chỉ có ở mùa đông.
 - **Vườn đam mê:** vẽ lại Hoa tuyết, Cây tầm gửi, Cây trạng nguyên, Mầm sương giá cho khớp tên.

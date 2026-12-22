@@ -64,6 +64,8 @@
 - **4 bé mèo (`pets` — Sữa mèo mướp, Mực mèo đen, Husky mèo xám, Xám mèo vằn nâu):** mỗi bé có waypoint, giọng meo (`pitch`) và lời thoại riêng trong `PET_DIALOGS`; vuốt ve (bán kính `32px`, chọn bé gần nhất) → tim bay, âm thanh meo (nếu bật), đi theo người chơi `10s`. `pet` vẫn là alias của `pets[0]`.
 - **3 Vật phẩm bí mật (`SECRETS`):** `clover` `(76, 332)`, `star` `(438, 344)`, `key` `(588, 162)` — tự nhặt khi đi ngang (`18px`) hoặc chạm/bấm `A` (`26px`).
 
+- **Cổng "Ra về"** (`GATE` trong `world.js`): giữa mép nam, chỗ đứng `(308, 334)`.
+
 ## 3. Luồng hành trình, Điều hướng & Mini-Ending
 
 1. **Quest Flow (`QUEST_ORDER`):** `["home", "shop", "crops", "board", "mail"]`.
@@ -82,6 +84,14 @@
 - **Âm thanh (`SFX` & `AMBIENT`):**
   - Web Audio API 8-bit (`pick`, `page`, `wish`, `door`, `step`, `type`, `open`, `close`, `meow`, `plop`, `secret`, `fanfare`) kết hợp bộ âm thanh nền thiên nhiên tổng hợp (`AMBIENT`: tiếng lá xào xạc pink-noise LFO, tiếng dế, tiếng ếch, tiếng mèo kêu — tự dịu nhẹ hơn khi vào trong phòng).
   - **Mặc định TẮT** (`enabled = false`); bật/tắt chung bằng nút loa (`#btn-sound`) và tùy chỉnh từng lớp qua popover `#ambient-pop` (`🍃`).
+
+## Kỷ niệm: Chiếc hộp đồ cũ, Cuộn phim, Căn phòng của những suy nghĩ
+
+- **Khung chung:** `<dialog id="memories">` + `src/ui/memory-room.js` (cảnh canvas, vùng chạm là `<button>` thật, bảng chữ). Mỗi lúc chỉ mở được một tính năng.
+- **Nhật ký chuyến ghé:** `src/core/journey.js` nghe sự kiện `garden:*`, chỉ nằm trong RAM. Điều riêng tư (lá Tarot, điều ước) đi qua `keepPrivate()`, **không bao giờ** đặt vào sự kiện.
+- **Chiếc hộp:** `src/game/old-box.js` (`BOX_TRIGGERS`), vị trí ở `OLD_BOX_SPOTS` trong `world.js`. Thêm vị trí thì thêm câu chỉ chỗ trong `OLD_BOX_COPY.places`. Không tính vào 3 bí mật.
+- **Cuộn phim:** `src/ui/farewell.js`, `src/render/farewell.js` (`SCENES`, `makeKeepsakePhoto`). Thêm một loại việc: nghe sự kiện trong `journey.js`, thêm vào `PRIORITY`, thêm câu ở `FAREWELL_COPY.moments` và một cảnh trong `SCENES`.
+- **Phòng suy nghĩ:** `src/ui/thoughts.js`, nhạc ở `src/data/night-jazz.js`. Mở khi `nightFactor > 0.55` (khoảng 18h40 đến 6h10). Mỗi nhóm viết bao nhiêu câu cũng được.
 
 ## Đổi mùa
 

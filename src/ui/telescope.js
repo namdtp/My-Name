@@ -1,3 +1,4 @@
+import { emitGardenEvent } from "../core/hooks.js";
 import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
 import { lerpRgb, rgbStr, getLunarPhase, getTimeState } from "../render/sky.js";
@@ -614,6 +615,7 @@ export function openTelescopeViewer() {
   vibrate(12);
   const ts = getTimeState();
   const night = isNightMode(ts);
+  emitGardenEvent("garden:sky-watch", { night });
 
   spawnBurst(
     ROOM_ACTORS.telescope.x - 4,
