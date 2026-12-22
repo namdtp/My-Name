@@ -1,0 +1,138 @@
+// Một người bạn mùa đông: luật lăn, dựng, chốt, trò chuyện. Chạy: node --test tests/snowman.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+const fakeCtx = new Proxy(function () {}, { get: () => fakeCtx, apply: () => fakeCtx, set: () => true });
+const fakeEl = new Proxy({}, {
+  get: (_, k) => (k === "getContext" ? () => fakeCtx : k === "style" || k === "classList" || k === "dataset" ? fakeEl : () => fakeEl),
+  set: () => true
+});
+globalThis.window ??= globalThis;
+globalThis.window.matchMedia ??= () => ({ matches: false });
+globalThis.window.addEventListener ??= () => {};
+globalThis.window.dispatchEvent ??= () => true;
+globalThis.document = { documentElement: { dataset: {} }, getElementById: () => fakeEl, querySelector: () => fakeEl, querySelectorAll: () => [], createElement: () => fakeEl, addEventListener: () => {}, fonts: null, hidden: false };
+globalThis.location = { search: "?season=winter" };
+
+const rules = await import("../src/game/snowman.js");
+const { SNOWMAN_COPY: COPY, FAREWELL_COPY } = await import("../src/data/content.js");
+const { SNOW_YARD, SNOW_SPOT } = await import("../src/data/world.js");
+const { onGardenEvent } = await import("../src/core/hooks.js");
+const { getJourney, pickMoments } = await import("../src/core/journey.js");
+const { isBlocked, findNearestInteractive } = await import("../src/game/collision.js");
+const { player, pets } = await import("../src/game/entities.js");
+const { SNOW_TUNE, snowman, startDraft, rollBall, finishBall, ballRatio, ballRadius, pushSpeed, judgeDrop, placeBall, letters, clipName, cleanName, completeSnowman, linesFor, nextLine } = rules;
+
+function fullDraft(look = {}) {
+  snowman.draft = snowman.done = null;
+  const draft = startDraft();
+  Object.assign(draft, { step: "heart", part: 2, name: "Bông" });
+  Object.assign(draft.look, look);
+  return draft;
+}
+
+test("rolling grows the ball only by distance really travelled", () => {
+  snowman.draft = null;
+  const draft = startDraft(), { field } = SNOW_YARD;
+  draft.ball = { x: field.x1 - 10, y: 200 };
+  assert.equal(finishBall(draft), false);
+  assert.equal(rollBall(draft, 30, 0, field), 10);
+  assert.equal(draft.rolled[0], 10);
+  for (let i = 0; i < 50; i++) rollBall(draft, 30, 0, field); // đẩy mãi vào mép sân
+  assert.equal(draft.rolled[0], 10);
+  const small = ballRadius(draft), quick = pushSpeed(draft);
+  for (let i = 0; i < 40; i++) rollBall(draft, i % 2 ? 20 : -20, 0, field);
+  assert.equal(ballRatio(draft), 1);
+  assert.ok(ballRadius(draft) > small && pushSpeed(draft) < quick);
+  assert.equal(finishBall(draft), true);
+  assert.equal(draft.part, 1);
+});
+
+test("the guest can always stand behind the ball, wherever it stops", () => {
+  const { field, walk } = SNOW_YARD, room = Math.max(...SNOW_TUNE.balls.map((b) => b.r1)) * 0.8 + 9;
+  assert.ok(field.x0 - walk.x0 >= room && walk.x1 - field.x1 >= room);
+  assert.ok(field.y0 - walk.y0 >= room && walk.y1 - field.y1 >= room);
+});
+
+test("three balls lead to stacking, then to decorating", () => {
+  snowman.draft = null;
+  const draft = startDraft();
+  for (let i = 0; i < 3; i++) { assert.equal(draft.step, "roll"); draft.rolled[i] = SNOW_TUNE.balls[i].roll; finishBall(draft); }
+  assert.deepEqual([draft.step, draft.part], ["stack", 1]);
+  placeBall(draft, 0.3);
+  assert.deepEqual([draft.step, draft.part], ["stack", 2]);
+  assert.equal(startDraft(), draft); // rời sân rồi quay lại vẫn là bản nháp cũ
+  placeBall(draft, -0.1);
+  assert.equal(draft.step, "decorate");
+  assert.deepEqual(draft.lean, [0.3, -0.1]);
+});
+
+test("drops are balanced, tilted or slipped by the ball underneath", () => {
+  for (const part of [1, 2]) {
+    const r = SNOW_TUNE.big[part - 1];
+    for (const side of [1, -1]) {
+      assert.equal(judgeDrop(side * r * 0.14, part).result, "balanced");
+      assert.equal(judgeDrop(side * r * 0.3, part).result, "tilted");
+      assert.equal(judgeDrop(side * r * 0.5, part).result, "slipped");
+    }
+  }
+});
+
+test("names keep Vietnamese marks and emoji whole, up to 24 characters", () => {
+  const family = "👨‍👩‍👧", flag = "🇻🇳";
+  for (const useSegmenter of [undefined, null]) {
+    assert.equal(letters("Bé Bự".normalize("NFD"), useSegmenter).length, 5);
+    assert.deepEqual(letters(`a${family}${flag}👍🏽`, useSegmenter), ["a", family, flag, "👍🏽"]);
+  }
+  assert.equal(letters(clipName(family.repeat(40))).length, 24);
+  assert.equal(cleanName("  Cục \n  Lạnh "), "Cục Lạnh");
+  for (const empty of ["", "   ", null, undefined]) assert.equal(cleanName(empty), COPY.nameDefault);
+});
+
+test("a full heart finishes once, and the event never carries the name", () => {
+  const seen = [];
+  onGardenEvent("garden:snowman-complete", (d) => seen.push(d));
+  fullDraft({ hat: "crown" }).name = "Tên Kín";
+  const done = completeSnowman({ hair: "x" });
+  assert.equal(completeSnowman({ hair: "y" }), done);
+  assert.equal(seen.length, 1);
+  assert.equal(snowman.draft, null);
+  assert.equal(done.name, "Tên Kín");
+  assert.doesNotMatch(JSON.stringify([seen, getJourney()]), /Tên Kín/);
+  const moment = getJourney().moments.find((m) => m.id === "snowman");
+  assert.equal(moment.look.hat, "crown");
+  assert.deepEqual(FAREWELL_COPY.moments.snowman(moment), ["⛄", "Nặn người tuyết cùng Nam."]);
+  assert.ok(pickMoments(Object.keys(FAREWELL_COPY.moments).map((id) => ({ id }))).some((m) => m.id === "snowman"));
+});
+
+test("every outfit has at least nine lines and never repeats one back to back", () => {
+  const items = (id) => COPY.groups.find((g) => g.id === id).items.map(([code]) => code);
+  let outfits = 0;
+  for (const eyes of items("eyes")) for (const arms of items("arms")) for (const held of items("held")) {
+    outfits += 1;
+    const look = { eyes, arms, held }, { own, shared } = linesFor(look), total = own.length + shared.length;
+    assert.ok(own.length >= 1 && total >= 9);
+    const friend = { look, queue: [], last: null }, said = [];
+    for (let i = 0; i < total * 3; i++) said.push(nextLine(friend));
+    assert.equal(said[0], COPY.own.held[held]);
+    assert.equal(new Set(said.slice(0, total)).size, total);
+    assert.ok(said.every((line, i) => line && line !== said[i - 1]));
+  }
+  assert.equal(outfits, 60);
+});
+
+test("in the garden the snowman stands before cats, blocks only its base, and leaves room around", () => {
+  const { tree, friend, back, namHome } = SNOW_SPOT;
+  pets.forEach((cat) => Object.assign(cat, { x: tree.x + 2, y: tree.y + 2 }));
+  Object.assign(player, { x: tree.x, y: tree.y });
+  snowman.done = null;
+  assert.equal(isBlocked(friend.x, friend.y), false);
+  assert.equal(findNearestInteractive().kind, "snowtree");
+  fullDraft();
+  completeSnowman({});
+  assert.equal(isBlocked(friend.x, friend.y), true);
+  for (const p of [tree, back, { x: friend.standX, y: friend.standY }, ...namHome]) assert.equal(isBlocked(p.x, p.y), false, JSON.stringify(p));
+  pets.forEach((cat) => Object.assign(cat, { x: friend.standX, y: friend.standY + 1 }));
+  Object.assign(player, { x: friend.standX, y: friend.standY });
+  assert.equal(findNearestInteractive().kind, "snowman");
+});
