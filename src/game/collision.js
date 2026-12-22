@@ -1,7 +1,10 @@
 import { pondRange } from "./pond.js";
-import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_LAYOUT, ROOM_HEX, roomHalfWidth, propColumn, GATE } from "../data/world.js";
+import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_LAYOUT, ROOM_HEX, roomHalfWidth, propColumn, GATE, SNOW_SPOT } from "../data/world.js";
+import { WINTER } from "../data/season.js";
+import { snowman } from "./snowman.js";
+import { yardAction } from "./snow-yard.js";
 import { currentScene } from "./scene-state.js";
-import { FAREWELL_COPY, OLD_BOX_COPY, THOUGHTS_COPY, POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
+import { FAREWELL_COPY, OLD_BOX_COPY, THOUGHTS_COPY, SNOWMAN_COPY, POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { player, pets, namNpc } from "./entities.js";
 import { getTimeState } from "../render/sky.js";
@@ -24,6 +27,8 @@ export function isBlocked(nx, ny) {
   if (currentScene === "room_home") return isBlockedRoom(nx, ny);
   if (nx < 16 || nx > WORLD_W - 16 || ny < 36 || ny > WORLD_H - 14) return true;
   if (Math.abs(nx - GATE.x) < 32 && ny > GATE.y - 26) return true;
+  const base = snowman.done && SNOW_SPOT.solid;
+  if (base && nx + 6 > base.x0 && nx - 6 < base.x1 && ny + 3 > base.y0 && ny - 3 < base.y1) return true;
   for (const b of BUILDINGS) {
     if (!b.solid) continue;
     if (b.isPond) {
@@ -125,6 +130,7 @@ export function getNextQuestId() {
 }
 
 export function findNearestInteractive() {
+  if (currentScene === "snow_yard") return yardAction();
   const box = oldBox.spot;
   if (box?.scene === currentScene && Math.hypot(player.x - box.x, player.y - box.y) <= 24) {
     return { kind: "oldbox", label: OLD_BOX_COPY.hint, btnSub: OLD_BOX_COPY.action };
@@ -163,6 +169,16 @@ export function findNearestInteractive() {
     return null;
   }
 
+  // Người tuyết và gốc cây thông đứng trước mèo trong bán kính nhỏ, để mèo đi theo khách không giành nút A.
+  if (WINTER) {
+    const { friend, tree, reach } = SNOW_SPOT, done = snowman.done;
+    const at = done ? friend : tree;
+    if (Math.hypot(player.x - at.x, player.y - at.y) <= reach) {
+      return done
+        ? { kind: "snowman", label: SNOWMAN_COPY.talkHint(done.name), btnSub: SNOWMAN_COPY.talkAction }
+        : { kind: "snowtree", label: SNOWMAN_COPY.hint, btnSub: snowman.draft ? SNOWMAN_COPY.resumeAction : SNOWMAN_COPY.action };
+    }
+  }
   // 1. Check uncollected secret items (radius 26px)
   for (const s of SECRETS) {
     if (progress.secrets.includes(s.id)) continue;

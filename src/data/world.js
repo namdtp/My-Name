@@ -162,3 +162,22 @@ export const OLD_BOX_SPOTS = {
     { id: "coat",   x: 128, y: 250 }
   ]
 };
+
+// ---- Một người bạn mùa đông: chỗ đứng cạnh cây thông lớn và sân tuyết ----
+export const SNOW_SPOT = {
+  tree: { x: 240, y: 122, near: 62 },   // chỗ đứng trước gốc cây để nhận lời mời
+  peek: { x: 203, y: 98 },              // Nam ló ra từ sau cây
+  friend: { x: 274, y: 128, standX: 274, standY: 145 },
+  reach: 22,                            // trong vùng này nút A chọn cây hoặc bạn tuyết trước mèo
+  solid: { x0: 265, y0: 123, x1: 283, y1: 131 },
+  back: { x: 246, y: 149 },             // khách đứng đây khi từ sân về
+  namHome: [{ x: 214, y: 140 }, { x: 196, y: 158 }, { x: 128, y: 158 }, { x: 128, y: 146 }]
+};
+// Sân tuyết dùng khung 320 × 320 ở giữa mọi cỡ màn hình. `field` là chỗ tâm quả cầu lăn được.
+export const SNOW_YARD = {
+  w: 320, h: 320, horizon: 112,
+  field: { x0: 52, y0: 172, x1: 268, y1: 278 },
+  walk: { x0: 14, y0: 142, x1: 306, y1: 306 },
+  site: { x: 160, y: 142 }, wait: [{ x: 160, y: 142 }, { x: 206, y: 138 }, { x: 236, y: 136 }],
+  ballStart: { x: 150, y: 226 }, guestStart: { x: 118, y: 228 }, namRest: { x: 262, y: 156 }
+};

@@ -977,19 +977,26 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
 
 // Hero oak is now the decorated Christmas tree (same anchor: sprite at t.x-38, t.y-68).
 // Lights twinkle at runtime on top of the cached sprite; pines/bushes use snow-covered sprites.
+// Cây thông lớn cùng đèn nhấp nháy, theo tọa độ bản đồ.
+export function drawXmasTree(g, timeSec) {
+  if (!xmasTree) xmasTree = buildXmasTree();
+  const ox = Math.round(OAK.x - 38), oy = Math.round(OAK.y - 68);
+  g.drawImage(xmasTree, ox, oy);
+  for (let i = 0; i < TREE_LIGHTS.length; i++) {
+    const p = TREE_LIGHTS[i];
+    const on = REDUCED_MOTION || Math.sin(timeSec * 3 + i * 1.7) > -0.5;
+    g.fillStyle = on ? lightColor(i + 1, timeSec, REDUCED_MOTION) : PINE[0];
+    g.fillRect(ox + p.x - 1, oy + p.y, 2, 2);
+  }
+}
+export const treeLights = () => TREE_LIGHTS.map((p) => ({ x: OAK.x - 38 + p.x, y: OAK.y - 68 + p.y }));
+
 export function drawTree(t, timeSec) {
   if (t.kind === "oak") {
     if (WINTER) {
-      if (!xmasTree) xmasTree = buildXmasTree();
       const ox = Math.round(t.x - 38);
       const oy = Math.round(t.y - 68);
-      ctx.drawImage(xmasTree, ox, oy);
-      for (let i = 0; i < TREE_LIGHTS.length; i++) {
-        const p = TREE_LIGHTS[i];
-        const on = REDUCED_MOTION || Math.sin(timeSec * 3 + i * 1.7) > -0.5;
-        ctx.fillStyle = on ? lightColor(i + 1, timeSec, REDUCED_MOTION) : PINE[0];
-        ctx.fillRect(ox + p.x - 1, oy + p.y, 2, 2);
-      }
+      drawXmasTree(ctx, timeSec);
       if (!REDUCED_MOTION) {
         // Star sparkle
         const s = Math.sin(timeSec * 4);

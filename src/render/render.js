@@ -22,6 +22,7 @@ import { drawPlayer } from "./avatars.js";
 import { drawGate } from "./farewell.js";
 import { drawOldBox } from "./old-box.js";
 import { oldBox } from "../game/old-box.js";
+import { renderSnowYard, snowDrawables, drawSnowSpotTop, drawSnowCurtain } from "./snow-yard.js";
 
 // Pre-rendered soft golden glow sprite reused by outdoor lamps (avoids 10 radial gradients/frame)
 const LAMP_GLOW_SPRITE = (() => {
@@ -118,9 +119,11 @@ export function renderGame(ts, timeSec) {
   if (btnActionSub.textContent !== action) btnActionSub.textContent = action;
   btnAction.classList.toggle("ready", ready);
 
-  if (currentScene === "room_home") {
-    renderRoomHome(ts, timeSec, nearest);
-    if (sceneFade.alpha > 0.005) {
+  if (currentScene !== "outdoor_farm") {
+    if (currentScene === "snow_yard") renderSnowYard(timeSec);
+    else renderRoomHome(ts, timeSec, nearest);
+    if (sceneFade.snow) drawSnowCurtain(timeSec);
+    else if (sceneFade.alpha > 0.005) {
       ctx.fillStyle = `rgba(11, 9, 18, ${sceneFade.alpha.toFixed(3)})`;
       ctx.fillRect(0, 0, camera.w, camera.h);
     }
@@ -182,6 +185,8 @@ export function renderGame(ts, timeSec) {
     y: player.y + 5,
     draw: () => drawPlayer(timeSec)
   });
+
+  if (WINTER) drawables.push(...snowDrawables(nearest, timeSec));
 
   drawables.sort((a, b) => a.y - b.y);
   for (const item of drawables) item.draw();
@@ -303,6 +308,7 @@ export function renderGame(ts, timeSec) {
 
   // 7. Farm fireflies with soft halos around pond & garden at night
   drawFireflies(ctx, ts, timeSec);
+  if (WINTER) drawSnowSpotTop(nearest, timeSec);
 
   ctx.restore();
 
@@ -344,7 +350,8 @@ export function renderGame(ts, timeSec) {
   }
 
   // 9. Smooth scene transition fade curtain
-  if (sceneFade.alpha > 0.005) {
+  if (sceneFade.snow) drawSnowCurtain(timeSec);
+  else if (sceneFade.alpha > 0.005) {
     ctx.fillStyle = `rgba(11, 9, 18, ${sceneFade.alpha.toFixed(3)})`;
     ctx.fillRect(0, 0, camera.w, camera.h);
   }

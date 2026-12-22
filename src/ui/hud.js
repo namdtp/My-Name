@@ -22,6 +22,11 @@ export function showToast(msg, durationMs = 3400) {
   toastTimer = setTimeout(() => toastEl.classList.remove("show"), durationMs);
 }
 
+export function hideToast() {
+  clearTimeout(toastTimer);
+  toastEl.classList.remove("show");
+}
+
 export function vibrate(ms = 15) {
   try {
     if (navigator.vibrate) navigator.vibrate(ms);

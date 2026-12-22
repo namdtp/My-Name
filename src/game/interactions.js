@@ -18,6 +18,8 @@ import { getTimeState } from "../render/sky.js";
 import { openFarewell } from "../ui/farewell.js";
 import { openOldBox } from "../ui/old-box.js";
 import { openThoughtRoom } from "../ui/thoughts.js";
+import { pressYard } from "./snow-yard.js";
+import { openSnowInvite, openSnowTalk } from "../ui/snowman.js";
 
 export function interactAquarium() {
   const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
@@ -87,7 +89,13 @@ export function interactNearby(target = findNearestInteractive()) {
     }
     return;
   }
-  if (target.kind === "nam") {
+  if (target.kind === "yard") {
+    pressYard();
+  } else if (target.kind === "snowtree") {
+    openSnowInvite();
+  } else if (target.kind === "snowman") {
+    openSnowTalk();
+  } else if (target.kind === "nam") {
     openBuildingDialog("home");
   } else if (target.kind === "todolist") {
     setNamRoomSpeech(NAM_ROOM_REACTIONS.todolist, 3.0);

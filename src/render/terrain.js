@@ -327,44 +327,6 @@ function candyPost(x, y, h) {
   rect(x - 1, y - 2, 8, 2, WP.snow[1]);
 }
 
-function drawSnowman(x, y) {
-  // x,y = centre of base on the ground
-  rect(x - 12, y - 1, 24, 5, "rgba(48, 70, 112, 0.32)");
-  const ball = (cx, cy, r) => {
-    for (let dy = -r; dy <= r; dy += 2) {
-      for (let dx = -r; dx <= r; dx += 2) {
-        const d = Math.hypot(dx + 1, dy + 1);
-        if (d > r + 1) continue;
-        const rim = d > r - 2;
-        const lit = (dx + dy) < -r * 0.4;
-        rect(cx + dx, cy + dy, 2, 2, rim ? WP.snow[4] : lit ? WP.snow[0] : (dx + dy) > r * 0.5 ? WP.snow[3] : WP.snow[2]);
-      }
-    }
-  };
-  ball(x, y - 6, 8);
-  ball(x, y - 18, 6);
-  ball(x, y - 28, 5);
-  // face, buttons, carrot nose
-  rect(x - 3, y - 30, 2, 2, INK_OUTLINE);
-  rect(x + 1, y - 30, 2, 2, INK_OUTLINE);
-  rect(x, y - 27, 6, 2, "#ff8a3d");
-  rect(x - 1, y - 24, 2, 2, INK_OUTLINE);
-  rect(x + 1, y - 22, 2, 2, INK_OUTLINE);
-  rect(x - 1, y - 14, 2, 2, INK_OUTLINE);
-  rect(x - 1, y - 8, 2, 2, INK_OUTLINE);
-  // scarf and top hat
-  rect(x - 6, y - 23, 12, 3, WP.red);
-  rect(x + 3, y - 21, 3, 6, WP.redDark);
-  rect(x - 6, y - 37, 12, 3, INK_OUTLINE);
-  rect(x - 4, y - 43, 8, 6, INK_OUTLINE);
-  rect(x - 4, y - 38, 8, 2, WP.red);
-  // stick arms
-  rect(x - 16, y - 20, 8, 2, WP.trunk);
-  rect(x - 16, y - 24, 2, 4, WP.trunk);
-  rect(x + 8, y - 18, 8, 2, WP.trunk);
-  rect(x + 14, y - 22, 2, 4, WP.trunk);
-}
-
 function drawGift(x, y, w, h, wrap, ribbon) {
   rect(x - 1, y + h - 1, w + 4, 3, "rgba(48, 70, 112, 0.32)");
   rect(x - 1, y - 1, w + 2, h + 2, INK_OUTLINE);
@@ -706,12 +668,11 @@ function buildStaticMap() {
   if (WINTER) {
     // 7. Decorative non-colliding props, only in empty ground south of the crops,
     //    off lanes y=171 / y=318, secrets (76,332) (438,344) (588,162) and the pond.
-    drawSnowman(240, 358);        // spans x 224-256, y 315-362 (west of the spine path)
     drawGift(266, 350, 12, 10, WP.red, WP.gold);
     drawGift(198, 356, 10, 9, WP.green, WP.cream);
     drawGift(478, 352, 11, 10, WP.ice[3], WP.red);
     drawSled(102, 354);           // x 100-124, y 352-364
-    // Candy-cane fence run near the snowman (decor only, short)
+    // Candy-cane fence run (decor only, short)
     for (let i = 0; i < 4; i++) candyPost(176 + i * 14, 338, 12);
     rect(176, 342, 48, 2, WP.snow[1]);
   }

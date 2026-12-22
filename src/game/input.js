@@ -22,7 +22,11 @@ import {
   buildOutdoorWaypoints,
   walkToBuilding
 } from "./navigation.js";
-import { enterNamHouse, exitHouseToGarden } from "./scene.js";
+import { enterNamHouse, exitHouseToGarden, skipTransition } from "./scene.js";
+import { snowman } from "./snowman.js";
+import { leaveYard, tapYard, pressYardHelp } from "./snow-yard.js";
+import { bindYardHud } from "../ui/yard-hud.js";
+import { WINTER } from "../data/season.js";
 import { isUiBlocking, trapFocusIn } from "../ui/overlays.js";
 import {
   btnAction,
@@ -37,7 +41,7 @@ import { getRoomDrawOffset } from "../render/interior.js";
 import { bindPondActions } from "../ui/pond.js";
 import { isNearPond, sitByPond } from "./pond.js";
 import { getTimeState } from "../render/sky.js";
-import { atParasol, pondDistance, POND, ROOM_ACTORS, ROOM_LAYOUT, GATE, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
+import { atParasol, pondDistance, POND, ROOM_ACTORS, ROOM_LAYOUT, GATE, SNOW_SPOT, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
 import { memoryRoom } from "../ui/memory-room.js";
 import { oldBox } from "./old-box.js";
 import { getNextQuestId, isBlocked, roomPropAt } from "./collision.js";
@@ -47,7 +51,7 @@ import { progress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
 
 function openShortcut(id) {
-  if (!id) return;
+  if (!id || currentScene === "snow_yard") return;
   player.target = null;
   if (id === "home") {
     if (currentScene === "room_home") walkToNamInside();
@@ -60,8 +64,14 @@ function openShortcut(id) {
 }
 
 export function bindInput() {
+  bindYardHud(pressYardHelp, skipTransition);
   bindPondActions(() => interactNearby({ kind: "pond", action: "feed" }));
   window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sceneFade.active && sceneFade.snow) {
+      e.preventDefault();
+      skipTransition();
+      return;
+    }
     if (gardenRoom.open || barRoom.open || memoryRoom.open || loadingActive || sceneFade.active) return;
 
     if (e.key === "Escape" && ambientPopOpen) {
@@ -131,6 +141,11 @@ export function bindInput() {
       return;
     }
 
+    if (e.key === "Escape" && currentScene === "snow_yard") {
+      e.preventDefault();
+      leaveYard();
+      return;
+    }
     const k = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) {
       keys[k] = true;
@@ -139,7 +154,7 @@ export function bindInput() {
       e.preventDefault();
       interactNearby({ kind: "pond", action: k === "f" ? "feed" : "stone" });
     } else if (k === "e" || k === "enter" || k === " ") {
-      if (k !== "e" && e.target.closest?.("#btn-feed, #btn-action")) return;
+      if (k !== "e" && e.target.closest?.("#btn-feed, #btn-action, .yard-hud button")) return;
       e.preventDefault();
       interactNearby();
     } else if (["1", "2", "3", "4", "5"].includes(k)) {
@@ -166,6 +181,8 @@ export function bindInput() {
     const rect = gameCanvas.getBoundingClientRect();
     const sx = ((e.clientX - rect.left) / rect.width) * camera.w;
     const sy = ((e.clientY - rect.top) / rect.height) * camera.h;
+
+    if (currentScene === "snow_yard") return tapYard(sx, sy);
 
     if (currentScene === "room_home") {
       const { ox, oy } = getRoomDrawOffset();
@@ -221,6 +238,18 @@ export function bindInput() {
     if (box?.scene === "outdoor_farm" && Math.abs(wx - box.x) <= 18 && wy >= box.y - 22 && wy <= box.y + 10) {
       setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, box.x, box.y + 4, "oldbox"), () => interactNearby({ kind: "oldbox" }));
       return;
+    }
+    // Người tuyết (hoặc cây thông khi chưa nặn xong) đứng trước mèo và Quầy bar vì các vùng chạm hơi chồng nhau.
+    if (WINTER) {
+      const { friend, tree } = SNOW_SPOT, done = snowman.done;
+      const hit = done ? Math.abs(wx - friend.x) <= 22 && wy >= friend.y - 44 && wy <= friend.y + 6 : Math.abs(wx - tree.x) <= 30 && wy >= tree.y - 88 && wy <= tree.y - 14;
+      if (hit) {
+        const [tx, ty] = done ? [friend.standX, friend.standY] : [tree.x, tree.y];
+        const arrive = () => interactNearby({ kind: done ? "snowman" : "snowtree" });
+        if (Math.hypot(player.x - (done ? friend.x : tx), player.y - (done ? friend.y : ty)) <= SNOW_SPOT.reach) arrive();
+        else setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, tx, ty, "snow"), arrive);
+        return;
+      }
     }
     if (Math.abs(wx - GATE.x) <= 32 && wy >= GATE.y - 48) {
       if (Math.hypot(player.x - GATE.doorX, player.y - GATE.doorY) <= 26) interactNearby({ kind: "gate" });
@@ -289,7 +318,7 @@ export function bindInput() {
 
   if (btnAvatar) {
     btnAvatar.addEventListener("click", () => {
-      if (isUiBlocking()) return;
+      if (isUiBlocking() || currentScene === "snow_yard") return;
       SFX.pick();
       openSetupScreen(true);
     });
@@ -297,13 +326,14 @@ export function bindInput() {
 
   if (sceneExitBtn) {
     sceneExitBtn.addEventListener("click", () => {
-      if (isUiBlocking() || currentScene !== "room_home") return;
-      exitHouseToGarden();
+      if (isUiBlocking()) return;
+      if (currentScene === "room_home") exitHouseToGarden();
+      else if (currentScene === "snow_yard") leaveYard();
     });
   }
 
   btnProgress.addEventListener("click", () => {
-    if (isUiBlocking()) return;
+    if (isUiBlocking() || currentScene === "snow_yard") return;
     if (progress.visited.length >= QUEST_ORDER.length) {
       openEndingDialog();
     } else {

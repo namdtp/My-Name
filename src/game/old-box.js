@@ -27,17 +27,18 @@ const stopListening = onGardenEvent(event, (e) => {
   // Chờ khách đóng hộp thoại rồi mới hiện, để không ai bỏ lỡ tiếng sột soạt.
   const timer = setInterval(() => {
     if (document.hidden || isUiBlocking()) return;
-    clearInterval(timer);
-    reveal();
+    if (reveal()) clearInterval(timer);
   }, 900);
 });
 
 function reveal() {
-  // Không để hộp hiện ngay dưới chân khách.
-  const spots = OLD_BOX_SPOTS[currentScene].filter((s) => Math.hypot(s.x - player.x, s.y - player.y) > 30);
+  // Không để hộp hiện ngay dưới chân khách. Sân tuyết không có chỗ đặt: chờ khách về vườn hoặc vào nhà.
+  const spots = (OLD_BOX_SPOTS[currentScene] ?? []).filter((s) => Math.hypot(s.x - player.x, s.y - player.y) > 30);
+  if (!spots.length) return false;
   const spot = spots[Math.floor(Math.random() * spots.length)];
   oldBox.spot = { ...spot, scene: currentScene };
   SFX.page();
   spawnBurst(spot.x, spot.y - 8, ["#ffe9b0", "#d7a46b", "#ffffff"], 14);
   showToast(OLD_BOX_COPY.appear(OLD_BOX_COPY.places[spot.id]), 5200);
+  return true;
 }

@@ -27,13 +27,14 @@ export function makeButton(label, action, className = "") {
 }
 
 // width × height: kích thước cảnh theo pixel vẽ tay; scale: độ nét của canvas.
-export function openMemoryRoom({ kind, title, width, height, scale = 2, label, draw, onSound, onClose }) {
+// exitOnly: chỉ đóng bằng nút hoặc Esc, để khách đang làm dở không lỡ tay chạm nền hay vuốt mà mất chỗ.
+export function openMemoryRoom({ kind, title, width, height, scale = 2, label, draw, onSound, onClose, exitLabel = MEMORY_COPY.exitBtn, exitOnly = false }) {
   if (memoryRoom.open) return null;
   setAmbientPopOpen(false);
   resetControls();
   memoryRoom.dataset.kind = kind;
   heading.textContent = title;
-  exitButton.textContent = MEMORY_COPY.exitBtn;
+  exitButton.textContent = exitLabel;
   canvas.width = width * scale;
   canvas.height = height * scale;
   canvas.setAttribute("aria-label", label);
@@ -92,13 +93,13 @@ export function openMemoryRoom({ kind, title, width, height, scale = 2, label, d
     toggleSound(false);
     onSound?.();
   };
-  memoryRoom.onclick = (event) => { if (event.target === memoryRoom) close(); };
+  memoryRoom.onclick = (event) => { if (event.target === memoryRoom && !exitOnly) close(); };
   memoryRoom.oncancel = (event) => {
     if (event.target !== memoryRoom) return;
     event.preventDefault();
     close();
   };
-  const unbindSwipe = bindSheetSwipe(memoryRoom, header, close);
+  const unbindSwipe = exitOnly ? () => {} : bindSheetSwipe(memoryRoom, header, close);
   syncAudioUi();
   SFX.open();
   memoryRoom.showModal();

@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="./styles/audio.css" />
   <link rel="stylesheet" href="./styles/telescope.css" />
   <link rel="stylesheet" href="./styles/memories.css" />
+  <link rel="stylesheet" href="./styles/snowman.css" />
   <link rel="stylesheet" href="./styles/board-games.css" />
   <link rel="stylesheet" href="./styles/arcade.css" />
   <link rel="stylesheet" href="./styles/bar.css" />
@@ -169,6 +170,12 @@
       <div id="game-frame" class="game-frame">
         <canvas id="game" width="640" height="384" aria-label="Bản đồ khu vườn pixel của Nam"></canvas>
         <button id="scene-exit-btn" type="button" class="scene-exit-btn" aria-label="Ra lại khu vườn bên ngoài">Ra vườn ↓</button>
+        <div id="yard-hud" class="yard-hud" hidden>
+          <p id="yard-line" role="status" aria-live="polite" hidden></p>
+          <div id="yard-meter" class="yard-meter" hidden><span id="yard-meter-text"></span><i></i></div>
+          <button id="yard-help" type="button" hidden></button>
+          <button id="yard-skip" type="button" hidden></button>
+        </div>
       </div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
       <aside id="pond-hint" role="status" hidden>

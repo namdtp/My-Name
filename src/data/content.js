@@ -17,6 +17,7 @@ import { greenContent } from "./content-green.js";
 //   5. Quầy bar của Nam (BAR_CONTENT, BAR_DRINKS, BAR_MOODS, BAR_CONVERSATIONS, ...)
 //   6. Vườn đam mê (GARDEN_CONTENT, GARDEN_PLANTS, GARDEN_DREAMS, GARDEN_WALKS, ...)
 //   7. Ngoại hình nhân vật, Nam & Nhãn âm thanh nền (APPEARANCE_OPTIONS, ...)
+//   8. Một người bạn mùa đông: nặn người tuyết (SNOWMAN_COPY)
 // ============================================================================
 
 export { christmasRecords, christmasPlaylist } from "./christmas.js";
@@ -1563,6 +1564,137 @@ export const CONTENT = {
   },
   ambientLabels: AMBIENT_LABELS
 };
+
+// ============================================================================
+// MỘT NGƯỜI BẠN MÙA ĐÔNG ⛄ (nặn người tuyết cùng Nam, chỉ có trong mùa đông)
+// ============================================================================
+// Kịch bản: docs/nguoi-tuyet.md. Mùa thường SNOWMAN_COPY là null nên không chữ nào lọt ra.
+export const SNOWMAN_COPY = !WINTER ? null : {
+  title: "Một người bạn mùa đông",
+  guide: "Nam",
+  next: "Tiếp",
+  skip: "Bỏ qua",
+  // Dưới cây thông
+  peek: ["Sốp ơi, né xíu!", "…", "Ò, trúng toi :v"],
+  hint: "Nặn tuyết cùng Nam ⛄",
+  action: "Nặn tuyết",
+  resumeAction: "Nặn tiếp",
+  inviteLabel: "Nam đứng cạnh cây thông, tay cầm một cục tuyết",
+  invite: "Toi tính nặn một bạn đứng trông cây thông.\nSốp làm chung với toi khum?",
+  inviteYes: "Chơi luôn",
+  inviteNo: "Để lát nữa",
+  yes: "Okila, đi theo toi nhá.",
+  no: "Ò, toi để cục này ở đây.",
+  resume: "Toi giữ phần của sốp đây nè.",
+  // Lăn tuyết
+  exit: "Về vườn",
+  yardIntro: "Toi lo phần kiếm cành cây. Sốp lăn phụ toi cục này một đoạn nhá nhá nhá.",
+  parts: ["Quả lớn làm đế", "Quả vừa làm thân", "Quả nhỏ làm đầu"],
+  ready: ["Ê ê ê, phanh lại sốp ơi :))", "Tay trái dài hơn tay phải xíu. Chắc khum ai để ý đâu.", "Cục này nhẹ mà. Để toi… ờ, sốp đỡ bên kia với."],
+  rollHint: "Đẩy quả cầu chạy thêm một đoạn nha.",
+  rollAction: "Lăn",
+  bring: "Đưa về giữa sân",
+  bringAction: "Đưa về",
+  resetBall: "Đặt lại vị trí",
+  progress: (part, percent) => `${part} · ${percent}%`,
+  // Dựng người tuyết
+  aim: ["", "Canh cái bụng cho ngay giữa rồi thả xuống nha.", "Còn cái đầu nữa. Từ từ thôi."],
+  drop: "Đặt xuống",
+  balanced: "Cân ghê! Sốp mát tay thiệt.",
+  tilted: "Khoan, để toi đỡ. Nghiêng vậy cũng có dáng mà ha?",
+  keep: "Giữ dáng này",
+  redo: "Căn lại",
+  slipped: ["", "Ê, cái bụng tính đi chơi trước tụi mình kìa :))", "Tìm thấy cái đầu rồi… Ủa khoan, cái này đầu toi :v"],
+  help: "Nam đỡ giùm",
+  helped: "Toi giữ rồi đó. Sốp thả tay ra đi.",
+  // Trang trí
+  sceneLabel: "Người tuyết giữa sân, Nam và khách đứng hai bên",
+  decorateIntro: "Sốp thấy bạn này hợp đội mũ gì?\nToi đội thử cái nào cũng bị chê hết trơn.",
+  decorateStart: "Chọn đồ",
+  prevGroup: "Nhóm trước",
+  nextGroup: "Nhóm sau",
+  random: "Ngẫu nhiên",
+  undo: "Hoàn tác",
+  done: "Xong rồi",
+  groups: [
+    { id: "hat", name: "Mũ", items: [["santa", "Noel"], ["cone", "Mũ chóp"], ["cap", "Bóng rổ"], ["crown", "Vương miện"], ["none", "Đầu trần"]] },
+    { id: "eyes", name: "Mắt", items: [["happy", "Vui vẻ"], ["sleepy", "Buồn ngủ"], ["dazed", "Ngơ ngác"], ["closed", "Nhắm mắt"]] },
+    { id: "nose", name: "Mũi", items: [["carrot", "Cà rốt"], ["pebble", "Viên sỏi"], ["button", "Nút áo"]] },
+    { id: "scarf", name: "Khăn", items: [["red", "Đỏ"], ["green", "Xanh lá"], ["yellow", "Vàng"], ["blue", "Xanh biển"]] },
+    { id: "arms", name: "Tay", items: [["twigs", "Hai cành cây"], ["wave", "Vẫy chào"], ["hug", "Ôm tim"]] },
+    { id: "held", name: "Đồ cầm tay", items: [["coffee", "Ly cà phê"], ["book", "Quyển sách"], ["ball", "Bóng rổ"], ["fish", "Cá nhỏ"], ["none", "Tay trống"]] }
+  ],
+  // Đặt tên
+  nameIntro: "Giờ mà toi gọi “ê người tuyết” thì hơi kỳ.\nSốp đặt tên cho bạn ấy đi.",
+  nameLabel: "Tên người tuyết",
+  nameCount: (n, max) => `${n}/${max}`,
+  nameOk: "Chọn tên này",
+  nameDefault: "Bạn Tuyết",
+  useDefault: "Dùng tên Bạn Tuyết",
+  suggest: "Nam đặt giùm đi",
+  suggestions: ["Cục Lạnh", "Bông", "Anh Ba Đá", "Cục Tròn"],
+  // Trao trái tim
+  heartIntro: "Hình như còn thiếu một thứ.\nSốp thử đặt cái này vào xem.",
+  heartHold: "Giữ để trao trái tim",
+  heartHolding: "Giữ nguyên nha…",
+  heartTap: "Chạm một lần",
+  hello: "…\nHê ló sốp :v",
+  helloReply: "Ủa, ai dạy bạn ấy nói câu đó vậy?",
+  // Khoảng lặng dưới tuyết
+  story: [
+    "Sốp để ý khum, nãy giờ toi nói suốt.\nMới quen ai toi cũng vậy, lo kiếm chuyện để nói trước.",
+    "Mà thân rồi thì toi im re à.\nNgồi cạnh nhau hết cả bài nhạc, chẳng ai nói câu nào, toi vẫn thấy vui.",
+    "Nên giờ toi im một xíu nhá."
+  ],
+  silence: "…",
+  silenceLabel: "Tuyết đang rơi. Chạm để nghe tiếp.",
+  afterSilence: [["friend", "Nam ơi."], ["nam", "Hửm?"], ["friend", "Im được có ba giây à :v"], ["nam", "Tại bạn gọi toi mà!"]],
+  thanks: "Nãy giờ sốp lo lăn tuyết, toi lo kiếm hai cái tay.\nCó người làm cùng thích ghê. Cảm ơn sốp nhá.",
+  // Ảnh
+  photoTitle: "Ảnh của tụi mình nè!",
+  photoNote: "Tải lại trang là bạn tuyết sẽ tan mất. Sốp lưu một tấm trước nhá.",
+  showGuest: "Hiện tên của sốp",
+  showFriend: "Hiện tên người tuyết",
+  save: "Lưu ảnh",
+  share: "Chia sẻ",
+  toGarden: "Về vườn",
+  photoFooter: "Khu vườn của Nam",
+  photoLabel: (friend, guest) => `Ảnh ${guest || "khách"}, Nam và ${friend || "người tuyết"} trong sân tuyết.`,
+  // Về vườn
+  farewell: "Sốp cứ đi dạo đi.\nMình ở đây trông cây thông cho.",
+  keepDraft: "Nam giữ phần đang nặn dở cho sốp rồi. Lúc nào rảnh ra cây thông nặn tiếp nha.",
+  talkHint: (name) => `Trò chuyện với ${name} ⛄`,
+  talkAction: "Trò chuyện",
+  talkMore: "Nói thêm câu nữa",
+  seePhoto: "Xem lại ảnh",
+  stroll: "Đi dạo tiếp",
+  // Mỗi người tuyết có 8 câu chung, một câu theo đồ cầm, thêm câu theo mắt và tay nếu có.
+  shared: [
+    "Sốp thử đứng im một tí coi. Nghe tiếng tuyết rơi khum?",
+    "Mình đếm đèn trên cây tới mười hai rồi. Xong mấy cái đèn đổi màu. Đếm lại từ đâu ta?",
+    "Mình vừa nghĩ ra một câu chào hay lắm. Sốp tới cái mình quên mất tiêu :v",
+    "Lúc lăn mình đi, sốp có bị chóng mặt khum? Mình có.",
+    "Sốp cứ kể đi. Mình nghe được cả mấy chuyện chưa biết kể từ đâu.",
+    "Hình như mình cao thêm xíu rồi. Tuyết cứ rơi lên đầu mình hoài.",
+    "Ở đây gần quán ghê. Mà sốp đoán xem, người tuyết uống được cacao nóng khum?",
+    "Chỗ bên cạnh mình còn trống nè. Sốp đứng bao lâu cũng được."
+  ],
+  own: {
+    held: {
+      coffee: "Nam dặn đen đá ít ngọt. Mình đứng cạnh ly vậy đủ đá chưa sốp?",
+      book: "Mình đang đọc tới đoạn hay thì gió lật mất trang rồi.",
+      ball: "Mình muốn úp rổ nhưng hình như mình thiếu chân.",
+      fish: "Có một bạn mèo cứ nhìn mình từ nãy đến giờ…",
+      none: "Sốp đứng qua bên này xíu đi. Mình muốn nhìn tuyết rơi cùng sốp."
+    },
+    eyes: { sleepy: "zzz… Ơ sốp vẫn ở đây à?" },
+    arms: {
+      wave: "Mình vẫy từ nãy tới giờ. Cuối cùng sốp cũng thấy.",
+      hug: "Sốp đưa mình có một trái tim thôi. Mình ôm bằng cả hai tay luôn."
+    }
+  }
+};
+if (WINTER) FAREWELL_COPY.moments.snowman = () => ["⛄", "Nặn người tuyết cùng Nam."];
 
 // Mùa thường: đè những câu khác mùa đông lên chính các đối tượng ở trên (xem content-green.js).
 function overlay(target, patch) {

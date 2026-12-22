@@ -1,8 +1,9 @@
 import { updatePond } from "./pond.js";
 import { sceneFade, currentScene } from "./scene-state.js";
-import { applySceneSwitch, exitHouseToGarden } from "./scene.js";
+import { applySceneSwitch, endTransition, exitHouseToGarden } from "./scene.js";
+import { updateYard, updateSnowSpot } from "./snow-yard.js";
 import { isUiBlocking } from "../ui/overlays.js";
-import { keys, joy } from "./controls.js";
+import { readMove } from "./controls.js";
 import { player, spawnDust, pets, namNpc, roomState, particles } from "./entities.js";
 import { isBlocked, stepWalker, slideInRoom } from "./collision.js";
 import { buildRoomWaypoints } from "./navigation.js";
@@ -177,34 +178,28 @@ export function updateGame(dt) {
   // Scene fade transition state machine
   if (sceneFade.active) {
     if (sceneFade.phase === "out") {
-      sceneFade.alpha = Math.min(1, sceneFade.alpha + dt * 5.2);
+      sceneFade.alpha = Math.min(1, sceneFade.alpha + dt * (sceneFade.snow?.out ?? 5.2));
       if (sceneFade.alpha >= 1) {
         applySceneSwitch(sceneFade.targetScene, sceneFade.spawnX, sceneFade.spawnY, sceneFade.spawnDir);
         sceneFade.phase = "in";
       }
     } else {
-      sceneFade.alpha = Math.max(0, sceneFade.alpha - dt * 4.8);
+      sceneFade.alpha = Math.max(0, sceneFade.alpha - dt * (sceneFade.snow?.in ?? 4.8));
       if (sceneFade.alpha <= 0) {
-        sceneFade.active = false;
-        const cb = sceneFade.afterEnter;
-        sceneFade.afterEnter = null;
-        if (cb) cb();
+        endTransition();
       }
     }
   }
 
-  if (!isUiBlocking()) {
-    let vx = 0;
-    let vy = 0;
-    if (keys.arrowleft || keys.a) vx -= 1;
-    if (keys.arrowright || keys.d) vx += 1;
-    if (keys.arrowup || keys.w) vy -= 1;
-    if (keys.arrowdown || keys.s) vy += 1;
+  // Sân tuyết có luật riêng: không mèo, không ao, không bí mật.
+  if (currentScene === "snow_yard") {
+    updateYard(dt);
+    fadeParticles(dt);
+    return;
+  }
 
-    if (joy.dx !== 0 || joy.dy !== 0) {
-      vx = joy.dx;
-      vy = joy.dy;
-    }
+  if (!isUiBlocking()) {
+    let { vx, vy } = readMove();
 
     if (vx === 0 && vy === 0 && player.target) {
       if (player.target.forNam && Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 36) {
@@ -405,8 +400,23 @@ export function updateGame(dt) {
   }
 
   updatePond(dt);
+  updateSnowSpot(dt);
+  fadeParticles(dt);
 
-  // Update particles and tap pulse
+  // Camera follow: locked 1:1 inside room_home, smooth follow outdoors on mobile
+  if (currentScene === "room_home") {
+    camera.x = 0;
+    camera.y = 0;
+  } else if (isMobileView) {
+    const targetCamX = Math.max(0, Math.min(WORLD_W - camera.w, player.x - camera.w / 2));
+    const targetCamY = Math.max(0, Math.min(WORLD_H - camera.h, player.y - camera.h / 2));
+    camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
+    camera.y += (targetCamY - camera.y) * Math.min(1, dt * 8);
+  }
+}
+
+// Update particles and tap pulse
+function fadeParticles(dt) {
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx * dt;
@@ -419,16 +429,5 @@ export function updateGame(dt) {
   if (player.tapPulse) {
     player.tapPulse.life -= dt;
     if (player.tapPulse.life <= 0) player.tapPulse = null;
-  }
-
-  // Camera follow: locked 1:1 inside room_home, smooth follow outdoors on mobile
-  if (currentScene === "room_home") {
-    camera.x = 0;
-    camera.y = 0;
-  } else if (isMobileView) {
-    const targetCamX = Math.max(0, Math.min(WORLD_W - camera.w, player.x - camera.w / 2));
-    const targetCamY = Math.max(0, Math.min(WORLD_H - camera.h, player.y - camera.h / 2));
-    camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
-    camera.y += (targetCamY - camera.y) * Math.min(1, dt * 8);
   }
 }

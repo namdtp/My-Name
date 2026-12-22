@@ -45,10 +45,11 @@ onGardenEvent("garden:book-read", () => remember("book"));
 onGardenEvent("garden:cheer", () => remember("cheer"));
 onGardenEvent("garden:fish-feed", () => remember("fish"));
 onGardenEvent("garden:old-box", () => remember("oldbox"));
+onGardenEvent("garden:snowman-complete", (e) => remember("snowman", { look: e.look, lean: e.lean }));
 onGardenEvent("garden:night-thoughts", (e) => remember("thoughts", { count: Math.max(e.count, moments.get("thoughts")?.count ?? 0) }));
 
 // Việc đáng nhớ nhất đứng trước; cuộn phim lấy tối đa `limit` việc rồi xếp lại theo thứ tự đã xảy ra.
-const PRIORITY = ["kiss", "oldbox", "thoughts", "boardgame", "drink", "seed", "sky", "tarot", "pet", "arcade", "pond", "secret", "fish", "book", "cheer", "corners"];
+const PRIORITY = ["kiss", "oldbox", "thoughts", "snowman", "boardgame", "drink", "seed", "sky", "tarot", "pet", "arcade", "pond", "secret", "fish", "book", "cheer", "corners"];
 export function pickMoments(all, limit = 6) {
   const chosen = new Set([...all].sort((a, b) => PRIORITY.indexOf(a.id) - PRIORITY.indexOf(b.id)).slice(0, limit).map((m) => m.id));
   return all.filter((m) => chosen.has(m.id));

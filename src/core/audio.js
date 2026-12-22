@@ -207,6 +207,18 @@ export const SFX = (() => {
     brewTone(bus, 4699, 0.1, { at, gain: gain * 0.5 });
   }
 
+  // Một tràng tiếng động ngắn; im lặng khi loa đang tắt.
+  let lastCrunchAt = 0;
+  function noise(play, ms) {
+    const ac = enabled ? ensureCtx() : null;
+    if (!ac) return;
+    try {
+      const bus = makeBrewBus(ac);
+      play(bus);
+      setTimeout(() => bus.stop(), ms);
+    } catch (_) {}
+  }
+
   function grinder(bus, at) {
     // Low, short burr-grinder rumble plus a soft tamp.
     brewNoiseBurst(bus, { at, dur: 0.5, type: "bandpass", freq: 520, sweep: 700, q: 2.2, gain: 0.03, attack: 0.08 });
@@ -411,6 +423,16 @@ export const SFX = (() => {
     },
     jingle,
     gift,
+    // Sân tuyết: gió cuốn, tuyết lạo xạo khi lăn, quả cầu chạm đất, tiếng máy ảnh.
+    gust() { noise((bus) => { brewNoiseBurst(bus, { dur: 2.2, freq: 420, sweep: 900, q: 0.8, gain: 0.05, attack: 0.9 }); }, 3200); tone(1568, 0.9, "sine", 0.014, 0.5); },
+    snowCrunch() {
+      const now = performance.now();
+      if (!enabled || now - lastCrunchAt < 170) return;
+      lastCrunchAt = now;
+      noise((bus) => brewNoiseBurst(bus, { dur: 0.1, freq: 1700 + Math.random() * 900, sweep: 900, q: 0.9, gain: 0.022, attack: 0.012 }), 500);
+    },
+    snowThud() { noise((bus) => brewNoiseBurst(bus, { dur: 0.16, freq: 700, sweep: 300, q: 0.8, gain: 0.05, attack: 0.01 }), 600); tone(150, 0.12, "triangle", 0.05, 0, 80); },
+    shutter() { noise((bus) => { brewNoiseBurst(bus, { dur: 0.04, freq: 3200, q: 0.9, gain: 0.05, attack: 0.004 }); brewNoiseBurst(bus, { at: 0.09, dur: 0.05, freq: 2200, q: 0.9, gain: 0.04, attack: 0.004 }); }, 500); },
     fanfare() {
       const notes = [
         [523, 0.11, 0], [659, 0.11, 0.11], [784, 0.11, 0.22],

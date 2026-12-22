@@ -1,4 +1,4 @@
-import { BAR_DRINKS, BAR_SECRET_DRINKS, FAREWELL_COPY, NAM_APPEARANCE, GARDEN_SEEDS } from "../data/content.js";
+import { BAR_DRINKS, BAR_SECRET_DRINKS, FAREWELL_COPY, NAM_APPEARANCE, GARDEN_SEEDS, SNOWMAN_COPY } from "../data/content.js";
 import { WINTER } from "../data/season.js";
 import { pets } from "../game/entities.js";
 import { INK_OUTLINE as INK, mapCache } from "./terrain.js";
@@ -11,6 +11,7 @@ import { drawPond } from "./pond.js";
 import { drawOldBox } from "./old-box.js";
 import { plant } from "./garden.js";
 import { getTimeState } from "./sky.js";
+import { drawFriendSmall, drawSnowScene, yardBackdrop, YARD_ORIGIN } from "./snowman.js";
 
 const FONT = "'IBM Plex Mono', ui-monospace, monospace";
 const W = 120, H = 80; // một khung phim, tính theo pixel của bản đồ
@@ -188,6 +189,12 @@ const SCENES = {
     hero(g, me, 80, 74, "left");
     for (let i = 0; i < 6; i++) px(g, "#ffe9b0", 14 + i * 17, Math.round(12 + ((i * 11) % 22) + Math.sin((time || 0) + i) * 3), 3, 2);
   },
+  snowman(g, m, me, time) {
+    crop(g, yardBackdrop(), YARD_ORIGIN.x + 100, YARD_ORIGIN.y + 82);
+    hero(g, me, 28, 66, "right");
+    drawFriendSmall(g, 60, 70, m.look, { lean: m.lean, time });
+    hero(g, NAM_APPEARANCE, 92, 66, "left");
+  },
   corners(g, m, me) {
     outdoors(g, 232, 128);
     hero(g, me, 60, 56);
@@ -238,7 +245,8 @@ function wrap(g, text, width, maxLines) {
   return lines;
 }
 
-export function makeKeepsakePhoto({ appearance, moments, cats, name, tarot, wish }) {
+// Khung giấy chung của các tấm ảnh 9:16: nền, viền, tiêu đề, ngày. Bên trong tính theo 360 × 640.
+function photoSheet(title, date) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
@@ -258,8 +266,30 @@ export function makeKeepsakePhoto({ appearance, moments, cats, name, tarot, wish
     g.textAlign = align;
     g.fillText(value, x, y, width);
   };
-  text(FAREWELL_COPY.photoTitle, 180, 72, 22);
-  text(new Date().toLocaleDateString("vi-VN"), 180, 90, 11, theme.soft);
+  text(title, 180, 72, 22);
+  if (date) text(date.toLocaleDateString("vi-VN"), 180, 90, 11, theme.soft);
+  return { canvas, g, theme, text };
+}
+
+// Ảnh trong sân tuyết: khách, bạn tuyết và Nam đúng như lúc chụp. Tên trống nghĩa là khách chọn ẩn.
+export function makeSnowmanPhoto({ friend, guest, name }) {
+  const { canvas, g, theme, text } = photoSheet(SNOWMAN_COPY.title);
+  px(g, INK, 33, 91, 294, 404); px(g, "#ffffff", 35, 93, 290, 400);
+  g.save();
+  g.translate(40, 98);
+  g.scale(4 / 3, 4 / 3);
+  drawSnowScene(g, 210, 285, { friend: { ...friend, heart: 1 }, me: friend.me, together: 1 });
+  g.restore();
+  g.font = `bold 17px ${FONT}`;
+  let y = 522;
+  for (const line of name ? wrap(g, name, 280, 2) : []) { text(line, 180, y, 17); y += 20; }
+  if (guest) { g.font = `bold 12px ${FONT}`; for (const line of wrap(g, guest, 280, 2)) { text(line, 180, y, 12, theme.soft); y += 14; } }
+  text(`${friend.at.toLocaleDateString("vi-VN")} · ${SNOWMAN_COPY.photoFooter}`, 180, 588, 11, theme.soft);
+  return canvas;
+}
+
+export function makeKeepsakePhoto({ appearance, moments, cats, name, tarot, wish }) {
+  const { canvas, g, theme, text } = photoSheet(FAREWELL_COPY.photoTitle, new Date());
 
   // Tấm ảnh chụp chung: khách, Nam và những bé mèo đã gặp
   px(g, INK, 33, 101, 294, 198); px(g, "#ffffff", 35, 103, 290, 194);
