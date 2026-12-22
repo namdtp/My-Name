@@ -1,3 +1,4 @@
+import { keepPrivate } from "../core/journey.js";
 import { WINTER } from "../data/season.js";
 import { frameLimiter } from "../core/frame-rate.js";
 import {
@@ -341,6 +342,8 @@ export function openBar(onLeave, nextId) {
     const card = tarotCards[cardIdx];
     const message = card.messages[Math.floor(Math.random() * card.messages.length)];
     drawnTarot = { card, message, print: null };
+    emitGardenEvent("garden:tarot-draw");
+    keepPrivate("tarot", card.name);
     showTarotResult(drawnTarot);
   }
 

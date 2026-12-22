@@ -1,3 +1,5 @@
+import { emitGardenEvent } from "../core/hooks.js";
+import { keepPrivate } from "../core/journey.js";
 import { frameLimiter } from "../core/frame-rate.js";
 import {
   D,
@@ -131,6 +133,8 @@ export function openGarden(onLeave, nextId) {
       if (i === 5) {
         state.sown = false;
         data.seed = pending;
+        emitGardenEvent("garden:seed-sown", { seedType: pending.type, seedName: seeds[pending.type][0] });
+        keepPrivate("wish", pending.wish);
       }
       save();
       SFX.wish();
@@ -224,6 +228,7 @@ export function openGarden(onLeave, nextId) {
         [GARDEN_COPY.keepBtn, card], [GARDEN_COPY.confirmDeleteBtn, () => {
           const previous = data.seed;
           data.seed = null;
+          keepPrivate("wish", "");
           save();
           if (!stored) {
             data.seed = previous;

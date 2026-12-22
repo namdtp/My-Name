@@ -1,3 +1,4 @@
+import { openFarewell } from "./farewell.js";
 import { REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { SFX } from "../core/audio.js";
 import {
@@ -255,6 +256,7 @@ function pickRandomBookQuote() {
 
 export function openBookshelfDialog() {
   const q = pickRandomBookQuote();
+  emitGardenEvent("garden:book-read");
   SFX.page();
   vibrate(12);
   spawnBurst(ROOM_ACTORS.bookshelf.x, ROOM_ACTORS.bookshelf.y - 24, ["#ffe26a", "#fff7d6", "#ff9e7d"], 10);
@@ -317,6 +319,7 @@ export function openTodolistDialog() {
   const btnCheer = dlgBody.querySelector("#btn-cheer-nam");
   if (btnCheer) {
     btnCheer.addEventListener("click", () => {
+      emitGardenEvent("garden:cheer");
       SFX.pick();
       vibrate(15);
       spawnHearts(namNpc.x, namNpc.y - 16);
@@ -377,7 +380,14 @@ export function openEndingDialog() {
         <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Nhắn Instagram</a>
         <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Email</a>
       </div>
+      <div class="row">
+        <button type="button" class="btn" id="btn-farewell-film">${ENDING_COPY.filmBtn}</button>
+      </div>
     `
+  });
+  dlgBody.querySelector("#btn-farewell-film").addEventListener("click", () => {
+    closeModal();
+    openFarewell();
   });
 }
 

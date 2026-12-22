@@ -45,7 +45,9 @@ import { getRoomDrawOffset } from "../render/interior.js";
 import { bindPondActions } from "../ui/pond.js";
 import { isNearPond, sitByPond } from "./pond.js";
 import { getTimeState } from "../render/sky.js";
-import { atParasol, pondDistance, POND, ROOM_ACTORS, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
+import { atParasol, pondDistance, POND, ROOM_ACTORS, GATE, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
+import { memoryRoom } from "../ui/memory-room.js";
+import { oldBox } from "./old-box.js";
 import { gardenRoom } from "../ui/garden.js";
 import { barRoom } from "../ui/bar.js";
 import { progress } from "../core/profile.js";
@@ -68,7 +70,7 @@ function openShortcut(id) {
 export function bindInput() {
   bindPondActions(() => interactNearby({ kind: "pond", action: "feed" }));
   window.addEventListener("keydown", (e) => {
-    if (gardenRoom.open || barRoom.open || loadingActive || sceneFade.active) return;
+    if (gardenRoom.open || barRoom.open || memoryRoom.open || loadingActive || sceneFade.active) return;
 
     if (e.key === "Escape" && ambientPopOpen) {
       e.preventDefault();
@@ -189,6 +191,11 @@ export function bindInput() {
         player.tapPulse = { x: pulseX, y: pulseY, life: 0.45 };
       }
 
+      const box = oldBox.spot;
+      if (box?.scene === "room_home" && Math.abs(rx - box.x) <= 16 && ry >= box.y - 20 && ry <= box.y + 8) {
+        walkInRoomTo(box.x, box.y, () => interactNearby({ kind: "oldbox" }));
+        return;
+      }
       // 1. Tap on Tall Left Bookshelf (random wisdom quote)
       if (rx >= 24 && rx <= 49 && ry >= 52 && ry <= 118) {
         walkInRoomTo(ROOM_ACTORS.bookshelf.standX, ROOM_ACTORS.bookshelf.standY, () => openBookshelfDialog(), 36, 86);
@@ -219,6 +226,11 @@ export function bindInput() {
         walkInRoomTo(ROOM_ACTORS.arcade.standX, ROOM_ACTORS.arcade.standY, () => openArcadeCabinet(), 48, 236);
         return;
       }
+      // 6b. Tap on Nam's work desk (night: room of thoughts)
+      if (rx >= 24 && rx <= 75 && ry >= 134 && ry <= 186) {
+        walkInRoomTo(ROOM_ACTORS.desk.standX, ROOM_ACTORS.desk.standY, () => interactNearby({ kind: "desk" }), 46, 160);
+        return;
+      }
       // 7. Tap on Bottom Back-Facing TV -> switch between 3 channels
       if (rx >= 120 && rx <= 186 && ry >= 218 && ry <= 276) {
         walkInRoomTo(ROOM_ACTORS.tv.standX, ROOM_ACTORS.tv.standY, () => interactTv(), 153, 236);
@@ -234,7 +246,7 @@ export function bindInput() {
         walkToNamInside();
         return;
       }
-      // 10. Tap open floor inside living room (work desk is a decorative solid)
+      // 10. Tap open floor inside living room
       const tx = Math.max(30, Math.min(286, rx));
       const ty = Math.max(122, Math.min(282, ry));
       const pts = buildRoomWaypoints(player.x, player.y, tx, ty);
@@ -246,6 +258,17 @@ export function bindInput() {
     const wx = Math.max(16, Math.min(WORLD_W - 16, camera.x + sx));
     const wy = Math.max(36, Math.min(WORLD_H - 14, camera.y + sy));
 
+    // 0. Tap on the old box or the farewell gate
+    const box = oldBox.spot;
+    if (box?.scene === "outdoor_farm" && Math.abs(wx - box.x) <= 18 && wy >= box.y - 22 && wy <= box.y + 10) {
+      setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, box.x, box.y + 4, "oldbox"), () => interactNearby({ kind: "oldbox" }));
+      return;
+    }
+    if (Math.abs(wx - GATE.x) <= 32 && wy >= GATE.y - 48) {
+      if (Math.hypot(player.x - GATE.doorX, player.y - GATE.doorY) <= 26) interactNearby({ kind: "gate" });
+      else setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, GATE.doorX, GATE.doorY, "gate"), () => interactNearby({ kind: "gate" }));
+      return;
+    }
     // 1. Tap on secret item
     for (const s of SECRETS) {
       if (!progress.secrets.includes(s.id) && Math.hypot(wx - s.x, wy - s.y) <= 22) {

@@ -2,7 +2,24 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, trả nợ: đổi mùa, hình cây, ảnh chia sẻ, âm lượng)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, Chiếc hộp đồ cũ, Cuộn phim ra về, Căn phòng của những suy nghĩ)
+
+- **Đã làm** (chi tiết ở mục "Kỷ niệm" trong `architecture.md`):
+  - **Chiếc hộp đồ cũ:** mỗi lượt bốc ngầm một trong 5 việc; khách làm đúng việc đó thì hộp hiện ở chỗ ngẫu nhiên. Bên trong có 6 món.
+  - **Cuộn phim:** cổng "Ra về" ở mép nam và nút trong lá thư 5/5. Phim chỉ kể việc khách đã làm, cuối phim có ảnh 1080×1920. Tên, lá Tarot, điều ước mặc định không lên ảnh.
+  - **Căn phòng của những suy nghĩ:** bàn làm việc trong nhà, chỉ mở ban đêm, có nhạc jazz riêng. Ban ngày Nam hẹn tối quay lại.
+  - Vuốt Mực thỉnh thoảng được hôn lén.
+- **Chờ Nam viết chữ thật:** 6 món trong `OLD_BOX_ITEMS` và 6 nhóm trong `NIGHT_THOUGHTS` (`src/data/content.js`) còn `draft: true`, trong game hiện câu bắt đầu bằng "✏️ Chữ tạm". Điền chữ rồi xóa `draft`. **Không tự bịa kỷ niệm.** `tests/memories.test.mjs` in ra danh sách còn thiếu.
+- **Kiểm tra:** `tests/memories.test.mjs`, `tests/e2e/memories-check.cjs` (5 cỡ màn hình, đủ 5 việc gọi hộp, UA Instagram, giảm chuyển động), các bài kiểm thử cũ đều đạt. Nhạc jazz −32,5 LUFS, ngang đĩa nhạc.
+- **Chưa kiểm:** điện thoại thật, nghe thật bằng tai.
+- **Quy ước nhánh (chủ dự án chốt):** tính năng game mới làm ở `feat/memories`, tách từ `feat/winter`, **không có mã Firebase**. `feat/firebase-v2` chỉ dành cho phần kết nối Firebase, không đưa tính năng game mới vào khi chưa được yêu cầu.
+
+  ```text
+  main → work → feat/winter ─┬─ feat/memories      (game: đổi mùa, sửa âm thanh, ba tính năng mới)
+                             └─ feat/firebase-v2   (kết nối Firebase)
+  ```
+
+## Bản trước — 2026-12-22 (Claude Code, trả nợ: đổi mùa, hình cây, ảnh chia sẻ, âm lượng)
 
 - **Đổi mùa chạy thật:** sửa `data-season` trong `index.html` (xem mục "Đổi mùa" ở `architecture.md`). Mùa thường lấy lại hình, chữ, CSS, tiếng nền của `work`, giữ các bản sửa lỗi sau này. Mèo Xám có ở cả hai mùa; đồ Noel chỉ có ở mùa đông.
 - **Vườn đam mê:** vẽ lại Hoa tuyết, Cây tầm gửi, Cây trạng nguyên, Mầm sương giá cho khớp tên.
@@ -18,7 +35,7 @@
 - **Chưa kiểm:** Instagram trên điện thoại thật, nghe thật âm thanh, nhấn giữ để lưu ảnh.
 - **Còn nợ:** hằng `WINTER` trong `src/data/season.js` chưa được module nào đọc, nên chưa tắt được giao diện Giáng sinh; chưa có `og:image` khi chia sẻ link.
 - **Ý tưởng đã gợi ý, chủ dự án chưa chọn:** hộp quà đếm ngược dưới cây thông, tự đổi mùa theo ngày, câu cá ở ao, Nam ngồi cùng ở ghế cạnh ao, thói quen riêng từng mèo, thiệp gửi qua link.
-- **Bước tiếp theo:** thử trên điện thoại thật, rồi gộp vào `main` khi được duyệt. Sửa game ở nhánh này trước, sau đó gộp sang `feat/firebase-v2`.
+- **Bước tiếp theo:** thử trên điện thoại thật, rồi gộp vào `main` khi được duyệt. (Quy ước nhánh mới: xem mục trên cùng.)
 - **Bản đồ nhánh** (`A → B` nghĩa là B chứa toàn bộ A): `main` → `work` → `feat/winter` → `feat/firebase-v2`.
 
   | Nhánh | Commit code | Nội dung |

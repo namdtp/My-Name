@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="./styles/room.css" />
   <link rel="stylesheet" href="./styles/audio.css" />
   <link rel="stylesheet" href="./styles/telescope.css" />
+  <link rel="stylesheet" href="./styles/memories.css" />
   <link rel="stylesheet" href="./styles/board-games.css" />
   <link rel="stylesheet" href="./styles/arcade.css" />
   <link rel="stylesheet" href="./styles/bar.css" />
@@ -413,6 +414,19 @@
       <button id="bar-explore" type="button">🔍 Khám phá quầy</button>
       <button id="bar-bill" type="button">🧾 Hóa đơn 0đ</button>
     </footer>
+  </dialog>
+
+  <dialog id="memories" aria-labelledby="memories-title" aria-modal="true">
+    <header>
+      <h2 id="memories-title">Kỷ niệm</h2>
+      <button id="memories-sound" type="button" aria-label="Âm thanh"></button>
+      <button id="memories-exit" type="button">Đóng</button>
+    </header>
+    <div class="memories-view">
+      <canvas width="480" height="360" role="img" aria-label="Kỷ niệm"></canvas>
+      <div class="memories-spots"></div>
+    </div>
+    <section id="memories-panel" aria-live="polite" tabindex="-1"></section>
   </dialog>
 
   <dialog id="portrait-guide" aria-labelledby="portrait-message">

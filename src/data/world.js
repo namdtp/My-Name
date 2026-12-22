@@ -68,7 +68,25 @@ export const ROOM_ACTORS = {
   aquarium:  { x: 233, y: 112, standX: 232, standY: 134 },
   arcade:    { x: 58,  y: 236, standX: 80,  standY: 232 },
   tv:        { x: 153, y: 244, standX: 153, standY: 214 },
-  exit:      { x: 288, y: 192, standX: 286, standY: 192 }
+  exit:      { x: 288, y: 192, standX: 286, standY: 192 },
+  desk:      { x: 64,  y: 162, standX: 84,  standY: 164 }
+};
+
+// Cổng "Ra về" ở mép nam. (x, y) là giữa chân cổng, doorY là chỗ khách đứng.
+export const GATE = { x: 308, y: 378, doorX: 308, doorY: 334 };
+
+// Những chỗ chiếc hộp đồ cũ có thể hiện ra (src/game/old-box.js).
+export const OLD_BOX_SPOTS = {
+  outdoor_farm: [
+    { id: "crops", x: 62,  y: 262 },
+    { id: "board", x: 560, y: 190 },
+    { id: "pond",  x: 340, y: 304 }
+  ],
+  room_home: [
+    { id: "shelf",  x: 88,  y: 200 },
+    { id: "arcade", x: 80,  y: 276 },
+    { id: "tv",     x: 228, y: 216 }
+  ]
 };
 
 export const ROOM_SOLIDS = [
