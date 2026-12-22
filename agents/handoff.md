@@ -2,7 +2,18 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, Chiếc hộp đồ cũ, Cuộn phim ra về, Căn phòng của những suy nghĩ)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, phòng lục giác và vẽ lại đồ vật trong nhà Nam)
+
+- **Đã làm** (bảng tọa độ ở mục "Trong phòng `room_home`" của `architecture.md`):
+  - Phòng trong nhà thành hình lục giác, đồ xếp vòng quanh sofa; cửa ra chuyển xuống cạnh dưới. Nhà ngoài vườn giữ nguyên.
+  - Vẽ lại toàn bộ đồ vật cùng một góc nhìn (`src/render/room-props.js`). Tivi quay ra ngoài, thấy hình 3 kênh theo mùa. Thêm tranh bốn mèo, khu vườn, núi hoàng hôn, ổ mèo, giày và ô.
+  - Vị trí mọi món gom về `ROOM_LAYOUT` trong `src/data/world.js`. Sửa lỗi khách đứng sau đồ vật mà vẫn đè lên trước.
+  - Cần gạt: trượt dọc tường chéo, lách qua góc đồ vật. Tivi báo đúng tên kênh đang hiện.
+- **Đo được (trước → nay):** sàn đi được 54–58% → 67%; hai món gần nhau nhất 6 → 62 điểm; vùng bấm A nhỏ nhất 82 → khoảng 1.290; lối hẹp nhất 26 → 38.
+- **Kiểm tra:** `tests/room.test.mjs` và `tests/e2e/room-check.cjs` (chạm từng món, rồi đi tới từng món chỉ bằng cần gạt + nút A) đạt 5 cỡ màn hình × 2 mùa; các bài cũ đều đạt.
+- **Chưa kiểm:** điện thoại thật.
+
+## Bản trước — 2026-12-22 (Claude Code, Chiếc hộp đồ cũ, Cuộn phim ra về, Căn phòng của những suy nghĩ)
 
 - **Đã làm** (chi tiết ở mục "Kỷ niệm" trong `architecture.md`):
   - **Chiếc hộp đồ cũ:** mỗi lượt bốc ngầm một trong 5 việc; khách làm đúng việc đó thì hộp hiện ở chỗ ngẫu nhiên. Bên trong có 6 món.

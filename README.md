@@ -39,7 +39,7 @@ Từ thư mục chứa `index.html`, chạy `python -m http.server 8765 --bind 0
 | Bố cục và kiểu hiển thị | [index.html](index.html) và [styles/](styles/) |
 | Tạo nhân vật, HUD, hộp thoại, kính thiên văn, cờ sofa, máy game thùng | [src/ui/](src/ui/) · `customizer.js`, `hud.js`, `dialogs.js`, `telescope.js`, `board-games.js`, `arcade.js` |
 | Di chuyển, va chạm, tương tác & mini-game phòng khách | [src/game/](src/game/) · `navigation.js`, `collision.js`, `interactions.js`, `chess.js`, `caro.js`, `tetris.js`, `whack-mole.js` |
-| Vẽ ngoại cảnh, nhân vật, phòng | [src/render/](src/render/) · `terrain.js`, `buildings.js`, `character.js`, `room-art.js`, `interior.js` |
+| Vẽ ngoại cảnh, nhân vật, phòng | [src/render/](src/render/) · `terrain.js`, `buildings.js`, `character.js`, `room-art.js`, `room-props.js`, `interior.js` |
 | Âm thanh, lưu tiến trình, camera | [src/core/](src/core/) · `audio.js`, `chiptune.js`, `profile.js`, `layout.js` |
 
 [src/main.js](src/main.js) khởi tạo giao diện và chạy vòng lặp cập nhật, vẽ từng khung hình.

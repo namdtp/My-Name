@@ -18,7 +18,7 @@
    - Khi ở `room_home`: tự chuyển sang nền tối ấm kiểu *Eastward* (`#0b0912` → `#181120`) kèm quầng sáng trung tâm và hạt bụi ấm.
 4. **Lớp thế giới game (`#game`) — 2 cảnh chuyển mượt (`transitionToScene`)**
    - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao cá bờ đá cong (`POND_RIM_CACHE`), 5 công trình, 3 bé mèo Sữa / Mực / Husky, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
-   - **`room_home` (`320 × 320 px` cutaway phòng khách top-down):** Offscreen cache `roomHomeCache` (tường sau xanh lá sage, sàn gỗ mật ong sọc dọc, hốc lối vào bên phải có thảm chevron & móc treo áo vàng, tủ sách đứng góc trái, cửa sổ có rèm, sofa 3 chỗ + đèn cây đứng + cụm tranh & Todolist, bể cá góc trên phải, thảm kem sọc tua rua, bàn làm việc và máy game thùng dọc tường trái, Tivi quay mặt về phía Sofa ở cạnh dưới kẹp giữa 2 chậu cây sứ trắng).
+   - **`room_home` (`320 × 320 px`, phòng lục giác):** Offscreen cache `roomHomeCache` (`src/render/room-art.js`: sàn gỗ, ba mảng tường sau, thảm, tranh, cửa ra ở cạnh dưới). Đồ vật vẽ ở `src/render/room-props.js`, mỗi món một hàm nhìn thẳng từ trước; `interior.js` vẽ lại chúng mỗi khung hình theo thứ tự `y` để người đứng sau bị che đúng.
      - Mobile (`320×320`): khóa camera `(0, 0)` hiển thị trọn căn phòng 1:1.
      - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#08070d`.
      - **Hoạt ảnh & ánh sáng động:** Tên người chơi (`getVisitorName()`) hiển thị trên đầu nhân vật ở cả 2 cảnh; NPC Nam (`namNpc`) tự đi theo người chơi trong phòng và sang ngồi cạnh trên sofa khi chơi cờ; bể cá 3 chú cá bơi + hạt thức ăn vàng rơi xuống nước khi cho ăn; TV hắt ánh sáng động lên thảm theo 3 kênh; cửa sổ đổi trời ngày/đêm.
@@ -43,20 +43,26 @@
 | `mail` | Hộp thư | `16, 8, 1, 1` | Có | `528, 306` | Chặng 5: Link Instagram, Email (đã bỏ TikTok) |
 | `pond` | Ao cá | `11, 6, 5, 3.5` | Theo đường bờ | `448, 190` hoặc hai ghế | Ngồi dưới ô, cho cá ăn hoặc thả sỏi |
 
-### Trong phòng `room_home` (`ROOM_ACTORS`, tọa độ `320×320`)
+### Trong phòng `room_home` (`ROOM_LAYOUT`, tọa độ `320×320`)
 
-| Thực thể | Tọa độ `(x, y)` | Tương tác |
-|---|---|---|
-| **NPC Nam** (`namNpc`) | Động (khi vào phòng `222, 188`) | Chủ động đi theo người chơi khắp phòng bằng breadcrumb (`36px`); trò chuyện chào bằng tên người chơi, đánh dấu góc `home` (`1/5`), sang ngồi cạnh trên Sofa khi chơi cờ |
-| **Tủ sách châm ngôn** (`bookshelf`) | `(36, 112)` | Kệ sách đứng sát góc trái; mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn trong `BOOK_QUOTES` kèm nút `📖 Mở trang khác` |
-| **Cửa sổ & Kính thiên văn** (`telescope`) | `(78, 112)` | Đặt ngay sát khung cửa sổ; chia 2 chế độ theo thời gian thực qua `#telescope-overlay`: **ban ngày ngắm mặt trời lặn + gọi đàn chim chiều**, **ban đêm ngắm bầu trời sao + gọi sao băng** |
-| **Bảng Todolist của Nam** (`todolist`) | `(157, 110)` | Treo gọn trên tường xanh sage phía trên Sofa; mở danh sách việc (`NAM_TODOS`) kèm thanh tiến độ và nút `💪 Cổ vũ Nam!` |
-| **Sofa & Bàn trà cờ mini** (`sofa`) | `(152, 114)` | Ngồi xuống sofa cùng Nam (`seatedOnSofa = true`) và mở `#boardgame-overlay` chơi **♟️ Cờ Vua** (`src/game/chess.js`) hoặc **⭕ Cờ Caro** (`src/game/caro.js`) |
-| **Bể cá thủy sinh** (`aquarium`) | `(233, 112)` | Chạm để **cho cá ăn**: thả hạt thức ăn vàng rơi trong bể, 3 chú cá bơi ùa lên mặt nước đớp mồi + bọt khí |
-| **Máy chơi game thùng** (`arcade`) | `(58, 236)` | Thay đàn piano ở góc dưới trái; màn hình CRT chạy gạch pixel động + ánh sáng xanh tím; chạm mở `#arcade-overlay` chọn chơi **🧱 Tetris** (`src/game/tetris.js`) hoặc **🐹 Đập chuột** (`src/game/whack-mole.js`), lưu kỷ lục tại `nam_arcade_scores_v1` |
-| **Màn hình Tivi** (`tv`) | `(153, 244)` | Đặt ở cạnh dưới quay mặt về Sofa (kẹp giữa 2 chậu cây); chạm để chuyển 3 kênh (`TV_CHANNELS`: T1 sắp thua CKTG, We Bare Bears, Vlog 1 triệu gói mè) & đổi màu ánh sáng hắt lên thảm |
-| **Hốc cửa bên phải** (`exit`) | `(288, 192)` | Đi sang phải qua thảm chùi chân hoặc bấm `← Ra vườn` (`#scene-exit-btn`) để quay lại `outdoor_farm` tại `(128, 154)` |
-| **Bàn làm việc** | Tường trái (tĩnh) | Đồ nội thất trang trí có màn hình code nhấp nháy nhẹ (có va chạm solid) |
+Sàn lục giác `ROOM_HEX`: `(84,98) (236,98) (310,194) (236,290) (84,290) (10,194)`, tường sau cao 68. **Muốn dời hay đổi cỡ món nào, sửa một dòng trong `ROOM_LAYOUT` / `ROOM_DECOR` (`src/data/world.js`)**: hình, va chạm, vùng chạm, tâm bấm A, ánh sáng và huy hiệu đều đọc từ đó. Hình cây, tivi... vẽ theo đúng cỡ `box`, nên đổi cỡ phải sửa cả hàm vẽ.
+
+| Món | Khung hình `box` | Tâm bấm A · bán kính | Chỗ đứng | Việc |
+| --- | --- | --- | --- | --- |
+| Tivi `tv` | `130,62 → 190,114` | `160,114` · 34 | `160,126` | Đổi 3 kênh, hình thật trên màn hình (`CHANNELS` trong `room-props.js`, cùng thứ tự `TV_CHANNELS`) |
+| Bàn làm việc `desk` | `50,102 → 98,148` | `74,148` · 32 | `76,160` | Đêm mở Căn phòng của những suy nghĩ |
+| Kính thiên văn `telescope` | `226,104 → 258,148` | `242,150` · 32 | `240,162` | Ngắm trời |
+| Tủ sách `bookshelf` | `22,136 → 50,198` | `40,200` · 34 | `44,212` | Châm ngôn |
+| Bể cá `aquarium` | `261,144 → 299,198` | `278,200` · 34 | `274,212` | Cho cá ăn (lòng kính: `ROOM_TANK`) |
+| Máy game `arcade` | `64,200 → 92,258` | `78,260` · 34 | `84,270` | Tetris / Đập chuột |
+| Bảng `todolist` | `228,214 → 256,256` | `242,258` · 32 | `236,268` | Todolist |
+| Sofa `sofa` | `128,184 → 192,216` | `160,206` · 46 | `204,206` | Cờ cùng Nam; hai người ngồi quay lưng ở `148,194` và `172,194` |
+| Cửa ra `exit` | `142,270 → 178,294` | `160,284` · 22 | `160,278` | Ra vườn (đi thẳng xuống qua thảm cũng ra) |
+
+- **Chỉ trang trí:** bàn trà, cây treo áo kèm ô; mùa thường có dương xỉ và trầu bà, mùa đông thay bằng lò sưởi và cây thông. Ổ mèo, giày, thảm, tranh không chắn đường.
+- **NPC Nam** (`namNpc`): vào phòng đứng ở `196,240`, đi theo khách và chờ ở `NAM_HOST_SPOTS` (`src/game/update.js`).
+- **Cần gạt:** `slideInRoom()` cho trượt dọc tường chéo và lách qua góc đồ vật; `ROOM_AISLES` là các điểm rẽ khi tự đi.
+- **Mức phải giữ** (`tests/room.test.mjs`, cả hai mùa): sàn đi được từ 66%, tâm hai món cách nhau từ 55, vùng bấm A từ 1.000 điểm vuông (cửa ra 700), lối đi từ 36, hình không chồng nhau, vùng chạm từ 44 điểm.
 
 ### Thực thể phụ & Easter Eggs (`outdoor_farm`)
 - **Ao cá** hoạt động ngay trong `outdoor_farm`. `src/data/world.js` định nghĩa đường bờ và hai ghế tại `(329, 200)`, `(361, 200)`. `src/game/pond.js` kiểm tra khoảng cách, quản lý tư thế ngồi và tối đa 32 hiệu ứng đồng thời trong `pondTosses`. `src/render/pond.js` vẽ cá, đường ném, hạt thức ăn và sóng nước. Mỗi lượt cho ăn hoặc ném sỏi tăng `pondCount` một lần, độc lập với 5 chặng.

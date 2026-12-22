@@ -22,7 +22,7 @@ const run=async(season,[os,width,height])=>{const c=await b.newContext({viewport
  ok('5/5 '+(await pg.textContent('.pill-progress')).trim(),/5\/5/.test(await pg.textContent('.pill-progress')));
  // PNG in-app path
  await pg.evaluate(async()=>{const p=await import('/src/ui/png.js');const g=await import('/src/render/garden-cards.js');const d=document.createElement('div');d.id='__t';d.style='position:fixed;inset:0;z-index:99999;background:#fff';document.body.append(d);const st=document.createElement('p');const r=p.pngActions(g.seedCard({type:0,name:'Na',date:'2026-12-22',wish:'vui'}),st,'na.png');d.append(st);const q=document.createElement('button');q.textContent='x';q.onclick=r.download;d.append(q)}).catch(e=>bad.push('png '+e.message.slice(0,120)));
- const btn=pg.locator('#__t button').first();if(await btn.count()){await btn.tap();await wait(700);ok('png preview',await pg.evaluate(()=>[...document.querySelectorAll('img')].some(i=>/^(blob|data):/.test(i.src)&&i.naturalWidth>100&&i.checkVisibility())))}else bad.push('png button');
+ const btn=pg.locator('#__t button').first();if(await btn.count()){await btn.tap();ok('png preview',await pg.waitForFunction(()=>[...document.querySelectorAll('img')].some(i=>/^(blob|data):/.test(i.src)&&i.naturalWidth>100&&i.checkVisibility()),null,{timeout:5000}).then(()=>true,()=>false))}else bad.push('png button');
  console.log(season,os,width+'x'+height,bad.length?'FAIL '+bad.join(' ; '):'ok','errors',er.join('|')||0);await c.close()};
  for(const s of [process.argv[3]||'winter'])await Promise.all(vps.map(v=>run(s,v).catch(e=>console.log(s,v.join(' '),'CRASH',e.message.slice(0,300)))));
  await b.close()})()

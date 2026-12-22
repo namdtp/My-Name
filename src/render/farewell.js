@@ -3,6 +3,7 @@ import { WINTER } from "../data/season.js";
 import { pets } from "../game/entities.js";
 import { INK_OUTLINE as INK, mapCache } from "./terrain.js";
 import { roomHomeCache } from "./room-art.js";
+import { drawProp, drawTankLive, drawDeskLive, drawArcadeLive, drawHearthLive, drawRoomWindows } from "./room-props.js";
 import { drawCharacterSprite } from "./character.js";
 import { drawPet } from "./animals.js";
 import { drawDrink, drawBar } from "./bar.js";
@@ -53,9 +54,21 @@ function outdoors(g, x, y) {
   crop(g, mapCache, x, y);
   if (getTimeState().nightFactor > 0.55) px(g, "rgba(16, 24, 64, 0.38)", 0, 0, W, H);
 }
-function indoors(g, x, y) {
+function indoors(g, x, y, time = 0) {
   crop(g, roomHomeCache, x, y);
+  inRoom(g, x, y, () => {
+    drawArcadeLive(g, time);
+    drawDeskLive(g, time, getTimeState().nightFactor > 0.55);
+    if (WINTER) drawHearthLive(g, time);
+  });
   px(g, "rgba(255, 190, 110, 0.08)", 0, 0, W, H);
+}
+// Vẽ thêm phần động theo tọa độ của căn phòng lên khung đã cắt tại (x, y).
+function inRoom(g, x, y, paint) {
+  g.save();
+  g.translate(-x, -y);
+  paint();
+  g.restore();
 }
 function skyScene(g, me, night, time) {
   const grad = g.createLinearGradient(0, 0, 0, H);
@@ -107,17 +120,14 @@ const SCENES = {
     heart(g, 62, 18 - (time ? Math.round((time * 7) % 6) : 0));
     heart(g, 74, 11);
   },
-  boardgame(g, m, me) {
-    indoors(g, 92, 60);
-    hero(g, me, 46, 54, "down", true);
-    hero(g, NAM_APPEARANCE, 74, 54, "down", true);
-    px(g, INK, 44, 62, 32, 18); px(g, "#8a5429", 45, 63, 30, 16);
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) px(g, (x + y) % 2 ? "#5b371f" : "#efd9a7", 48 + x * 3, 65 + y * 3, 3, 3);
-    px(g, "#ffffff", 51, 66, 2, 3); px(g, "#20151a", 63, 69, 2, 3); px(g, "#ffffff", 57, 72, 2, 3);
+  boardgame(g, m, me, time) { // ngồi đối diện nhau bên bàn trà để thấy mặt cả hai
+    indoors(g, 100, 100, time);
+    hero(g, me, 26, 66, "right", true);
+    hero(g, NAM_APPEARANCE, 94, 66, "left", true);
   },
-  arcade(g, m, me) {
-    indoors(g, 22, 196);
-    hero(g, me, 58, 52, "left");
+  arcade(g, m, me, time) {
+    indoors(g, 26, 184, time);
+    hero(g, me, 78, 54, "left");
   },
   seed(g, m, me, time) {
     outdoors(g, 520, 184);
@@ -151,36 +161,32 @@ const SCENES = {
     px(g, "rgba(255, 236, 150, 0.45)", 64, y - 8, 20, 20); px(g, INK, 71, y - 6, 6, 16); px(g, INK, 66, y - 1, 16, 6); px(g, "#ffd247", 72, y - 5, 4, 14); px(g, "#ffd247", 67, y, 14, 4);
   },
   fish(g, m, me, time) {
-    indoors(g, 134, 56);
-    for (const [x, y, c] of [[84, 14, "#ff9a4d"], [96, 20, "#ffffff"], [103, 12, "#ffd247"]]) {
-      const swim = time ? Math.round(Math.sin(time * 1.4 + x) * 3) : 0;
-      px(g, c, x + swim, y, 5, 3); px(g, c, x + swim + 5, y + 1, 2, 1);
-    }
-    hero(g, me, 78, 74, "up");
+    indoors(g, 200, 134, time);
+    inRoom(g, 200, 134, () => drawTankLive(g, time, [], true));
+    hero(g, me, 46, 70, "right");
   },
   book(g, m, me) {
-    indoors(g, 22, 50);
-    const night = getTimeState().nightFactor > 0.55;
-    px(g, night ? "#1b2650" : "#9fd4f2", 33, 0, 45, 27);
-    px(g, "#f3ead6", 54, 0, 3, 27); px(g, "#f3ead6", 33, 10, 45, 2);
-    hero(g, me, 38, 72, "left");
+    indoors(g, 10, 119);
+    hero(g, me, 60, 73, "left");
   },
-  cheer(g, m, me) {
-    indoors(g, 96, 30);
-    hero(g, me, 38, 72, "right");
-    hero(g, NAM_APPEARANCE, 78, 72, "left");
-    heart(g, 58, 42);
+  cheer(g, m, me, time) {
+    indoors(g, 100, 60, time);
+    hero(g, me, 44, 72, "right");
+    hero(g, NAM_APPEARANCE, 76, 72, "left");
+    heart(g, 60, 46);
   },
   oldbox(g, m, me, time) {
-    indoors(g, 72, 118);
-    hero(g, me, 34, 62, "right");
-    drawOldBox(g, 62, 62, time, false);
+    indoors(g, 66, 134, time);
+    hero(g, me, 30, 48, "right");
+    drawOldBox(g, 52, 62, time, false);
   },
   thoughts(g, m, me, time) {
-    indoors(g, 22, 118);
-    px(g, "rgba(10, 12, 34, 0.55)", 0, 0, W, H);
-    hero(g, me, 62, 52, "left");
-    for (let i = 0; i < 6; i++) px(g, "#ffe9b0", 14 + i * 17, Math.round(20 + ((i * 11) % 22) + Math.sin((time || 0) + i) * 3), 3, 2);
+    indoors(g, 28, 86, time);
+    inRoom(g, 28, 86, () => { drawRoomWindows(g, { nightFactor: 1, period: "night" }, time); drawProp(g, "desk"); drawProp(g, "bookshelf"); });
+    px(g, "rgba(10, 12, 34, 0.5)", 0, 0, W, H);
+    inRoom(g, 28, 86, () => drawDeskLive(g, time, true));
+    hero(g, me, 84, 72, "left");
+    for (let i = 0; i < 6; i++) px(g, "#ffe9b0", 14 + i * 17, Math.round(12 + ((i * 11) % 22) + Math.sin((time || 0) + i) * 3), 3, 2);
   },
   corners(g, m, me) {
     outdoors(g, 232, 128);
