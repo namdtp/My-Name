@@ -2,7 +2,25 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, gộp bản mùa đông vào `feat/firebase-v2` và thêm nhớ tên khách quen, trên `claude/adoring-curie-35aiqe`)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, bàn giao toàn dự án: `feat/firebase-v2` có game mùa đông và nhớ tên khách quen)
+
+- **Đã xong:** khách bấm "OK, nhớ mình" ở lần đầu, các lần sau vào thẳng vườn. Nhận diện bằng cookie `nam_guest` đã ký (HttpOnly, 90 ngày). Lưu tên, nhân vật, lượt ghé, tỉnh/thành gần đúng; **không lưu và không nhận diện bằng IP**. Chi tiết ở mục ngay bên dưới.
+- **Kiểm tra:** `node --test tests/*.test.mjs` 18 đạt, 1 bỏ qua; `backend.test.mjs` trên Firestore Emulator 8/8; Playwright 6 viewport đủ luồng mới / quay lại / sửa / quên / từ chối. Vercel deploy thành công.
+- **Đang chờ chủ dự án:** tạo Firestore và điền biến môi trường trên Vercel theo `docs/firebase-setup-spark.md`. Trước khi có khóa, API trả 503 và game chạy như bản tĩnh.
+- **Chưa kiểm:** Firebase và Vercel thật, cron dọn dữ liệu trên Production, cookie trong Instagram trên điện thoại thật.
+- **Bước tiếp theo:** khi đã có khóa, nhập tên → tải lại trang → phải vào thẳng vườn; kiểm `visitors` trong Firestore có `lastCity` và không có IP. Đưa sửa đổi game từ `feat/winter` sang bằng `git merge`, không làm ngược lại.
+- **Bản đồ nhánh** (`A → B` nghĩa là B chứa toàn bộ A): `main` → `work` → `feat/winter` → `feat/firebase-v2`.
+
+  | Nhánh | Commit code | Nội dung |
+  |---|---|---|
+  | `main` | `7623912` | Bản ổn định 14/12. Liên hệ vẫn là mẫu (`instagram.com`, `hello@example.com`) |
+  | `work` | `01ae6bd` | Lời thoại mới, liên hệ thật, món bí mật quầy bar, tối ưu FPS, không lưu `localStorage` |
+  | `feat/winter` | `6aa89e1` | **Bản game mới nhất**: giao diện Giáng sinh, mèo Xám, nhạc Noel, Tarot bỏ từ khóa |
+  | `feat/firebase-v2` | `6c956c5` | Game mùa đông + backend: nhớ tên khách, lượt ghé, hộp thư riêng |
+  | `chore/env-setup` | `af400b7` | Chỉ thêm `.agents/environment.json`, PR số 1 đang mở |
+  | `feat/passion-garden`, `feat/firebase-analytics` | `87a01a6`, `9e51f32` | Không dùng nữa: nhánh đầu đã gộp hết vào `main`, nhánh sau đã có `feat/firebase-v2` thay thế |
+
+## Bản trước — 2026-12-22 (Claude Code, gộp bản mùa đông vào `feat/firebase-v2` và thêm nhớ tên khách quen, trên `claude/adoring-curie-35aiqe`)
 
 - **Gộp:** `feat/firebase-v2` + `feat/winter`. Backend cắm qua `registerExtension`/`onGardenEvent` trong [`src/ui/remember.js`](../src/ui/remember.js), nên `main.js` chỉ thêm vài dòng.
 - **Nhớ khách:** lần đầu bấm "OK, nhớ mình" → `POST /api/profile` lưu tên, nhân vật, quốc gia/vùng/thành phố. Lần sau `GET /api/profile` đọc cookie `nam_guest` (HttpOnly, đã ký) khi đang loading (chờ tối đa 4s) rồi vào thẳng vườn. "Không lưu" thì không gửi gì. Bấm ảnh đại diện → "Quên mình đi" để xóa.
