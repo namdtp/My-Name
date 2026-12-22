@@ -896,13 +896,13 @@ export const BAR_COPY = {
 export const BAR_TAROT_COPY = {
   introTitle: "🔮 Bốc một lá Tarot trước khi về",
   introPrompt: (visitor) =>
-    `Trước khi rời quầy, Nam có bộ Tarot nhỏ đặt cạnh ly cacao trên quầy gỗ. ${visitor} hít một hơi thật sâu, ước một điều Giáng sinh rồi chạm chọn 1 trong 3 lá úp nhé ✨`,
+    `Trước khi rời quầy, Nam có bộ Tarot nhỏ đặt ngay trên quầy gỗ. ${visitor} hít một hơi thật sâu, nghĩ về điều đang băn khoăn rồi chạm chọn 1 trong 3 lá úp nhé ✨`,
   slots: ["Lá I", "Lá II", "Lá III"],
   viewLastBtn: "✨ Xem lá vừa bốc",
   drawAgainBtn: "🔮 Bốc lá khác",
   noteForVisitor: (visitor) => `— Dành riêng cho ${visitor} trước khi rời quầy`,
   cardHeader: "TAROT · QUẦY BAR CỦA NAM",
-  cardFooter: "♥  Thông điệp Giáng sinh từ quầy gỗ nhỏ  ♥",
+  cardFooter: "♥  Thông điệp từ quầy gỗ nhỏ  ♥",
   fileName: "tarot-quay-bar-cua-nam.png"
 };
 

@@ -2,7 +2,13 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-21 (Claude Sonnet 5.5, sửa mèo xuyên ao, mèo luân phiên ở bar, âm thanh pha chế, kính thiên văn mùa đông, trên `feat/winter`, chưa commit)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, lấy lại nội dung Tarot của `work` cho bản mùa đông, nhánh `claude/adoring-curie-35aiqe`)
+
+- **Thay đổi:** `BAR_TAROT_COPY` trong `src/data/content.js` (`introPrompt`, `cardFooter`) trở lại đúng câu của `work`. `BAR_TAROT_CARDS` (22 lá, 66 thông điệp) vốn đã giống `work`. Các câu mùa đông ngoài khối Tarot giữ nguyên.
+- **Kiểm tra:** `node --check`, `node --test tests/core.test.mjs` và bốc bài thật trên Chromium ở 5 viewport.
+- **Bước tiếp theo:** chủ dự án xác nhận những phần nội dung mùa đông khác cần sửa; nhánh `feat/winter` chưa có thay đổi này.
+
+## Bản trước — 2026-12-21 (Claude Sonnet 5.5, sửa mèo xuyên ao, mèo luân phiên ở bar, âm thanh pha chế, kính thiên văn mùa đông, trên `feat/winter`, chưa commit)
 
 - **Mèo xuyên Ao cá:** `update.js` cho mèo di chuyển bằng `stepWalker()` mới trong `collision.js` (dùng `isBlocked`, trượt theo trục, khi chạm thẳng vào ao thì đi theo tiếp tuyến elip có độ lệch nhỏ ra ngoài, nhớ chiều trong `cat.slide`); lực đẩy tách mèo không còn đẩy vào ao/nhà. Test `pond: no walker...` trong `tests/core.test.mjs` (mèo theo sau đi xuyên ao 4 hướng + mọi spawn/waypoint đi được).
 - **Bar:** `BAR_CATS` trong `content.js`; mỗi lần `openBar` một bé (Sữa → Mực → Husky → Xám, xoay vòng trong RAM) nằm trên quầy, `drawBar(..., cat)` có bảng màu từng bé; aria-label, menu Khám phá, lời kể, tiếng meo theo bé. Xám: lời thoại mới (mèo nhà Thanh, 6kg, gửi chơi vườn Nam).
