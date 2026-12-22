@@ -912,7 +912,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Fool · Kẻ Khờ",
     art: "fool",
     palette: ["#263b5e", "#4e7a96", "#ffd966", "#fff5c4"],
-    keywords: "Khởi đầu mới · Tò mò · Bước chân tự do",
     messages: [
       "Không cần bản đồ hoàn hảo mới được cất bước — điều thú vị nhất đôi khi bắt đầu từ một lần thử ngẫu hứng.",
       "Cứ cho phép mình làm 'người mới' một chút hôm nay. Sự ngây ngô đôi khi mở ra cánh cửa mà tính toán quá kỹ lại bỏ lỡ.",
@@ -924,7 +923,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Magician · Pháp Sư",
     art: "magician",
     palette: ["#4a1e38", "#8c354c", "#ffcf56", "#ffeaa6"],
-    keywords: "Sáng tạo · Đủ đầy · Biến ý tưởng thành thật",
     messages: [
       "Bạn đã có sẵn gần đủ mọi mảnh ghép trong tay rồi — chỉ còn thiếu một cái gật đầu để bắt tay làm thôi.",
       "Ý tưởng nhỏ bạn vừa nghĩ tới mấy hôm nay xứng đáng được thử ngay tuần này đó.",
@@ -936,7 +934,6 @@ export const BAR_TAROT_CARDS = [
     name: "The High Priestess · Nữ Tư Tế",
     art: "priestess",
     palette: ["#18244a", "#324a7d", "#b5d6ff", "#f3f7ff"],
-    keywords: "Trực giác · Lắng nghe · Sự tĩnh lặng",
     messages: [
       "Câu trả lời bạn tìm không ồn ào đâu — thử tắt bớt thông báo một tối, lòng bạn sẽ tự biết điều gì nên chọn.",
       "Hãy tin vào cảm giác đầu tiên khi bạn nghĩ về việc đó. Trực giác của bạn đang rất tinh tường đấy.",
@@ -948,7 +945,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Empress · Nữ Hoàng",
     art: "empress",
     palette: ["#1e4a3b", "#457d58", "#ffbe6b", "#fff2be"],
-    keywords: "Nuôi dưỡng · Ấm áp · Mùa nở hoa",
     messages: [
       "Chăm sóc bản thân cũng là một việc rất quan trọng: ăn một bữa thật ngon, uống đủ nước và dịu dàng với mình hơn nhé.",
       "Những hạt mầm bạn âm thầm chăm chút thời gian qua đang bắt đầu đâm chồi rồi đó.",
@@ -960,7 +956,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Emperor · Hoàng Đế",
     art: "emperor",
     palette: ["#542022", "#8f3a2e", "#ffb84d", "#ffe7b0"],
-    keywords: "Vững vàng · Rõ ràng · Làm chủ nhịp sống",
     messages: [
       "Lập một danh sách ngắn 3 việc quan trọng nhất rồi làm gọn từng việc — bạn sẽ thấy mọi thứ nhẹ tênh.",
       "Bạn mạnh mẽ và bản lĩnh hơn bạn nghĩ nhiều; đừng ngại đặt ra ranh giới lành mạnh cho riêng mình.",
@@ -972,7 +967,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Hierophant · Giáo Hoàng",
     art: "hierophant",
     palette: ["#3d294a", "#6e4c75", "#f5ca64", "#fff0be"],
-    keywords: "Học hỏi · Kết nối · Lời khuyên giá trị",
     messages: [
       "Một cuộc trò chuyện ngắn với người bạn tin tưởng có thể gỡ giúp bạn nút thắt nghĩ mãi cả tuần.",
       "Những thói quen nhỏ đều đặn mỗi ngày đang âm thầm đưa bạn đi xa hơn bạn tưởng đấy.",
@@ -984,7 +978,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Lovers · Tình Nhân",
     art: "lovers",
     palette: ["#592647", "#a84a69", "#ff9db5", "#ffe8b3"],
-    keywords: "Đồng điệu · Lựa chọn từ trái tim · Duyên lành",
     messages: [
       "Hãy chọn điều khiến tim bạn thấy chân thành và nhẹ nhõm, thay vì chọn điều chỉ để làm vừa lòng số đông.",
       "Sắp tới có một sự kết nối rất dễ thương — có thể là một người bạn hợp cạ hoặc một cơ hội hợp gu bất ngờ.",
@@ -996,7 +989,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Chariot · Cỗ Xe",
     art: "chariot",
     palette: ["#1b3252", "#35618a", "#ffd15c", "#d6f2ff"],
-    keywords: "Tiến bước · Quyết tâm · Vượt gió",
     messages: [
       "Đèn xanh bật rồi đó! Đừng do dự thêm nữa, giữ chắc tay lái và tiến thẳng về mục tiêu bạn đã chọn.",
       "Đoạn đường sắp tới hơi bận rộn một chút nhưng cảm giác cán đích sẽ cực kỳ xứng đáng.",
@@ -1008,7 +1000,6 @@ export const BAR_TAROT_CARDS = [
     name: "Strength · Sức Mạnh",
     art: "strength",
     palette: ["#5c301b", "#9e592b", "#ffd466", "#fff4c9"],
-    keywords: "Kiên nhẫn · Dịu dàng mà bền bỉ · Can đảm",
     messages: [
       "Sức mạnh thật sự không phải lúc nào cũng gồng lên — đôi khi là bình tĩnh mỉm cười đi qua một ngày hơi khó chịu.",
       "Bạn đã đi qua bao nhiêu đoạn dốc trước đó rồi, chuyện lần này cũng sẽ ổn theo cách rất êm thôi.",
@@ -1020,7 +1011,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Hermit · Ẩn Sĩ",
     art: "hermit",
     palette: ["#1a2236", "#31425e", "#ffe382", "#fff7d1"],
-    keywords: "Khoảng lặng · Soi đèn nội tâm · Sạc pin",
     messages: [
       "Cho mình một buổi tối thật yên: pha đồ uống ấm, đi dạo một mình hoặc tắt màn hình sớm để sạc lại năng lượng.",
       "Không cần phải vội chạy theo nhịp của người khác; ngọn đèn nhỏ trong tay bạn đủ sáng cho bước kế tiếp rồi.",
@@ -1032,7 +1022,6 @@ export const BAR_TAROT_CARDS = [
     name: "Wheel of Fortune · Bánh Xe Vận Mệnh",
     art: "wheel",
     palette: ["#2a2352", "#59438c", "#ffcf52", "#d9c9ff"],
-    keywords: "Bước ngoặt · May mắn bất ngờ · Vòng quay mới",
     messages: [
       "Gió sắp đổi chiều theo hướng có lợi cho bạn rồi! Giữ tâm thế cởi mở để đón một bất ngờ nho nhỏ nhé.",
       "Nếu dạo này có chút chững lại thì đừng lo — bánh xe đang chuẩn bị xoay sang chương mới sáng hơn đó.",
@@ -1044,7 +1033,6 @@ export const BAR_TAROT_CARDS = [
     name: "Justice · Công Lý",
     art: "justice",
     palette: ["#203b45", "#3f6e78", "#f7cc68", "#e8f8f5"],
-    keywords: "Cân bằng · Minh bạch · Xứng đáng",
     messages: [
       "Mọi công sức bạn bỏ ra một cách tử tế sẽ đều quay lại với bạn đúng lúc, không mất đi đâu cả.",
       "Hãy cân lại giữa việc cần làm và thời gian nghỉ ngơi — hai đĩa cân đều nhau thì bạn mới đi bền được.",
@@ -1056,7 +1044,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Hanged Man · Người Treo Ngược",
     art: "hanged",
     palette: ["#1e384a", "#3d6975", "#9be3d8", "#ffe799"],
-    keywords: "Đổi góc nhìn · Tạm dừng · Thấy điều mới",
     messages: [
       "Thử nghiêng đầu nhìn vấn đề theo một góc hoàn toàn khác xem — biết đâu chỗ tưởng bế tắc lại là lối tắt.",
       "Chậm lại một nhịp không phải là tụt hậu; đó là lúc bạn quan sát được những chi tiết quý giá nhất.",
@@ -1068,7 +1055,6 @@ export const BAR_TAROT_CARDS = [
     name: "Death · Chuyển Hóa",
     art: "death",
     palette: ["#211c33", "#4a3b61", "#ff9e8a", "#fff1d1"],
-    keywords: "Khép chương cũ · Tái sinh · Nhẹ lòng đi tiếp",
     messages: [
       "Đừng ngại tên lá bài này nhé! Nó chỉ nhắc rằng một thói quen hay nỗi lo cũ đã đến lúc khép lại để nhường chỗ cho điều mới mẻ hơn.",
       "Sau mỗi mùa lá rụng đều là một mùa chồi non. Điều bạn sắp bước vào sẽ hợp với con người hiện tại của bạn hơn nhiều.",
@@ -1080,7 +1066,6 @@ export const BAR_TAROT_CARDS = [
     name: "Temperance · Chừng Mực",
     art: "temperance",
     palette: ["#20454a", "#4b8580", "#ffd580", "#d4f7f0"],
-    keywords: "Hài hòa · Chữa lành · Nhịp điệu êm",
     messages: [
       "Pha một chút chăm chỉ với một chút thong thả — công thức hoàn hảo cho những ngày sắp tới của bạn đó.",
       "Không cần vội hoàn hảo trong một đêm; mọi thứ đang hòa quyện với nhau rất vừa vặn rồi.",
@@ -1092,7 +1077,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Devil · Cám Dỗ",
     art: "devil",
     palette: ["#331926", "#692a3d", "#ff825c", "#ffd685"],
-    keywords: "Thức tỉnh · Cởi trói · Tự do khỏi áp lực",
     messages: [
       "Nhìn kỹ xem sợi dây đang giữ chân bạn có thật sự bị khóa không — hay chỉ cần bạn tự bước ra là xong?",
       "Tối nay nhớ ngủ sớm hơn chút và đừng lướt điện thoại quá khuya nha, tự thưởng cho mắt được nghỉ đi!",
@@ -1104,7 +1088,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Tower · Tòa Tháp",
     art: "tower",
     palette: ["#291c38", "#5c365c", "#ffcb47", "#ff8d70"],
-    keywords: "Đột phá · Tháo gỡ · Sáng tỏ bất ngờ",
     messages: [
       "Một thay đổi đột ngột đôi khi chỉ đang dọn sạch những gì đã chật chội để bạn xây thứ tốt hơn nhiều.",
       "Khoảnh khắc 'à ha!' sắp gõ cửa — một hiểu lầm hay băn khoăn cũ sẽ được bật đèn sáng rõ.",
@@ -1116,7 +1099,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Star · Ngôi Sao",
     art: "star",
     palette: ["#14274e", "#2d548a", "#ffe875", "#b8e6ff"],
-    keywords: "Hy vọng · Bình yên · Điều ước dịu dàng",
     messages: [
       "Một lá bài cực kỳ dịu dàng! Mọi mệt mỏi vừa qua đang dần tan, phía trước là một khoảng trời rất sáng dành cho bạn.",
       "Cứ giữ niềm tin vào điều tốt đẹp bạn đang mơ ước — bạn đang đi đúng hướng hơn bạn nghĩ nhiều.",
@@ -1128,7 +1110,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Moon · Mặt Trăng",
     art: "moon",
     palette: ["#191f45", "#3b427a", "#f7e09c", "#cdd9ff"],
-    keywords: "Mơ mộng · Cảm xúc · Đi qua sương mờ",
     messages: [
       "Ban đêm mọi suy nghĩ hay phóng đại hơn thực tế một chút — ngủ một giấc thật sâu rồi sáng mai nhìn lại nhé.",
       "Trí tưởng tượng của bạn đang dồi dào lắm, thử ghi chú hoặc vẽ vài dòng cảm hứng trước khi quên!",
@@ -1140,7 +1121,6 @@ export const BAR_TAROT_CARDS = [
     name: "The Sun · Mặt Trời",
     art: "sun",
     palette: ["#70351e", "#c96a2b", "#ffe35c", "#fff8cc"],
-    keywords: "Niềm vui · Rạng rỡ · Tin vui sắp đến",
     messages: [
       "Nắng đẹp chiếu thẳng vào lá bài của bạn rồi! Một tin vui nhỏ hoặc một khoảnh khắc cực ấm lòng sắp ghé qua.",
       "Cứ thoải mái tự hào về những gì bạn đã làm được — hôm nay là ngày để mỉm cười thật tươi đó ☀️",
@@ -1152,7 +1132,6 @@ export const BAR_TAROT_CARDS = [
     name: "Judgement · Tiếng Gọi",
     art: "judgement",
     palette: ["#282854", "#55508c", "#ffda75", "#e8e3ff"],
-    keywords: "Bừng tỉnh · Tha thứ · Bước sang trang mới",
     messages: [
       "Hãy tha thứ cho những vụng về của phiên bản cũ — nhờ chúng mà bạn mới trưởng thành và sâu sắc như hôm nay.",
       "Có một lời gọi bên trong mà bạn đã nghe thoáng qua mấy lần rồi; lần này thử lắng nghe kỹ xem nhé.",
@@ -1164,7 +1143,6 @@ export const BAR_TAROT_CARDS = [
     name: "The World · Thế Giới",
     art: "world",
     palette: ["#17423c", "#2d7564", "#ffd966", "#d1ffeb"],
-    keywords: "Trọn vẹn · Hoàn thành · Chân trời rộng mở",
     messages: [
       "Một hành trình đẹp sắp khép lại thật tròn trịa — nhớ dành vài phút tự khen mình một câu thật lớn nha!",
       "Bạn thuộc về một thế giới rộng lớn và đầy điều hay ho đang chờ khám phá. Cứ tự tin bước ra ngoài ánh sáng!",

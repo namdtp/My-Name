@@ -456,9 +456,10 @@ export function makeTarotPrint(visitorName, card, message) {
   drawTarotFront(artCanvas, card);
   g.drawImage(artCanvas, 0, 0, 88, 140, 114, 80, 132, 210);
 
-  // Card title & keywords
-  text(`${card.numeral} · ${card.name}`, 344, 16, "#2c1724");
-  text(card.keywords, 368, 11.5, "#7d4a30");
+  // Card title: numeral + English name, then the Vietnamese name
+  const [nameEn, nameVi] = card.name.split(" · ");
+  text(`${card.numeral} · ${nameEn}`, 341, 13, "#7d4a30");
+  text(nameVi, 367, 19, "#2c1724");
 
   // Dotted gold rule
   for (let x = 48; x < 312; x += 10) r(GOLD_SHADE, x, 386, 5, 2);

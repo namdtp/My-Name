@@ -413,10 +413,6 @@ export function openBar(onLeave, nextId) {
     const info = document.createElement("div");
     info.className = "bar-tarot-info";
 
-    const kw = document.createElement("div");
-    kw.className = "bar-tarot-keywords";
-    kw.textContent = card.keywords;
-
     const quote = document.createElement("blockquote");
     quote.className = "bar-tarot-quote";
     quote.textContent = `“${message}”`;
@@ -425,7 +421,7 @@ export function openBar(onLeave, nextId) {
     note.className = "bar-tarot-note";
     note.textContent = BAR_TAROT_COPY.noteForVisitor(visitor);
 
-    info.append(kw, quote, note);
+    info.append(quote, note);
     showcase.append(frontCanvas, info);
 
     grid.before(showcase);

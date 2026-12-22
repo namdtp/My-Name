@@ -4,7 +4,7 @@
 
 ## Trạng thái mới nhất — 2026-12-22 (Claude Code, lấy lại nội dung Tarot của `work` cho bản mùa đông, nhánh `claude/adoring-curie-35aiqe`)
 
-- **Thay đổi:** `BAR_TAROT_COPY` trong `src/data/content.js` (`introPrompt`, `cardFooter`) trở lại đúng câu của `work`. `BAR_TAROT_CARDS` (22 lá, 66 thông điệp) vốn đã giống `work`. Các câu mùa đông ngoài khối Tarot giữ nguyên.
+- **Thay đổi:** `BAR_TAROT_COPY` trong `src/data/content.js` (`introPrompt`, `cardFooter`) trở lại đúng câu của `work`. `BAR_TAROT_CARDS` (22 lá, 66 thông điệp) vốn đã giống `work`. Theo yêu cầu chủ dự án, đã bỏ trường `keywords` của 22 lá cùng chỗ hiển thị trong hộp thoại, thẻ PNG và CSS; tên lá trên PNG tách 2 dòng (Anh / Việt) để không bị ép ngang. Các câu mùa đông ngoài khối Tarot giữ nguyên.
 - **Kiểm tra:** `node --check`, `node --test tests/core.test.mjs` và bốc bài thật trên Chromium ở 5 viewport.
 - **Bước tiếp theo:** chủ dự án xác nhận những phần nội dung mùa đông khác cần sửa; nhánh `feat/winter` chưa có thay đổi này.
 
