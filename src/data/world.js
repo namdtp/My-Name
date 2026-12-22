@@ -59,18 +59,59 @@ export const TREES = [
   { x: 564, y: 356, kind: "bush" }
 ];
 
-export const ROOM_ACTORS = {
-  nam:       { x: 218, y: 186, talkX: 218, talkY: 186 },
-  bookshelf: { x: 36,  y: 112, standX: 56,  standY: 126 },
-  telescope: { x: 78,  y: 112, standX: 78,  standY: 130 },
-  todolist:  { x: 157, y: 110, standX: 156, standY: 132 },
-  sofa:      { x: 152, y: 114, standX: 152, standY: 136, seatPlayerX: 138, seatNamX: 166, seatY: 114 },
-  aquarium:  { x: 233, y: 112, standX: 232, standY: 134 },
-  arcade:    { x: 58,  y: 236, standX: 80,  standY: 232 },
-  tv:        { x: 153, y: 244, standX: 153, standY: 214 },
-  exit:      { x: 288, y: 192, standX: 286, standY: 192 },
-  desk:      { x: 64,  y: 162, standX: 84,  standY: 164 }
+// ---- Phòng lục giác trong nhà Nam (khung 320 × 320) ----
+// Sàn: cạnh trên y = top, hai góc nhọn y = mid, cạnh dưới y = bottom. Tường sau cao `wall`.
+export const ROOM_HEX = { cx: 160, half: 76, slant: 74, top: 98, mid: 194, bottom: 290, wall: 68 };
+
+// Nửa bề ngang sàn tại hàng y.
+export function roomHalfWidth(y) {
+  const h = ROOM_HEX;
+  return h.half + h.slant * (1 - Math.abs(y - h.mid) / (h.mid - h.top));
+}
+
+// Mọi thứ về vị trí đồ vật nằm ở đây; vẽ, va chạm, chỗ chạm và cuộn phim đều đọc từ bảng này.
+//   x, y   giữa chân đồ vật        box    khung hình vẽ [trái, trên, phải, dưới]
+//   solid  phần chắn đường         pt, r  tâm và bán kính bấm A
+//   stand  chỗ khách đứng khi chạm vào món đó        tap  vùng chạm, nếu khác `box`
+export const ROOM_LAYOUT = {
+  tv:        { x: 160, y: 114, box: [130, 62, 190, 114],  solid: [130, 98, 190, 114],  pt: [160, 114], stand: [160, 126], r: 34 },
+  desk:      { x: 74,  y: 148, box: [50, 102, 98, 148],   solid: [30, 98, 98, 148],    pt: [74, 148],  stand: [76, 160],  r: 32, tap: [40, 56, 98, 150] },
+  telescope: { x: 242, y: 148, box: [226, 104, 258, 148], solid: [230, 98, 290, 148],  pt: [242, 150], stand: [240, 162], r: 32, tap: [226, 56, 282, 150] },
+  bookshelf: { x: 36,  y: 198, box: [22, 136, 50, 198],   solid: [8, 140, 50, 198],    pt: [40, 200],  stand: [44, 212],  r: 34 },
+  aquarium:  { x: 280, y: 198, box: [261, 144, 299, 198], solid: [261, 140, 312, 198], pt: [278, 200], stand: [274, 212], r: 34 },
+  arcade:    { x: 78,  y: 258, box: [64, 200, 92, 258],   solid: [64, 238, 92, 258],   pt: [78, 260],  stand: [84, 270],  r: 34 },
+  todolist:  { x: 242, y: 256, box: [228, 214, 256, 256], solid: [230, 248, 254, 256], pt: [242, 258], stand: [236, 268], r: 32 },
+  sofa:      { x: 160, y: 216, box: [128, 184, 192, 216], solid: [128, 174, 192, 216], pt: [160, 206], stand: [204, 206], r: 46, tap: [128, 144, 192, 218] },
+  exit:      { x: 160, y: 288, box: [142, 270, 178, 294], pt: [160, 284], stand: [160, 278], r: 22 }
 };
+
+// Đồ trang trí: chỉ chắn đường, không bấm được.
+export const ROOM_DECOR = {
+  table: { x: 160, y: 172, box: [140, 146, 180, 172], solid: [140, 156, 180, 172] },
+  coat:  { x: 103, y: 288, box: [92, 242, 114, 290],  solid: [98, 281, 110, 290] },
+  ...(WINTER ? {
+    hearth: { x: 116, y: 108, box: [103, 58, 129, 108],  solid: [103, 98, 129, 108] },
+    tree:   { x: 208, y: 112, box: [191, 56, 225, 114],  solid: [195, 98, 221, 112] }
+  } : {
+    fern:   { x: 115, y: 110, box: [101, 68, 129, 111],  solid: [108, 98, 122, 110] },
+    ficus:  { x: 206, y: 110, box: [192, 64, 220, 111],  solid: [199, 98, 213, 110] }
+  })
+};
+
+export const ROOM_SOLIDS = Object.values({ ...ROOM_LAYOUT, ...ROOM_DECOR })
+  .filter((p) => p.solid)
+  .map(({ solid: [x0, y0, x1, y1] }) => ({ x0, y0, x1, y1 }));
+
+// Lòng kính bể cá, nơi cá bơi và thức ăn rơi.
+export const ROOM_TANK = { x: 263, y: 150, w: 34, h: 23 };
+
+export const ROOM_ACTORS = {
+  ...Object.fromEntries(Object.entries(ROOM_LAYOUT).map(([kind, p]) => [kind, { x: p.pt[0], y: p.pt[1], standX: p.stand[0], standY: p.stand[1] }])),
+  nam:   { x: 196, y: 240 },
+  enter: { x: 160, y: 256 }
+};
+// Hai người ngồi quay lưng về phía người xem, mặt hướng tivi.
+Object.assign(ROOM_ACTORS.sofa, { seatPlayerX: 148, seatNamX: 172, seatY: 194 });
 
 // Cổng "Ra về" ở mép nam. (x, y) là giữa chân cổng, doorY là chỗ khách đứng.
 export const GATE = { x: 308, y: 378, doorX: 308, doorY: 334 };
@@ -83,20 +124,8 @@ export const OLD_BOX_SPOTS = {
     { id: "pond",  x: 340, y: 304 }
   ],
   room_home: [
-    { id: "shelf",  x: 88,  y: 200 },
-    { id: "arcade", x: 80,  y: 276 },
-    { id: "tv",     x: 228, y: 216 }
+    { id: "sofa",   x: 110, y: 198 },
+    { id: "scope",  x: 206, y: 138 },
+    { id: "arcade", x: 126, y: 248 }
   ]
 };
-
-export const ROOM_SOLIDS = [
-  { x0: 24,  y0: 94,  x1: 48,  y1: 118 }, // Tall left bookshelf
-  { x0: 68,  y0: 98,  x1: 88,  y1: 118 }, // Telescope right in front of window
-  { x0: 110, y0: 92,  x1: 210, y1: 122 }, // Back-wall plush sofa & standing floor lamp
-  { x0: 213, y0: 92,  x1: 253, y1: 120 }, // Top-right illuminated aquarium cabinet
-  { x0: 24,  y0: 138, x1: 72,  y1: 184 }, // Left tidy work desk & stool
-  { x0: 24,  y0: 210, x1: 68,  y1: 266 }, // Lower-left retro arcade cabinet & stool
-  { x0: 124, y0: 158, x1: 182, y1: 188 }, // Center oak coffee table with mini chessboard
-  { x0: 92,  y0: 236, x1: 214, y1: 278 }, // Bottom back-facing TV stand & two potted plants
-  ...(WINTER ? [{ x0: 222, y0: 236, x1: 254, y1: 290 }] : []) // Christmas tree in the bottom-right corner
-];

@@ -7,7 +7,7 @@ import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
 import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, UI_TOASTS, THOUGHTS_COPY } from "../data/content.js";
-import { ROOM_ACTORS } from "../data/world.js";
+import { ROOM_ACTORS, ROOM_TANK } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
 import { openSofaBoardGame } from "../ui/board-games.js";
@@ -23,11 +23,11 @@ export function interactAquarium() {
   const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
   roomState.aquariumFeedCount += 1;
   roomState.aquariumFeedAt = performance.now();
-  // Drop visible golden fish food pellets inside the aquarium tank (x: 218..246, y: 69)
+  // Drop visible golden fish food pellets inside the aquarium tank (ROOM_TANK)
   for (let i = 0; i < 6; i++) {
     roomState.aquariumPellets.push({
-      x: 220 + Math.random() * 24,
-      y: 69 + Math.random() * 3,
+      x: ROOM_TANK.x + 4 + Math.random() * 24,
+      y: ROOM_TANK.y + 1 + Math.random() * 3,
       vy: 6 + Math.random() * 5,
       life: 2.2 + Math.random() * 0.8
     });
@@ -41,8 +41,9 @@ export function interactAquarium() {
 }
 
 export function interactTv() {
-  const ch = TV_CHANNELS[roomState.tvChannel % TV_CHANNELS.length];
+  // Đổi kênh trước rồi mới đọc tên, để lời báo khớp với hình đang hiện trên màn hình.
   roomState.tvChannel = (roomState.tvChannel + 1) % TV_CHANNELS.length;
+  const ch = TV_CHANNELS[roomState.tvChannel];
   SFX.pick();
   vibrate(8);
   spawnBurst(ROOM_ACTORS.tv.x, ROOM_ACTORS.tv.y - 24, ["#99d2ff", "#ffe26a", "#ff8fa3"], 8);

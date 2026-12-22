@@ -65,56 +65,37 @@ export function buildOutdoorWaypoints(fromX, fromY, toX, toY, targetId) {
 }
 
 export function buildRoomWaypoints(fromX, fromY, toX, toY) {
-  if (isSegmentClear(fromX, fromY, toX, toY)) {
-    return [{ x: toX, y: toY }];
-  }
-  // Key open living-room aisle intersections around coffee table, sofa, TV, and entryway
-  const hubs = {
-    ul: { x: 96,  y: 136 }, // Upper-left aisle (near window/telescope/bookshelf/desk)
-    ur: { x: 224, y: 136 }, // Upper-right aisle (near sofa right / aquarium)
-    ll: { x: 96,  y: 206 }, // Lower-left aisle (between coffee table & arcade/TV)
-    lr: { x: 226, y: 202 }, // Lower-right aisle (right in front of entryway & TV right)
-    en: { x: 242, y: 192 }  // Entryway vestibule mouth
-  };
-
-  const hubCandidates = [
-    [hubs.ul], [hubs.ur], [hubs.ll], [hubs.lr], [hubs.en],
-    [hubs.en, hubs.ur], [hubs.en, hubs.lr],
-    [hubs.lr, hubs.ur], [hubs.ur, hubs.lr],
-    [hubs.lr, hubs.ll], [hubs.ll, hubs.lr],
-    [hubs.ur, hubs.ul], [hubs.ul, hubs.ur],
-    [hubs.ll, hubs.ul], [hubs.ul, hubs.ll],
-    [hubs.en, hubs.ur, hubs.ul],
-    [hubs.en, hubs.lr, hubs.ll],
-    [hubs.ul, hubs.ur, hubs.en],
-    [hubs.ll, hubs.lr, hubs.en]
-  ];
-
-  let bestPath = null;
-  let bestLen = Infinity;
-
-  for (const mids of hubCandidates) {
-    const full = [...mids, { x: toX, y: toY }];
-    let prevX = fromX;
-    let prevY = fromY;
-    let totalLen = 0;
-    let ok = true;
-    for (const pt of full) {
-      if (!isSegmentClear(prevX, prevY, pt.x, pt.y)) {
-        ok = false;
-        break;
+  // Dò mỗi 2 điểm một lần, để đường chéo không cắt qua góc bàn.
+  const clear = (a, b) => isSegmentClear(a.x, a.y, b.x, b.y, Math.max(20, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2)));
+  if (clear({ x: fromX, y: fromY }, { x: toX, y: toY })) return [{ x: toX, y: toY }];
+  // Điểm nối trên vòng lối đi quanh sofa; tìm đường ngắn nhất qua các đoạn không vướng đồ.
+  const nodes = [{ x: fromX, y: fromY }, { x: toX, y: toY }, ...ROOM_AISLES];
+  const dist = nodes.map((_, i) => (i ? Infinity : 0));
+  const prev = nodes.map(() => -1);
+  const done = nodes.map(() => false);
+  for (;;) {
+    let at = -1;
+    nodes.forEach((_, i) => { if (!done[i] && dist[i] < Infinity && (at < 0 || dist[i] < dist[at])) at = i; });
+    if (at < 0 || at === 1) break;
+    done[at] = true;
+    nodes.forEach((p, i) => {
+      const length = dist[at] + Math.hypot(p.x - nodes[at].x, p.y - nodes[at].y);
+      if (!done[i] && length < dist[i] && clear(nodes[at], p)) {
+        dist[i] = length;
+        prev[i] = at;
       }
-      totalLen += Math.hypot(pt.x - prevX, pt.y - prevY);
-      prevX = pt.x;
-      prevY = pt.y;
-    }
-    if (ok && totalLen < bestLen) {
-      bestLen = totalLen;
-      bestPath = full;
-    }
+    });
   }
-  return bestPath || [hubs.ur, { x: toX, y: toY }];
+  const path = [];
+  for (let i = 1; i > 0; i = prev[i]) path.unshift({ x: nodes[i].x, y: nodes[i].y });
+  return path;
 }
+
+const ROOM_AISLES = [
+  { x: 114, y: 138 }, { x: 160, y: 132 }, { x: 206, y: 138 },
+  { x: 108, y: 196 }, { x: 212, y: 196 },
+  { x: 112, y: 232 }, { x: 208, y: 232 }, { x: 160, y: 240 }
+];
 
 export function walkToNamInside() {
   if (Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 62) {

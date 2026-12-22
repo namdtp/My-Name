@@ -1437,9 +1437,9 @@ export const OLD_BOX_COPY = {
     crops: "bên trái Vườn đam mê",
     board: "bên phải tấm bảng gỗ",
     pond: "ở bờ dưới Ao cá",
-    shelf: "giữa bàn làm việc và tấm thảm",
-    arcade: "cạnh máy chơi game",
-    tv: "bên phải cái tivi"
+    sofa: "bên trái ghế sofa",
+    scope: "gần kính thiên văn",
+    arcade: "cạnh máy chơi game"
   }
 };
 

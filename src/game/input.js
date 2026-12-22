@@ -7,21 +7,13 @@ import {
 } from "../ui/customizer.js";
 import { sceneFade, currentScene } from "./scene-state.js";
 import { ambientPopOpen, setAmbientPopOpen } from "../ui/sound-controls.js";
-import { telescopeOpen, closeTelescopeViewer, openTelescopeViewer } from "../ui/telescope.js";
-import { boardGameOpen, closeSofaBoardGame, openSofaBoardGame } from "../ui/board-games.js";
-import { arcadeOpen, openArcadeCabinet, handleArcadeKeydown } from "../ui/arcade.js";
-import {
-  dialogOpen,
-  closeModal,
-  openBuildingDialog,
-  openTodolistDialog,
-  openBookshelfDialog,
-  openEndingDialog,
-  dlgBody
-} from "../ui/dialogs.js";
+import { telescopeOpen, closeTelescopeViewer } from "../ui/telescope.js";
+import { boardGameOpen, closeSofaBoardGame } from "../ui/board-games.js";
+import { arcadeOpen, handleArcadeKeydown } from "../ui/arcade.js";
+import { dialogOpen, closeModal, openBuildingDialog, openEndingDialog, dlgBody } from "../ui/dialogs.js";
 import { keys, bindJoystick, bindTouchAction } from "./controls.js";
 import { player, pets, namNpc } from "./entities.js";
-import { interactNearby, collectSecret, interactAquarium, interactTv } from "./interactions.js";
+import { interactNearby, collectSecret } from "./interactions.js";
 import { QUEST_ORDER, SECRETS, D, POND_QUOTES, UI_TOASTS } from "../data/content.js";
 import {
   walkToNamInside,
@@ -45,14 +37,14 @@ import { getRoomDrawOffset } from "../render/interior.js";
 import { bindPondActions } from "../ui/pond.js";
 import { isNearPond, sitByPond } from "./pond.js";
 import { getTimeState } from "../render/sky.js";
-import { atParasol, pondDistance, POND, ROOM_ACTORS, GATE, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
+import { atParasol, pondDistance, POND, ROOM_ACTORS, ROOM_LAYOUT, GATE, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
 import { memoryRoom } from "../ui/memory-room.js";
 import { oldBox } from "./old-box.js";
+import { getNextQuestId, isBlocked, roomPropAt } from "./collision.js";
 import { gardenRoom } from "../ui/garden.js";
 import { barRoom } from "../ui/bar.js";
 import { progress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
-import { getNextQuestId } from "./collision.js";
 
 function openShortcut(id) {
   if (!id) return;
@@ -196,59 +188,25 @@ export function bindInput() {
         walkInRoomTo(box.x, box.y, () => interactNearby({ kind: "oldbox" }));
         return;
       }
-      // 1. Tap on Tall Left Bookshelf (random wisdom quote)
-      if (rx >= 24 && rx <= 49 && ry >= 52 && ry <= 118) {
-        walkInRoomTo(ROOM_ACTORS.bookshelf.standX, ROOM_ACTORS.bookshelf.standY, () => openBookshelfDialog(), 36, 86);
+      // Chạm vào đồ vật: đi tới trước món đó rồi dùng. Kiểm tra trước Nam để Nam không chắn chỗ chạm.
+      const kind = roomPropAt(rx, ry);
+      if (kind) {
+        const { standX, standY } = ROOM_ACTORS[kind];
+        const [l, t, r, b] = ROOM_LAYOUT[kind].box;
+        walkInRoomTo(standX, standY, () => interactNearby({ kind }), (l + r) / 2, (t + b) / 2);
         return;
       }
-      // 2. Tap on Window or Telescope placed right at window
-      if (rx >= 52 && rx <= 104 && ry >= 40 && ry <= 118) {
-        walkInRoomTo(ROOM_ACTORS.telescope.standX, ROOM_ACTORS.telescope.standY, () => openTelescopeViewer(), ROOM_ACTORS.telescope.x, ROOM_ACTORS.telescope.y - 10);
-        return;
-      }
-      // 3. Tap on Nam's Todolist Board on sage wall above Sofa
-      if (rx >= 143 && rx <= 172 && ry >= 37 && ry <= 77) {
-        walkInRoomTo(ROOM_ACTORS.todolist.standX, ROOM_ACTORS.todolist.standY, () => openTodolistDialog(), 157, 56);
-        return;
-      }
-      // 4. Tap on Back-Wall Sofa or Center Chess Coffee Table -> sit on sofa & play Chess/Caro with Nam!
-      if ((rx >= 110 && rx <= 194 && ry >= 82 && ry <= 124) || (rx >= 122 && rx <= 184 && ry >= 156 && ry <= 190)) {
-        walkInRoomTo(ROOM_ACTORS.sofa.standX, ROOM_ACTORS.sofa.standY, () => openSofaBoardGame(), 152, 108);
-        return;
-      }
-      // 5. Tap on Illuminated Aquarium (feed the fish!)
-      if (rx >= 212 && rx <= 254 && ry >= 60 && ry <= 120) {
-        walkInRoomTo(ROOM_ACTORS.aquarium.standX, ROOM_ACTORS.aquarium.standY, () => interactAquarium(), 233, 82);
-        return;
-      }
-      // 6. Tap on Lower-Left Retro Arcade Cabinet -> play Tetris or Whack-a-Mole!
-      if (rx >= 24 && rx <= 70 && ry >= 206 && ry <= 270) {
-        walkInRoomTo(ROOM_ACTORS.arcade.standX, ROOM_ACTORS.arcade.standY, () => openArcadeCabinet(), 48, 236);
-        return;
-      }
-      // 6b. Tap on Nam's work desk (night: room of thoughts)
-      if (rx >= 24 && rx <= 75 && ry >= 134 && ry <= 186) {
-        walkInRoomTo(ROOM_ACTORS.desk.standX, ROOM_ACTORS.desk.standY, () => interactNearby({ kind: "desk" }), 46, 160);
-        return;
-      }
-      // 7. Tap on Bottom Back-Facing TV -> switch between 3 channels
-      if (rx >= 120 && rx <= 186 && ry >= 218 && ry <= 276) {
-        walkInRoomTo(ROOM_ACTORS.tv.standX, ROOM_ACTORS.tv.standY, () => interactTv(), 153, 236);
-        return;
-      }
-      // 8. Tap on Right Entryway Vestibule welcome mat -> return to garden
-      if (rx >= 260 && rx <= 304 && ry >= 166 && ry <= 214) {
-        walkInRoomTo(ROOM_ACTORS.exit.standX, ROOM_ACTORS.exit.standY, () => exitHouseToGarden(), 286, 192);
-        return;
-      }
-      // 9. Tap directly on following NPC Nam (checked after furniture so Nam never blocks area taps)
+      // Chạm vào Nam
       if (Math.hypot(rx - namNpc.x, ry - (namNpc.y - 12)) <= 16) {
         walkToNamInside();
         return;
       }
-      // 10. Tap open floor inside living room
-      const tx = Math.max(30, Math.min(286, rx));
-      const ty = Math.max(122, Math.min(282, ry));
+      // Chạm sàn trống. Chạm lên tường hoặc giữa đồ vật thì tới chỗ đứng được gần nhất về phía giữa phòng.
+      let tx = rx, ty = ry;
+      for (let i = 0; i < 40 && isBlocked(tx, ty); i++) {
+        tx += (player.x - tx) * 0.08;
+        ty += (player.y - ty) * 0.08;
+      }
       const pts = buildRoomWaypoints(player.x, player.y, tx, ty);
       setTargetWaypoints(pts, null);
       player.tapPulse = { x: tx, y: ty, life: 0.45 };

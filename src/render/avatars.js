@@ -21,7 +21,7 @@ export function drawPlayer(timeSec) {
   const legSwing = !seated && player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 2) : 0;
   const armSwing = !seated && player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 1.5) : 0;
   drawCharacterSprite(ctx, x, y, {
-    dir: seated ? "down" : player.dir,
+    dir: player.seatedOnSofa ? "up" : seated ? "down" : player.dir,
     bob,
     legSwing,
     armSwing,

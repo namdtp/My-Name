@@ -3,7 +3,7 @@ import { setCurrentScene, currentScene, sceneFade } from "./scene-state.js";
 import { player, particles, roomState, resetNamFollower } from "./entities.js";
 import { gameFrame, sceneExitBtn, refreshHud, vibrate, showToast } from "../ui/hud.js";
 import { camera, isMobileView } from "../core/layout.js";
-import { WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
+import { WORLD_W, WORLD_H, REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { UI_TOASTS } from "../data/content.js";
 import { AMBIENT, SFX } from "../core/audio.js";
 import { resetControls } from "./controls.js";
@@ -25,7 +25,7 @@ export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
 
   const inRoom = currentScene === "room_home";
   if (inRoom) {
-    resetNamFollower(206, 194, "right");
+    resetNamFollower(ROOM_ACTORS.nam.x, ROOM_ACTORS.nam.y, "left");
   }
   if (gameFrame) gameFrame.classList.toggle("in-room", inRoom);
   if (sceneExitBtn) sceneExitBtn.classList.toggle("visible", inRoom);
@@ -66,7 +66,7 @@ function transitionToScene(targetScene, spawnX, spawnY, spawnDir = "down", after
 }
 
 export function enterNamHouse(afterEnter = null) {
-  transitionToScene("room_home", 244, 192, "left", () => {
+  transitionToScene("room_home", ROOM_ACTORS.enter.x, ROOM_ACTORS.enter.y, "up", () => {
     if (afterEnter) {
       afterEnter();
     } else {

@@ -4,39 +4,30 @@ import { applySceneSwitch, exitHouseToGarden } from "./scene.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { keys, joy } from "./controls.js";
 import { player, spawnDust, pets, namNpc, roomState, particles } from "./entities.js";
-import { isBlocked, stepWalker } from "./collision.js";
+import { isBlocked, stepWalker, slideInRoom } from "./collision.js";
 import { buildRoomWaypoints } from "./navigation.js";
 import { SFX } from "../core/audio.js";
 import { SECRETS } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { collectSecret } from "./interactions.js";
 import { camera, isMobileView } from "../core/layout.js";
-import { WORLD_W, WORLD_H, ROOM_ACTORS } from "../data/world.js";
+import { WORLD_W, WORLD_H, ROOM_ACTORS, ROOM_LAYOUT, ROOM_TANK } from "../data/world.js";
 import { emitGardenEvent } from "../core/hooks.js";
 
 let dustCooldown = 0;
 let firstMoveEmitted = false;
 
-// Open-floor living-room perches in the wide aisles around the coffee table, clear of all 8 props & entryway
-const NAM_HOST_SPOTS = [
-  { x: 102, y: 164 },
-  { x: 206, y: 164 },
-  { x: 106, y: 202 },
-  { x: 206, y: 204 },
-  { x: 224, y: 196 },
-  { x: 230, y: 242 }
+// Chỗ Nam đứng chờ: trong lối đi rộng quanh sofa, không chắn món nào.
+export const NAM_HOST_SPOTS = [
+  { x: 116, y: 158 },
+  { x: 204, y: 158 },
+  { x: 108, y: 218 },
+  { x: 212, y: 224 },
+  { x: 196, y: 246 },
+  { x: 126, y: 246 }
 ];
 
-const ROOM_PROP_POINTS = [
-  ROOM_ACTORS.bookshelf,
-  ROOM_ACTORS.telescope,
-  ROOM_ACTORS.todolist,
-  ROOM_ACTORS.sofa,
-  ROOM_ACTORS.aquarium,
-  ROOM_ACTORS.arcade,
-  ROOM_ACTORS.tv,
-  ROOM_ACTORS.exit
-];
+const ROOM_PROP_POINTS = Object.keys(ROOM_LAYOUT).map((kind) => ROOM_ACTORS[kind]);
 
 function facePoint(actor, tx, ty) {
   const dx = tx - actor.x;
@@ -100,7 +91,7 @@ function updateNamFollower(dt) {
   if (player.seatedOnSofa) {
     namNpc.x = ROOM_ACTORS.sofa.seatNamX;
     namNpc.y = ROOM_ACTORS.sofa.seatY;
-    namNpc.dir = "down";
+    namNpc.dir = "up";
     namNpc.moving = false;
     namNpc.path.length = 0;
     namNpc.goal = null;
@@ -120,7 +111,7 @@ function updateNamFollower(dt) {
   const finalTarget = getFinalPlayerTarget();
   const tooClose = distToPlayer < 34;
   const tooFar = distToPlayer > 78;
-  const inVestibule = namNpc.x > 238;
+  const inDoorway = Math.hypot(namNpc.x - ROOM_ACTORS.exit.x, namNpc.y - ROOM_ACTORS.exit.y) < 34;
   const blockingTarget = Boolean(
     finalTarget && Math.hypot(namNpc.x - finalTarget.x, namNpc.y - finalTarget.y) < 32
   );
@@ -131,7 +122,7 @@ function updateNamFollower(dt) {
     (!finalTarget || Math.hypot(namNpc.goal.x - finalTarget.x, namNpc.goal.y - finalTarget.y) >= 30)
   );
 
-  if ((tooClose || tooFar || inVestibule || blockingTarget) && (!goalStillClear || namNpc.path.length === 0)) {
+  if ((tooClose || tooFar || inDoorway || blockingTarget) && (!goalStillClear || namNpc.path.length === 0)) {
     const anchor = finalTarget || player;
     const spot = pickPoliteNamSpot(anchor.x, anchor.y, finalTarget);
     if (Math.hypot(spot.x - namNpc.x, spot.y - namNpc.y) > 8) {
@@ -249,6 +240,7 @@ export function updateGame(dt) {
       const scale = mag > 1 ? 1 / mag : 1;
       const stepX = vx * scale * player.speed * dt;
       const stepY = vy * scale * player.speed * dt;
+      const fromX = player.x, fromY = player.y;
       let moved = false;
 
       if (!isBlocked(player.x + stepX, player.y)) {
@@ -258,6 +250,15 @@ export function updateGame(dt) {
       if (!isBlocked(player.x, player.y + stepY)) {
         player.y += stepY;
         moved = true;
+      }
+
+      if (Math.hypot(player.x - fromX, player.y - fromY) < Math.hypot(stepX, stepY) * 0.3) {
+        const to = slideInRoom(player.x, player.y, stepX, stepY);
+        if (to) {
+          player.x = to.x;
+          player.y = to.y;
+          moved = true;
+        }
       }
 
       if (!moved && player.target) {
@@ -289,8 +290,8 @@ export function updateGame(dt) {
     }
 
     if (currentScene === "room_home") {
-      // Walk right through the entryway vestibule welcome mat to return outside
-      if (player.x >= 290 && player.y >= 166 && player.y <= 212 && player.dir === "right") {
+      // Đi thẳng xuống qua thảm chùi chân là ra vườn
+      if (player.y >= 281 && Math.abs(player.x - ROOM_ACTORS.exit.x) <= 15 && player.dir === "down" && player.moving) {
         exitHouseToGarden();
       }
     } else {
@@ -316,7 +317,7 @@ export function updateGame(dt) {
       const pel = roomState.aquariumPellets[i];
       pel.y += dt * pel.vy;
       pel.life -= dt;
-      if (pel.life <= 0 || pel.y >= 87) {
+      if (pel.life <= 0 || pel.y >= ROOM_TANK.y + 19) {
         roomState.aquariumPellets.splice(i, 1);
       }
     }
