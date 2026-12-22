@@ -1,7 +1,7 @@
 // Đồ vật trong nhà Nam. Mỗi món là một hình riêng, cùng nhìn thẳng từ trước, sáng từ trên trái.
 // Vị trí và kích thước lấy từ ROOM_LAYOUT / ROOM_DECOR trong data/world.js; ở đây chỉ có nét vẽ.
 import { INK_OUTLINE as INK, hash2, makeOffscreen } from "./terrain.js";
-import { ROOM_LAYOUT, ROOM_DECOR, ROOM_TANK, REDUCED_MOTION } from "../data/world.js";
+import { ROOM_LAYOUT, ROOM_DECOR, ROOM_TANK, propFloor, propColumn, REDUCED_MOTION } from "../data/world.js";
 import { WINTER, WINTER_PALETTE as WP } from "../data/season.js";
 
 const OAK = { hi: "#efc083", main: "#d29a5a", low: "#a86d3a", dark: "#754520" };
@@ -51,6 +51,7 @@ class Art {
     return this;
   }
   outline(color = INK) {
+    if (this.raw) return this; // món tựa tường chéo được viền sau khi ghép đủ các mặt
     const src = this.px.slice(), at = (x, y) => x >= 0 && y >= 0 && x < this.w && y < this.h && src[y * this.w + x];
     for (let y = 0; y < this.h; y++) {
       for (let x = 0; x < this.w; x++) {
@@ -81,25 +82,16 @@ const DRAW = {
     a.rect(OAK.dark, 4, 49, 3, 2).rect(OAK.dark, 53, 49, 3, 2);
     return a.outline();
   },
-  desk(a) { // 48 × 46
-    // Màn hình
-    a.rect("#20242f", 9, 2, 24, 17).rect("#3c4354", 10, 2, 22, 1).rect("#14283a", 11, 4, 20, 12);
-    a.rect("#565f76", 19, 19, 4, 3).rect("#6f7a94", 15, 21, 12, 2);
-    // Đèn bàn cổ gập
-    a.line("#c8953b", 41, 21, 44, 13).line("#c8953b", 44, 13, 39, 7).rect("#c8953b", 38, 21, 7, 2);
-    a.rect("#e3a642", 35, 5, 7, 3).rect("#f7cf73", 36, 4, 5, 1).rect("#fff3b0", 35, 8, 7, 1);
-    // Mặt bàn, bàn phím, cốc, sổ
-    a.rect(OAK.hi, 1, 23, 46, 5).rect(OAK.main, 1, 26, 46, 2).rect(OAK.low, 1, 28, 46, 2);
-    a.rect("#f4efe2", 13, 24, 14, 2).rect("#b9b1a0", 13, 26, 14, 1);
-    a.rect("#d9545c", 4, 20, 4, 5).rect("#f08a8f", 4, 20, 1, 4).dot("#d9545c", 8, 22);
-    a.rect("#6fa7d8", 30, 24, 6, 3).rect("#ffffff", 31, 24, 4, 1);
-    // Chân bàn và hộc tủ
-    a.rect(OAK.low, 2, 30, 4, 14).rect(OAK.main, 2, 30, 1, 14);
-    a.rect(OAK.main, 33, 30, 13, 14).rect(OAK.low, 44, 30, 2, 14);
-    for (const y of [31, 36, 41]) a.rect(OAK.hi, 34, y, 10, 1).rect("#ffe08a", 38, y + 2, 3, 1);
-    // Ghế xoay, thấy lưng ghế
-    a.rect("#3d6f78", 12, 27, 14, 11).rect("#5b9aa3", 13, 26, 12, 9).rect("#86c3ca", 14, 27, 9, 1).rect("#2c525a", 12, 38, 14, 2);
-    a.rect("#4b5063", 18, 40, 2, 3).rect("#4b5063", 13, 43, 12, 1).rect("#23262f", 12, 44, 2, 1).rect("#23262f", 24, 44, 2, 1).rect("#23262f", 18, 44, 2, 1);
+  desk(a) { // 40 × 46: chỉ thân bàn; đồ trên mặt bàn đặt ở deskTop()
+    a.rect(OAK.hi, 0, 22, 40, 1).rect(OAK.main, 0, 23, 40, 4).rect(OAK.low, 0, 26, 40, 1);
+    a.rect("#4a2c16", 3, 27, 22, 17).rect(OAK.low, 0, 27, 3, 19).rect(OAK.main, 0, 27, 1, 19);
+    a.rect(OAK.main, 25, 27, 15, 19).rect(OAK.low, 38, 27, 2, 19);
+    for (const y of [28, 34, 40]) a.rect(OAK.low, 26, y + 5, 12, 1).rect("#ffe08a", 30, y + 2, 4, 1);
+    return a.outline();
+  },
+  chair(a) { // 16 × 21: ghế xoay, thấy lưng ghế
+    a.rect("#3d6f78", 1, 2, 14, 11).rect("#5b9aa3", 2, 1, 12, 9).rect("#86c3ca", 3, 2, 9, 1).rect("#2c525a", 1, 13, 14, 2);
+    a.rect("#4b5063", 7, 15, 2, 3).rect("#4b5063", 2, 18, 12, 1).rect("#23262f", 1, 19, 2, 1).rect("#23262f", 13, 19, 2, 1).rect("#23262f", 7, 19, 2, 1);
     return a.outline();
   },
   telescope(a) { // 32 × 44
@@ -134,9 +126,8 @@ const DRAW = {
         x += wide;
       }
     });
-    // Khung ảnh nhỏ ở ngăn giữa, chậu xương rồng trên nóc
+    // Khung ảnh nhỏ ở ngăn giữa
     a.rect("#e9c46a", 17, 24, 7, 8).rect("#bfe3f2", 18, 25, 5, 6).rect("#5a9e57", 18, 29, 5, 2).rect("#f0885a", 20, 26, 2, 2);
-    a.rect("#c76b43", 17, 2, 6, 3).rect("#e58d62", 17, 2, 6, 1).rect("#4d9a55", 18, 0, 4, 2);
     // Ngăn cánh dưới
     a.rect(WALNUT.low, 3, 48, 22, 11).rect(WALNUT.main, 4, 49, 9, 9).rect(WALNUT.main, 15, 49, 9, 9).rect(WALNUT.hi, 4, 49, 9, 1).rect(WALNUT.hi, 15, 49, 9, 1);
     a.rect("#ffe08a", 11, 53, 1, 2).rect("#ffe08a", 16, 53, 1, 2);
@@ -337,9 +328,49 @@ function frame(a) {
   a.rect(OAK.low, 1, 16, 33, 2).rect(OAK.low, 32, 1, 2, 17).rect(OAK.hi, 1, 1, 33, 1).rect(OAK.main, 2, 2, 30, 1).rect(OAK.hi, 1, 1, 1, 17).rect(OAK.main, 2, 2, 1, 15);
 }
 
+// Món tựa tường chéo: xếp từng cột của hình phẳng theo độ dốc của tường, thêm mặt trên và mặt hông.
+// `lid` là hàng bắt đầu của thân tủ (phía trên hàng đó để trống).
+const BODY = { desk: [22, OAK.main, OAK.dark], bookshelf: [5, WALNUT.hi, WALNUT.dark], aquarium: [1, "#56617a", WALNUT.dark] };
+const DESK_BACK = [-8, -6]; // màn hình lùi về phía tường chừng này so với mép bàn
+function lean(kind, p) {
+  const front = new Art(p.x1 - p.x0, p.h);
+  front.raw = true;
+  DRAW[kind](front);
+  const [l, t, right, b] = p.box, a = new Art(right - l + 2, b - t + 2), [lid, topColor, sideColor] = BODY[kind], [dx, dy] = p.depth;
+  const toWall = p.side === "left" ? -1 : 1, end = p.side === "left" ? p.x0 : p.x1 - 1;
+  const at = (x) => propFloor(p, x) - p.h - t + 1;
+  for (let k = dx; k > 0; k--) {
+    const up = Math.round(k * dy / dx);
+    for (let x = p.x0; x < p.x1; x++) a.rect(topColor, x + toWall * k - l + 1, at(x) + lid - up, 1, 3);
+    a.rect(sideColor, end + toWall * k - l + 1, at(end) + lid - up, 1, p.h - lid);
+    if (kind === "aquarium") a.rect("#2a93ab", end + toWall * k - l + 1, at(end) + 5 - up, 1, 24).rect("#2d3442", end + toWall * k - l + 1, at(end) + 1 - up, 1, 4);
+  }
+  for (let x = 0; x < front.w; x++) for (let y = 0; y < front.h; y++) {
+    const color = front.px[y * front.w + x];
+    if (color) a.dot(color, x + p.x0 - l + 1, at(x + p.x0) + y);
+  }
+  if (kind === "desk") deskTop(a, (x, y) => [x + p.x0 - l + 1, at(x + p.x0) + y]);
+  return a.outline().canvas();
+}
+// Màn hình và bàn phím song song với tường; đèn và cốc đứng thẳng. at(cột, hàng) đổi từ mặt trước của bàn.
+function deskTop(a, at) {
+  const [bx, by] = DESK_BACK;
+  const slab = (c, x0, y0, w, h, dx = bx, dy = by) => { for (let x = x0; x < x0 + w; x++) { const [px, py] = at(x, y0); a.rect(c, px + dx, py + dy, 1, h); } };
+  slab("#454c60", 12, 21, 12, 2); slab("#363c4c", 16, 17, 4, 4);
+  slab(INK, 6, 0, 24, 18); slab("#3c4354", 7, 1, 22, 16); slab("#14283a", 8, 3, 20, 12);
+  slab(OAK.low, 9, 21, 15, 4, -3, -2); slab("#f4efe2", 9, 21, 14, 3, -3, -3); slab("#b9b1a0", 9, 23, 14, 1, -3, -3);
+  let [x, y] = at(3, 21); // cốc
+  a.rect(INK, x - 6, y - 7, 6, 7).rect("#d9545c", x - 5, y - 6, 4, 5).rect("#f08a8f", x - 5, y - 6, 1, 5).rect("#6b3f22", x - 4, y - 6, 2, 1);
+  [x, y] = at(36, 21); // đèn cổ gập
+  a.rect(INK, x - 9, y - 5, 9, 4).rect("#e3a642", x - 8, y - 4, 7, 2).line(INK, x - 5, y - 5, x - 2, y - 12, 3).line(INK, x - 2, y - 12, x - 6, y - 18, 3);
+  a.line("#e3a642", x - 4, y - 5, x - 1, y - 12).line("#e3a642", x - 1, y - 12, x - 5, y - 17);
+  a.rect(INK, x - 13, y - 21, 10, 6).rect("#e3a642", x - 12, y - 20, 8, 3).rect("#f7cf73", x - 11, y - 20, 5, 1).rect("#fff3b0", x - 12, y - 17, 8, 1);
+}
+
 const sprites = {};
 for (const [kind, p] of Object.entries({ ...ROOM_LAYOUT, ...ROOM_DECOR })) {
-  if (DRAW[kind]) sprites[kind] = DRAW[kind](new Art(p.box[2] - p.box[0], p.box[3] - p.box[1])).canvas();
+  if (p.side) sprites[kind] = lean(kind, p);
+  else if (DRAW[kind]) sprites[kind] = DRAW[kind](new Art(p.box[2] - p.box[0], p.box[3] - p.box[1])).canvas();
 }
 for (const [kind, [w, h, paint]] of Object.entries(FLAT)) {
   const a = new Art(w, h);
@@ -351,11 +382,16 @@ export const propAt = (kind) => ROOM_LAYOUT[kind] || ROOM_DECOR[kind];
 export const drawFlat = (g, kind, x, y) => g.drawImage(sprites[kind], x, y);
 export function drawProp(g, kind) {
   const p = propAt(kind);
-  if (p && sprites[kind]) g.drawImage(sprites[kind], p.box[0], p.box[1]);
+  const edge = p?.side ? 1 : 0; // hình nằm chéo chừa thêm một điểm cho nét viền
+  if (p && sprites[kind]) g.drawImage(sprites[kind], p.box[0] - edge, p.box[1] - edge);
 }
 export function drawPropShadow(g, kind) {
-  const { box: [l, , r, b] } = propAt(kind);
+  const p = propAt(kind), [l, , r, b] = p.box;
   g.fillStyle = "rgba(38, 20, 10, 0.26)";
+  if (p.side) {
+    for (let x = p.x0; x < p.x1; x++) g.fillRect(x + (p.side === "left" ? 2 : -2), propFloor(p, x), 1, 5);
+    return;
+  }
   g.fillRect(l + 1, b - 3, r - l + 1, 5);
   g.fillRect(l + 3, b + 2, r - l - 3, 1);
 }
@@ -389,8 +425,19 @@ function paintTank(r, time, pellets, excited) {
 }
 const from = (g, ox, oy) => (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(ox + x, oy + y, w, h); };
 
+// Vẽ phần động lên tấm phẳng rồi xếp từng cột theo tường chéo.
+const panel = makeOffscreen(48, 32);
+function onWall(g, kind, x, y, w, h, paint, [dx, dy] = [0, 0]) {
+  const p = ROOM_LAYOUT[kind];
+  paint(from(panel.getContext("2d"), 0, 0));
+  for (let i = 0; i < w; i++) {
+    const col = p.x0 + x + i;
+    g.drawImage(panel, i, 0, 1, h, col + dx, propFloor(p, col) - p.h + y + dy, 1, h);
+  }
+}
 export function drawTankLive(g, time, pellets, excited) {
-  paintTank(from(g, ROOM_TANK.x, ROOM_TANK.y), time, pellets, excited);
+  const { x, y, w, h } = ROOM_TANK;
+  onWall(g, "aquarium", x, y, w, h, (r) => paintTank(r, time, pellets, excited));
 }
 
 export function drawArcadeLive(g, time) {
@@ -404,7 +451,9 @@ export function drawArcadeLive(g, time) {
 }
 
 export function drawDeskLive(g, time, night) {
-  const [l, t] = ROOM_LAYOUT.desk.box, r = from(g, l + 11, t + 4);
+  onWall(g, "desk", 8, 3, 20, 12, (r) => paintDeskScreen(r, time, night), DESK_BACK);
+}
+function paintDeskScreen(r, time, night) {
   if (night) { // Đêm: màn hình là bầu trời sao, lối vào Căn phòng của những suy nghĩ
     r("#1b1f47", 0, 0, 20, 12); r("#2e3572", 0, 7, 20, 5); r("#fff3c4", 14, 2, 3, 3); r("#1b1f47", 15, 1, 2, 2);
     for (const [x, y, p] of [[3, 2, 0], [8, 4, 2], [11, 1, 4], [5, 7, 1], [17, 7, 3]]) if (wave(time, 2.4, p) > -0.6) r("#ffe9b0", x, y);
@@ -499,8 +548,9 @@ const ICONS = {
   exit: (r) => { r("#4fa844", 6, 2, 2, 4); r("#4fa844", 4, 5, 6, 1); r("#4fa844", 5, 6, 4, 1); r("#4fa844", 6, 7, 2, 1); }
 };
 export function drawBadge(g, kind, time, night) {
-  const [l, t, right] = propAt(kind).box, bob = Math.round(wave(time, 5) * 2);
-  const r = from(g, Math.round((l + right) / 2) - 7, t - 15 + bob);
+  const p = propAt(kind), [l, , right] = p.box, mid = p.side ? Math.floor((p.x0 + p.x1) / 2) : (l + right) / 2;
+  const t = propColumn(p, Math.floor(mid))[0], bob = Math.round(wave(time, 5) * 2);
+  const r = from(g, Math.round(mid) - 7, t - 15 + bob);
   r(INK, 0, 0, 14, 11); r(INK, 5, 11, 4, 2); r("#fff7d6", 1, 1, 12, 9); r("#fff7d6", 6, 10, 2, 2);
   ICONS[kind](r, night);
 }
@@ -552,7 +602,7 @@ export function drawRoomWindows(g, ts, time) {
   paintWindow(ts, time);
   for (let i = 0; i < WIN_W; i++) {
     const lift = Math.round(i * 96 / 74);
-    g.drawImage(flat, i, 0, 1, WIN_H, 45 + i, 87 - lift, 1, WIN_H);
-    g.drawImage(flat, i, 0, 1, WIN_H, 241 + i, 43 + lift, 1, WIN_H);
+    g.drawImage(flat, i, 0, 1, WIN_H, 48 + i, 83 - lift, 1, WIN_H);
+    g.drawImage(flat, i, 0, 1, WIN_H, 238 + i, 39 + lift, 1, WIN_H);
   }
 }

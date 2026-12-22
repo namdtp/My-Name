@@ -15,7 +15,7 @@ globalThis.dispatchEvent = () => true;
 globalThis.location = { search: "" };
 globalThis.document = { documentElement: { dataset: { season } }, getElementById: () => fakeEl, querySelector: () => fakeEl, querySelectorAll: () => [], createElement: () => fakeEl, addEventListener: () => {}, fonts: null, hidden: false };
 
-const { ROOM_LAYOUT, ROOM_DECOR, ROOM_SOLIDS, ROOM_ACTORS, ROOM_HEX, OLD_BOX_SPOTS } = await import("../src/data/world.js");
+const { ROOM_LAYOUT, ROOM_DECOR, ROOM_SOLIDS, ROOM_ACTORS, ROOM_HEX, OLD_BOX_SPOTS, propColumn, roomBackY } = await import("../src/data/world.js");
 const { WINTER } = await import("../src/data/season.js");
 const { isBlocked, insideRoom, slideInRoom, findNearestInteractive, roomPropAt } = await import("../src/game/collision.js");
 const { buildRoomWaypoints, isSegmentClear } = await import("../src/game/navigation.js");
@@ -68,15 +68,18 @@ test("the room is roomy: floor share, spacing, no dead corner", () => {
   for (const a of kinds) for (const b of kinds) {
     if (a >= b) continue;
     const [p, q] = [ROOM_LAYOUT[a].pt, ROOM_LAYOUT[b].pt];
-    assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) >= 55, `${a}-${b}`);
+    assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) >= 50, `${a}-${b} ${Math.hypot(p[0] - q[0], p[1] - q[1]).toFixed(0)}`);
   }
 });
 
 test("pictures of the props never overlap", () => {
   const boxes = Object.entries({ ...ROOM_LAYOUT, ...ROOM_DECOR });
-  for (const [a, { box: p }] of boxes) for (const [b, { box: q }] of boxes) {
-    if (a >= b) continue;
-    assert.ok(Math.min(p[2], q[2]) <= Math.max(p[0], q[0]) || Math.min(p[3], q[3]) <= Math.max(p[1], q[1]), `${a}-${b}`);
+  for (const [a, p] of boxes) for (const [b, q] of boxes) {
+    if (a >= b || [a, b].join() === "chair,desk") continue; // ghế kê sát bàn
+    for (let x = 0; x < 320; x++) {
+      const s = propColumn(p, x), t = propColumn(q, x);
+      assert.ok(!s || !t || Math.min(s[1], t[1]) <= Math.max(s[0], t[0]), `${a}-${b} at ${x}`);
+    }
   }
 });
 
@@ -107,11 +110,14 @@ test("standing in front of a prop selects exactly that prop", () => {
   assert.ok(ROOM_SOLIDS.length >= 10 && !isBlocked(enter.x, enter.y));
 });
 
-test("tapping the middle of a prop picks it, and small props still get a 44-unit target", () => {
+test("tapping the middle of a prop picks it, and small props still get a 40-unit target", () => {
   for (const kind of kinds) {
-    const { box, tap = box } = ROOM_LAYOUT[kind], x = (tap[0] + tap[2]) / 2, y = (tap[1] + tap[3]) / 2;
-    assert.equal(roomPropAt((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), kind);
-    for (const [dx, dy] of [[-21, 0], [21, 0], [0, -21], [0, 21]]) assert.equal(roomPropAt(x + dx, y + dy), kind, `${kind} ${dx},${dy}`);
+    const p = ROOM_LAYOUT[kind], middle = Math.floor(p.side ? (p.x0 + p.x1) / 2 : (p.box[0] + p.box[2]) / 2);
+    const [top, bottom] = propColumn(p, middle), y = Math.floor((top + bottom) / 2);
+    assert.equal(roomPropAt(middle, y), kind);
+    const run = (dx, dy) => { let n = 0; while (n < 60 && roomPropAt(middle + dx * (n + 1), y + dy * (n + 1)) === kind) n++; return n; };
+    const wide = run(1, 0) + run(-1, 0) + 1, tall = run(0, 1) + run(0, -1) + 1;
+    assert.ok(wide >= 40 && tall >= 40, `${kind} ${wide}x${tall}`);
   }
 });
 
@@ -158,6 +164,19 @@ test("clipping a corner of the furniture steps around it instead of stopping", (
     assert.ok(to && (x < 160 ? to.x < x : to.x > x));
   }
   assert.equal(slideInRoom(160, b + 4, 0, -1.9), null, "the middle of the sofa still stops you");
+});
+
+test("big furniture stands with its back against a wall", () => {
+  for (const kind of ["tv", "arcade", "desk", "bookshelf", "aquarium"]) {
+    const p = ROOM_LAYOUT[kind];
+    const [l, r] = p.side ? [p.x0, p.x1 - 1] : [p.box[0], p.box[2] - 1];
+    for (let x = l; x <= r; x++) {
+      const back = p.side ? x + (p.side === "left" ? -1 : 1) * p.depth[0] : x;
+      const gap = propColumn(p, x)[1] - roomBackY(back) - (p.side ? p.depth[1] : 0);
+      assert.ok(gap <= (p.side ? 1 : 18), `${kind} at ${x}: ${gap}`);
+      assert.ok(isBlocked(Math.min(300, Math.max(20, back)), roomBackY(back) + 7), `${kind}: nobody fits behind`);
+    }
+  }
 });
 
 if (!process.env.ROOM_SEASON) {

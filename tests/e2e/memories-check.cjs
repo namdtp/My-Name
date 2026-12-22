@@ -38,7 +38,8 @@ const TRIGGERS = ["muc", "book", "fish", "stone", "cheer"];
     await page.waitForTimeout(700);
     const open = () => page.evaluate(() => document.getElementById("memories").open);
     const shot = async (name) => { if (shots) await page.screenshot({ path: join(shots, `m${width}x${height}-${name}.png`) }); };
-    const fits = () => page.evaluate(() => {
+    const fits = () => page.evaluate(async () => {
+      await Promise.all(document.getElementById("memories").getAnimations().map((a) => a.finished)); // chờ khung nảy mở xong
       const d = document.getElementById("memories").getBoundingClientRect(), p = document.getElementById("memories-panel");
       return document.documentElement.scrollWidth <= innerWidth && d.left >= 0 && d.right <= innerWidth && d.top >= 0 && d.bottom <= innerHeight + 1 && p.scrollWidth <= p.clientWidth;
     });

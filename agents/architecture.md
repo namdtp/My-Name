@@ -49,20 +49,21 @@ Sàn lục giác `ROOM_HEX`: `(84,98) (236,98) (310,194) (236,290) (84,290) (10,
 
 | Món | Khung hình `box` | Tâm bấm A · bán kính | Chỗ đứng | Việc |
 | --- | --- | --- | --- | --- |
-| Tivi `tv` | `130,62 → 190,114` | `160,114` · 34 | `160,126` | Đổi 3 kênh, hình thật trên màn hình (`CHANNELS` trong `room-props.js`, cùng thứ tự `TV_CHANNELS`) |
-| Bàn làm việc `desk` | `50,102 → 98,148` | `74,148` · 32 | `76,160` | Đêm mở Căn phòng của những suy nghĩ |
-| Kính thiên văn `telescope` | `226,104 → 258,148` | `242,150` · 32 | `240,162` | Ngắm trời |
-| Tủ sách `bookshelf` | `22,136 → 50,198` | `40,200` · 34 | `44,212` | Châm ngôn |
-| Bể cá `aquarium` | `261,144 → 299,198` | `278,200` · 34 | `274,212` | Cho cá ăn (lòng kính: `ROOM_TANK`) |
-| Máy game `arcade` | `64,200 → 92,258` | `78,260` · 34 | `84,270` | Tetris / Đập chuột |
+| Tivi `tv` | `126,62 → 186,114` | `156,114` · 34 | `156,126` | Đổi 3 kênh, hình thật trên màn hình (`CHANNELS` trong `room-props.js`, cùng thứ tự `TV_CHANNELS`) |
+| Bàn làm việc `desk` | tường trái, cột 54–94 | `88,151` · 32 | `101,156` | Đêm mở Căn phòng của những suy nghĩ |
+| Kính thiên văn `telescope` | `230,110 → 262,154` | `246,156` · 32 | `244,168` | Ngắm trời |
+| Tủ sách `bookshelf` | tường trái, cột 18–45 | `42,192` · 34 | `50,196` | Châm ngôn |
+| Bể cá `aquarium` | tường phải, cột 264–302 | `278,200` · 34 | `270,202` | Cho cá ăn (lòng kính: `ROOM_TANK`) |
+| Máy game `arcade` | `194,58 → 222,116` | `208,118` · 34 | `208,128` | Tetris / Đập chuột |
 | Bảng `todolist` | `228,214 → 256,256` | `242,258` · 32 | `236,268` | Todolist |
 | Sofa `sofa` | `128,184 → 192,216` | `160,206` · 46 | `204,206` | Cờ cùng Nam; hai người ngồi quay lưng ở `148,194` và `172,194` |
 | Cửa ra `exit` | `142,270 → 178,294` | `160,284` · 22 | `160,278` | Ra vườn (đi thẳng xuống qua thảm cũng ra) |
 
-- **Chỉ trang trí:** bàn trà, cây treo áo kèm ô; mùa thường có dương xỉ và trầu bà, mùa đông thay bằng lò sưởi và cây thông. Ổ mèo, giày, thảm, tranh không chắn đường.
+- **Tựa lưng vào tường chéo:** `leaning(tường, cột trái, cột phải, chiều cao, …)`. Hình vẽ phẳng như thường, `lean()` trong `room-props.js` tự xếp từng cột theo độ dốc của tường và thêm mặt trên, mặt hông; va chạm cũng tự tính theo. Tủ, máy lớn luôn phải áp lưng vào một trong ba mảng tường sau (chủ dự án yêu cầu); góc dưới phòng chỉ đặt cây, bảng đứng.
+- **Chỉ trang trí:** ghế xoay, bàn trà, cây treo áo kèm ô; mùa thường có dương xỉ và trầu bà, mùa đông thay bằng lò sưởi và cây thông. Ổ mèo, giày, thảm, tranh không chắn đường.
 - **NPC Nam** (`namNpc`): vào phòng đứng ở `196,240`, đi theo khách và chờ ở `NAM_HOST_SPOTS` (`src/game/update.js`).
 - **Cần gạt:** `slideInRoom()` cho trượt dọc tường chéo và lách qua góc đồ vật; `ROOM_AISLES` là các điểm rẽ khi tự đi.
-- **Mức phải giữ** (`tests/room.test.mjs`, cả hai mùa): sàn đi được từ 66%, tâm hai món cách nhau từ 55, vùng bấm A từ 1.000 điểm vuông (cửa ra 700), lối đi từ 36, hình không chồng nhau, vùng chạm từ 44 điểm.
+- **Mức phải giữ** (`tests/room.test.mjs`, cả hai mùa): sàn đi được từ 66%, tâm hai món cách nhau từ 50, vùng bấm A từ 1.000 điểm vuông (cửa ra 700), lối đi từ 36, hình không chồng nhau, vùng chạm từ 40 điểm, đồ lớn áp lưng vào tường.
 
 ### Thực thể phụ & Easter Eggs (`outdoor_farm`)
 - **Ao cá** hoạt động ngay trong `outdoor_farm`. `src/data/world.js` định nghĩa đường bờ và hai ghế tại `(329, 200)`, `(361, 200)`. `src/game/pond.js` kiểm tra khoảng cách, quản lý tư thế ngồi và tối đa 32 hiệu ứng đồng thời trong `pondTosses`. `src/render/pond.js` vẽ cá, đường ném, hạt thức ăn và sóng nước. Mỗi lượt cho ăn hoặc ném sỏi tăng `pondCount` một lần, độc lập với 5 chặng.

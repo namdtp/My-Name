@@ -27,6 +27,7 @@ const KINDS = ["tv", "desk", "telescope", "bookshelf", "aquarium", "arcade", "to
       window.__m = Object.assign({}, ...all.map((m) => Object.fromEntries(Object.keys(m).map((k) => [k, () => m[k]]))));
     });
     const enter = async () => {
+      await page.waitForFunction(() => !__m.sceneFade().active); // chờ màn chuyển cảnh trước xong hẳn
       await page.evaluate(() => __m.enterNamHouse()());
       await page.waitForFunction(() => __m.currentScene() === "room_home").catch(() => {});
       await page.waitForTimeout(700);

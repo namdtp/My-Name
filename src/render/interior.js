@@ -1,6 +1,6 @@
 import { drawDestination } from "./feedback.js";
 import { ctx } from "../core/canvas.js";
-import { REDUCED_MOTION, ROOM_ACTORS, ROOM_LAYOUT, ROOM_DECOR, ROOM_W, ROOM_H } from "../data/world.js";
+import { REDUCED_MOTION, ROOM_ACTORS, ROOM_LAYOUT, ROOM_DECOR, propFloor, propColumn, ROOM_W, ROOM_H } from "../data/world.js";
 import { INK_OUTLINE } from "./terrain.js";
 import { player, namNpc, particles, roomState } from "../game/entities.js";
 import { drawCharacterSprite } from "./character.js";
@@ -243,7 +243,7 @@ export function renderRoomHome(ts, timeSec, nearest) {
     for (let i = 0; i < 4; i++) {
       const rise = REDUCED_MOTION ? 6 + i * 6 : (timeSec * 5 + i * 8) % 30;
       ctx.fillStyle = `rgba(255, 233, 176, ${(0.75 * (1 - rise / 30)).toFixed(2)})`;
-      ctx.fillRect(Math.round(ROOM_LAYOUT.desk.x - 14 + i * 6 + Math.sin(rise * 0.3 + i) * 3), Math.round(ROOM_LAYOUT.desk.box[1] - rise), 2, 2);
+      ctx.fillRect(Math.round(ROOM_LAYOUT.desk.x - 14 + i * 5 + Math.sin(rise * 0.3 + i) * 3), Math.round(propColumn(ROOM_LAYOUT.desk, 57 + i * 5)[0] - rise), 2, 2);
     }
   }
   if (near && ROOM_LAYOUT[near] && !player.seatedOnSofa) drawBadge(ctx, near, timeSec, night > 0.55);
@@ -261,7 +261,11 @@ export function renderRoomHome(ts, timeSec, nearest) {
 }
 
 function glowAt(kind, fx, fy) {
-  const [l, t, r, b] = propAt(kind).box;
+  const p = propAt(kind), [l, t, r, b] = p.box;
+  if (p.side) {
+    const x = Math.round(p.x0 + (p.x1 - 1 - p.x0) * fx);
+    return { x, y: propFloor(p, x) - p.h * (1 - fy) };
+  }
   return { x: l + (r - l) * fx, y: t + (b - t) * fy };
 }
 const tvRgb = () => TV_CHANNELS[roomState.tvChannel % TV_CHANNELS.length].glowRgb || "126, 212, 245";

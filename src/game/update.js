@@ -19,9 +19,9 @@ let firstMoveEmitted = false;
 
 // Chỗ Nam đứng chờ: trong lối đi rộng quanh sofa, không chắn món nào.
 export const NAM_HOST_SPOTS = [
-  { x: 116, y: 158 },
+  { x: 114, y: 186 },
   { x: 204, y: 158 },
-  { x: 108, y: 218 },
+  { x: 108, y: 226 },
   { x: 212, y: 224 },
   { x: 196, y: 246 },
   { x: 126, y: 246 }

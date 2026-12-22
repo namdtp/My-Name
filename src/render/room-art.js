@@ -1,6 +1,6 @@
 // Khung phòng lục giác của Nam: sàn, ba mảng tường, cửa ra và nền tĩnh. Đồ vật vẽ ở room-props.js.
 import { makeOffscreen, hash2, INK_OUTLINE as INK } from "./terrain.js";
-import { ROOM_W, ROOM_H, ROOM_HEX, ROOM_LAYOUT, ROOM_DECOR } from "../data/world.js";
+import { ROOM_W, ROOM_H, ROOM_HEX, ROOM_LAYOUT, ROOM_DECOR, roomBackY } from "../data/world.js";
 import { WINTER, WINTER_PALETTE as WP } from "../data/season.js";
 import { drawFlat, drawProp, drawPropShadow, drawRoomWindows, drawTvLive } from "./room-props.js";
 
@@ -8,9 +8,8 @@ const { cx, half, slant, top, mid, bottom, wall } = ROOM_HEX;
 const LEFT = cx - half - slant, RIGHT = cx + half + slant;
 
 // Mép sàn phía sau và phía trước tại cột x.
-const drop = (x) => Math.max(0, Math.abs(x + 0.5 - cx) - half) * (mid - top) / slant;
-export const roomBack = (x) => Math.round(top + drop(x));
-const roomFront = (x) => Math.round(bottom - drop(x));
+const roomBack = (x) => Math.round(roomBackY(x + 0.5));
+const roomFront = (x) => top + bottom - roomBack(x);
 
 // Đường bao phòng (tường và sàn), dùng cho lớp tối ban đêm.
 export function roomPath(g) {
@@ -93,9 +92,9 @@ function drawRug(g) {
 
 function drawWallDecor(g) {
   const r = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  drawFlat(g, "cats", WINTER ? 92 : 97, 38);
-  drawFlat(g, "garden", 143, 38);
-  drawFlat(g, "mountain", WINTER ? 194 : 189, 38);
+  drawFlat(g, "cats", 92, 38);
+  drawFlat(g, "garden", 139, 38);
+  drawFlat(g, "mountain", 191, 38);
   if (!WINTER) return;
   // Dây thông dọc ba mảng tường, nơ ở mỗi điểm treo
   for (let x = LEFT + 2; x < RIGHT - 2; x++) {

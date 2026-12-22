@@ -126,8 +126,8 @@ const SCENES = {
     hero(g, NAM_APPEARANCE, 94, 66, "left", true);
   },
   arcade(g, m, me, time) {
-    indoors(g, 26, 184, time);
-    hero(g, me, 78, 54, "left");
+    indoors(g, 148, 52, time);
+    hero(g, me, 42, 72, "right");
   },
   seed(g, m, me, time) {
     outdoors(g, 520, 184);
@@ -161,16 +161,16 @@ const SCENES = {
     px(g, "rgba(255, 236, 150, 0.45)", 64, y - 8, 20, 20); px(g, INK, 71, y - 6, 6, 16); px(g, INK, 66, y - 1, 16, 6); px(g, "#ffd247", 72, y - 5, 4, 14); px(g, "#ffd247", 67, y, 14, 4);
   },
   fish(g, m, me, time) {
-    indoors(g, 200, 134, time);
-    inRoom(g, 200, 134, () => drawTankLive(g, time, [], true));
-    hero(g, me, 46, 70, "right");
+    indoors(g, 200, 124, time);
+    inRoom(g, 200, 124, () => drawTankLive(g, time, [], true));
+    hero(g, me, 66, 70, "right");
   },
   book(g, m, me) {
-    indoors(g, 10, 119);
-    hero(g, me, 60, 73, "left");
+    indoors(g, 4, 118);
+    hero(g, me, 54, 72, "left");
   },
   cheer(g, m, me, time) {
-    indoors(g, 100, 60, time);
+    indoors(g, 96, 60, time);
     hero(g, me, 44, 72, "right");
     hero(g, NAM_APPEARANCE, 76, 72, "left");
     heart(g, 60, 46);
@@ -181,11 +181,11 @@ const SCENES = {
     drawOldBox(g, 52, 62, time, false);
   },
   thoughts(g, m, me, time) {
-    indoors(g, 28, 86, time);
-    inRoom(g, 28, 86, () => { drawRoomWindows(g, { nightFactor: 1, period: "night" }, time); drawProp(g, "desk"); drawProp(g, "bookshelf"); });
+    indoors(g, 28, 76, time);
+    inRoom(g, 28, 76, () => { drawRoomWindows(g, { nightFactor: 1, period: "night" }, time); for (const kind of ["bookshelf", "desk", "chair"]) drawProp(g, kind); });
     px(g, "rgba(10, 12, 34, 0.5)", 0, 0, W, H);
-    inRoom(g, 28, 86, () => drawDeskLive(g, time, true));
-    hero(g, me, 84, 72, "left");
+    inRoom(g, 28, 76, () => drawDeskLive(g, time, true));
+    hero(g, me, 80, 74, "left");
     for (let i = 0; i < 6; i++) px(g, "#ffe9b0", 14 + i * 17, Math.round(12 + ((i * 11) % 22) + Math.sin((time || 0) + i) * 3), 3, 2);
   },
   corners(g, m, me) {

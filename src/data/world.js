@@ -69,17 +69,39 @@ export function roomHalfWidth(y) {
   return h.half + h.slant * (1 - Math.abs(y - h.mid) / (h.mid - h.top));
 }
 
+// Chân tường phía sau tại cột x.
+export function roomBackY(x) {
+  const h = ROOM_HEX;
+  return h.top + Math.max(0, Math.abs(x - h.cx) - h.half) * (h.mid - h.top) / h.slant;
+}
+
+// Đồ tựa lưng vào tường chéo: mặt trước song song với tường, cách tường một khoảng sâu [ngang, dọc].
+const leaning = (side, x0, x1, h, rest) => {
+  const inner = side === "left" ? x0 : x1 - 1, outer = side === "left" ? x1 - 1 : x0, p = { side, x0, x1, h, depth: [8, 6], ...rest };
+  const low = propFloor(p, inner), high = propFloor(p, outer), [d] = p.depth;
+  return { ...p, x: (x0 + x1) / 2, y: low - 12, box: [side === "left" ? x0 - d : x0, high - h, side === "left" ? x1 : x1 + d, low] };
+};
+export function propFloor(p, x) {
+  return p.side ? Math.round(roomBackY(x + (p.side === "left" ? -1 : 1) * p.depth[0]) + p.depth[1]) : p.box[3];
+}
+// Khoảng [trên, dưới] mà hình của một món chiếm tại cột x, hoặc null.
+export function propColumn(p, x) {
+  if (!p.side) return x >= p.box[0] && x < p.box[2] ? [p.box[1], p.box[3]] : null;
+  return x >= p.x0 && x < p.x1 ? [propFloor(p, x) - p.h, propFloor(p, x)] : null;
+}
+
 // Mọi thứ về vị trí đồ vật nằm ở đây; vẽ, va chạm, chỗ chạm và cuộn phim đều đọc từ bảng này.
 //   x, y   giữa chân đồ vật        box    khung hình vẽ [trái, trên, phải, dưới]
 //   solid  phần chắn đường         pt, r  tâm và bán kính bấm A
 //   stand  chỗ khách đứng khi chạm vào món đó        tap  vùng chạm, nếu khác `box`
+// leaning(tường, cột trái, cột phải, chiều cao, ...) dành cho món tựa tường chéo; phần chắn đường tự tính.
 export const ROOM_LAYOUT = {
-  tv:        { x: 160, y: 114, box: [130, 62, 190, 114],  solid: [130, 98, 190, 114],  pt: [160, 114], stand: [160, 126], r: 34 },
-  desk:      { x: 74,  y: 148, box: [50, 102, 98, 148],   solid: [30, 98, 98, 148],    pt: [74, 148],  stand: [76, 160],  r: 32, tap: [40, 56, 98, 150] },
-  telescope: { x: 242, y: 148, box: [226, 104, 258, 148], solid: [230, 98, 290, 148],  pt: [242, 150], stand: [240, 162], r: 32, tap: [226, 56, 282, 150] },
-  bookshelf: { x: 36,  y: 198, box: [22, 136, 50, 198],   solid: [8, 140, 50, 198],    pt: [40, 200],  stand: [44, 212],  r: 34 },
-  aquarium:  { x: 280, y: 198, box: [261, 144, 299, 198], solid: [261, 140, 312, 198], pt: [278, 200], stand: [274, 212], r: 34 },
-  arcade:    { x: 78,  y: 258, box: [64, 200, 92, 258],   solid: [64, 238, 92, 258],   pt: [78, 260],  stand: [84, 270],  r: 34 },
+  tv:        { x: 156, y: 114, box: [126, 62, 186, 114],  solid: [126, 98, 186, 114],  pt: [156, 114], stand: [156, 126], r: 34 },
+  arcade:    { x: 208, y: 116, box: [194, 58, 222, 116],  solid: [194, 98, 222, 116],  pt: [208, 118], stand: [208, 128], r: 34 },
+  desk:      leaning("left", 54, 94, 46,   { pt: [88, 151],  stand: [101, 156], r: 32, tap: [50, 78, 96, 152], depth: [14, 10] }),
+  bookshelf: leaning("left", 18, 45, 62,   { pt: [42, 192],  stand: [50, 196],  r: 34, tap: [10, 118, 46, 198] }),
+  aquarium:  leaning("right", 264, 302, 54, { pt: [278, 200], stand: [270, 202], r: 34, tap: [264, 112, 310, 200] }),
+  telescope: { x: 246, y: 154, box: [230, 110, 262, 154], solid: [230, 98, 264, 154],  pt: [246, 156], stand: [244, 168], r: 32, tap: [226, 60, 264, 156] },
   todolist:  { x: 242, y: 256, box: [228, 214, 256, 256], solid: [230, 248, 254, 256], pt: [242, 258], stand: [236, 268], r: 32 },
   sofa:      { x: 160, y: 216, box: [128, 184, 192, 216], solid: [128, 174, 192, 216], pt: [160, 206], stand: [204, 206], r: 46, tap: [128, 144, 192, 218] },
   exit:      { x: 160, y: 288, box: [142, 270, 178, 294], pt: [160, 284], stand: [160, 278], r: 22 }
@@ -87,23 +109,34 @@ export const ROOM_LAYOUT = {
 
 // Đồ trang trí: chỉ chắn đường, không bấm được.
 export const ROOM_DECOR = {
+  chair: { x: 86, y: 152, box: [78, 131, 94, 152], solid: [80, 144, 92, 152] },
   table: { x: 160, y: 172, box: [140, 146, 180, 172], solid: [140, 156, 180, 172] },
   coat:  { x: 103, y: 288, box: [92, 242, 114, 290],  solid: [98, 281, 110, 290] },
   ...(WINTER ? {
-    hearth: { x: 116, y: 108, box: [103, 58, 129, 108],  solid: [103, 98, 129, 108] },
-    tree:   { x: 208, y: 112, box: [191, 56, 225, 114],  solid: [195, 98, 221, 112] }
+    hearth: { x: 112, y: 108, box: [99, 58, 125, 108],   solid: [99, 98, 125, 108] },
+    tree:   { x: 74,  y: 256, box: [57, 200, 91, 258],   solid: [62, 246, 88, 256] }
   } : {
-    fern:   { x: 115, y: 110, box: [101, 68, 129, 111],  solid: [108, 98, 122, 110] },
-    ficus:  { x: 206, y: 110, box: [192, 64, 220, 111],  solid: [199, 98, 213, 110] }
+    fern:   { x: 111, y: 110, box: [97, 68, 125, 111],   solid: [104, 98, 118, 110] },
+    ficus:  { x: 74,  y: 257, box: [60, 211, 88, 258],   solid: [67, 248, 81, 257] }
   })
 };
 
+// Mặt trước nằm chéo được chia thành các lát dọc hẹp để va chạm bám đúng theo tường.
+function solidsOf(p) {
+  if (!p.side) return p.solid ? [p.solid] : [];
+  const [l, , r] = p.box, slices = [];
+  for (let x = l; x < r; x += 4) {
+    const end = Math.min(r, x + 4), at = Math.min(p.x1 - 1, Math.max(p.x0, p.side === "left" ? x : end - 1));
+    slices.push([x, ROOM_HEX.top, end, propFloor(p, at)]);
+  }
+  return slices;
+}
 export const ROOM_SOLIDS = Object.values({ ...ROOM_LAYOUT, ...ROOM_DECOR })
-  .filter((p) => p.solid)
-  .map(({ solid: [x0, y0, x1, y1] }) => ({ x0, y0, x1, y1 }));
+  .flatMap(solidsOf)
+  .map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }));
 
-// Lòng kính bể cá, nơi cá bơi và thức ăn rơi.
-export const ROOM_TANK = { x: 263, y: 150, w: 34, h: 23 };
+// Lòng kính bể cá, tính từ góc trên trái của hình bể khi chưa xoay theo tường.
+export const ROOM_TANK = { x: 2, y: 6, w: 34, h: 23 };
 
 export const ROOM_ACTORS = {
   ...Object.fromEntries(Object.entries(ROOM_LAYOUT).map(([kind, p]) => [kind, { x: p.pt[0], y: p.pt[1], standX: p.stand[0], standY: p.stand[1] }])),
@@ -125,7 +158,7 @@ export const OLD_BOX_SPOTS = {
   ],
   room_home: [
     { id: "sofa",   x: 110, y: 198 },
-    { id: "scope",  x: 206, y: 138 },
-    { id: "arcade", x: 126, y: 248 }
+    { id: "scope",  x: 218, y: 172 },
+    { id: "coat",   x: 128, y: 250 }
   ]
 };

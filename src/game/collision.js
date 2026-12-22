@@ -1,5 +1,5 @@
 import { pondRange } from "./pond.js";
-import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_LAYOUT, ROOM_HEX, roomHalfWidth, GATE } from "../data/world.js";
+import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_LAYOUT, ROOM_HEX, roomHalfWidth, propColumn, GATE } from "../data/world.js";
 import { currentScene } from "./scene-state.js";
 import { FAREWELL_COPY, OLD_BOX_COPY, THOUGHTS_COPY, POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
@@ -100,8 +100,12 @@ export function slideInRoom(x, y, stepX, stepY) {
   return null;
 }
 
-// Món đồ nằm dưới ngón tay. Món nhỏ được nới vùng chạm tới 44 điểm (44px thật trên màn hình 360px).
+// Món đồ nằm dưới ngón tay. Món nhỏ được nới vùng chạm tới 44 điểm nếu còn chỗ trống (44px thật trên màn hình 360px).
 export function roomPropAt(x, y) {
+  for (const [kind, p] of Object.entries(ROOM_LAYOUT)) {
+    const span = propColumn(p, Math.floor(x)); // trúng hình món nào thì là món đó, phần trống xét sau
+    if (span && y >= span[0] && y <= span[1]) return kind;
+  }
   let best = null, bestDist = Infinity;
   for (const [kind, p] of Object.entries(ROOM_LAYOUT)) {
     const [l, t, r, b] = p.tap || p.box;
