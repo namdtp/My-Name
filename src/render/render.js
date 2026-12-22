@@ -15,7 +15,7 @@ import { player, pets, particles } from "../game/entities.js";
 import { BUILDINGS, TILE, TREES, WORLD_W, WORLD_H, REDUCED_MOTION } from "../data/world.js";
 import { drawBuilding, drawTree, STRING_LIGHTS } from "./buildings.js";
 import { drawSnowfall } from "./snow.js";
-import { WINTER_PALETTE, lightColor } from "../data/season.js";
+import { WINTER, WINTER_PALETTE, lightColor } from "../data/season.js";
 import { SECRETS, POND_COPY } from "../data/content.js";
 import { drawSecretItem, drawPet } from "./animals.js";
 import { drawPlayer } from "./avatars.js";
@@ -204,8 +204,10 @@ export function renderGame(ts, timeSec) {
 
   // 6b. Diagonal warm sunbeams & sunlit drifting pollen (morning / day / golden sunset)
   if (ts.nightFactor < 0.72) {
-    const beamStrength = (1 - ts.nightFactor) * (ts.period === "sunset" || ts.period === "morning" ? 0.09 : 0.055);
-    const beamRGB = ts.period === "sunset" ? "255, 214, 200" : ts.period === "morning" ? "226, 238, 255" : "232, 244, 255";
+    const beamStrength = (1 - ts.nightFactor) * (ts.period === "sunset" || ts.period === "morning" ? (WINTER ? 0.09 : 0.14) : (WINTER ? 0.055 : 0.085));
+    const beamRGB = WINTER
+      ? (ts.period === "sunset" ? "255, 214, 200" : ts.period === "morning" ? "226, 238, 255" : "232, 244, 255")
+      : (ts.period === "sunset" ? "255, 198, 112" : ts.period === "morning" ? "255, 224, 152" : "255, 248, 200");
     const drift = REDUCED_MOTION ? 0 : Math.sin(timeSec * 0.25) * 6;
     ctx.save();
     const beams = [
@@ -228,25 +230,39 @@ export function renderGame(ts, timeSec) {
       ctx.closePath();
       ctx.fill();
     }
-    // Cold snow glints twinkling on the ground
-    for (let i = 0; i < GLINTS.length; i++) {
-      const gl = GLINTS[i];
-      if (gl.x < camX - 4 || gl.x > camX + camera.w + 4 || gl.y < camY - 4 || gl.y > camY + camera.h + 4) continue;
-      const tw = REDUCED_MOTION ? 0.5 : Math.sin(timeSec * 1.6 + gl.ph);
-      if (tw < 0.25) continue;
-      ctx.fillStyle = `rgba(255, 255, 255, ${((tw - 0.25) * 1.2 * (1 - ts.nightFactor)).toFixed(2)})`;
-      ctx.fillRect(gl.x, gl.y, 2, 2);
-      if (tw > 0.8) {
-        ctx.fillRect(gl.x - 1, gl.y, 4, 1);
-        ctx.fillRect(gl.x, gl.y - 1, 2, 4);
+    if (WINTER) {
+      // Cold snow glints twinkling on the ground
+      for (let i = 0; i < GLINTS.length; i++) {
+        const gl = GLINTS[i];
+        if (gl.x < camX - 4 || gl.x > camX + camera.w + 4 || gl.y < camY - 4 || gl.y > camY + camera.h + 4) continue;
+        const tw = REDUCED_MOTION ? 0.5 : Math.sin(timeSec * 1.6 + gl.ph);
+        if (tw < 0.25) continue;
+        ctx.fillStyle = `rgba(255, 255, 255, ${((tw - 0.25) * 1.2 * (1 - ts.nightFactor)).toFixed(2)})`;
+        ctx.fillRect(gl.x, gl.y, 2, 2);
+        if (tw > 0.8) {
+          ctx.fillRect(gl.x - 1, gl.y, 4, 1);
+          ctx.fillRect(gl.x, gl.y - 1, 2, 4);
+        }
+      }
+    } else {
+      // Subtle sunlit pollen motes floating slowly
+      if (!REDUCED_MOTION) {
+        for (let i = 0; i < 14; i++) {
+          const mx = ((i * 97 + timeSec * (5 + (i % 3) * 2)) % (WORLD_W - 24)) + 12;
+          if (mx < camX - 4 || mx > camX + camera.w + 4) continue;
+          const my = 32 + ((i * 53 + Math.sin(timeSec * 0.9 + i) * 14 + WORLD_H) % (WORLD_H - 56));
+          const ma = (0.28 + 0.35 * Math.sin(timeSec * 2 + i * 1.3)) * (1 - ts.nightFactor);
+          ctx.fillStyle = `rgba(255, 250, 206, ${Math.max(0, ma).toFixed(2)})`;
+          ctx.fillRect(Math.round(mx), Math.round(my), 2, 2);
+        }
       }
     }
     ctx.restore();
   }
 
   // 6c. Warm golden light pools (faint by day, full at night) + coloured string-light glows
-  {
-    const glowPower = Math.max(0.16, Math.min(1, (ts.nightFactor - 0.18) / 0.65));
+  if (WINTER || ts.nightFactor > 0.22) {
+    const glowPower = Math.max(WINTER ? 0.16 : 0, Math.min(1, (ts.nightFactor - 0.18) / 0.65));
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     for (const lp of OUTDOOR_LAMPS) {
@@ -270,9 +286,11 @@ export function renderGame(ts, timeSec) {
   }
 
   // 6d. Falling snow (world space inside the camera transform, after the tint, before the vignette)
-  const snowDt = lastSnowT < 0 ? 0 : timeSec - lastSnowT;
-  lastSnowT = timeSec;
-  drawSnowfall(ctx, camera, snowDt, timeSec);
+  if (WINTER) {
+    const snowDt = lastSnowT < 0 ? 0 : timeSec - lastSnowT;
+    lastSnowT = timeSec;
+    drawSnowfall(ctx, camera, snowDt, timeSec);
+  }
 
   // 7. Farm fireflies with soft halos around pond & garden at night
   drawFireflies(ctx, ts, timeSec);

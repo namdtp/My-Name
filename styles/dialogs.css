@@ -7,9 +7,14 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(8, 16, 36, 0.62);
   backdrop-filter: blur(2px);
   overscroll-behavior: contain;
+}
+:where([data-season="winter"]) .overlay {
+  background: rgba(8, 16, 36, 0.62);
+}
+:where([data-season="green"]) .overlay {
+  background: rgba(16, 10, 6, 0.62);
 }
 .overlay.open {
   display: flex;
@@ -23,6 +28,11 @@
   display: flex;
   flex-direction: column;
   background: var(--paper);
+  overflow: hidden;
+  animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  will-change: transform;
+}
+:where([data-season="winter"]) .dialog {
   border: 4px solid #12213d;
   border-radius: 12px;
   box-shadow:
@@ -30,18 +40,29 @@
     0 8px 0 #12213d,
     0 20px 44px rgba(0, 0, 0, 0.55),
     inset 0 2px 0 var(--paper-light);
-  overflow: hidden;
-  animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15);
-  will-change: transform;
+}
+:where([data-season="green"]) .dialog {
+  border: 4px solid #2b180c;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 2px var(--wood-light),
+    0 8px 0 #2b180c,
+    0 20px 44px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 var(--paper-light);
 }
 
 .dialog.ending-dialog {
   border-color: #8c5308;
-  background: linear-gradient(180deg, #fff5d1 0%, #f4e7c8 100%);
   box-shadow:
     0 0 0 2px var(--gold),
     0 8px 0 #6e3d05,
     0 20px 48px rgba(0, 0, 0, 0.6);
+}
+:where([data-season="winter"]) .dialog.ending-dialog {
+  background: linear-gradient(180deg, #fff5d1 0%, #f4e7c8 100%);
+}
+:where([data-season="green"]) .dialog.ending-dialog {
+  background: linear-gradient(180deg, #fff5d1 0%, #f6dfa4 100%);
 }
 
 /* Grab handle pill for mobile Bottom Sheet */
@@ -60,12 +81,22 @@
   width: 44px;
   height: 5px;
   border-radius: 999px;
-  background: rgba(31, 58, 99, 0.42);
   transition: width 0.14s ease, background-color 0.14s ease;
+}
+:where([data-season="winter"]) .sheet-handle span {
+  background: rgba(31, 58, 99, 0.42);
+}
+:where([data-season="green"]) .sheet-handle span {
+  background: rgba(92, 51, 23, 0.42);
 }
 .dialog.is-dragging .sheet-handle span {
   width: 58px;
+}
+:where([data-season="winter"]) .dialog.is-dragging .sheet-handle span {
   background: rgba(31, 58, 99, 0.72);
+}
+:where([data-season="green"]) .dialog.is-dragging .sheet-handle span {
+  background: rgba(92, 51, 23, 0.72);
 }
 
 .dialog-head {
@@ -74,8 +105,13 @@
   gap: 12px;
   padding: 12px 14px;
   background: linear-gradient(180deg, var(--paper-light), var(--paper-dark));
-  border-bottom: 3px solid #12213d;
   flex-shrink: 0;
+}
+:where([data-season="winter"]) .dialog-head {
+  border-bottom: 3px solid #12213d;
+}
+:where([data-season="green"]) .dialog-head {
+  border-bottom: 3px solid #2b180c;
 }
 
 .portrait {
@@ -86,9 +122,15 @@
   place-items: center;
   font-size: 28px;
   background: linear-gradient(180deg, #9ed8f7, var(--sky-card));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 3px 0 var(--wood-mid);
+}
+:where([data-season="winter"]) .portrait {
   border: 3px solid #12213d;
   border-radius: 9px;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 3px 0 var(--wood-mid);
+}
+:where([data-season="green"]) .portrait {
+  border: 3px solid #2b180c;
+  border-radius: 9px;
 }
 
 .dialog-titles {
@@ -131,7 +173,12 @@
   background: var(--paper-light);
   border: 2.5px solid var(--wood-mid);
   border-radius: 8px;
+}
+:where([data-season="winter"]) .item {
   box-shadow: 0 2px 0 rgba(31, 58, 99, 0.25);
+}
+:where([data-season="green"]) .item {
+  box-shadow: 0 2px 0 rgba(92, 51, 23, 0.25);
 }
 .item:last-child { margin-bottom: 0; }
 .item h3 {
@@ -151,12 +198,17 @@
   display: inline-block;
   padding: 1px 7px;
   margin: 0 4px 4px 0;
-  background: #dccaa0;
   border: 1.5px solid var(--wood-mid);
   border-radius: 5px;
   font-size: 11.5px;
   font-weight: 600;
   color: var(--ink);
+}
+:where([data-season="winter"]) .tag {
+  background: #dccaa0;
+}
+:where([data-season="green"]) .tag {
+  background: #e6c67c;
 }
 .pips {
   display: inline-flex;
@@ -192,9 +244,6 @@
   min-height: 40px;
   padding: 8px 13px;
   background: var(--paper-light);
-  border: 2.5px solid #12213d;
-  border-radius: 8px;
-  box-shadow: 0 3px 0 #12213d;
   font-family: var(--font);
   font-size: 12.5px;
   font-weight: 700;
@@ -206,16 +255,37 @@
   touch-action: manipulation;
   transition: transform 0.1s ease, background-color 0.12s ease;
 }
+:where([data-season="winter"]) .btn {
+  border: 2.5px solid #12213d;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 #12213d;
+}
+:where([data-season="green"]) .btn {
+  border: 2.5px solid #2b180c;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 #2b180c;
+}
 .btn:hover { background: #fff9e3; }
 .btn:active {
   transform: translateY(2px);
+}
+:where([data-season="winter"]) .btn:active {
   box-shadow: 0 1px 0 #12213d;
+}
+:where([data-season="green"]) .btn:active {
+  box-shadow: 0 1px 0 #2b180c;
 }
 .btn-primary {
   background: var(--leaf-bright);
+  color: #0e2e0f;
+}
+:where([data-season="winter"]) .btn-primary {
   border-color: #0f4a2e;
   box-shadow: 0 3px 0 #0f4a2e;
-  color: #0e2e0f;
+}
+:where([data-season="green"]) .btn-primary {
+  border-color: #1e4d1e;
+  box-shadow: 0 3px 0 #1e4d1e;
 }
 .btn-primary:hover { background: #7dd96e; }
 
@@ -230,7 +300,8 @@
   line-height: 1.45;
   color: var(--ink);
 }
-.clue-box strong { color: #8f1d2a; }
+:where([data-season="winter"]) .clue-box strong { color: #8f1d2a; }
+:where([data-season="green"]) .clue-box strong { color: #7a3e09; }
 .clue-actions {
   margin-top: 8px;
   display: flex;
@@ -245,8 +316,13 @@
   gap: 10px;
   padding: 10px 14px;
   background: var(--paper-dark);
-  border-top: 3px solid #12213d;
   flex-shrink: 0;
+}
+:where([data-season="winter"]) .dialog-foot {
+  border-top: 3px solid #12213d;
+}
+:where([data-season="green"]) .dialog-foot {
+  border-top: 3px solid #2b180c;
 }
 .dialog-foot-meta {
   font-size: 11.5px;
@@ -370,17 +446,17 @@
 }
 
 /* ===== Winter layer: parchment cards with holly and gold ===== */
-.overlay { background: rgba(8, 16, 36, 0.7); }
-.dialog {
+:where([data-season="winter"]) .overlay { background: rgba(8, 16, 36, 0.7); }
+:where([data-season="winter"]) .dialog {
   border-color: #0f4a2e;
   box-shadow: 0 0 0 2px #ffd247, 0 8px 0 #0a2f1e, 0 20px 44px rgba(0, 0, 0, 0.55), inset 0 2px 0 var(--paper-light);
 }
-.dialog.ending-dialog {
+:where([data-season="winter"]) .dialog.ending-dialog {
   border-color: #8f1d2a;
   background: linear-gradient(180deg, #fffbe8 0%, #f4e7c8 100%);
   box-shadow: 0 0 0 2px #ffd247, 0 8px 0 #5c1020, 0 20px 48px rgba(0, 0, 0, 0.6);
 }
-.dialog-head {
+:where([data-season="winter"]) .dialog-head {
   position: relative;
   border-bottom-color: #0f4a2e;
   background:
@@ -389,7 +465,7 @@
     radial-gradient(circle at 97% 72%, #c62f3a 3px, transparent 3.6px),
     linear-gradient(180deg, var(--paper-light), var(--paper-dark));
 }
-.dialog-head::after {
+:where([data-season="winter"]) .dialog-head::after {
   content: "";
   position: absolute;
   left: 0; right: 0; bottom: -3px;
@@ -397,28 +473,28 @@
   background: repeating-linear-gradient(135deg, #c62f3a 0 5px, #ffffff 5px 10px);
   pointer-events: none;
 }
-.dialog-foot { border-top-color: #0f4a2e; }
-.sheet-handle { background: var(--paper-light); }
-.sheet-handle span { background: #ffd247; box-shadow: 0 0 0 1.5px #12213d; }
-.dialog.is-dragging .sheet-handle span { background: #ffb347; }
-.portrait { background: linear-gradient(180deg, #e8f7ff, #8fcbe8); }
-.item { border-color: #3c6296; }
-.tag { background: #e8f7ff; border-color: #3c6296; }
-.pips i { background: #e1eefa; border-radius: 50%; width: 11px; height: 11px; border-color: #1f3a63; }
-.pips i.f { background: #c62f3a; box-shadow: inset 1px 1px 0 #ff8f99; }
-.pips i.f:nth-child(even) { background: #1f7a4d; box-shadow: inset 1px 1px 0 #6fe0a0; }
-.pips i.f:nth-child(3n) { background: #ffd247; box-shadow: inset 1px 1px 0 #fff3b0; }
-.clue-box { background: #fff7e2; border-color: #1f7a4d; }
+:where([data-season="winter"]) .dialog-foot { border-top-color: #0f4a2e; }
+:where([data-season="winter"]) .sheet-handle { background: var(--paper-light); }
+:where([data-season="winter"]) .sheet-handle span { background: #ffd247; box-shadow: 0 0 0 1.5px #12213d; }
+:where([data-season="winter"]) .dialog.is-dragging .sheet-handle span { background: #ffb347; }
+:where([data-season="winter"]) .portrait { background: linear-gradient(180deg, #e8f7ff, #8fcbe8); }
+:where([data-season="winter"]) .item { border-color: #3c6296; }
+:where([data-season="winter"]) .tag { background: #e8f7ff; border-color: #3c6296; }
+:where([data-season="winter"]) .pips i { background: #e1eefa; border-radius: 50%; width: 11px; height: 11px; border-color: #1f3a63; }
+:where([data-season="winter"]) .pips i.f { background: #c62f3a; box-shadow: inset 1px 1px 0 #ff8f99; }
+:where([data-season="winter"]) .pips i.f:nth-child(even) { background: #1f7a4d; box-shadow: inset 1px 1px 0 #6fe0a0; }
+:where([data-season="winter"]) .pips i.f:nth-child(3n) { background: #ffd247; box-shadow: inset 1px 1px 0 #fff3b0; }
+:where([data-season="winter"]) .clue-box { background: #fff7e2; border-color: #1f7a4d; }
 
 /* Buttons: red with cream text, snow cap, hover/active */
-.btn {
+:where([data-season="winter"]) .btn {
   position: relative;
   background: #c62f3a;
   border-color: #12213d;
   box-shadow: 0 3px 0 #12213d, inset 0 2px 0 rgba(255, 143, 153, 0.55);
   color: var(--cream);
 }
-.btn::before {
+:where([data-season="winter"]) .btn::before {
   content: "";
   position: absolute;
   left: 5px; right: 5px; top: -4px;
@@ -427,19 +503,19 @@
   pointer-events: none;
   clip-path: polygon(0 100%, 0 62%, 8% 62%, 8% 34%, 22% 34%, 22% 0, 46% 0, 46% 38%, 60% 38%, 60% 14%, 80% 14%, 80% 52%, 92% 52%, 92% 62%, 100% 62%, 100% 100%);
 }
-.btn:hover { background: #d9404c; }
-.btn:active { background: #a52430; box-shadow: 0 1px 0 #12213d; }
-.btn:disabled { background: #7b6a72; color: #e8e1d8; box-shadow: 0 3px 0 #12213d; cursor: not-allowed; }
-.btn-primary {
+:where([data-season="winter"]) .btn:hover { background: #d9404c; }
+:where([data-season="winter"]) .btn:active { background: #a52430; box-shadow: 0 1px 0 #12213d; }
+:where([data-season="winter"]) .btn:disabled { background: #7b6a72; color: #e8e1d8; box-shadow: 0 3px 0 #12213d; cursor: not-allowed; }
+:where([data-season="winter"]) .btn-primary {
   background: #1f7a4d;
   border-color: #12213d;
   box-shadow: 0 3px 0 #0a2f1e, inset 0 2px 0 rgba(111, 224, 160, 0.5);
   color: var(--cream);
 }
-.btn-primary:hover { background: #2a8f5c; }
-.btn-primary:active { background: #17603c; box-shadow: 0 1px 0 #0a2f1e; }
+:where([data-season="winter"]) .btn-primary:hover { background: #2a8f5c; }
+:where([data-season="winter"]) .btn-primary:active { background: #17603c; box-shadow: 0 1px 0 #0a2f1e; }
 @media (max-width: 619px) {
-  .dialog {
+  :where([data-season="winter"]) .dialog {
     box-shadow: 0 -3px 0 #ffd247, 0 -10px 34px rgba(0, 0, 0, 0.52);
   }
 }

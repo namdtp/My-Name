@@ -1,4 +1,8 @@
 :root {
+  --sky-card: #88ccf1;
+  --font: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+:root:where([data-season="winter"]) {
   --paper: #f4e7c8;
   --paper-light: #fff7e2;
   --paper-dark: #dccaa0;
@@ -14,9 +18,21 @@
   --red-dark: #8f1d2a;
   --cream: #fff3d6;
   --snow: #f4f9ff;
-  --sky-card: #88ccf1;
   --shadow: rgba(6, 14, 34, 0.45);
-  --font: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+:root:where([data-season="green"]) {
+  --paper: #f6dfa4;
+  --paper-light: #fdf0c8;
+  --paper-dark: #e6c67c;
+  --wood: #5c3317;
+  --wood-mid: #8b5228;
+  --wood-light: #b6753e;
+  --ink: #2b180c;
+  --ink-soft: #634129;
+  --leaf: #459641;
+  --leaf-bright: #67c259;
+  --gold: #f5b935;
+  --shadow: rgba(20, 12, 6, 0.38);
 }
 
 * {
@@ -33,10 +49,15 @@ html, body {
   overscroll-behavior: none;
   font-family: var(--font);
   color: var(--ink);
-  background: linear-gradient(180deg, #0b1730 0%, #1b2f4f 55%, #2c4a78 100%) #0f1c33;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+html:where([data-season="winter"]), :where([data-season="winter"]) body {
+  background: linear-gradient(180deg, #0b1730 0%, #1b2f4f 55%, #2c4a78 100%) #0f1c33;
+}
+html:where([data-season="green"]), :where([data-season="green"]) body {
+  background: #172336;
 }
 
 :focus:not(:focus-visible) {
@@ -66,7 +87,8 @@ html, body {
   font: bold 16px/1.5 var(--font);
 }
 #portrait-guide p { margin: 0; }
-#portrait-guide::backdrop { background: #0f1c33; }
+:where([data-season="winter"]) #portrait-guide::backdrop { background: #0f1c33; }
+:where([data-season="green"]) #portrait-guide::backdrop { background: #172336; }
 
 /* Fullscreen real-time sky & nature canvas */
 #bg-canvas {

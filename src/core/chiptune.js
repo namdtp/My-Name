@@ -81,6 +81,7 @@ export function playRecord(ctx, song, destination = ctx.destination) {
   source.buffer = renderRecord(ctx, song);
   source.loop = true;
   const volume = ctx.createGain();
+  volume.gain.value = 2.8; // about -32 LUFS on the bar's music bus, a touch above the background music
   source.connect(volume).connect(destination);
   source.start();
   return () => {

@@ -1,3 +1,4 @@
+import "./ui/season-page.js";
 import { frameLimiter } from "./core/frame-rate.js";
 import { getTimeState, drawBackdrop } from "./render/sky.js";
 import { updateClockHud, refreshHud } from "./ui/hud.js";

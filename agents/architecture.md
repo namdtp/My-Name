@@ -83,3 +83,11 @@
   - Web Audio API 8-bit (`pick`, `page`, `wish`, `door`, `step`, `type`, `open`, `close`, `meow`, `plop`, `secret`, `fanfare`) kết hợp bộ âm thanh nền thiên nhiên tổng hợp (`AMBIENT`: tiếng lá xào xạc pink-noise LFO, tiếng dế, tiếng ếch, tiếng mèo kêu — tự dịu nhẹ hơn khi vào trong phòng).
   - **Mặc định TẮT** (`enabled = false`); bật/tắt chung bằng nút loa (`#btn-sound`) và tùy chỉnh từng lớp qua popover `#ambient-pop` (`🍃`).
 
+## Đổi mùa
+
+Công tắc duy nhất: `<html data-season="winter">` trong `index.html`. Đổi thành `green` để về mùa thường. Xem thử không cần sửa file: `?season=green` hoặc `?season=winter`.
+
+- **JS:** `src/data/season.js` đọc thuộc tính đó ra hằng `WINTER`; các module vẽ, âm thanh và va chạm rẽ nhánh theo hằng này.
+- **Chữ:** `content.js` là bản mùa đông và bản chung. `content-green.js` chỉ ghi câu khác đi, theo vị trí phần tử, nên thêm/xóa phần tử trong mảng của `content.js` phải sửa số bên đó. `tests/season.test.mjs` bắt chữ mùa đông còn sót.
+- **CSS:** khai báo riêng từng mùa bọc trong `:where([data-season="..."])` để không tăng độ ưu tiên.
+- **Phải sửa tay khi đổi mùa thật sự** (ứng dụng chat không chạy JS khi lấy bản xem trước): `theme-color`, `title`, `description`, `og:title`, `og:description`, `og:image` (`src/share/green.png`), `og:image:alt` và biểu tượng trong `index.html`.

@@ -1,3 +1,4 @@
+import { WINTER } from "../data/season.js";
 import { frameLimiter } from "../core/frame-rate.js";
 import {
   D,
@@ -457,7 +458,7 @@ export function openBar(onLeave, nextId) {
     panel.append(status);
   }
 
-  function showRecords(classic = false) {
+  function showRecords(classic = !WINTER) {
     view.hidden = false;
     const shelf = classic ? records : christmasRecords;
     const titles = shelf.map(record => classic ? record[0] : record.title);

@@ -2,7 +2,16 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, bàn giao toàn dự án: `feat/winter` là bản game mới nhất)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, trả nợ: đổi mùa, hình cây, ảnh chia sẻ, âm lượng)
+
+- **Đổi mùa chạy thật:** sửa `data-season` trong `index.html` (xem mục "Đổi mùa" ở `architecture.md`). Mùa thường lấy lại hình, chữ, CSS, tiếng nền của `work`, giữ các bản sửa lỗi sau này. Mèo Xám có ở cả hai mùa; đồ Noel chỉ có ở mùa đông.
+- **Vườn đam mê:** vẽ lại Hoa tuyết, Cây tầm gửi, Cây trạng nguyên, Mầm sương giá cho khớp tên.
+- **Ảnh chia sẻ:** `src/share/{winter,green}.png` cùng thẻ `og:image`, `twitter:card`. Địa chỉ tuyệt đối theo `namthugian.vercel.app`; đổi tên miền thì sửa lại.
+- **Âm thanh:** tiếng nền mùa đông trước đây câm hoàn toàn (`AMBIENT` gọi biến nằm trong `SFX`), đã sửa. Nhạc nền từ khoảng −57 lên −34 LUFS, đĩa nhạc từ −41 lên −32 LUFS, đỉnh dưới −18 dBFS.
+- **Kiểm tra:** so từng điểm ảnh hai mùa với `feat/winter` và `work` (chỉ khác 4 cây vẽ lại), test tự động, `tests/e2e/instagram-check.cjs` đạt 5 cỡ màn hình ở cả hai mùa.
+- **Chưa kiểm:** Instagram trên điện thoại thật, nghe thật bằng tai, bản xem trước đường dẫn sau khi lên `main`.
+
+## Bản trước — 2026-12-22 (Claude Code, bàn giao toàn dự án: `feat/winter` là bản game mới nhất)
 
 - **Đã xong gần đây:** khối Tarot trở lại đúng câu của `work`; bỏ từ khóa của 22 lá (66 thông điệp giữ nguyên); tên lá trên PNG tách 2 dòng. Chữ mùa đông ngoài Tarot giữ nguyên theo ý chủ dự án.
 - **Kiểm tra:** `tests/core.test.mjs` 11/11; 66 thông điệp Tarot trên 6 viewport (`320×568` → `1280×800`) không tràn, không lỗi console.
