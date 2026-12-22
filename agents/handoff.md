@@ -2,7 +2,23 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-14 (Antigravity, cải tiến Frontend trên nhánh `main` & cầu nối sẵn sàng nối backend)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, bàn giao toàn dự án: `main` chưa có bản mùa đông)
+
+- **Hiện trạng `main`:** không đổi code từ 14/12, vẫn tĩnh 100%, không có Firebase.
+- **Lưu ý:** nếu Vercel phát hành từ `main`, link Instagram/TikTok/email khách bấm vào là link mẫu. Liên hệ thật đã có từ `work` trở đi.
+- **Bước tiếp theo:** thử `feat/winter` trong Instagram trên điện thoại thật rồi gộp vào `main` khi chủ dự án đồng ý (fast-forward, không xung đột). Không gộp `feat/firebase-v2` vào `main` khi chưa có yêu cầu.
+- **Bản đồ nhánh** (`A → B` nghĩa là B chứa toàn bộ A): `main` → `work` → `feat/winter` → `feat/firebase-v2`.
+
+  | Nhánh | Commit code | Nội dung |
+  |---|---|---|
+  | `main` | `7623912` | Bản ổn định 14/12. Liên hệ vẫn là mẫu (`instagram.com`, `hello@example.com`) |
+  | `work` | `01ae6bd` | Lời thoại mới, liên hệ thật, món bí mật quầy bar, tối ưu FPS, không lưu `localStorage` |
+  | `feat/winter` | `6aa89e1` | **Bản game mới nhất**: giao diện Giáng sinh, mèo Xám, nhạc Noel, Tarot bỏ từ khóa |
+  | `feat/firebase-v2` | `6c956c5` | Game mùa đông + backend: nhớ tên khách, lượt ghé, hộp thư riêng |
+  | `chore/env-setup` | `af400b7` | Chỉ thêm `.agents/environment.json`, PR số 1 đang mở |
+  | `feat/passion-garden`, `feat/firebase-analytics` | `87a01a6`, `9e51f32` | Không dùng nữa: nhánh đầu đã gộp hết vào `main`, nhánh sau đã có `feat/firebase-v2` thay thế |
+
+## Bản trước — 2026-12-14 (Antigravity, cải tiến Frontend trên nhánh `main` & cầu nối sẵn sàng nối backend)
 
 - **Nhánh hiện tại:** `main` (giữ nguyên 100% tĩnh, không chứa mã Firebase hay lời gọi mạng theo quy tắc `AGENTS.md`). Nhánh backend Spark-safe **`feat/firebase-v2`** (`fc48ee0`) đã push riêng lên GitHub.
 - **3 nhóm cải tiến chính trên `main`:**
