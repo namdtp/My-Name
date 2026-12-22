@@ -16,7 +16,7 @@
 3. **Lớp nền bầu trời / phòng tối (`#bg-canvas`)**
    - Khi ở `outdoor_farm`: đọc `new Date()` qua `getTimeState()`, vẽ bầu trời 14 dải màu, mặt trời/pha trăng (`getLunarPhase()`), sao băng, mây trôi mượt, chim, núi đồi, cối xay gió, nhà xa và đom đóm đêm.
    - Khi ở `room_home`: tự chuyển sang nền tối ấm kiểu *Eastward* (`#0b0912` → `#181120`) kèm quầng sáng trung tâm và hạt bụi ấm.
-4. **Lớp thế giới game (`#game`) — 2 cảnh chuyển mượt (`transitionToScene`)**
+4. **Lớp thế giới game (`#game`) — 3 cảnh chuyển mượt (`transitionToScene`)**
    - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao cá bờ đá cong (`POND_RIM_CACHE`), 5 công trình, 3 bé mèo Sữa / Mực / Husky, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
    - **`room_home` (`320 × 320 px`, phòng lục giác):** Offscreen cache `roomHomeCache` (`src/render/room-art.js`: sàn gỗ, ba mảng tường sau, thảm, tranh, cửa ra ở cạnh dưới). Đồ vật vẽ ở `src/render/room-props.js`, mỗi món một hàm nhìn thẳng từ trước; `interior.js` vẽ lại chúng mỗi khung hình theo thứ tự `y` để người đứng sau bị che đúng.
      - Mobile (`320×320`): khóa camera `(0, 0)` hiển thị trọn căn phòng 1:1.
@@ -99,6 +99,25 @@ Sàn lục giác `ROOM_HEX`: `(84,98) (236,98) (310,194) (236,290) (84,290) (10,
 - **Chiếc hộp:** `src/game/old-box.js` (`BOX_TRIGGERS`), vị trí ở `OLD_BOX_SPOTS` trong `world.js`. Thêm vị trí thì thêm câu chỉ chỗ trong `OLD_BOX_COPY.places`. Không tính vào 3 bí mật.
 - **Cuộn phim:** `src/ui/farewell.js`, `src/render/farewell.js` (`SCENES`, `makeKeepsakePhoto`). Thêm một loại việc: nghe sự kiện trong `journey.js`, thêm vào `PRIORITY`, thêm câu ở `FAREWELL_COPY.moments` và một cảnh trong `SCENES`.
 - **Phòng suy nghĩ:** `src/ui/thoughts.js`, nhạc ở `src/data/night-jazz.js`. Mở khi `nightFactor > 0.55` (khoảng 18h40 đến 6h10). Mỗi nhóm viết bao nhiêu câu cũng được.
+
+## Một người bạn mùa đông (chỉ khi `WINTER`)
+
+Kịch bản: [`docs/nguoi-tuyet.md`](../docs/nguoi-tuyet.md). Mùa thường `SNOWMAN_COPY` là `null`, nên module nào đọc nó lúc nạp phải chịu được `null`.
+
+| Tệp | Việc |
+|---|---|
+| `src/game/snowman.js` | Trạng thái `snowman = { draft, done, peeked }`, luật lăn, dựng, tên, chốt, chọn câu thoại. Hàm thuần, thử được bằng Node. **Mọi con số chỉnh cảm giác chơi ở `SNOW_TUNE`** |
+| `src/game/snow-yard.js` | Phần chạy theo khung hình: vào, rời sân, đẩy quả cầu, thả quả; Nam ló ra và Nam đi về |
+| `src/ui/yard-hud.js` | Lớp chữ, nút trên sân (`#yard-hud` trong `index.html`), gồm nút Bỏ qua lúc chuyển cảnh |
+| `src/ui/snowman.js` | Lời mời, khung trang trí → tên → tim → chuyện → ảnh (một `openMemoryRoom` duy nhất), trò chuyện |
+| `src/render/snowman.js` | Hình người tuyết hai cỡ (`drawFriend`, `drawFriendSmall`), phông sân, cảnh gần `drawSnowScene` |
+| `src/render/snow-yard.js` | Vẽ sân theo từng bước, màn tuyết `drawSnowCurtain`, phần quanh cây thông |
+
+- **Các bước của bản nháp:** `roll → stack → decorate → name → heart`. Tim đầy thì `completeSnowman()` chuyển `draft` thành `done` đúng một lần và phát `garden:snowman-complete` với `{ look, lean }`. **Tên bạn tuyết không bao giờ nằm trong sự kiện.**
+- **Cảnh `snow_yard`:** khung chơi `320×320` (`SNOW_YARD`) nằm giữa ở mọi máy, máy tính vẽ thêm cảnh hai bên. Mèo, ao, hộp đồ cũ, phím `1–5`, ảnh đại diện và nút tiến độ đều nghỉ trong lúc này. Đang ở cảnh khác vườn thì so với `"outdoor_farm"`, đừng so với `"room_home"`.
+- **Màn tuyết:** truyền `snow: { out, in }` cho `transitionToScene`. Giảm chuyển động thì tự đổi thành mờ ngắn.
+- **Trong vườn** (`SNOW_SPOT`): đứng trong 22 điểm quanh `(240,122)` hoặc `(274,128)` thì nút A chọn cây hoặc bạn tuyết trước mèo. Vùng chạm cũng xét trước Quầy bar và mèo. Đế bạn tuyết chỉ chặn đường khi đã nặn xong.
+- **Khung `openMemoryRoom`** có thêm `exitOnly` (chỉ đóng bằng nút hoặc Esc) và `exitLabel`.
 
 ## Đổi mùa
 

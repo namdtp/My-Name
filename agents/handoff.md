@@ -2,7 +2,68 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, phòng lục giác và vẽ lại đồ vật trong nhà Nam)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, Một người bạn mùa đông: nặn người tuyết cùng Nam, giai đoạn 0–4)
+
+**Nhánh:** chỉ `feat/memories`. Theo yêu cầu chủ dự án, **chưa gộp và không đụng** `feat/winter`, `work`, `main`, `feat/firebase-v2`. Chưa tạo PR.
+
+### Đã làm
+
+Kịch bản đang chạy: [`docs/nguoi-tuyet.md`](../docs/nguoi-tuyet.md). Bảng tệp và các quy tắc kỹ thuật: mục "Một người bạn mùa đông" trong [`architecture.md`](./architecture.md).
+
+- **Chơi trọn từ đầu tới cuối:** Nam ló ra sau cây thông → lời mời → màn tuyết → lăn ba quả cầu → dựng → trang trí → đặt tên → trao trái tim → ba nhịp chuyện và 3 giây im lặng → ảnh 1080×1920 → bạn tuyết đứng lại trong vườn, trò chuyện được, Nam vẫy tay đi về.
+- **Rời giữa chừng:** quay lại là làm tiếp đúng bước đó.
+- **Cuộn phim** có thêm cảnh "Nặn người tuyết cùng Nam".
+- **Thay đổi ở phần có sẵn:** bỏ người tuyết trang trí cũ ở `(240,358)`; chiếc hộp đồ cũ biết chờ khi cảnh không có chỗ đặt; `readMove()` trong `controls.js` dùng chung cho vườn và sân; khung kỷ niệm có thêm `exitOnly`.
+- **Ảnh chia sẻ** vẽ lại cả hai mùa. Ngoài người tuyết cũ đã bỏ, ảnh có thêm biển "Ra về" vì cổng làm sau lần vẽ trước.
+
+### Chủ dự án đã chốt
+
+- Bỏ chuyện cờ, thay bằng "càng thân, Nam càng ít nói". Sofa và quân cờ cũ giữ nguyên chữ.
+- Khác bản 2.1: không phóng gần camera, thay bằng tuyết khép về phía cây; khung trang trí không đóng khi chạm nền; tay "vẫy chào" vẫy được cả khi tay kia cầm đồ.
+- Ly chocolate nóng trong `docs/ux-writing-v1.md` có cùng ý "thân rồi thì im re". Khi đưa ly đó vào game thì đổi câu mở.
+
+### Số để chỉnh cảm giác chơi (`SNOW_TUNE` trong `src/game/snowman.js`)
+
+| | Đế | Thân | Đầu |
+|---|---|---|---|
+| Quãng lăn (điểm) | 420 | 300 | 180 |
+| Tốc độ đẩy khi đã lớn (đi bộ là 112) | 70 | 80 | 95 |
+
+Dựng tính theo bán kính quả bên dưới: lệch tới 15% là cân, tới 45% là nghiêng, hơn nữa là trượt. Trượt 2 lần thì Nam xin đỡ. Quả cầu tự đung đưa ±4 điểm, tắt khi giảm chuyển động. Giữ tim 1,5 giây, im lặng 3 giây, tên 24 ký tự. Đây là số khởi điểm, chưa ai chơi thử bằng tay trên điện thoại.
+
+### Đã kiểm tra
+
+- `node --test tests/*.test.mjs`: 39 đạt, trong đó 8 bài mới ở `tests/snowman.test.mjs` (đủ 60 tổ hợp mắt, tay, đồ cầm).
+- `tests/e2e/snowman-check.cjs`: chơi thật bằng Chromium ở `1280×800`, `390×844`, `390×680`, `375×667`, `360×740` (giảm chuyển động), `320×568`. Có cảm ứng, bàn phím, rời rồi nặn tiếp, Sữa đứng sát, vào nhà lúc Nam đang về, bốn kiểu ẩn/hiện tên trên ảnh, bàn phím ảo giả lập, hộp đồ cũ gọi từ trong sân, mùa thường không có dấu vết. Hai cỡ đầu lăn đủ quãng cả ba quả, bốn cỡ còn lại chỉ lăn đoạn cuối cho nhanh.
+- Chạy lại `memories-check`, `room-check`, `instagram-check`: đều đạt.
+- Vẽ sân khoảng 0,7–0,8 ms mỗi khung hình trên máy kiểm thử, ngang khu vườn.
+
+```bash
+python3 -m http.server 8765
+NODE_PATH=$(npm root -g) node tests/e2e/snowman-check.cjs http://localhost:8765/ [thư mục ảnh] [một cỡ, ví dụ 390x680]
+```
+
+Mở thử: `http://localhost:8765/?season=winter`, đi tới gốc cây thông cạnh Quầy bar, bấm A hoặc E.
+
+### Chưa kiểm được ở đây
+
+- Điện thoại thật: cảm giác đẩy quả cầu bằng cần gạt, giữ nút trao tim, gõ tên có dấu bằng bàn phím tiếng Việt.
+- Instagram iOS và Android: nhấn giữ để lưu ảnh, bàn phím che màn hình.
+- Nghe thật tiếng gió, tiếng tuyết, tiếng máy ảnh (mới, chưa đo độ to).
+
+### Đang chờ Nam
+
+- Chữ thật cho 6 món `OLD_BOX_ITEMS` và 6 nhóm `NIGHT_THOUGHTS` (còn `draft: true`). **Không tự bịa kỷ niệm.**
+- Chơi thử rồi cho biết quãng lăn dài hay ngắn, dựng khó hay dễ.
+- Quyết định khi nào gộp `feat/memories` vào nhánh khác. Gộp xong mới xem được bản xem trước đường dẫn thật.
+
+### Việc kế tiếp
+
+1. Chỉnh `SNOW_TUNE` theo phản hồi trên máy thật.
+2. Giai đoạn 5, khi được yêu cầu: ném tuyết, sửa diện mạo, nặn lại, hoạt cảnh mèo với bạn tuyết.
+3. Nhớ bạn tuyết qua các lần ghé cần Firebase, làm ở `feat/firebase-v2`, không làm ở nhánh này.
+
+## Bản trước — 2026-12-22 (Claude Code, phòng lục giác và vẽ lại đồ vật trong nhà Nam)
 
 - **Đã làm** (bảng tọa độ ở mục "Trong phòng `room_home`" của `architecture.md`):
   - Phòng trong nhà thành hình lục giác, đồ lớn áp lưng vào ba mảng tường sau (tủ sách, bàn, bể cá xoay theo tường chéo; máy game cạnh tivi); cửa ra chuyển xuống cạnh dưới. Nhà ngoài vườn giữ nguyên.

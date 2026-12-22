@@ -21,6 +21,7 @@ Nhánh `main` lưu tiến độ trên trình duyệt; nhánh `work` không lưu 
 - **Màn hình Loading & Tạo nhân vật cá nhân hóa:** Tự chọn mũ/phụ kiện (4 kiểu), màu tóc (6), tông da (4), trang phục (6) với bản xem trước pixel 4 hướng và đặt tên hiển thị ngay trên đầu nhân vật; giữ trong RAM phiên (nhánh `work` không ghi `localStorage`) và sẵn sàng hook `farm:profile-saved` cho giai đoạn nối Firebase sau.
 - **Phòng khách `Nhà của Nam` (phím `1`):** Nam chủ động đi theo bạn quanh phòng, ngồi **Sofa chơi Cờ Vua / Cờ Caro** cùng Nam, ghé cạnh tivi chơi **Máy game thùng (🧱 Tetris & 🐹 Đập chuột có hiệu ứng gõ búa, chuột kêu, bom nổ)** lưu kỷ lục, **cho cá ăn**, đổi **3 kênh TV**, đọc **Tủ sách châm ngôn**, xem **Todolist** và ngắm **mặt trời lặn (ban ngày) / bầu trời sao (ban đêm)** qua kính thiên văn ngay cửa sổ.
 - **Khu vườn tương tác:** 4 bé mèo **Sữa** (mèo mướp), **Mực** (mèo đen mắt vàng), **Husky** (mèo xám mắt xanh) và **Xám** (mèo vằn nâu ngực trắng mắt hổ phách) dạo quanh vườn với lời thoại & giọng meo riêng; **Ao cá koi mở rộng** có ghế gỗ dưới ô sọc để ngồi nghỉ, **cho cá ăn** (`F` / nút `B`) và **ném sỏi** (`E` / nút `A`) trực tiếp ngay trên bản đồ; cùng 3 vật phẩm bí mật & lá thư Mini-Ending 5/5.
+- **Một người bạn mùa đông ⛄ (chỉ mùa đông, nhánh `feat/memories`):** Ra cây thông nặn người tuyết cùng Nam: lăn ba quả cầu, dựng, chọn đồ, đặt tên, trao trái tim, chụp ảnh. Nặn xong bạn tuyết đứng lại trong vườn và trò chuyện được.
 - **Tối ưu Mobile Thumb-Zone & âm thanh 8-bit / thiên nhiên:** Khung nhìn `320×320` đo động theo `visualViewport`, chạm bản đồ, joystick + cặp nút `A/B` gọn gàng cả trên Instagram IAB (`390×680`) và `320×568`, hộp thoại Bottom Sheet vuốt xuống để đóng, âm thanh mặc định tắt (`🔇`).
 
 ## Chạy thử
@@ -36,6 +37,7 @@ Từ thư mục chứa `index.html`, chạy `python -m http.server 8765 --bind 0
 | Bản nhạc chiptune Giáng sinh 8-bit | [src/data/christmas.js](src/data/christmas.js) |
 | Đồ họa & điều khiển Quầy bar, bốc bài Tarot, hóa đơn 0đ | [src/render/bar.js](src/render/bar.js), [src/render/tarot.js](src/render/tarot.js), [src/ui/bar.js](src/ui/bar.js), [src/ui/receipt.js](src/ui/receipt.js) |
 | Đồ họa, mini-game & thẻ PNG Vườn đam mê | [src/render/garden.js](src/render/garden.js), [src/render/garden-cards.js](src/render/garden-cards.js), [src/ui/garden.js](src/ui/garden.js), [src/ui/garden-games.js](src/ui/garden-games.js), [src/core/garden.js](src/core/garden.js) |
+| Người tuyết: chữ, luật chơi, hình vẽ | `SNOWMAN_COPY` trong [content.js](src/data/content.js), [src/game/snowman.js](src/game/snowman.js) (mọi con số chỉnh cảm giác chơi), [src/render/snowman.js](src/render/snowman.js), [kịch bản](docs/nguoi-tuyet.md) |
 | Bố cục và kiểu hiển thị | [index.html](index.html) và [styles/](styles/) |
 | Tạo nhân vật, HUD, hộp thoại, kính thiên văn, cờ sofa, máy game thùng | [src/ui/](src/ui/) · `customizer.js`, `hud.js`, `dialogs.js`, `telescope.js`, `board-games.js`, `arcade.js` |
 | Di chuyển, va chạm, tương tác & mini-game phòng khách | [src/game/](src/game/) · `navigation.js`, `collision.js`, `interactions.js`, `chess.js`, `caro.js`, `tetris.js`, `whack-mole.js` |
