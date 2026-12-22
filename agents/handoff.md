@@ -2,7 +2,26 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, lấy lại nội dung Tarot của `work` cho bản mùa đông, nhánh `claude/adoring-curie-35aiqe`)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, bàn giao toàn dự án: `feat/winter` là bản game mới nhất)
+
+- **Đã xong gần đây:** khối Tarot trở lại đúng câu của `work`; bỏ từ khóa của 22 lá (66 thông điệp giữ nguyên); tên lá trên PNG tách 2 dòng. Chữ mùa đông ngoài Tarot giữ nguyên theo ý chủ dự án.
+- **Kiểm tra:** `tests/core.test.mjs` 11/11; 66 thông điệp Tarot trên 6 viewport (`320×568` → `1280×800`) không tràn, không lỗi console.
+- **Chưa kiểm:** Instagram trên điện thoại thật, nghe thật âm thanh, nhấn giữ để lưu ảnh.
+- **Còn nợ:** hằng `WINTER` trong `src/data/season.js` chưa được module nào đọc, nên chưa tắt được giao diện Giáng sinh; chưa có `og:image` khi chia sẻ link.
+- **Ý tưởng đã gợi ý, chủ dự án chưa chọn:** hộp quà đếm ngược dưới cây thông, tự đổi mùa theo ngày, câu cá ở ao, Nam ngồi cùng ở ghế cạnh ao, thói quen riêng từng mèo, thiệp gửi qua link.
+- **Bước tiếp theo:** thử trên điện thoại thật, rồi gộp vào `main` khi được duyệt. Sửa game ở nhánh này trước, sau đó gộp sang `feat/firebase-v2`.
+- **Bản đồ nhánh** (`A → B` nghĩa là B chứa toàn bộ A): `main` → `work` → `feat/winter` → `feat/firebase-v2`.
+
+  | Nhánh | Commit code | Nội dung |
+  |---|---|---|
+  | `main` | `7623912` | Bản ổn định 14/12. Liên hệ vẫn là mẫu (`instagram.com`, `hello@example.com`) |
+  | `work` | `01ae6bd` | Lời thoại mới, liên hệ thật, món bí mật quầy bar, tối ưu FPS, không lưu `localStorage` |
+  | `feat/winter` | `6aa89e1` | **Bản game mới nhất**: giao diện Giáng sinh, mèo Xám, nhạc Noel, Tarot bỏ từ khóa |
+  | `feat/firebase-v2` | `6c956c5` | Game mùa đông + backend: nhớ tên khách, lượt ghé, hộp thư riêng |
+  | `chore/env-setup` | `af400b7` | Chỉ thêm `.agents/environment.json`, PR số 1 đang mở |
+  | `feat/passion-garden`, `feat/firebase-analytics` | `87a01a6`, `9e51f32` | Không dùng nữa: nhánh đầu đã gộp hết vào `main`, nhánh sau đã có `feat/firebase-v2` thay thế |
+
+## Bản trước — 2026-12-22 (Claude Code, lấy lại nội dung Tarot của `work` cho bản mùa đông, nhánh `claude/adoring-curie-35aiqe`)
 
 - **Thay đổi:** `BAR_TAROT_COPY` trong `src/data/content.js` (`introPrompt`, `cardFooter`) trở lại đúng câu của `work`. `BAR_TAROT_CARDS` (22 lá, 66 thông điệp) vốn đã giống `work`. Theo yêu cầu chủ dự án, đã bỏ trường `keywords` của 22 lá cùng chỗ hiển thị trong hộp thoại, thẻ PNG và CSS; tên lá trên PNG tách 2 dòng (Anh / Việt) để không bị ép ngang. Các câu mùa đông ngoài khối Tarot giữ nguyên.
 - **Kiểm tra:** `node --check`, `node --test tests/core.test.mjs` và bốc bài thật trên Chromium ở 5 viewport.
