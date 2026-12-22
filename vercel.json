@@ -1,4 +1,7 @@
 {
+  "buildCommand": "mkdir -p dist && cp -R index.html src styles dist/",
+  "outputDirectory": "dist",
+  "crons": [{ "path": "/api/maintenance/purge", "schedule": "17 19 * * *" }],
   "headers": [
     {
       "source": "/(.*)",

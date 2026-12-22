@@ -232,7 +232,8 @@ export function closeSetupScreen(saved = false) {
   }
 }
 
-export function runLoadingSplash() {
+// `ready` (tùy chọn): promise nhận diện khách quen, phải tự có giới hạn thời gian chờ
+export function runLoadingSplash(ready) {
   if (!loadingScreen) {
     loadingActive = false;
     if (!progress.profileSaved) openSetupScreen(false);
@@ -248,7 +249,8 @@ export function runLoadingSplash() {
   }
 
   const finishDelay = REDUCED_MOTION ? 140 : 940;
-  setTimeout(() => {
+  setTimeout(async () => {
+    await ready;
     loadingScreen.classList.add("hidden");
     loadingActive = false;
     if (!progress.profileSaved) {

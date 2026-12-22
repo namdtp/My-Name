@@ -2,7 +2,16 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, lấy lại nội dung Tarot của `work` cho bản mùa đông, nhánh `claude/adoring-curie-35aiqe`)
+## Trạng thái mới nhất — 2026-12-22 (Claude Code, gộp bản mùa đông vào `feat/firebase-v2` và thêm nhớ tên khách quen, trên `claude/adoring-curie-35aiqe`)
+
+- **Gộp:** `feat/firebase-v2` + `feat/winter`. Backend cắm qua `registerExtension`/`onGardenEvent` trong [`src/ui/remember.js`](../src/ui/remember.js), nên `main.js` chỉ thêm vài dòng.
+- **Nhớ khách:** lần đầu bấm "OK, nhớ mình" → `POST /api/profile` lưu tên, nhân vật, quốc gia/vùng/thành phố. Lần sau `GET /api/profile` đọc cookie `nam_guest` (HttpOnly, đã ký) khi đang loading (chờ tối đa 4s) rồi vào thẳng vườn. "Không lưu" thì không gửi gì. Bấm ảnh đại diện → "Quên mình đi" để xóa.
+- **Không dùng IP để nhận diện và không lưu IP** (Wi‑Fi chung trùng IP, 4G đổi IP). Trạng thái consent chỉ trong RAM, không có `localStorage`.
+- **Sửa kèm:** xóa dữ liệu thất bại không còn báo thành công; lượt ghé đầu vẫn được đếm sau khi lưu hồ sơ; `vercel.json` build ra `dist` và có cron dọn dữ liệu.
+- **Kiểm tra:** `node --test tests/*.test.mjs` 18 đạt, 1 bỏ qua (cần emulator); `backend.test.mjs` trên Firestore Emulator thật 8/8; Playwright 6 viewport đủ luồng mới / quay lại / sửa / quên / từ chối, 0 lỗi console, 0 tràn ngang; chạy không có API vẫn như bản tĩnh.
+- **Chưa kiểm:** Firebase và Vercel thật (chưa có khóa), cookie trong Instagram trên điện thoại thật.
+
+## Bản trước — 2026-12-22 (Claude Code, lấy lại nội dung Tarot của `work` cho bản mùa đông, nhánh `claude/adoring-curie-35aiqe`)
 
 - **Thay đổi:** `BAR_TAROT_COPY` trong `src/data/content.js` (`introPrompt`, `cardFooter`) trở lại đúng câu của `work`. `BAR_TAROT_CARDS` (22 lá, 66 thông điệp) vốn đã giống `work`. Theo yêu cầu chủ dự án, đã bỏ trường `keywords` của 22 lá cùng chỗ hiển thị trong hộp thoại, thẻ PNG và CSS; tên lá trên PNG tách 2 dòng (Anh / Việt) để không bị ép ngang. Các câu mùa đông ngoài khối Tarot giữ nguyên.
 - **Kiểm tra:** `node --check`, `node --test tests/core.test.mjs` và bốc bài thật trên Chromium ở 5 viewport.

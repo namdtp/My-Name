@@ -1,0 +1,31 @@
+// Lựa chọn "nhớ mình" của phiên hiện tại. Chỉ giữ trong RAM: lần ghé sau, server nhận ra
+// khách qua cookie HttpOnly đã ký (`nam_guest`), không dùng localStorage hay địa chỉ IP.
+export const CONSENT_VERSION = "v2";
+
+const state = { analytics: false, guestToken: null, lastVisitCount: 0 };
+const listeners = new Set();
+
+function notify() {
+  for (const fn of listeners) {
+    try { fn({ ...state }); } catch {}
+  }
+}
+
+export const isAnalyticsEnabled = () => state.analytics;
+export const getGuestToken = () => state.guestToken;
+
+export function setGuestToken(token, visitCount) {
+  state.guestToken = typeof token === "string" && token ? token : null;
+  if (Number.isFinite(visitCount)) state.lastVisitCount = visitCount;
+}
+
+export function setAnalyticsConsent(enabled) {
+  if (state.analytics === Boolean(enabled)) return;
+  state.analytics = Boolean(enabled);
+  notify();
+}
+
+export function onConsentChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}

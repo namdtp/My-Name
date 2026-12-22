@@ -1,8 +1,21 @@
 .DS_Store
+node_modules/
+
+# Bí mật & khóa service account Firebase (KHÔNG BAO GIỜ commit)
 .env
 .env.*
+!.env.example
 *.pem
 *.key
+*service-account*.json
+*firebase-adminsdk*.json
+.firebaserc
+
+# Firebase Emulator, build & deploy
+*-debug.log*
+.firebase/
+.vercel/
+dist/
+
 .claude/settings.local.json
 scratch/
-node_modules/

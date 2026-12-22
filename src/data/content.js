@@ -1399,6 +1399,37 @@ export const NAM_ROOM_REACTIONS = {
   boardDraw: "Cân tài cân sức nha 🤝"
 };
 
+export const PRIVACY_COPY = {
+  note: "🍪 Bấm “OK, nhớ mình”, Nam sẽ lưu tên, nhân vật, lượt ghé và tỉnh/thành gần đúng để lần sau khỏi điền lại. Không lưu IP, tự xóa sau 90 ngày không ghé.",
+  rememberedNote: "🍪 Khu vườn đang nhớ bạn trên trình duyệt này: tên, nhân vật, số lượt ghé và tỉnh/thành gần đúng.",
+  rememberBtn: "OK, nhớ mình ▶",
+  okBtn: "OK ▶",
+  declineBtn: "Không lưu",
+  deleteBtn: "🗑️ Quên mình đi",
+  deleteConfirm: "Xóa tên, nhân vật và lượt ghé đã lưu trên máy chủ? Thư đã gửi vẫn còn nhưng sẽ gỡ liên kết với bạn.",
+  deletedToast: "🧹 Đã xóa dữ liệu của bạn. Lần sau ghé, khu vườn sẽ hỏi tên lại nhé.",
+  deleteFailedToast: "Chưa xóa được lúc này, bạn thử lại sau nhé.",
+  saveFailedToast: "Chưa lưu được tên của bạn, lần sau có thể phải điền lại nhé."
+};
+
+export const MAILBOX_COPY = {
+  heading: "💌 Viết thư riêng gửi Nam",
+  subtitle: "Thư chỉ Nam đọc được, không hiển thị công khai trong khu vườn.",
+  aliasLabel: "Tên / Biệt danh (tùy chọn)",
+  aliasPlaceholder: "Để trống nếu muốn ẩn danh...",
+  bodyLabel: "Lời nhắn của bạn (1–500 ký tự)",
+  bodyPlaceholder: "Chào Nam, mình vừa ghé khu vườn...",
+  attachProfileLabel: "Cho Nam xem số lần mình ghé và vùng truy cập gần nhất cùng thư này",
+  submitBtn: "📨 Gửi thư riêng",
+  sendingBtn: "⏳ Đang gửi...",
+  sentTitle: "✅ Đã gửi thư tới hộp thư riêng của Nam!",
+  sentNote: "Cảm ơn bạn đã để lại lời nhắn.",
+  recallBtn: "🗑️ Thu hồi thư vừa gửi",
+  recalledMsg: "🧹 Đã thu hồi và xóa thư vừa gửi khỏi hộp thư.",
+  emptyErr: "Bạn hãy viết vài chữ (tối đa 500 ký tự) trước khi gửi nhé.",
+  offlineErr: "Chưa kết nối được hộp thư máy chủ lúc này — lời nhắn của bạn vẫn được giữ nguyên để thử lại sau hoặc nhắn qua Instagram bên dưới."
+};
+
 // Gom nhóm toàn bộ nội dung thành 1 object tổng cho ai muốn tra cứu trực quan
 export const CONTENT = {
   contact: CONTACT,
@@ -1436,5 +1467,7 @@ export const CONTENT = {
     defaultPlayer: DEFAULT_APPEARANCE,
     nam: NAM_APPEARANCE
   },
-  ambientLabels: AMBIENT_LABELS
+  ambientLabels: AMBIENT_LABELS,
+  privacy: PRIVACY_COPY,
+  mailbox: MAILBOX_COPY
 };

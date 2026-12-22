@@ -6,7 +6,7 @@
 
 - **Dự án:** **Khu Vườn Của Nam** — trang giới thiệu cá nhân (link-in-bio) tương tác phong cách pixel art *Stardew Valley*, tối ưu cho trình duyệt tích hợp trong **Instagram (mobile dọc)** và tương thích đầy đủ máy tính.
 - **Giai đoạn hiện tại (Phase 1 — trên nhánh `main`):** Hoàn thiện & tối ưu **hành trình trải nghiệm game (v1.3.1)** với ES modules. **Chưa tích hợp Firebase ở phase này.**
-- **Giai đoạn sau (Phase 2 — trên nhánh `feat/firebase-analytics`):** Đã chuẩn bị sẵn backend Firebase Cloud Firestore (gói Spark) đo IP & phễu 5 stage. Không merge vào `main` trừ khi chủ dự án yêu cầu.
+- **Giai đoạn sau (Phase 2 — trên nhánh `feat/firebase-v2`):** Backend Firebase Cloud Firestore (gói Spark): nhớ tên khách quen bằng cookie đã ký, lượt ghé, vùng gần đúng, hộp thư riêng; không lưu IP. `feat/firebase-analytics` là bản thử nghiệm cũ. Không merge vào `main` trừ khi chủ dự án yêu cầu.
 
 ## 2. Cấu trúc thư mục & tài liệu `agents/`
 

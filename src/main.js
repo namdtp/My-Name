@@ -20,6 +20,7 @@ import { REDUCED_MOTION } from "./data/world.js";
 import { progress, hydrateProgress, getProgressSnapshot } from "./core/profile.js";
 import { hydrateGarden } from "./core/garden.js";
 import { clearLocalGameCache, initNoLocalCacheGuard } from "./core/cache.js";
+import { initRemember } from "./ui/remember.js";
 import { exposeGardenBridge, emitGardenEvent } from "./core/hooks.js";
 
 // Tự động xóa sạch cache cục bộ ngay khi mở trang (mọi việc lưu bền vững thuộc bản Firebase)
@@ -87,6 +88,7 @@ exposeGardenBridge(
 );
 initPortraitMode();
 bindInput();
+const visitorRestored = initRemember();
 initCustomizerUi();
 renderHudAvatar();
 syncAudioUi();
@@ -94,5 +96,5 @@ resizeLayout();
 refreshHud();
 emitGardenEvent("garden:cache-cleared", cacheCleanup);
 emitGardenEvent("garden:boot", { returningLocal: false, localCacheEnabled: false });
-runLoadingSplash();
+runLoadingSplash(visitorRestored);
 requestAnimationFrame(frame);
