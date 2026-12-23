@@ -118,23 +118,29 @@ export function makeFoley({ tone, noise, burst, ping, live, quietly, out }) {
     toss() {
       noise((bus) => burst(bus, { dur: 0.16, freq: 700, sweep: 1500, q: 1.2, gain: 0.014, attack: 0.07 }), 500);
     },
-    /** Viên sỏi chạm nước: "tõm", nước bắn lên rồi vài giọt rơi lại. */
+    /** Viên sỏi chìm xuống nước: một tiếng "tõm" trầm, tròn, rồi vài giọt rơi lại. */
     splash() {
       noise((bus) => {
-        const p = rand(0.85, 1.18);
-        burst(bus, { dur: 0.05, freq: 1500 * p, q: 0.7, gain: 0.05, attack: 0.003 });
-        burst(bus, { at: 0.03, dur: 0.24, freq: 2600 * p, sweep: 1100 * p, q: 0.6, gain: 0.026, attack: 0.03 });
-        ping(bus, 190 * p, 0.09, { gain: 0.06, slideTo: 110 * p });
-        drop(bus, 0.075, 330 * p, 0.075, 0.13);
-        for (let i = 0; i < 4; i++) drop(bus, 0.24 + i * rand(0.07, 0.12), rand(780, 1500), 0.02 / (1 + i * 0.4), 0.045);
-      }, 1100);
+        const p = rand(0.86, 1.16);
+        burst(bus, { dur: 0.045, type: "lowpass", freq: 1000 * p, q: 0.6, gain: 0.03, attack: 0.004 }); // chạm mặt nước
+        ping(bus, 145 * p, 0.12, { gain: 0.07, slideTo: 88 * p });
+        // Bọt khí khép lại sau viên sỏi: phần làm nên chữ "tõm"
+        ping(bus, 205 * p, 0.27, { at: 0.05, gain: 0.115, slideTo: 450 * p });
+        ping(bus, 410 * p, 0.14, { at: 0.055, gain: 0.05, slideTo: 880 * p });
+        burst(bus, { at: 0.06, dur: 0.3, type: "lowpass", freq: 750, sweep: 380, q: 0.6, gain: 0.012, attack: 0.05 });
+        for (let i = 0; i < 2; i++) drop(bus, 0.36 + i * rand(0.12, 0.17), rand(480, 720), 0.02 - i * 0.008, 0.07);
+      }, 1200);
     },
-    /** Thức ăn rơi lất phất, rồi cá đớp. */
+    /** Cho cá ăn: hạt thức ăn rơi lách tách trên mặt nước, rồi cá ngoi lên đớp. */
     nibble() {
       noise((bus) => {
-        for (let i = 0; i < 6; i++) drop(bus, i * rand(0.035, 0.06), rand(1100, 2100), 0.016, 0.03);
-        for (let i = 0; i < 3; i++) drop(bus, 0.5 + i * rand(0.12, 0.2), rand(420, 620), 0.028, 0.05);
-      }, 1500);
+        for (let i = 0; i < 11; i++) {
+          const at = rand(0, 0.42);
+          drop(bus, at, rand(1700, 2900), rand(0.006, 0.014), 0.022);
+          if (i % 3 === 0) burst(bus, { at, dur: 0.01, freq: 4200, q: 0.8, gain: 0.012, attack: 0.001 });
+        }
+        for (let i = 0, at = 0.66; i < 4; i++, at += rand(0.09, 0.2)) drop(bus, at, rand(560, 760), rand(0.016, 0.026), 0.04);
+      }, 1700);
     },
     /** Cá quẫy xa xa dưới ao. */
     fish(near = 1) {
