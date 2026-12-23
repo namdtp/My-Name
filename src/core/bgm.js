@@ -1,11 +1,15 @@
 import { SFX } from "./audio.js";
 import { renderRecord } from "./chiptune.js";
 import * as christmas from "../data/christmas.js";
+import { WINTER } from "../data/season.js";
 
 // Background Christmas playlist. Silent until start() (called when the user turns sound on).
 // Other audio sources (bar record player) call hold(reason)/release(reason) so tracks never overlap.
-const BGM_LEVEL = 0.4;
+// Records are synthesised very quietly, so this gain lifts the playlist to about -34 LUFS:
+// clearly above the winter ambience (about -41) and still gentle.
+const BGM_LEVEL = 4.2;
 const playlist = () => {
+  if (!WINTER) return []; // Nhạc nền Noel chỉ có trong mùa đông.
   const list = christmas.christmasPlaylist ?? christmas.christmasRecords ?? [];
   return list.filter((song) => song && Array.isArray(song.bars));
 };
@@ -53,7 +57,7 @@ export const BGM = (() => {
       const gain = ac.createGain();
       gain.gain.setValueAtTime(0.0001, ac.currentTime);
       gain.gain.linearRampToValueAtTime(BGM_LEVEL, ac.currentTime + 1.5);
-      source.connect(gain).connect(ac.destination);
+      source.connect(gain).connect(SFX.musicBus || ac.destination); // through the limiter
       const entry = { source, gain };
       source.onended = () => {
         if (current !== entry) return;

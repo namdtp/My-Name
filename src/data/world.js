@@ -1,3 +1,4 @@
+import { WINTER } from "./season.js";
 export const WORLD_W = 640;
 export const WORLD_H = 384;
 export const ROOM_W = 320;
@@ -58,26 +59,125 @@ export const TREES = [
   { x: 564, y: 356, kind: "bush" }
 ];
 
-export const ROOM_ACTORS = {
-  nam:       { x: 218, y: 186, talkX: 218, talkY: 186 },
-  bookshelf: { x: 36,  y: 112, standX: 56,  standY: 126 },
-  telescope: { x: 78,  y: 112, standX: 78,  standY: 130 },
-  todolist:  { x: 157, y: 110, standX: 156, standY: 132 },
-  sofa:      { x: 152, y: 114, standX: 152, standY: 136, seatPlayerX: 138, seatNamX: 166, seatY: 114 },
-  aquarium:  { x: 233, y: 112, standX: 232, standY: 134 },
-  arcade:    { x: 58,  y: 236, standX: 80,  standY: 232 },
-  tv:        { x: 153, y: 244, standX: 153, standY: 214 },
-  exit:      { x: 288, y: 192, standX: 286, standY: 192 }
+// ---- Phòng lục giác trong nhà Nam (khung 320 × 320) ----
+// Sàn: cạnh trên y = top, hai góc nhọn y = mid, cạnh dưới y = bottom. Tường sau cao `wall`.
+export const ROOM_HEX = { cx: 160, half: 76, slant: 74, top: 98, mid: 194, bottom: 290, wall: 68 };
+
+// Nửa bề ngang sàn tại hàng y.
+export function roomHalfWidth(y) {
+  const h = ROOM_HEX;
+  return h.half + h.slant * (1 - Math.abs(y - h.mid) / (h.mid - h.top));
+}
+
+// Chân tường phía sau tại cột x.
+export function roomBackY(x) {
+  const h = ROOM_HEX;
+  return h.top + Math.max(0, Math.abs(x - h.cx) - h.half) * (h.mid - h.top) / h.slant;
+}
+
+// Đồ tựa lưng vào tường chéo: mặt trước song song với tường, cách tường một khoảng sâu [ngang, dọc].
+const leaning = (side, x0, x1, h, rest) => {
+  const inner = side === "left" ? x0 : x1 - 1, outer = side === "left" ? x1 - 1 : x0, p = { side, x0, x1, h, depth: [8, 6], ...rest };
+  const low = propFloor(p, inner), high = propFloor(p, outer), [d] = p.depth;
+  return { ...p, x: (x0 + x1) / 2, y: low - 12, box: [side === "left" ? x0 - d : x0, high - h, side === "left" ? x1 : x1 + d, low] };
+};
+export function propFloor(p, x) {
+  return p.side ? Math.round(roomBackY(x + (p.side === "left" ? -1 : 1) * p.depth[0]) + p.depth[1]) : p.box[3];
+}
+// Khoảng [trên, dưới] mà hình của một món chiếm tại cột x, hoặc null.
+export function propColumn(p, x) {
+  if (!p.side) return x >= p.box[0] && x < p.box[2] ? [p.box[1], p.box[3]] : null;
+  return x >= p.x0 && x < p.x1 ? [propFloor(p, x) - p.h, propFloor(p, x)] : null;
+}
+
+// Mọi thứ về vị trí đồ vật nằm ở đây; vẽ, va chạm, chỗ chạm và cuộn phim đều đọc từ bảng này.
+//   x, y   giữa chân đồ vật        box    khung hình vẽ [trái, trên, phải, dưới]
+//   solid  phần chắn đường         pt, r  tâm và bán kính bấm A
+//   stand  chỗ khách đứng khi chạm vào món đó        tap  vùng chạm, nếu khác `box`
+// leaning(tường, cột trái, cột phải, chiều cao, ...) dành cho món tựa tường chéo; phần chắn đường tự tính.
+export const ROOM_LAYOUT = {
+  tv:        { x: 156, y: 114, box: [126, 62, 186, 114],  solid: [126, 98, 186, 114],  pt: [156, 114], stand: [156, 126], r: 34 },
+  arcade:    { x: 208, y: 116, box: [194, 58, 222, 116],  solid: [194, 98, 222, 116],  pt: [208, 118], stand: [208, 128], r: 34 },
+  desk:      leaning("left", 54, 94, 46,   { pt: [88, 151],  stand: [101, 156], r: 32, tap: [50, 78, 96, 152], depth: [14, 10] }),
+  bookshelf: leaning("left", 18, 45, 62,   { pt: [42, 192],  stand: [50, 196],  r: 34, tap: [10, 118, 46, 198] }),
+  aquarium:  leaning("right", 264, 302, 54, { pt: [278, 200], stand: [270, 202], r: 34, tap: [264, 112, 310, 200] }),
+  telescope: { x: 246, y: 154, box: [230, 110, 262, 154], solid: [230, 98, 264, 154],  pt: [246, 156], stand: [244, 168], r: 32, tap: [226, 60, 264, 156] },
+  todolist:  { x: 242, y: 256, box: [228, 214, 256, 256], solid: [230, 248, 254, 256], pt: [242, 258], stand: [236, 268], r: 32 },
+  sofa:      { x: 160, y: 216, box: [128, 184, 192, 216], solid: [128, 174, 192, 216], pt: [160, 206], stand: [204, 206], r: 46, tap: [128, 144, 192, 218] },
+  exit:      { x: 160, y: 288, box: [142, 270, 178, 294], pt: [160, 284], stand: [160, 278], r: 22 }
 };
 
-export const ROOM_SOLIDS = [
-  { x0: 24,  y0: 94,  x1: 48,  y1: 118 }, // Tall left bookshelf
-  { x0: 68,  y0: 98,  x1: 88,  y1: 118 }, // Telescope right in front of window
-  { x0: 110, y0: 92,  x1: 210, y1: 122 }, // Back-wall plush sofa & standing floor lamp
-  { x0: 213, y0: 92,  x1: 253, y1: 120 }, // Top-right illuminated aquarium cabinet
-  { x0: 24,  y0: 138, x1: 72,  y1: 184 }, // Left tidy work desk & stool
-  { x0: 24,  y0: 210, x1: 68,  y1: 266 }, // Lower-left retro arcade cabinet & stool
-  { x0: 124, y0: 158, x1: 182, y1: 188 }, // Center oak coffee table with mini chessboard
-  { x0: 92,  y0: 236, x1: 214, y1: 278 }, // Bottom back-facing TV stand & two potted plants
-  { x0: 222, y0: 236, x1: 254, y1: 290 }  // Christmas tree in the bottom-right corner
-];
+// Đồ trang trí: chỉ chắn đường, không bấm được.
+export const ROOM_DECOR = {
+  chair: { x: 86, y: 152, box: [78, 131, 94, 152], solid: [80, 144, 92, 152] },
+  table: { x: 160, y: 172, box: [140, 146, 180, 172], solid: [140, 156, 180, 172] },
+  coat:  { x: 103, y: 288, box: [92, 242, 114, 290],  solid: [98, 281, 110, 290] },
+  ...(WINTER ? {
+    hearth: { x: 112, y: 108, box: [99, 58, 125, 108],   solid: [99, 98, 125, 108] },
+    tree:   { x: 74,  y: 256, box: [57, 200, 91, 258],   solid: [62, 246, 88, 256] }
+  } : {
+    fern:   { x: 111, y: 110, box: [97, 68, 125, 111],   solid: [104, 98, 118, 110] },
+    ficus:  { x: 74,  y: 257, box: [60, 211, 88, 258],   solid: [67, 248, 81, 257] }
+  })
+};
+
+// Mặt trước nằm chéo được chia thành các lát dọc hẹp để va chạm bám đúng theo tường.
+function solidsOf(p) {
+  if (!p.side) return p.solid ? [p.solid] : [];
+  const [l, , r] = p.box, slices = [];
+  for (let x = l; x < r; x += 4) {
+    const end = Math.min(r, x + 4), at = Math.min(p.x1 - 1, Math.max(p.x0, p.side === "left" ? x : end - 1));
+    slices.push([x, ROOM_HEX.top, end, propFloor(p, at)]);
+  }
+  return slices;
+}
+export const ROOM_SOLIDS = Object.values({ ...ROOM_LAYOUT, ...ROOM_DECOR })
+  .flatMap(solidsOf)
+  .map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }));
+
+// Lòng kính bể cá, tính từ góc trên trái của hình bể khi chưa xoay theo tường.
+export const ROOM_TANK = { x: 2, y: 6, w: 34, h: 23 };
+
+export const ROOM_ACTORS = {
+  ...Object.fromEntries(Object.entries(ROOM_LAYOUT).map(([kind, p]) => [kind, { x: p.pt[0], y: p.pt[1], standX: p.stand[0], standY: p.stand[1] }])),
+  nam:   { x: 196, y: 240 },
+  enter: { x: 160, y: 256 }
+};
+// Hai người ngồi quay lưng về phía người xem, mặt hướng tivi.
+Object.assign(ROOM_ACTORS.sofa, { seatPlayerX: 148, seatNamX: 172, seatY: 194 });
+
+// Cổng "Ra về" ở mép nam. (x, y) là giữa chân cổng, doorY là chỗ khách đứng.
+export const GATE = { x: 308, y: 378, doorX: 308, doorY: 334 };
+
+// Những chỗ chiếc hộp đồ cũ có thể hiện ra (src/game/old-box.js).
+export const OLD_BOX_SPOTS = {
+  outdoor_farm: [
+    { id: "crops", x: 62,  y: 262 },
+    { id: "board", x: 560, y: 190 },
+    { id: "pond",  x: 340, y: 304 }
+  ],
+  room_home: [
+    { id: "sofa",   x: 110, y: 198 },
+    { id: "scope",  x: 218, y: 172 },
+    { id: "coat",   x: 128, y: 250 }
+  ]
+};
+
+// ---- Một người bạn mùa đông: chỗ đứng cạnh cây thông lớn và sân tuyết ----
+export const SNOW_SPOT = {
+  tree: { x: 240, y: 122, near: 62 },   // chỗ đứng trước gốc cây để nhận lời mời
+  peek: { x: 203, y: 98 },              // Nam ló ra từ sau cây
+  friend: { x: 274, y: 128, standX: 274, standY: 145 },
+  reach: 22,                            // trong vùng này nút A chọn cây hoặc bạn tuyết trước mèo
+  solid: { x0: 265, y0: 123, x1: 283, y1: 131 },
+  back: { x: 246, y: 149 },             // khách đứng đây khi từ sân về
+  namHome: [{ x: 214, y: 140 }, { x: 196, y: 158 }, { x: 128, y: 158 }, { x: 128, y: 146 }]
+};
+// Sân tuyết dùng khung 320 × 320 ở giữa mọi cỡ màn hình. `field` là chỗ tâm quả cầu lăn được.
+export const SNOW_YARD = {
+  w: 320, h: 320, horizon: 112,
+  field: { x0: 52, y0: 172, x1: 268, y1: 278 },
+  walk: { x0: 14, y0: 142, x1: 306, y1: 306 },
+  site: { x: 160, y: 142 }, wait: [{ x: 160, y: 142 }, { x: 206, y: 138 }, { x: 236, y: 136 }],
+  ballStart: { x: 150, y: 226 }, guestStart: { x: 118, y: 228 }, namRest: { x: 262, y: 156 }
+};

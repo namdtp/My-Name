@@ -1,3 +1,6 @@
+import { WINTER } from "./season.js";
+import { greenContent } from "./content-green.js";
+
 // ============================================================================
 // KHU VƯỜN CỦA NAM · BẢN GIÁNG SINH — TRUNG TÂM NỘI DUNG DUY NHẤT (SINGLE SOURCE OF TRUTH)
 // ============================================================================
@@ -14,6 +17,7 @@
 //   5. Quầy bar của Nam (BAR_CONTENT, BAR_DRINKS, BAR_MOODS, BAR_CONVERSATIONS, ...)
 //   6. Vườn đam mê (GARDEN_CONTENT, GARDEN_PLANTS, GARDEN_DREAMS, GARDEN_WALKS, ...)
 //   7. Ngoại hình nhân vật, Nam & Nhãn âm thanh nền (APPEARANCE_OPTIONS, ...)
+//   8. Một người bạn mùa đông: nặn người tuyết (SNOWMAN_COPY)
 // ============================================================================
 
 export { christmasRecords, christmasPlaylist } from "./christmas.js";
@@ -45,7 +49,7 @@ export const D = {
       </div>
       <div class="item">
         <h3>🧭 Trong phòng &amp; ngoài vườn tuyết có gì?</h3>
-        <small>Phòng khách đã treo tất, giăng đèn xong rồi đó! Ngồi <strong>sofa chơi Cờ Vua / Cờ Caro cùng Nam 🛋️</strong>, ghé góc trái chơi <strong>máy game thùng (Tetris &amp; Đập chuột) 🕹️</strong>, <strong>cho cá ăn 🐠</strong>, <strong>chuyển kênh Tivi 📺</strong>, đọc <strong>tủ sách 📚</strong>, xem <strong>Todolist Giáng sinh 📋</strong> và ngắm hoàng hôn / trời sao (biết đâu thấy cả xe tuần lộc!) qua <strong>kính thiên văn ngay cửa sổ 🔭</strong>!</small>
+        <small>Phòng khách đã treo tất, giăng đèn xong rồi đó! Ngồi <strong>sofa chơi Cờ Vua / Cờ Caro cùng Nam 🛋️</strong>, ghé cạnh tivi chơi <strong>máy game thùng (Tetris &amp; Đập chuột) 🕹️</strong>, <strong>cho cá ăn 🐠</strong>, <strong>chuyển kênh Tivi 📺</strong>, đọc <strong>tủ sách 📚</strong>, xem <strong>Todolist Giáng sinh 📋</strong> và ngắm hoàng hôn / trời sao (biết đâu thấy cả xe tuần lộc!) qua <strong>kính thiên văn ngay cửa sổ 🔭</strong>!</small>
       </div>
     `
   },
@@ -119,6 +123,7 @@ export const ENDING_COPY = {
   title: "Lá Thư Giáng Sinh Của Nam",
   closeLabel: "Dạo chơi tiếp ❄️",
   toast: "🎄 Hoàn thành 5/5 góc! Đang mở Lá Thư Giáng Sinh...",
+  filmBtn: "🎞️ Xem lại chuyến ghé hôm nay",
   intro: (safeName) =>
     `Giáng sinh an lành ${safeName}! Cảm ơn bạn thật nhiều vì đã lội tuyết qua hết cả 5 góc nhỏ trong khu vườn của Nam. Với Nam, món quà đẹp nhất mùa này chính là có người ghé chơi và ngồi lại một lát bên ánh đèn.`,
   meta: (visitorName) => `Giáng sinh ấm áp nhé ${visitorName}! 🎄`,
@@ -164,6 +169,7 @@ export const UI_TOASTS = {
   roomHint: "🧭 Chạm hoặc lại gần đồ vật trong phòng (Sofa, Máy game, TV, Sách, Kính…) nhé!",
   outdoorHint: (name) => `🧭 Chạm công trình có dấu ! hoặc đi tới ${name} nhé!`,
   progressHint: (visited, left, name, por) => `🧭 Đã ghé ${visited}/5 góc (còn ${left}) · Gợi ý: ${name} ${por}`,
+  mucKiss: "💋 Mực nhón chân hôn lén bạn một cái, rồi quay đi như chưa có gì.",
   secretFound: (icon, name, count, note) => `${icon} Nhặt được ${name} (${count}/3)! ${note}`,
   soundOn: "🔊 Đã bật nhạc Giáng sinh 8-bit & tiếng gió đông!",
   soundOff: "🔇 Đã tắt toàn bộ âm thanh",
@@ -1399,6 +1405,126 @@ export const NAM_ROOM_REACTIONS = {
   boardDraw: "Cân tài cân sức nha 🤝"
 };
 
+// ============================================================================
+// KỶ NIỆM: CHIẾC HỘP ĐỒ CŨ · CUỘN PHIM RA VỀ · CĂN PHÒNG CỦA NHỮNG SUY NGHĨ
+// ============================================================================
+// Chỗ nào còn `draft: true` là chữ tạm: Nam viết câu thật vào rồi xóa `draft: true` đi.
+export const MEMORY_COPY = {
+  exitBtn: "Ra vườn",
+  draftItem: "✏️ Chữ tạm: Nam chưa kể chuyện của món đồ này.",
+  draftThought: "✏️ Chữ tạm: Nam chưa viết suy nghĩ này ra."
+};
+
+export const OLD_BOX_ITEMS = [
+  { id: "chess",  name: "Quân cờ vua cũ",                memory: "", draft: true },
+  { id: "ball",   name: "Quả bóng rổ đã sờn",            memory: "", draft: true },
+  { id: "ticket", name: "Chiếc vé của một chuyến đi",    memory: "", draft: true },
+  { id: "badge",  name: "Tấm thẻ nhân viên đầu tiên",    memory: "", draft: true },
+  { id: "book",   name: "Cuốn sách mua ở tiệm sách cũ",  memory: "", draft: true },
+  { id: "muc",    name: "Một món đồ của Mực",            memory: "", draft: true }
+];
+
+export const OLD_BOX_COPY = {
+  title: "Chiếc hộp đồ cũ",
+  sceneLabel: "Bên trong hộp carton có sáu món đồ cũ",
+  hint: "Mở chiếc hộp đồ cũ 📦",
+  action: "Mở",
+  introTitle: "Trong hộp có gì đó…",
+  introText: "Chạm vào từng món để nghe chuyện của nó.",
+  allSeen: "Bạn đã xem hết đồ trong hộp rồi. Cứ xem lại món nào bạn thích nhé.",
+  putBackBtn: "Đặt lại vào hộp",
+  appear: (place) => `📦 Sột soạt… Hình như có gì đó vừa hiện ra ${place}.`,
+  places: {
+    crops: "bên trái Vườn đam mê",
+    board: "bên phải tấm bảng gỗ",
+    pond: "ở bờ dưới Ao cá",
+    sofa: "bên trái ghế sofa",
+    scope: "gần kính thiên văn",
+    coat: "gần cây treo áo khoác"
+  }
+};
+
+export const FAREWELL_COPY = {
+  gateSign: "Ra về",
+  gateHint: "Ra về và xem lại chuyến ghé 🎞️",
+  gateAction: "Ra về",
+  title: "Cuộn phim hôm nay",
+  filmLabel: "Cuộn phim pixel kể lại chuyến ghé thăm",
+  lead: "Hôm nay, sốp đã…",
+  nextLabel: "Sang cảnh tiếp theo",
+  skipBtn: "Xem ảnh luôn →",
+  quietVisit: "Ghé ngang vườn và đứng yên một lát.",
+  albumTitle: "Ảnh kỷ niệm của mình nè!",
+  albumText: "Ảnh khổ 9:16, vừa khít Instagram Story.",
+  privacyNote: "Muốn thêm gì lên ảnh thì bật nhé. Mặc định là không hiện.",
+  choices: { name: "Tên của mình", tarot: "Lá Tarot", wish: "Điều ước đã gieo" },
+  saveBtn: "💾 Lưu ảnh",
+  shareBtn: "📤 Chia sẻ",
+  instagramBtn: "📸 Instagram của Nam",
+  stayBtn: "Ở lại chơi tiếp",
+  photoTitle: "Khu Vườn Của Nam",
+  photoLead: (name) => `Hôm nay, ${name} đã…`,
+  seeYou: "Hẹn gặp lại nha!",
+  photoFooter: "namthugian.vercel.app",
+  photoLabel: (list) => `Ảnh kỷ niệm chuyến ghé thăm. ${list}`,
+  tarotLine: (card) => `🔮 ${card}`,
+  wishLine: (wish) => `“${wish}”`,
+  // Mỗi việc khách đã làm: [biểu tượng, câu kể]. `m` là dữ liệu của việc đó (src/core/journey.js).
+  moments: {
+    drink: (m) => ["☕", `Uống một ly ${m.name}.`],
+    pet: (m) => ["🐈", `Vuốt ve ${m.names.join(", ")}.`],
+    kiss: () => ["💋", "Được Mực hôn lén."],
+    boardgame: (m) => ["♟️", `${{ win: "Thắng Nam", draw: "Hòa Nam", lose: "Nhường Nam" }[m.outcome]} một ván ${m.game === "chess" ? "cờ vua" : "caro"}.`],
+    arcade: (m) => ["🕹️", `Ghi ${m.score} điểm ${m.game === "tetris" ? "xếp gạch" : "đập chuột"}.`],
+    seed: (m) => ["🌱", `Gieo một hạt ${m.name}.`],
+    sky: (m) => (m.night ? ["🌙", "Ngắm bầu trời đêm."] : ["🌇", "Ngắm mặt trời lặn."]),
+    pond: (m) => ["🐟", m.feed ? "Cho cá trong ao ăn." : "Ném sỏi xuống ao."],
+    tarot: () => ["🔮", "Bốc một lá Tarot."],
+    secret: (m) => ["✨", `Nhặt được ${m.count} món bí mật.`],
+    fish: () => ["🐠", "Cho cá trong bể ăn."],
+    book: () => ["📖", "Đọc một trang sách cũ."],
+    cheer: () => ["💛", "Cổ vũ Nam một câu."],
+    oldbox: () => ["📦", "Mở chiếc hộp đồ cũ."],
+    thoughts: (m) => ["💭", `Đọc ${m.count} suy nghĩ của Nam.`],
+    corners: (m) => ["🏡", `Dạo qua ${m.count} góc vườn.`]
+  }
+};
+
+export const THOUGHT_GROUPS = {
+  work:     { icon: "💼", name: "Công việc" },
+  love:     { icon: "💗", name: "Tình cảm" },
+  undone:   { icon: "🌫️", name: "Chưa làm được" },
+  question: { icon: "❔", name: "Chưa lời giải" },
+  game:     { icon: "🎮", name: "Ý tưởng game" },
+  silly:    { icon: "🤪", name: "Đần đần :v" }
+};
+
+// Mỗi nhóm viết bao nhiêu câu cũng được; trong phòng luôn có tối đa sáu suy nghĩ trôi cùng lúc.
+export const NIGHT_THOUGHTS = [
+  { group: "work",     text: "", draft: true },
+  { group: "love",     text: "", draft: true },
+  { group: "undone",   text: "", draft: true },
+  { group: "question", text: "", draft: true },
+  { group: "game",     text: "", draft: true },
+  { group: "silly",    text: "", draft: true }
+];
+
+export const THOUGHTS_COPY = {
+  title: "Căn phòng của những suy nghĩ",
+  sceneLabel: "Bàn làm việc của Nam trong đêm, vài suy nghĩ đang trôi",
+  nightHint: "Ngồi vào bàn làm việc của Nam 💭",
+  dayHint: "Nhìn bàn làm việc của Nam 💻",
+  action: "Bàn",
+  daySpeech: "Tối quay lại đây nha 🌙",
+  dayToast: "💻 Ban ngày bàn này chỉ có việc thôi. Tối ghé lại, Nam cho xem thứ khác.",
+  introTitle: "Khuya rồi mà đầu vẫn chưa chịu ngủ",
+  introText: "Chạm vào một suy nghĩ để đọc. Đọc xong thì nó tan đi.",
+  endBtn: "Ngồi yên một chút",
+  endTitle: "Yên rồi",
+  endText: "Cảm ơn bạn đã ngồi nghe. Trong đầu Nam nhẹ hơn một chút.",
+  leaveBtn: "Tắt đèn bàn, ra ngoài"
+};
+
 // Gom nhóm toàn bộ nội dung thành 1 object tổng cho ai muốn tra cứu trực quan
 export const CONTENT = {
   contact: CONTACT,
@@ -1438,3 +1564,157 @@ export const CONTENT = {
   },
   ambientLabels: AMBIENT_LABELS
 };
+
+// ============================================================================
+// MỘT NGƯỜI BẠN MÙA ĐÔNG ⛄ (nặn người tuyết cùng Nam, chỉ có trong mùa đông)
+// ============================================================================
+// Kịch bản: docs/nguoi-tuyet.md. Mùa thường SNOWMAN_COPY là null nên không chữ nào lọt ra.
+export const SNOWMAN_COPY = !WINTER ? null : {
+  title: "Một người bạn mùa đông",
+  guide: "Nam",
+  next: "Tiếp",
+  skip: "Bỏ qua",
+  // Dưới cây thông
+  peek: ["Sốp ơi, né xíu!", "…", "Ò, trúng toi :v"],
+  hint: "Nặn tuyết cùng Nam ⛄",
+  action: "Nặn tuyết",
+  resumeAction: "Nặn tiếp",
+  inviteLabel: "Nam đứng cạnh cây thông, tay cầm một cục tuyết",
+  invite: "Toi tính nặn một bạn đứng trông cây thông.\nSốp làm chung với toi khum?",
+  inviteYes: "Chơi luôn",
+  inviteNo: "Để lát nữa",
+  yes: "Okila, đi theo toi nhá.",
+  no: "Ò, toi để cục này ở đây.",
+  resume: "Toi giữ phần của sốp đây nè.",
+  // Lăn tuyết
+  exit: "Về vườn",
+  chosen: "Ơ, nó chọn sốp rồi :v",
+  yardIntro: "Toi lo phần kiếm cành cây. Sốp lăn phụ toi cục này một đoạn nhá nhá nhá.",
+  parts: ["Quả lớn làm đế", "Quả vừa làm thân", "Quả nhỏ làm đầu"],
+  ready: ["Ê ê ê, phanh lại sốp ơi :))", "Tay trái dài hơn tay phải xíu. Chắc khum ai để ý đâu.", "Cục này nhẹ mà. Để toi… ờ, sốp đỡ bên kia với."],
+  rollHint: "Đẩy quả cầu chạy thêm một đoạn nha.",
+  rollAction: "Lăn",
+  bring: "Đưa về giữa sân",
+  bringAction: "Đưa về",
+  resetBall: "Đặt lại vị trí",
+  progress: (part, percent) => `${part} · ${percent}%`,
+  // Dựng người tuyết
+  aim: ["", "Canh cái bụng cho ngay giữa rồi thả xuống nha.", "Còn cái đầu nữa. Từ từ thôi."],
+  drop: "Đặt xuống",
+  balanced: "Cân ghê! Sốp mát tay thiệt.",
+  tilted: "Khoan, để toi đỡ. Nghiêng vậy cũng có dáng mà ha?",
+  keep: "Giữ dáng này",
+  redo: "Căn lại",
+  slipped: ["", "Ê, cái bụng tính đi chơi trước tụi mình kìa :))", "Tìm thấy cái đầu rồi… Ủa khoan, cái này đầu toi :v"],
+  help: "Nam đỡ giùm",
+  helped: "Toi giữ rồi đó. Sốp thả tay ra đi.",
+  // Trang trí
+  sceneLabel: "Người tuyết giữa sân, Nam và khách đứng hai bên",
+  decorateIntro: "Sốp thấy bạn này hợp đội mũ gì?\nToi đội thử cái nào cũng bị chê hết trơn.",
+  decorateStart: "Chọn đồ",
+  prevGroup: "Nhóm trước",
+  nextGroup: "Nhóm sau",
+  random: "Ngẫu nhiên",
+  undo: "Hoàn tác",
+  done: "Xong rồi",
+  groups: [
+    { id: "hat", name: "Mũ", items: [["santa", "Noel"], ["cone", "Mũ chóp"], ["cap", "Bóng rổ"], ["crown", "Vương miện"], ["none", "Đầu trần"]] },
+    { id: "eyes", name: "Mắt", items: [["happy", "Vui vẻ"], ["sleepy", "Buồn ngủ"], ["dazed", "Ngơ ngác"], ["closed", "Nhắm mắt"]] },
+    { id: "nose", name: "Mũi", items: [["carrot", "Cà rốt"], ["pebble", "Viên sỏi"], ["button", "Nút áo"]] },
+    { id: "scarf", name: "Khăn", items: [["red", "Đỏ"], ["green", "Xanh lá"], ["yellow", "Vàng"], ["blue", "Xanh biển"]] },
+    { id: "arms", name: "Tay", items: [["twigs", "Hai cành cây"], ["wave", "Vẫy chào"], ["hug", "Ôm tim"]] },
+    { id: "held", name: "Đồ cầm tay", items: [["coffee", "Ly cà phê"], ["book", "Quyển sách"], ["ball", "Bóng rổ"], ["fish", "Cá nhỏ"], ["none", "Tay trống"]] }
+  ],
+  // Đặt tên
+  nameIntro: "Giờ mà toi gọi “ê người tuyết” thì hơi kỳ.\nSốp đặt tên cho bạn ấy đi.",
+  nameLabel: "Tên người tuyết",
+  nameCount: (n, max) => `${n}/${max}`,
+  nameOk: "Chọn tên này",
+  nameDefault: "Bạn Tuyết",
+  useDefault: "Dùng tên Bạn Tuyết",
+  suggest: "Nam đặt giùm đi",
+  suggestions: ["Cục Lạnh", "Bông", "Anh Ba Đá", "Cục Tròn"],
+  // Trao trái tim
+  heartIntro: "Hình như còn thiếu một thứ.\nSốp thử đặt cái này vào xem.",
+  heartHold: "Giữ để trao trái tim",
+  heartHolding: "Giữ nguyên nha…",
+  heartTap: "Chạm một lần",
+  hello: "…\nHê ló sốp :v",
+  helloReply: "Ủa, ai dạy bạn ấy nói câu đó vậy?",
+  // Khoảng lặng dưới tuyết
+  story: [
+    "Sốp để ý khum, nãy giờ toi nói suốt.\nMới quen ai toi cũng vậy, lo kiếm chuyện để nói trước.",
+    "Mà thân rồi thì toi im re à.\nNgồi cạnh nhau hết cả bài nhạc, chẳng ai nói câu nào, toi vẫn thấy vui.",
+    "Nên giờ toi im một xíu nhá."
+  ],
+  silence: "…",
+  silenceLabel: "Tuyết đang rơi. Chạm để nghe tiếp.",
+  afterSilence: [["friend", "Nam ơi."], ["nam", "Hửm?"], ["friend", "Im được có ba giây à :v"], ["nam", "Tại bạn gọi toi mà!"]],
+  thanks: "Nãy giờ sốp lo lăn tuyết, toi lo kiếm hai cái tay.\nCó người làm cùng thích ghê. Cảm ơn sốp nhá.",
+  // Ảnh
+  photoTitle: "Ảnh của tụi mình nè!",
+  photoNote: "Tải lại trang là bạn tuyết sẽ tan mất. Sốp lưu một tấm trước nhá.",
+  showGuest: "Hiện tên của sốp",
+  showFriend: "Hiện tên người tuyết",
+  save: "Lưu ảnh",
+  share: "Chia sẻ",
+  toGarden: "Về vườn",
+  photoFooter: "Khu vườn của Nam",
+  photoLabel: (friend, guest) => `Ảnh ${guest || "khách"}, Nam và ${friend || "người tuyết"} trong sân tuyết.`,
+  // Về vườn
+  farewell: "Sốp cứ đi dạo đi.\nMình ở đây trông cây thông cho.",
+  keepDraft: "Nam giữ phần đang nặn dở cho sốp rồi. Lúc nào rảnh ra cây thông nặn tiếp nha.",
+  talkHint: (name) => `Trò chuyện với ${name} ⛄`,
+  talkAction: "Trò chuyện",
+  talkMore: "Nói thêm câu nữa",
+  seePhoto: "Xem lại ảnh",
+  stroll: "Đi dạo tiếp",
+  // Mỗi người tuyết có 8 câu chung, một câu theo đồ cầm, thêm câu theo mắt và tay nếu có.
+  shared: [
+    "Sốp thử đứng im một tí coi. Nghe tiếng tuyết rơi khum?",
+    "Mình đếm đèn trên cây tới mười hai rồi. Xong mấy cái đèn đổi màu. Đếm lại từ đâu ta?",
+    "Mình vừa nghĩ ra một câu chào hay lắm. Sốp tới cái mình quên mất tiêu :v",
+    "Lúc lăn mình đi, sốp có bị chóng mặt khum? Mình có.",
+    "Sốp cứ kể đi. Mình nghe được cả mấy chuyện chưa biết kể từ đâu.",
+    "Hình như mình cao thêm xíu rồi. Tuyết cứ rơi lên đầu mình hoài.",
+    "Ở đây gần quán ghê. Mà sốp đoán xem, người tuyết uống được cacao nóng khum?",
+    "Chỗ bên cạnh mình còn trống nè. Sốp đứng bao lâu cũng được."
+  ],
+  own: {
+    held: {
+      coffee: "Nam dặn đen đá ít ngọt. Mình đứng cạnh ly vậy đủ đá chưa sốp?",
+      book: "Mình đang đọc tới đoạn hay thì gió lật mất trang rồi.",
+      ball: "Mình muốn úp rổ nhưng hình như mình thiếu chân.",
+      fish: "Có một bạn mèo cứ nhìn mình từ nãy đến giờ…",
+      none: "Sốp đứng qua bên này xíu đi. Mình muốn nhìn tuyết rơi cùng sốp."
+    },
+    eyes: { sleepy: "zzz… Ơ sốp vẫn ở đây à?" },
+    arms: {
+      wave: "Mình vẫy từ nãy tới giờ. Cuối cùng sốp cũng thấy.",
+      hug: "Sốp đưa mình có một trái tim thôi. Mình ôm bằng cả hai tay luôn."
+    }
+  }
+};
+if (WINTER) FAREWELL_COPY.moments.snowman = () => ["⛄", "Nặn người tuyết cùng Nam."];
+
+// Mùa thường: đè những câu khác mùa đông lên chính các đối tượng ở trên (xem content-green.js).
+function overlay(target, patch) {
+  for (const [key, value] of Object.entries(patch)) {
+    if (value && typeof value === "object" && target[key] && typeof target[key] === "object") overlay(target[key], value);
+    else target[key] = value;
+  }
+}
+if (!WINTER) {
+  overlay({
+    AMBIENT_LABELS, AQUARIUM_LINES, BAR_CATS, BAR_CONVERSATIONS, BAR_DRINKS, BAR_KEEPSAKES,
+    BAR_MOODS, BAR_MOOD_TWISTS, BAR_RECEIPT_COPY, BAR_SECRET_DRINKS, BAR_THOUGHTS,
+    BAR_WINDOW_QUOTES, BAR_WISHES, BOOK_QUOTES, D, DEFAULT_APPEARANCE, DIALOG_COPY, ENDING_COPY,
+    GARDEN_COPY, GARDEN_DISCOVERIES, GARDEN_DREAMS, GARDEN_PLANTS, GARDEN_SEEDS, GARDEN_WALKS,
+    LOADING_STEPS, NAM_APPEARANCE, NAM_ROOM_REACTIONS, NAM_TODOS, PET_DIALOGS, POND_COPY,
+    POND_QUOTES, QUEST_CLUES, QUEST_CLUE_COPY, SECRETS, SKY_WISH_LINES, SUNSET_LINES,
+    TELESCOPE_COPY, TELESCOPE_QUOTES, TV_CHANNELS, UI_TOASTS
+  }, greenContent(CONTACT));
+  // Đồ Giáng sinh chỉ có trong tủ đồ mùa đông.
+  APPEARANCE_OPTIONS.hats = APPEARANCE_OPTIONS.hats.filter((hat) => hat !== "santa" && hat !== "reindeer");
+  APPEARANCE_OPTIONS.outfits = APPEARANCE_OPTIONS.outfits.filter(({ id }) => id !== "noel" && id !== "scarf");
+}

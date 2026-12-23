@@ -1,6 +1,7 @@
+import { poseCache } from "./pose-cache.js";
 import { DEFAULT_APPEARANCE, APPEARANCE_OPTIONS } from "../data/content.js";
 import { INK_OUTLINE } from "./terrain.js";
-import { WINTER_PALETTE as WP } from "../data/season.js";
+import { WINTER, WINTER_PALETTE as WP } from "../data/season.js";
 
 export function getAppearancePalette(app) {
   const a = app || DEFAULT_APPEARANCE;
@@ -12,6 +13,8 @@ export function getAppearancePalette(app) {
   };
 }
 
+const pose = poseCache(32, 52, 80);
+
 export function drawCharacterSprite(g, x, y, {
   dir = "down",
   bob = 0,
@@ -21,6 +24,15 @@ export function drawCharacterSprite(g, x, y, {
   shadowColor = "rgba(18, 36, 18, 0.36)",
   seated = false
 } = {}) {
+  const a = appearance || DEFAULT_APPEARANCE;
+  const key = [a.hat, a.hair, a.skin, a.outfit, dir, bob, legSwing, armSwing, seated, shadowColor].join("|");
+  const image = pose(key, layer => {
+    paintCharacter(layer, 16, 40, dir, bob, legSwing, armSwing, a, shadowColor, seated);
+  });
+  g.drawImage(image, x - 16, y - 40);
+}
+
+function paintCharacter(g, x, y, dir, bob, legSwing, armSwing, appearance, shadowColor, seated) {
   const pal = getAppearancePalette(appearance);
   const hat = pal.hat;
   const hair = pal.hair;
@@ -109,27 +121,29 @@ export function drawCharacterSprite(g, x, y, {
   g.fillRect(x - 4, y - 7 - bob, 2, 2);
   g.fillRect(x + 2, y - 7 - bob, 2, 2);
 
-  // Winter scarf (neck) with hanging tail
-  g.fillStyle = WP.red;
-  g.fillRect(x - 6, y - 10 - bob, 12, 2);
-  g.fillStyle = WP.redDark;
-  g.fillRect(x - 4, y - 10 - bob, 1, 2);
-  g.fillRect(x, y - 10 - bob, 1, 2);
-  g.fillRect(x + 4, y - 10 - bob, 1, 2);
-  if (dir !== "up") {
-    const tx = dir === "right" ? x - 6 : x + 3;
+  if (WINTER) {
+    // Winter scarf (neck) with hanging tail
     g.fillStyle = WP.red;
-    g.fillRect(tx, y - 8 - bob, 3, 4);
-    g.fillStyle = WP.cream;
-    g.fillRect(tx, y - 5 - bob, 3, 1);
+    g.fillRect(x - 6, y - 10 - bob, 12, 2);
+    g.fillStyle = WP.redDark;
+    g.fillRect(x - 4, y - 10 - bob, 1, 2);
+    g.fillRect(x, y - 10 - bob, 1, 2);
+    g.fillRect(x + 4, y - 10 - bob, 1, 2);
+    if (dir !== "up") {
+      const tx = dir === "right" ? x - 6 : x + 3;
+      g.fillStyle = WP.red;
+      g.fillRect(tx, y - 8 - bob, 3, 4);
+      g.fillStyle = WP.cream;
+      g.fillRect(tx, y - 5 - bob, 3, 1);
+    }
+    // Snow dusting on shoulders
+    g.fillStyle = WP.snow[0];
+    g.fillRect(x - 8, y - 11 - bob, 3, 1);
+    g.fillRect(x + 5, y - 11 - bob, 3, 1);
+    g.fillStyle = WP.snow[2];
+    g.fillRect(x - 7, y - 10 - bob, 1, 1);
+    g.fillRect(x + 6, y - 10 - bob, 1, 1);
   }
-  // Snow dusting on shoulders
-  g.fillStyle = WP.snow[0];
-  g.fillRect(x - 8, y - 11 - bob, 3, 1);
-  g.fillRect(x + 5, y - 11 - bob, 3, 1);
-  g.fillStyle = WP.snow[2];
-  g.fillRect(x - 7, y - 10 - bob, 1, 1);
-  g.fillRect(x + 6, y - 10 - bob, 1, 1);
 
   // Face & hair base
   g.fillStyle = skin.main;

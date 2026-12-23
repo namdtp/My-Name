@@ -277,6 +277,8 @@ Toi hay đi loanh quanh trong tiệm sách cũ. Có cuốn toi nhấc lên vì c
 *Đang pha* · Khuấy chocolate từ từ. Nóng đấy, sốp cầm quai nha.  
 **Nam** · Mới quen thì toi hay kiếm chuyện bắt chuyện trước. Thân rồi có khi hai đứa ngồi cạnh nhau, toi im re.
 
+*Ghi chú · Ý "thân rồi thì im re" đã được kể trong sân tuyết ([Một người bạn mùa đông](./nguoi-tuyet.md)). Khi đưa ly này vào game, đổi câu mở đầu để khách không nghe hai lần.*
+
 | Sốp chọn | Nam đáp |
 |---|---|
 | Sao càng thân càng im? | Tại hồi mới quen, toi bận nghĩ xem kể gì cho sốp nghe. Giờ thì toi tò mò muốn biết hôm nay sốp đi đâu, gặp ai, có gì hay ho. Kể đi, toi hóng hehe. |

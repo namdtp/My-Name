@@ -50,6 +50,10 @@ Chỉ triển khai sau khi có lưu trữ Firebase cho từng khách. Hiện t�
 
 ### Các hạng mục tiếp theo
 
+- [x] **Kỷ niệm:** Chiếc hộp đồ cũ, Cuộn phim của chuyến ghé thăm, Căn phòng của những suy nghĩ.
+- [x] **Một người bạn mùa đông:** nặn người tuyết cùng Nam, giai đoạn 0–4 ([kịch bản](../docs/nguoi-tuyet.md)).
+- [ ] Người tuyết giai đoạn 5: ném tuyết, sửa diện mạo, nặn lại, hoạt cảnh mèo.
+- [ ] Nam viết chữ thật cho 6 món đồ và 6 nhóm suy nghĩ (đang là `draft: true` trong `content.js`).
 - [ ] `room_secret` — Tầng hầm / Xưởng bí mật trưng bày Easter eggs & Lá Thư Bí Mật.
 - [ ] **Cá nhân hóa nội dung thật:** Cập nhật đường dẫn Instagram/TikTok/Email thật và các cột mốc cá nhân của Nam trong `D`, `PET_LINES`, `SECRETS`.
 - [ ] **Mùa & thời tiết theo ngày thật + kiểm thử thiết bị thật:** Bật GitHub Pages để test trực tiếp trong trình duyệt tích hợp Instagram (iOS & Android).

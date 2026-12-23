@@ -1,16 +1,22 @@
 import { pondRange } from "./pond.js";
-import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_ACTORS } from "../data/world.js";
+import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_LAYOUT, ROOM_HEX, roomHalfWidth, propColumn, GATE, SNOW_SPOT } from "../data/world.js";
+import { WINTER } from "../data/season.js";
+import { snowman } from "./snowman.js";
+import { yardAction } from "./snow-yard.js";
 import { currentScene } from "./scene-state.js";
-import { POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
+import { FAREWELL_COPY, OLD_BOX_COPY, THOUGHTS_COPY, SNOWMAN_COPY, POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { player, pets, namNpc } from "./entities.js";
 import { getTimeState } from "../render/sky.js";
+import { oldBox } from "./old-box.js";
+
+// Trong sàn lục giác, chừa lề để chân không lấn lên tường.
+export function insideRoom(x, y) {
+  return y >= ROOM_HEX.top + 6 && y <= ROOM_HEX.bottom - 6 && Math.abs(x - ROOM_HEX.cx) <= roomHalfWidth(y) - 6;
+}
 
 function isBlockedRoom(nx, ny) {
-  // Right entryway vestibule corridor (matching living room reference)
-  if (nx >= 244 && nx <= 298 && ny >= 170 && ny <= 208) return false;
-  // Main living room walkable floor boundaries
-  if (nx < 28 || nx > 249 || ny < 104 || ny > 284) return true;
+  if (!insideRoom(nx, ny)) return true;
   for (const o of ROOM_SOLIDS) {
     if (nx + 5 > o.x0 && nx - 5 < o.x1 && ny + 3 > o.y0 && ny - 3 < o.y1) return true;
   }
@@ -20,6 +26,9 @@ function isBlockedRoom(nx, ny) {
 export function isBlocked(nx, ny) {
   if (currentScene === "room_home") return isBlockedRoom(nx, ny);
   if (nx < 16 || nx > WORLD_W - 16 || ny < 36 || ny > WORLD_H - 14) return true;
+  if (Math.abs(nx - GATE.x) < 32 && ny > GATE.y - 26) return true;
+  const base = snowman.done && SNOW_SPOT.solid;
+  if (base && nx + 6 > base.x0 && nx - 6 < base.x1 && ny + 3 > base.y0 && ny - 3 < base.y1) return true;
   for (const b of BUILDINGS) {
     if (!b.solid) continue;
     if (b.isPond) {
@@ -73,29 +82,79 @@ export function stepWalker(walker, dx, dy) {
   return false;
 }
 
+// Khi cần gạt đẩy vào chỗ chắn: trượt dọc theo tường chéo, hoặc lách qua góc đồ vật nếu chỉ vướng vài điểm.
+// Trả về vị trí mới, hoặc null khi thật sự hết đường.
+export function slideInRoom(x, y, stepX, stepY) {
+  if (currentScene !== "room_home") return null;
+  if (!insideRoom(x + stepX, y + stepY)) {
+    const rise = ROOM_HEX.mid - ROOM_HEX.top, len = Math.hypot(ROOM_HEX.slant, rise);
+    const down = y > ROOM_HEX.mid ? 1 : -1, side = x < ROOM_HEX.cx ? -1 : 1;
+    const tx = -side * ROOM_HEX.slant / len, ty = down * rise / len; // hướng dọc theo mảng tường
+    const along = stepX * tx + stepY * ty;
+    const to = { x: x + tx * along, y: y + ty * along };
+    return Math.abs(along) > 0.01 && !isBlocked(to.x, to.y) ? to : null;
+  }
+  const pace = Math.hypot(stepX, stepY), sideways = Math.abs(stepX) > Math.abs(stepY);
+  for (let off = 1; off <= 8; off++) for (const s of [1, -1]) {
+    const free = sideways ? !isBlocked(x + stepX, y + s * off) : !isBlocked(x + s * off, y + stepY);
+    if (!free) continue;
+    const d = s * Math.min(off, pace);
+    const to = sideways ? { x, y: y + d } : { x: x + d, y };
+    if (!isBlocked(to.x, to.y)) return to;
+  }
+  return null;
+}
+
+// Món đồ nằm dưới ngón tay. Món nhỏ được nới vùng chạm tới 44 điểm nếu còn chỗ trống (44px thật trên màn hình 360px).
+export function roomPropAt(x, y) {
+  for (const [kind, p] of Object.entries(ROOM_LAYOUT)) {
+    const span = propColumn(p, Math.floor(x)); // trúng hình món nào thì là món đó, phần trống xét sau
+    if (span && y >= span[0] && y <= span[1]) return kind;
+  }
+  let best = null, bestDist = Infinity;
+  for (const [kind, p] of Object.entries(ROOM_LAYOUT)) {
+    const [l, t, r, b] = p.tap || p.box;
+    const cx = (l + r) / 2, cy = (t + b) / 2;
+    const halfW = Math.max(44, r - l) / 2, halfH = Math.max(44, b - t) / 2;
+    const dx = Math.abs(x - cx) / halfW, dy = Math.abs(y - cy) / halfH;
+    if (dx <= 1 && dy <= 1 && Math.max(dx, dy) < bestDist) {
+      bestDist = Math.max(dx, dy);
+      best = kind;
+    }
+  }
+  return best;
+}
+
 export function getNextQuestId() {
   return QUEST_ORDER.find((id) => !progress.visited.includes(id)) || null;
 }
 
 export function findNearestInteractive() {
+  if (currentScene === "snow_yard") return yardAction();
+  const box = oldBox.spot;
+  if (box?.scene === currentScene && Math.hypot(player.x - box.x, player.y - box.y) <= 24) {
+    return { kind: "oldbox", label: OLD_BOX_COPY.hint, btnSub: OLD_BOX_COPY.action };
+  }
   if (currentScene === "room_home") {
     const isNight = getTimeState().nightFactor > 0.55;
     // Tier 1: Room interactive areas/props ALWAYS take priority over following NPC Nam
     const roomAreas = [
-      { kind: "sofa",      pt: ROOM_ACTORS.sofa,      maxR: 34, label: "Ngồi sofa chơi Cờ Vua / Caro với Nam 🛋️", btnSub: "Chơi" },
-      { kind: "todolist",  pt: ROOM_ACTORS.todolist,  maxR: 28, label: "Xem bảng Todolist của Nam 📋", btnSub: "Xem"  },
-      { kind: "telescope", pt: ROOM_ACTORS.telescope, maxR: 30, label: isNight ? "Ngắm bầu trời sao 🔭" : "Ngắm mặt trời lặn 🌇", btnSub: "Ngắm" },
-      { kind: "bookshelf", pt: ROOM_ACTORS.bookshelf, maxR: 32, label: "Đọc châm ngôn từ tủ sách 📚",  btnSub: "Đọc"  },
-      { kind: "aquarium",  pt: ROOM_ACTORS.aquarium,  maxR: 32, label: "Cho cá ăn 🐠",                 btnSub: "Cho ăn" },
-      { kind: "arcade",    pt: ROOM_ACTORS.arcade,    maxR: 38, label: "Chơi máy game (Tetris / Đập chuột) 🕹️", btnSub: "Chơi" },
-      { kind: "tv",        pt: ROOM_ACTORS.tv,        maxR: 40, label: "Chuyển kênh Tivi 📺",          btnSub: "Kênh" },
-      { kind: "exit",      pt: ROOM_ACTORS.exit,      maxR: 24, label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   }
+      { kind: "sofa",      label: "Ngồi sofa chơi Cờ Vua / Caro với Nam 🛋️", btnSub: "Chơi" },
+      { kind: "todolist",  label: "Xem bảng Todolist của Nam 📋", btnSub: "Xem"  },
+      { kind: "telescope", label: isNight ? "Ngắm bầu trời sao 🔭" : "Ngắm mặt trời lặn 🌇", btnSub: "Ngắm" },
+      { kind: "bookshelf", label: "Đọc châm ngôn từ tủ sách 📚",  btnSub: "Đọc"  },
+      { kind: "aquarium",  label: "Cho cá ăn 🐠",                 btnSub: "Cho ăn" },
+      { kind: "arcade",    label: "Chơi máy game (Tetris / Đập chuột) 🕹️", btnSub: "Chơi" },
+      { kind: "desk",      label: isNight ? THOUGHTS_COPY.nightHint : THOUGHTS_COPY.dayHint, btnSub: THOUGHTS_COPY.action },
+      { kind: "tv",        label: "Chuyển kênh Tivi 📺",          btnSub: "Kênh" },
+      { kind: "exit",      label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   }
     ];
     let best = null;
     let bestDist = Infinity;
     for (const c of roomAreas) {
-      const d = Math.hypot(player.x - c.pt.x, player.y - c.pt.y);
-      if (d <= c.maxR && d < bestDist) {
+      const { pt, r } = ROOM_LAYOUT[c.kind];
+      const d = Math.hypot(player.x - pt[0], player.y - pt[1]);
+      if (d <= r && d < bestDist) {
         bestDist = d;
         best = c;
       }
@@ -110,6 +169,16 @@ export function findNearestInteractive() {
     return null;
   }
 
+  // Người tuyết và gốc cây thông đứng trước mèo trong bán kính nhỏ, để mèo đi theo khách không giành nút A.
+  if (WINTER) {
+    const { friend, tree, reach } = SNOW_SPOT, done = snowman.done;
+    const at = done ? friend : tree;
+    if (Math.hypot(player.x - at.x, player.y - at.y) <= reach) {
+      return done
+        ? { kind: "snowman", label: SNOWMAN_COPY.talkHint(done.name), btnSub: SNOWMAN_COPY.talkAction }
+        : { kind: "snowtree", label: SNOWMAN_COPY.hint, btnSub: snowman.draft ? SNOWMAN_COPY.resumeAction : SNOWMAN_COPY.action };
+    }
+  }
   // 1. Check uncollected secret items (radius 26px)
   for (const s of SECRETS) {
     if (progress.secrets.includes(s.id)) continue;
@@ -143,6 +212,9 @@ export function findNearestInteractive() {
   }
   if (nearCat) {
     return { kind: "pet", pet: nearCat, label: `Vuốt ve mèo ${nearCat.name} 🐱`, btnSub: "Vuốt" };
+  }
+  if (Math.hypot(player.x - GATE.doorX, player.y - GATE.doorY) <= 26) {
+    return { kind: "gate", label: FAREWELL_COPY.gateHint, btnSub: FAREWELL_COPY.gateAction };
   }
   if (closest) {
     if (closest.isPond) {

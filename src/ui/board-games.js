@@ -433,7 +433,7 @@ export function openSofaBoardGame(initialMode = activeMode) {
   player.seatedOnSofa = true;
   player.x = ROOM_ACTORS.sofa.seatPlayerX;
   player.y = ROOM_ACTORS.sofa.seatY;
-  player.dir = "down";
+  player.dir = "up";
   player.moving = false;
   player.target = null;
   spawnBurst(ROOM_ACTORS.sofa.x, ROOM_ACTORS.sofa.y - 8, ["#ffe26a", "#fff7d6", "#7cc2b5"], 12);
@@ -483,7 +483,7 @@ export function closeSofaBoardGame() {
   player.dir = "down";
   player.moving = false;
   player.target = null;
-  resetNamFollower(ROOM_ACTORS.sofa.standX + 26, ROOM_ACTORS.sofa.standY, "left");
+  resetNamFollower(ROOM_ACTORS.sofa.standX + 28, ROOM_ACTORS.sofa.standY, "left");
 
   if (focusBeforeOpen && typeof focusBeforeOpen.focus === "function") {
     try { focusBeforeOpen.focus({ preventScroll: true }); } catch (_) {}

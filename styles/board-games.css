@@ -76,9 +76,14 @@
   display: inline-flex;
   gap: 3px;
   padding: 3px;
-  background: rgba(31, 58, 99, 0.14);
   border: 2px solid var(--wood-mid);
   border-radius: 10px;
+}
+:where([data-season="winter"]) .bg-tabs {
+  background: rgba(31, 58, 99, 0.14);
+}
+:where([data-season="green"]) .bg-tabs {
+  background: rgba(92, 51, 23, 0.14);
 }
 .bg-tab {
   font-family: var(--font);
@@ -135,12 +140,19 @@
 .bg-nam-badge {
   flex-shrink: 0;
   padding: 2px 6px;
-  background: #1f7a4d;
   color: #fffbe6;
-  border: 1.5px solid #12213d;
-  border-radius: 6px;
   font-size: 10px;
   font-weight: 700;
+}
+:where([data-season="winter"]) .bg-nam-badge {
+  background: #1f7a4d;
+  border: 1.5px solid #12213d;
+  border-radius: 6px;
+}
+:where([data-season="green"]) .bg-nam-badge {
+  background: #459641;
+  border: 1.5px solid #2b180c;
+  border-radius: 6px;
 }
 .bg-nam-speech {
   margin: 0;
@@ -181,9 +193,14 @@
   white-space: nowrap;
 }
 .bg-status-pill.tone-win {
-  background: #e8f7ff;
   border-color: #367d39;
   color: #1f4f22;
+}
+:where([data-season="winter"]) .bg-status-pill.tone-win {
+  background: #e8f7ff;
+}
+:where([data-season="green"]) .bg-status-pill.tone-win {
+  background: #d8f5c4;
 }
 .bg-status-pill.tone-lose {
   background: #fae0d4;
@@ -245,7 +262,12 @@
 }
 .chess-sq.is-selected {
   box-shadow: inset 0 0 0 3px #2e8a47;
+}
+:where([data-season="winter"]) .chess-sq.is-selected {
   background: #e8f7ff !important;
+}
+:where([data-season="green"]) .chess-sq.is-selected {
+  background: #d6ed95 !important;
 }
 .chess-sq.is-check {
   background: #e86b66 !important;

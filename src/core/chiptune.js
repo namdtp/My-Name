@@ -2,6 +2,8 @@
 const chords = {
   C:  [48,55,60,64,67], F: [41,48,60,65,69], G: [43,50,59,62,65],
   Am: [45,52,60,64,69], D: [38,45,60,66,69], Dm: [38,45,60,65,69],
+  Cmaj7: [48,55,59,64,67], Dm7: [38,45,60,65,69], Em7: [40,47,59,62,67], Fmaj7: [41,48,57,60,64],
+  G7: [43,50,59,62,65], Am7: [45,52,60,64,67], A7: [45,52,61,64,67],
   E:  [40,47,59,62,68], Em: [40,47,59,64,67], Fm: [41,48,60,65,68]
 };
 
@@ -81,6 +83,7 @@ export function playRecord(ctx, song, destination = ctx.destination) {
   source.buffer = renderRecord(ctx, song);
   source.loop = true;
   const volume = ctx.createGain();
+  volume.gain.value = 2.8; // about -32 LUFS on the bar's music bus, a touch above the background music
   source.connect(volume).connect(destination);
   source.start();
   return () => {

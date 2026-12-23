@@ -2,28 +2,34 @@ import { progress, saveProgress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
 import { emitGardenEvent } from "../core/hooks.js";
 import { vibrate, showToast, refreshHud } from "../ui/hud.js";
-import { spawnBurst, pets, spawnHearts, roomState, setNamRoomSpeech } from "./entities.js";
+import { player, spawnBurst, pets, spawnHearts, roomState, setNamRoomSpeech } from "./entities.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
-import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, UI_TOASTS } from "../data/content.js";
-import { ROOM_ACTORS } from "../data/world.js";
+import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, UI_TOASTS, THOUGHTS_COPY } from "../data/content.js";
+import { ROOM_ACTORS, ROOM_TANK } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
 import { openSofaBoardGame } from "../ui/board-games.js";
 import { openArcadeCabinet } from "../ui/arcade.js";
 import { exitHouseToGarden, enterNamHouse } from "./scene.js";
 import { isNearPond, tossToPond } from "./pond.js";
+import { getTimeState } from "../render/sky.js";
+import { openFarewell } from "../ui/farewell.js";
+import { openOldBox } from "../ui/old-box.js";
+import { openThoughtRoom } from "../ui/thoughts.js";
+import { pressYard } from "./snow-yard.js";
+import { openSnowInvite, openSnowTalk } from "../ui/snowman.js";
 
 export function interactAquarium() {
   const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
   roomState.aquariumFeedCount += 1;
   roomState.aquariumFeedAt = performance.now();
-  // Drop visible golden fish food pellets inside the aquarium tank (x: 218..246, y: 69)
+  // Drop visible golden fish food pellets inside the aquarium tank (ROOM_TANK)
   for (let i = 0; i < 6; i++) {
     roomState.aquariumPellets.push({
-      x: 220 + Math.random() * 24,
-      y: 69 + Math.random() * 3,
+      x: ROOM_TANK.x + 4 + Math.random() * 24,
+      y: ROOM_TANK.y + 1 + Math.random() * 3,
       vy: 6 + Math.random() * 5,
       life: 2.2 + Math.random() * 0.8
     });
@@ -32,17 +38,27 @@ export function interactAquarium() {
   vibrate(10);
   spawnBurst(ROOM_ACTORS.aquarium.x, ROOM_ACTORS.aquarium.y - 34, ["#7ce8ff", "#ffffff", "#ffe159", "#ff8c42"], 12);
   setNamRoomSpeech(NAM_ROOM_REACTIONS.aquarium, 3.2);
+  emitGardenEvent("garden:fish-feed");
   showToast(line, 3600);
 }
 
 export function interactTv() {
-  const ch = TV_CHANNELS[roomState.tvChannel % TV_CHANNELS.length];
+  // Đổi kênh trước rồi mới đọc tên, để lời báo khớp với hình đang hiện trên màn hình.
   roomState.tvChannel = (roomState.tvChannel + 1) % TV_CHANNELS.length;
+  const ch = TV_CHANNELS[roomState.tvChannel];
   SFX.pick();
   vibrate(8);
   spawnBurst(ROOM_ACTORS.tv.x, ROOM_ACTORS.tv.y - 24, ["#99d2ff", "#ffe26a", "#ff8fa3"], 8);
   setNamRoomSpeech(NAM_ROOM_REACTIONS.tv, 3.0);
   showToast(`📺 ${ch.name} — ${ch.desc}`, 4800);
+}
+
+// Bàn làm việc: ban đêm mở Căn phòng của những suy nghĩ, ban ngày Nam hẹn tối quay lại.
+export function interactDesk() {
+  if (getTimeState().nightFactor > 0.55) return openThoughtRoom();
+  setNamRoomSpeech(THOUGHTS_COPY.daySpeech, 4);
+  showToast(THOUGHTS_COPY.dayToast, 4200);
+  SFX.pick();
 }
 
 export function collectSecret(secret) {
@@ -73,7 +89,13 @@ export function interactNearby(target = findNearestInteractive()) {
     }
     return;
   }
-  if (target.kind === "nam") {
+  if (target.kind === "yard") {
+    pressYard();
+  } else if (target.kind === "snowtree") {
+    openSnowInvite();
+  } else if (target.kind === "snowman") {
+    openSnowTalk();
+  } else if (target.kind === "nam") {
     openBuildingDialog("home");
   } else if (target.kind === "todolist") {
     setNamRoomSpeech(NAM_ROOM_REACTIONS.todolist, 3.0);
@@ -94,6 +116,12 @@ export function interactNearby(target = findNearestInteractive()) {
     openSofaBoardGame();
   } else if (target.kind === "tv") {
     interactTv();
+  } else if (target.kind === "desk") {
+    interactDesk();
+  } else if (target.kind === "oldbox") {
+    openOldBox();
+  } else if (target.kind === "gate") {
+    openFarewell();
   } else if (target.kind === "exit") {
     exitHouseToGarden();
   } else if (target.kind === "secret") {
@@ -122,7 +150,13 @@ export function interactNearby(target = findNearestInteractive()) {
     SFX.meow(cat.pitch || 1);
     vibrate(15);
     spawnHearts(cat.x, cat.y);
-    showToast(line, 4000);
+    if (cat.id === "muc" && Math.random() < 0.3) {
+      emitGardenEvent("garden:cat-kiss");
+      spawnHearts(player.x, player.y - 14);
+      showToast(UI_TOASTS.mucKiss, 4000);
+    } else {
+      showToast(line, 4000);
+    }
   } else if (target.kind === "pond") {
     if (!isNearPond()) return;
     const action = target.action ?? "stone";

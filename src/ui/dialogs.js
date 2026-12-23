@@ -1,3 +1,5 @@
+import { letters } from "../core/letters.js";
+import { openFarewell } from "./farewell.js";
 import { REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { SFX } from "../core/audio.js";
 import {
@@ -51,7 +53,7 @@ function clearPendingEndingTimer() {
 
 function finishTypewriter() {
   if (!typeQueue) return;
-  clearInterval(typeTimer);
+  cancelAnimationFrame(typeTimer);
   for (const item of typeQueue) {
     item.el.textContent = item.full;
   }
@@ -59,7 +61,7 @@ function finishTypewriter() {
 }
 
 function runTypewriter(container) {
-  clearInterval(typeTimer);
+  cancelAnimationFrame(typeTimer);
   typeQueue = null;
   if (REDUCED_MOTION) return;
   const nodes = Array.from(container.querySelectorAll(".tw"));
@@ -67,22 +69,31 @@ function runTypewriter(container) {
   const queue = nodes.map((el) => {
     const full = el.textContent;
     el.textContent = "";
-    return { el, full, idx: 0 };
+    const node = document.createTextNode("");
+    el.append(node);
+    return { el, node, full, chars: letters(full), idx: 0 };
   });
   typeQueue = queue;
   let cur = 0;
-  typeTimer = setInterval(() => {
-    if (cur >= queue.length) {
-      clearInterval(typeTimer);
-      typeQueue = null;
-      return;
+  // Giữ nhịp cũ (2 ký tự / 24 ms), mỗi lần vẽ chỉ sửa DOM một lần.
+  let last = performance.now(), elapsed = 0;
+  function type(now) {
+    elapsed += Math.min(72, Math.max(0, now - last));
+    last = now;
+    const ticks = Math.floor(elapsed / 24);
+    if (ticks > 0) {
+      elapsed -= ticks * 24;
+      const item = queue[cur];
+      const end = Math.min(item.chars.length, item.idx + ticks * 2);
+      item.node.appendData(item.chars.slice(item.idx, end).join(""));
+      item.idx = end;
+      SFX.type();
+      if (end === item.chars.length) cur++;
     }
-    const item = queue[cur];
-    item.idx += 2;
-    item.el.textContent = item.full.slice(0, item.idx);
-    SFX.type();
-    if (item.idx >= item.full.length) cur++;
-  }, 24);
+    if (cur < queue.length) typeTimer = requestAnimationFrame(type);
+    else typeQueue = null;
+  }
+  typeTimer = requestAnimationFrame(type);
 }
 
 // Tap inside dialog body to skip typewriter animation immediately
@@ -122,7 +133,7 @@ function openModal({ por, kicker, title, html, meta, ending = false, closeLabel 
 
 export function closeModal() {
   if (!dialogOpen) return;
-  clearInterval(typeTimer);
+  cancelAnimationFrame(typeTimer);
   typeQueue = null;
   dialogOpen = false;
   dialogEl.style.transform = "";
@@ -255,6 +266,7 @@ function pickRandomBookQuote() {
 
 export function openBookshelfDialog() {
   const q = pickRandomBookQuote();
+  emitGardenEvent("garden:book-read");
   SFX.page();
   vibrate(12);
   spawnBurst(ROOM_ACTORS.bookshelf.x, ROOM_ACTORS.bookshelf.y - 24, ["#ffe26a", "#fff7d6", "#ff9e7d"], 10);
@@ -317,6 +329,7 @@ export function openTodolistDialog() {
   const btnCheer = dlgBody.querySelector("#btn-cheer-nam");
   if (btnCheer) {
     btnCheer.addEventListener("click", () => {
+      emitGardenEvent("garden:cheer");
       SFX.pick();
       vibrate(15);
       spawnHearts(namNpc.x, namNpc.y - 16);
@@ -377,7 +390,14 @@ export function openEndingDialog() {
         <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Nhắn Instagram</a>
         <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Email</a>
       </div>
+      <div class="row">
+        <button type="button" class="btn" id="btn-farewell-film">${ENDING_COPY.filmBtn}</button>
+      </div>
     `
+  });
+  dlgBody.querySelector("#btn-farewell-film").addEventListener("click", () => {
+    closeModal();
+    openFarewell();
   });
 }
 

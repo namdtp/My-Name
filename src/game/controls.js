@@ -17,6 +17,15 @@ function resetJoystick() {
   joyKnob.style.transform = "translate3d(0, 0, 0)";
 }
 
+// Hướng khách đang gạt cần hoặc giữ phím, mỗi trục từ -1 đến 1.
+export function readMove() {
+  if (joy.dx !== 0 || joy.dy !== 0) return { vx: joy.dx, vy: joy.dy };
+  return {
+    vx: Number(Boolean(keys.arrowright || keys.d)) - Number(Boolean(keys.arrowleft || keys.a)),
+    vy: Number(Boolean(keys.arrowdown || keys.s)) - Number(Boolean(keys.arrowup || keys.w))
+  };
+}
+
 export function resetControls() {
   for (const key in keys) keys[key] = false;
   resetJoystick();

@@ -1,7 +1,13 @@
-// Giao diện mùa Giáng sinh / mùa đông. Mọi module vẽ và nội dung dùng chung bảng màu này.
-// Đặt WINTER = false để các module kiểm tra cờ này có thể quay lại giao diện mùa hè (nếu module hỗ trợ).
-export const WINTER = true;
+// Công tắc mùa: <html data-season="winter"> trong index.html. Đổi thành "green" để về giao diện mùa
+// thường (vườn xanh, không nhạc Noel). CSS đọc thẳng thuộc tính đó, JS đọc qua cờ WINTER bên dưới.
+// Xem thử không cần sửa file: thêm ?season=green hoặc ?season=winter vào đường dẫn.
+const root = typeof document === "undefined" ? null : document.documentElement;
+const preview = root && new URLSearchParams(location.search).get("season");
+if (preview === "green" || preview === "winter") root.dataset.season = preview;
 
+export const WINTER = root?.dataset.season !== "green";
+
+// Bảng màu mùa đông, mọi module vẽ dùng chung.
 export const WINTER_PALETTE = {
   // Tuyết, từ sáng đến tối (hue-shift về xanh lạnh ở vùng bóng)
   snow: ["#ffffff", "#f4f9ff", "#e1eefa", "#c6dbee", "#a3bfdc"],

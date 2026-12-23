@@ -2,14 +2,152 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, bàn giao toàn dự án: `feat/winter` là bản game mới nhất)
+## Trạng thái mới nhất — 2026-12-23 (Claude Code, gộp `feat/memories` vào `feat/winter`)
+
+Theo yêu cầu chủ dự án, `feat/winter` giờ chứa toàn bộ `feat/memories` tới `ebddf8a`: đổi mùa, phòng lục giác, Chiếc hộp đồ cũ, Cuộn phim, Căn phòng của những suy nghĩ, Một người bạn mùa đông. Gộp không xung đột, mã giống hệt `feat/memories`. Vẫn không có mã Firebase. `work`, `main`, `feat/firebase-v2` giữ nguyên, nên `feat/firebase-v2` **chưa có** các phần này.
+
+- `OLD_BOX_ITEMS` và `NIGHT_THOUGHTS` vẫn là chữ tạm, cần chữ thật của chủ dự án trước khi đưa cho khách.
+- Chưa thử trên điện thoại thật.
+
+## Bản trước — 2026-12-23 (Claude Code, review `832b882` và sửa ba lỗi nhỏ)
+
+Chỉ trên `feat/memories`. Review commit mở đầu mùa đông và tối ưu hoạt ảnh: luồng chơi chạy đúng, không có lỗi chặn. Đã sửa:
+
+- **Trời chiều trong sân tuyết.** Trước đó sân xanh như giữa trưa tới 17:30, trong khi trời ngoài vườn đã ngả hồng từ sau 15:00. `src/render/snow-sky.js` giờ có ba phông trong `LOOKS` (ngày, hoàng hôn, đêm). `duskAt(h)` bám theo `SKY_STOPS` mùa đông, có bài kiểm thử giữ hai bên khớp nhau.
+- **Ảnh và Cuộn phim cùng một bầu trời.** Mục `snowman` trong `src/core/journey.js` ghi thêm `at`. Cả hai dùng `timeStateAt(at)` mới tách ra từ `getTimeState()`. Sự kiện `garden:snowman-complete` giữ nguyên.
+- **Vườn đam mê, nút Chụp lại** (lỗi có từ trước): khung ngắm đứng im sau khi chụp lại. Lần đầu và chụp lại giờ cùng đi qua `openCamera()` trong `src/ui/garden.js`.
+
+**QA (Chromium):** `node --test tests/*.test.mjs` 45/45. `snowman-check` (6 cỡ màn hình, mùa xanh, hộp đồ cũ), `memories-check` 5/5 (thêm bước chụp lại, báo hỏng trên code cũ), `room-check` 10/10, `instagram-check` 5/5. Đã xem hình lúc 12:00, 16:30, 17:30, 18:30, 23:00. Chạy từng bộ e2e một, chạy chung nhiều bộ dễ quá giờ.
+
+**Bước tiếp theo:** thử trên điện thoại thật trong Instagram (độ mượt, bàn phím đặt tên, nhịp tiếng lúc quả cầu chạm tuyết). Vẫn chờ chữ thật cho `OLD_BOX_ITEMS` và `NIGHT_THOUGHTS`.
+
+## Bản trước — 2026-12-23 (Codex, mở đầu Một người bạn mùa đông)
+
+Trên `feat/memories`, lần bấm **Chơi luôn** đầu tiên có thêm 6 giây sau khi màn tuyết mở hết. Tổng thời gian vào sân khoảng 9 giây. Xem [kịch bản](../docs/nguoi-tuyet.md) và [phần vẽ](../src/render/snow-intro.js).
+
+- Sao lượn trên sân, rơi xuống tuyết, quả cầu nảy rồi lăn về phía khách. Khi sao đậu trên mũ, Nam nói “Ơ, nó chọn sốp rồi :v”. Câu nằm ở `SNOWMAN_COPY.chosen`, thời lượng và hai mốc âm thanh ở `SNOW_TUNE.intro`.
+- Nút Bỏ qua và Esc vào thẳng lượt lăn. Nặn tiếp và giảm chuyển động đều bỏ cảnh mới. Hình vẽ trong đoạn này không thay đổi tiến độ hoặc vị trí quả cầu thật.
+- Sân dùng giờ địa phương như ngoài vườn. Ban ngày có nắng, mây và trời xanh. Ban đêm có dải sao và cực quang. Ảnh giữ ánh sáng lúc trao tim. Đã kiểm tra ở 13:00, 18:00 và 23:00 trên Chromium, mở lại ảnh sau khi đổi giờ cho cùng kết quả điểm ảnh.
+- Đã thử nhịp 30, 60 và 120 Hz bằng Node. Khi kiểm tra trên điện thoại thật, chú ý vị trí thoại và nhịp âm thanh lúc quả cầu chạm tuyết.
+
+## Bản trước — 2026-12-23 (Codex, tối ưu hoạt ảnh)
+
+Đã kéo `feat/memories` về `3dcf3de`. Đợt này chỉ chỉnh cục bộ trên nhánh đó. Giữ nguyên lời thoại, các bước chơi và âm thanh.
+
+- `src/main.js` vẫn nhận điều khiển theo từng nhịp màn hình khi chơi. `activeMotion()` trong `src/game/update.js` phân biệt lúc cần vẽ liên tục với lúc đứng nghỉ (30 khung/giây, 15 khi giảm chuyển động). `src/core/frame-rate.js` quản lý nhịp vẽ và dừng các cảnh phụ bị ẩn.
+- Camera theo thời gian thực, bước chân khách theo quãng đường. Điều chỉnh nhịp cá bơi, ném sỏi, Nam ló ra, màn tuyết, lăn và đặt cầu. Chữ chạy giữ trọn dấu tiếng Việt và emoji. Máy xếp hình chỉ vẽ lại khi có thay đổi.
+- `src/render/pose-cache.js` giữ số lượng hình có giới hạn cho khách, Nam, mèo và ba món bí mật. Dùng lại các lớp hình của cửa sổ, đèn, cực quang, kính thiên văn và mặt quầy. Nếu thêm trang phục hay tư thế, kiểm tra cả khóa lưu hình và biên của khung vẽ.
+- Kiểm tra bằng `node --test tests/*.test.mjs` đạt 42/42. Trên Chromium, các bộ kiểm thử Cuộn phim (5 lượt), trong nhà (10 lượt), Instagram mô phỏng (10 lượt) và người tuyết (6 cỡ màn hình, thêm mùa xanh và hộp đồ cũ) đều đạt. So sánh 1.168 tư thế nhân vật và mèo trên nền trong suốt, không thấy điểm ảnh khác bản gốc.
+- Đo 60 khung cảnh đêm sau 30 khung làm nóng, tại 390×680. Số lệnh vẽ Canvas trung bình mỗi lần gọi `renderGame` giảm từ 684 xuống 420 ngoài vườn, 636 xuống 385 trong nhà và 777 xuống 238 ở sân tuyết. Phép đếm gồm cả các lớp vẽ tạm. FPS và chi phí ghép lớp trên thiết bị thật vẫn cần đo riêng.
+- Đo lại riêng bằng `tests/bench/frame-cost.js` trên Chromium với mùa đông, 120 khung sau 30 khung làm nóng cho mỗi cảnh, ngày và đêm, 390×680 và 1280×800. So với `3dcf3de`, thời gian CPU trung bình của 12 trường hợp từ 1,56 xuống 1,11 ms/khung. Một số lượt gần như ngang nhau, phòng ban đêm tăng khoảng 0,03–0,04 ms.
+- Bước tiếp theo là thử trên điện thoại thật trong Instagram, nhất là khi mở bàn phím đặt tên, giữ nút trao tim và chuyển ứng dụng rồi quay lại. Chưa nghe thử âm thanh trên thiết bị.
+
+## Bản trước — 2026-12-22 (Claude Code, Một người bạn mùa đông: nặn người tuyết cùng Nam, giai đoạn 0–4)
+
+**Nhánh:** chỉ `feat/memories`. Theo yêu cầu chủ dự án, **chưa gộp và không đụng** `feat/winter`, `work`, `main`, `feat/firebase-v2`. Chưa tạo PR.
+
+### Đã làm
+
+Kịch bản đang chạy: [`docs/nguoi-tuyet.md`](../docs/nguoi-tuyet.md). Bảng tệp và các quy tắc kỹ thuật: mục "Một người bạn mùa đông" trong [`architecture.md`](./architecture.md).
+
+- **Chơi trọn từ đầu tới cuối:** Nam ló ra sau cây thông → lời mời → màn tuyết → lăn ba quả cầu → dựng → trang trí → đặt tên → trao trái tim → ba nhịp chuyện và 3 giây im lặng → ảnh 1080×1920 → bạn tuyết đứng lại trong vườn, trò chuyện được, Nam vẫy tay đi về.
+- **Rời giữa chừng:** quay lại là làm tiếp đúng bước đó.
+- **Cuộn phim** có thêm cảnh "Nặn người tuyết cùng Nam".
+- **Thay đổi ở phần có sẵn:** bỏ người tuyết trang trí cũ ở `(240,358)`; chiếc hộp đồ cũ biết chờ khi cảnh không có chỗ đặt; `readMove()` trong `controls.js` dùng chung cho vườn và sân; khung kỷ niệm có thêm `exitOnly`.
+- **Ảnh chia sẻ** vẽ lại cả hai mùa. Ngoài người tuyết cũ đã bỏ, ảnh có thêm biển "Ra về" vì cổng làm sau lần vẽ trước.
+
+### Chủ dự án đã chốt
+
+- Bỏ chuyện cờ, thay bằng "càng thân, Nam càng ít nói". Sofa và quân cờ cũ giữ nguyên chữ.
+- Khác bản 2.1: không phóng gần camera, thay bằng tuyết khép về phía cây; khung trang trí không đóng khi chạm nền; tay "vẫy chào" vẫy được cả khi tay kia cầm đồ.
+- Ly chocolate nóng trong `docs/ux-writing-v1.md` có cùng ý "thân rồi thì im re". Khi đưa ly đó vào game thì đổi câu mở.
+
+### Số để chỉnh cảm giác chơi (`SNOW_TUNE` trong `src/game/snowman.js`)
+
+| | Đế | Thân | Đầu |
+|---|---|---|---|
+| Quãng lăn (điểm) | 420 | 300 | 180 |
+| Tốc độ đẩy khi đã lớn (đi bộ là 112) | 70 | 80 | 95 |
+
+Dựng tính theo bán kính quả bên dưới: lệch tới 15% là cân, tới 45% là nghiêng, hơn nữa là trượt. Trượt 2 lần thì Nam xin đỡ. Quả cầu tự đung đưa ±4 điểm, tắt khi giảm chuyển động. Giữ tim 1,5 giây, im lặng 3 giây, tên 24 ký tự. Đây là số khởi điểm, chưa ai chơi thử bằng tay trên điện thoại.
+
+### Đã kiểm tra
+
+- `node --test tests/*.test.mjs`: 39 đạt, trong đó 8 bài mới ở `tests/snowman.test.mjs` (đủ 60 tổ hợp mắt, tay, đồ cầm).
+- `tests/e2e/snowman-check.cjs`: chơi thật bằng Chromium ở `1280×800`, `390×844`, `390×680`, `375×667`, `360×740` (giảm chuyển động), `320×568`. Có cảm ứng, bàn phím, rời rồi nặn tiếp, Sữa đứng sát, vào nhà lúc Nam đang về, bốn kiểu ẩn/hiện tên trên ảnh, bàn phím ảo giả lập, hộp đồ cũ gọi từ trong sân, mùa thường không có dấu vết. Hai cỡ đầu lăn đủ quãng cả ba quả, bốn cỡ còn lại chỉ lăn đoạn cuối cho nhanh.
+- Chạy lại `memories-check`, `room-check`, `instagram-check`: đều đạt.
+- Vẽ sân khoảng 0,7–0,8 ms mỗi khung hình trên máy kiểm thử, ngang khu vườn.
+
+```bash
+python3 -m http.server 8765
+NODE_PATH=$(npm root -g) node tests/e2e/snowman-check.cjs http://localhost:8765/ [thư mục ảnh] [một cỡ, ví dụ 390x680]
+```
+
+Mở thử: `http://localhost:8765/?season=winter`, đi tới gốc cây thông cạnh Quầy bar, bấm A hoặc E.
+
+### Chưa kiểm được ở đây
+
+- Điện thoại thật: cảm giác đẩy quả cầu bằng cần gạt, giữ nút trao tim, gõ tên có dấu bằng bàn phím tiếng Việt.
+- Instagram iOS và Android: nhấn giữ để lưu ảnh, bàn phím che màn hình.
+- Nghe thật tiếng gió, tiếng tuyết, tiếng máy ảnh (mới, chưa đo độ to).
+
+### Đang chờ Nam
+
+- Chữ thật cho 6 món `OLD_BOX_ITEMS` và 6 nhóm `NIGHT_THOUGHTS` (còn `draft: true`). **Không tự bịa kỷ niệm.**
+- Chơi thử rồi cho biết quãng lăn dài hay ngắn, dựng khó hay dễ.
+- Quyết định khi nào gộp `feat/memories` vào nhánh khác. Gộp xong mới xem được bản xem trước đường dẫn thật.
+
+### Việc kế tiếp
+
+1. Chỉnh `SNOW_TUNE` theo phản hồi trên máy thật.
+2. Giai đoạn 5, khi được yêu cầu: ném tuyết, sửa diện mạo, nặn lại, hoạt cảnh mèo với bạn tuyết.
+3. Nhớ bạn tuyết qua các lần ghé cần Firebase, làm ở `feat/firebase-v2`, không làm ở nhánh này.
+
+## Bản trước — 2026-12-22 (Claude Code, phòng lục giác và vẽ lại đồ vật trong nhà Nam)
+
+- **Đã làm** (bảng tọa độ ở mục "Trong phòng `room_home`" của `architecture.md`):
+  - Phòng trong nhà thành hình lục giác, đồ lớn áp lưng vào ba mảng tường sau (tủ sách, bàn, bể cá xoay theo tường chéo; máy game cạnh tivi); cửa ra chuyển xuống cạnh dưới. Nhà ngoài vườn giữ nguyên.
+  - Vẽ lại toàn bộ đồ vật cùng một góc nhìn (`src/render/room-props.js`). Tivi quay ra ngoài, thấy hình 3 kênh theo mùa. Thêm tranh bốn mèo, khu vườn, núi hoàng hôn, ổ mèo, giày và ô.
+  - Vị trí mọi món gom về `ROOM_LAYOUT` trong `src/data/world.js`. Sửa lỗi khách đứng sau đồ vật mà vẫn đè lên trước.
+  - Cần gạt: trượt dọc tường chéo, lách qua góc đồ vật. Tivi báo đúng tên kênh đang hiện.
+- **Đo được (trước → nay):** sàn đi được 54–58% → khoảng 72%; hai món gần nhau nhất 6 → 52 điểm; vùng bấm A nhỏ nhất 82 → 1.300; lối hẹp nhất 26 → 40.
+- **Kiểm tra:** `tests/room.test.mjs` và `tests/e2e/room-check.cjs` (chạm từng món, rồi đi tới từng món chỉ bằng cần gạt + nút A) đạt 5 cỡ màn hình × 2 mùa; các bài cũ đều đạt.
+- **Chưa kiểm:** điện thoại thật.
+
+## Bản trước — 2026-12-22 (Claude Code, Chiếc hộp đồ cũ, Cuộn phim ra về, Căn phòng của những suy nghĩ)
+
+- **Đã làm** (chi tiết ở mục "Kỷ niệm" trong `architecture.md`):
+  - **Chiếc hộp đồ cũ:** mỗi lượt bốc ngầm một trong 5 việc; khách làm đúng việc đó thì hộp hiện ở chỗ ngẫu nhiên. Bên trong có 6 món.
+  - **Cuộn phim:** cổng "Ra về" ở mép nam và nút trong lá thư 5/5. Phim chỉ kể việc khách đã làm, cuối phim có ảnh 1080×1920. Tên, lá Tarot, điều ước mặc định không lên ảnh.
+  - **Căn phòng của những suy nghĩ:** bàn làm việc trong nhà, chỉ mở ban đêm, có nhạc jazz riêng. Ban ngày Nam hẹn tối quay lại.
+  - Vuốt Mực thỉnh thoảng được hôn lén.
+- **Chờ Nam viết chữ thật:** 6 món trong `OLD_BOX_ITEMS` và 6 nhóm trong `NIGHT_THOUGHTS` (`src/data/content.js`) còn `draft: true`, trong game hiện câu bắt đầu bằng "✏️ Chữ tạm". Điền chữ rồi xóa `draft`. **Không tự bịa kỷ niệm.** `tests/memories.test.mjs` in ra danh sách còn thiếu.
+- **Kiểm tra:** `tests/memories.test.mjs`, `tests/e2e/memories-check.cjs` (5 cỡ màn hình, đủ 5 việc gọi hộp, UA Instagram, giảm chuyển động), các bài kiểm thử cũ đều đạt. Nhạc jazz −32,5 LUFS, ngang đĩa nhạc.
+- **Chưa kiểm:** điện thoại thật, nghe thật bằng tai.
+- **Quy ước nhánh (chủ dự án chốt):** tính năng game mới làm ở `feat/memories`, tách từ `feat/winter`, **không có mã Firebase**. `feat/firebase-v2` chỉ dành cho phần kết nối Firebase, không đưa tính năng game mới vào khi chưa được yêu cầu.
+
+  ```text
+  main → work → feat/winter ─┬─ feat/memories      (game: đổi mùa, sửa âm thanh, ba tính năng mới)
+                             └─ feat/firebase-v2   (kết nối Firebase)
+  ```
+
+## Bản trước — 2026-12-22 (Claude Code, trả nợ: đổi mùa, hình cây, ảnh chia sẻ, âm lượng)
+
+- **Đổi mùa chạy thật:** sửa `data-season` trong `index.html` (xem mục "Đổi mùa" ở `architecture.md`). Mùa thường lấy lại hình, chữ, CSS, tiếng nền của `work`, giữ các bản sửa lỗi sau này. Mèo Xám có ở cả hai mùa; đồ Noel chỉ có ở mùa đông.
+- **Vườn đam mê:** vẽ lại Hoa tuyết, Cây tầm gửi, Cây trạng nguyên, Mầm sương giá cho khớp tên.
+- **Ảnh chia sẻ:** `src/share/{winter,green}.png` cùng thẻ `og:image`, `twitter:card`. Địa chỉ tuyệt đối theo `namthugian.vercel.app`; đổi tên miền thì sửa lại.
+- **Âm thanh:** tiếng nền mùa đông trước đây câm hoàn toàn (`AMBIENT` gọi biến nằm trong `SFX`), đã sửa. Nhạc nền từ khoảng −57 lên −34 LUFS, đĩa nhạc từ −41 lên −32 LUFS, đỉnh dưới −18 dBFS.
+- **Kiểm tra:** so từng điểm ảnh hai mùa với `feat/winter` và `work` (chỉ khác 4 cây vẽ lại), test tự động, `tests/e2e/instagram-check.cjs` đạt 5 cỡ màn hình ở cả hai mùa.
+- **Chưa kiểm:** Instagram trên điện thoại thật, nghe thật bằng tai, bản xem trước đường dẫn sau khi lên `main`.
+
+## Bản trước — 2026-12-22 (Claude Code, bàn giao toàn dự án: `feat/winter` là bản game mới nhất)
 
 - **Đã xong gần đây:** khối Tarot trở lại đúng câu của `work`; bỏ từ khóa của 22 lá (66 thông điệp giữ nguyên); tên lá trên PNG tách 2 dòng. Chữ mùa đông ngoài Tarot giữ nguyên theo ý chủ dự án.
 - **Kiểm tra:** `tests/core.test.mjs` 11/11; 66 thông điệp Tarot trên 6 viewport (`320×568` → `1280×800`) không tràn, không lỗi console.
 - **Chưa kiểm:** Instagram trên điện thoại thật, nghe thật âm thanh, nhấn giữ để lưu ảnh.
 - **Còn nợ:** hằng `WINTER` trong `src/data/season.js` chưa được module nào đọc, nên chưa tắt được giao diện Giáng sinh; chưa có `og:image` khi chia sẻ link.
 - **Ý tưởng đã gợi ý, chủ dự án chưa chọn:** hộp quà đếm ngược dưới cây thông, tự đổi mùa theo ngày, câu cá ở ao, Nam ngồi cùng ở ghế cạnh ao, thói quen riêng từng mèo, thiệp gửi qua link.
-- **Bước tiếp theo:** thử trên điện thoại thật, rồi gộp vào `main` khi được duyệt. Sửa game ở nhánh này trước, sau đó gộp sang `feat/firebase-v2`.
+- **Bước tiếp theo:** thử trên điện thoại thật, rồi gộp vào `main` khi được duyệt. (Quy ước nhánh mới: xem mục trên cùng.)
 - **Bản đồ nhánh** (`A → B` nghĩa là B chứa toàn bộ A): `main` → `work` → `feat/winter` → `feat/firebase-v2`.
 
   | Nhánh | Commit code | Nội dung |
