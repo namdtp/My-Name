@@ -2,7 +2,19 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Codex, mở đầu Một người bạn mùa đông)
+## Trạng thái mới nhất — 2026-12-23 (Claude Code, review `832b882` và sửa ba lỗi nhỏ)
+
+Chỉ trên `feat/memories`. Review commit mở đầu mùa đông và tối ưu hoạt ảnh: luồng chơi chạy đúng, không có lỗi chặn. Đã sửa:
+
+- **Trời chiều trong sân tuyết.** Trước đó sân xanh như giữa trưa tới 17:30, trong khi trời ngoài vườn đã ngả hồng từ sau 15:00. `src/render/snow-sky.js` giờ có ba phông trong `LOOKS` (ngày, hoàng hôn, đêm). `duskAt(h)` bám theo `SKY_STOPS` mùa đông, có bài kiểm thử giữ hai bên khớp nhau.
+- **Ảnh và Cuộn phim cùng một bầu trời.** Mục `snowman` trong `src/core/journey.js` ghi thêm `at`. Cả hai dùng `timeStateAt(at)` mới tách ra từ `getTimeState()`. Sự kiện `garden:snowman-complete` giữ nguyên.
+- **Vườn đam mê, nút Chụp lại** (lỗi có từ trước): khung ngắm đứng im sau khi chụp lại. Lần đầu và chụp lại giờ cùng đi qua `openCamera()` trong `src/ui/garden.js`.
+
+**QA (Chromium):** `node --test tests/*.test.mjs` 45/45. `snowman-check` (6 cỡ màn hình, mùa xanh, hộp đồ cũ), `memories-check` 5/5 (thêm bước chụp lại, báo hỏng trên code cũ), `room-check` 10/10, `instagram-check` 5/5. Đã xem hình lúc 12:00, 16:30, 17:30, 18:30, 23:00. Chạy từng bộ e2e một, chạy chung nhiều bộ dễ quá giờ.
+
+**Bước tiếp theo:** thử trên điện thoại thật trong Instagram (độ mượt, bàn phím đặt tên, nhịp tiếng lúc quả cầu chạm tuyết). Vẫn chờ chữ thật cho `OLD_BOX_ITEMS` và `NIGHT_THOUGHTS`.
+
+## Bản trước — 2026-12-23 (Codex, mở đầu Một người bạn mùa đông)
 
 Trên `feat/memories`, lần bấm **Chơi luôn** đầu tiên có thêm 6 giây sau khi màn tuyết mở hết. Tổng thời gian vào sân khoảng 9 giây. Xem [kịch bản](../docs/nguoi-tuyet.md) và [phần vẽ](../src/render/snow-intro.js).
 

@@ -111,7 +111,7 @@ Kịch bản: [`docs/nguoi-tuyet.md`](../docs/nguoi-tuyet.md). Mùa thường `S
 | `src/ui/yard-hud.js` | Lớp chữ, nút trên sân (`#yard-hud` trong `index.html`), gồm nút Bỏ qua lúc chuyển cảnh |
 | `src/ui/snowman.js` | Lời mời, khung trang trí → tên → tim → chuyện → ảnh (một `openMemoryRoom` duy nhất), trò chuyện |
 | `src/render/snowman.js` | Hình người tuyết hai cỡ (`drawFriend`, `drawFriendSmall`), cảnh gần `drawSnowScene` |
-| `src/render/snow-sky.js` | Vẽ phông ngày và đêm, dải sao và cực quang. Sân dùng giờ của vườn, ảnh kỷ niệm dùng `nightFactorAt(friend.at)` từ `sky.js` |
+| `src/render/snow-sky.js` | Vẽ ba phông ngày, hoàng hôn, đêm (`LOOKS`), dải sao và cực quang, rồi trộn theo giờ. Sân dùng `getTimeState()`, ảnh kỷ niệm và Cuộn phim dùng `timeStateAt(at)` từ `sky.js`. Đổi `SKY_STOPS` mùa đông thì xem lại `duskAt` |
 | `src/render/snow-yard.js` | Vẽ sân theo từng bước, màn tuyết `drawSnowCurtain`, phần quanh cây thông |
 | `src/render/snow-intro.js` | Vẽ sao bay, dấu chân, tuyết bật lên, quả cầu và hai người trong đoạn mở đầu |
 

@@ -177,6 +177,25 @@ const TRIGGERS = ["muc", "book", "fish", "stone", "cheer"];
     await page.evaluate(async () => (await import("/src/ui/dialogs.js")).openEndingDialog());
     await page.locator("#btn-farewell-film").click();
     ok("letter opens the film", await open());
+    await page.keyboard.press("Escape");
+
+    // 5. Vườn đam mê: chụp, chụp lại, khung ngắm vẫn phải chạy theo tay
+    await page.evaluate(async () => (await import("/src/ui/garden.js")).openGarden(() => {}, null));
+    await page.locator('dialog[open] [data-bed="0"]').first().evaluate((el) => el.click());
+    await page.getByRole("button", { name: "Tưới cây" }).click();
+    await page.getByRole("button", { name: "máy ảnh" }).click();
+    const aimMoves = () => page.locator('canvas[aria-label="Khung ngắm"]').evaluate(async (c) => {
+      // Khung sáng nằm ở chỗ khác sau khi lia: so độ sáng góc trái với chính nó, tránh nhầm với hoạt ảnh nền.
+      const frame = () => { const d = c.getContext("2d").getImageData(0, 60, 240, 1).data; for (let x = 0; x < 240; x++) if (d[x * 4] > 250 && d[x * 4 + 1] > 240 && d[x * 4 + 2] > 200 && d[x * 4 + 2] < 230) return x; return -1; };
+      const wait = () => new Promise((r) => setTimeout(r, 250));
+      await wait(); const a = frame();
+      for (let n = 0; n < 5; n++) c.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+      await wait(); return frame() - a;
+    });
+    ok("viewfinder follows", await aimMoves() === 30);
+    await page.getByRole("button", { name: "Chụp ảnh" }).click();
+    await page.getByRole("button", { name: "Chụp lại" }).click();
+    ok("viewfinder follows after a retake", await aimMoves() === 30);
     console.log(season, `${width}x${height}`, trigger, bad.length ? "FAIL " + bad.join(" ; ") : "ok", "errors", errors.join(" | ") || 0);
     await context.close();
     return bad.length + errors.length;

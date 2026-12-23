@@ -40,6 +40,19 @@ test("snow yard follows the garden's local dawn and dusk", async () => {
   );
 });
 
+test("the yard turns pink when the garden's own sky does", async () => {
+  const { duskAt } = await import("../src/render/snow-sky.js"), { timeStateAt } = await import("../src/render/sky.js");
+  const at = (h, m = 0) => timeStateAt(new Date(2026, 11, 20, h, m));
+  assert.deepEqual([12, 14].map((h) => duskAt(at(h).h)), [0, 0]);
+  assert.deepEqual([duskAt(at(16, 36).h), duskAt(at(17, 30).h), duskAt(at(6).h)], [1, 1, 1]);
+  // Chân trời ngoài vườn ấm lên (đỏ hơn xanh) thì sân cũng phải ngả hồng, và ngược lại.
+  for (let h = 7.5; h <= 17.5; h += 0.25) {
+    const ts = at(Math.floor(h), (h % 1) * 60), warm = ts.bot[0] - ts.bot[2];
+    if (warm > 60) assert.ok(duskAt(ts.h) > 0.5, `${h} giờ: vườn hồng mà sân còn xanh`);
+    if (warm < 0) assert.ok(duskAt(ts.h) < 0.5, `${h} giờ: vườn xanh mà sân đã hồng`);
+  }
+});
+
 test("rolling grows the ball only by distance really travelled", () => {
   snowman.draft = null;
   const draft = startDraft(), { field } = SNOW_YARD;
@@ -110,6 +123,7 @@ test("a full heart finishes once, and the event never carries the name", () => {
   assert.doesNotMatch(JSON.stringify([seen, getJourney()]), /Tên Kín/);
   const moment = getJourney().moments.find((m) => m.id === "snowman");
   assert.equal(moment.look.hat, "crown");
+  assert.ok(Math.abs(moment.at - done.at) < 1000, "phim và ảnh cùng một bầu trời");
   assert.deepEqual(FAREWELL_COPY.moments.snowman(moment), ["⛄", "Nặn người tuyết cùng Nam."]);
   assert.ok(pickMoments(Object.keys(FAREWELL_COPY.moments).map((id) => ({ id }))).some((m) => m.id === "snowman"));
 });

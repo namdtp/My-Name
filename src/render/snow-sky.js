@@ -23,25 +23,45 @@ function galaxy(g) {
 
 const glints = [[72, 43], [139, 70], [197, 78], [235, 59], [278, 72], [304, 56], [348, 63], [378, 47], [465, 43], [525, 32], [574, 22]];
 
-function daylight(g) {
-  const sun = g.createRadialGradient(412, 61, 9, 412, 61, 42);
-  sun.addColorStop(0, "#fff7becc");
-  sun.addColorStop(1, "#fff8b300");
-  g.fillStyle = sun;
-  g.fillRect(370, 19, 84, 84);
+function sunAndClouds(g, { y: sy, halo, sun: [disc, rim], clouds: [low, mid, high] }) {
+  const glow = g.createRadialGradient(412, sy, 9, 412, sy, 42);
+  glow.addColorStop(0, `${halo}cc`);
+  glow.addColorStop(1, `${halo}00`);
+  g.fillStyle = glow;
+  g.fillRect(370, sy - 42, 84, 84);
   for (let i = -10; i <= 10; i++) {
     const r = Math.round(Math.sqrt(106 - i * i));
-    px(g, i < 6 ? "#fffbd8" : "#ffe994", 412 - r, 61 + i, r * 2 + 1);
+    px(g, i < 6 ? disc : rim, 412 - r, sy + i, r * 2 + 1);
   }
   for (const [x, y] of [[35, 60], [124, 38], [174, 67], [282, 46], [362, 83], [425, 68], [520, 35], [567, 86]]) {
-    px(g, "#b7e1fa", x - 4, y, 66, 3);
-    px(g, "#e3f6ff", x, y - 4, 54, 5);
-    px(g, "#f8fcff", x + 8, y - 7, 36, 6);
-    px(g, "#f8fcff", x + 21, y - 10, 16, 4);
-    px(g, "#f8fcff", x - 12, y + 1, 16, 2);
+    px(g, low, x - 4, y, 66, 3);
+    px(g, mid, x, y - 4, 54, 5);
+    px(g, high, x + 8, y - 7, 36, 6);
+    px(g, high, x + 21, y - 10, 16, 4);
+    px(g, high, x - 12, y + 1, 16, 2);
   }
 }
 
+// Ba phông cùng một khung cảnh, chỉ khác màu.
+const LOOKS = {
+  day: {
+    sky: ["#53a6e7", "#69b7ed", "#85c9f5", "#a2dafe", "#bce8fd", "#dcf4ff", "#fff9e2"],
+    light: { y: 61, halo: "#fff7be", sun: ["#fffbd8", "#ffe994"], clouds: ["#b7e1fa", "#e3f6ff", "#f8fcff"] },
+    peaks: [["#98b9df", "#fffefa"], ["#749acb", "#dcecfb"]],
+    snow: ["#bed6ed", "#cfe4f6", "#e0effe", "#ebf6ff", "#f8fbff"]
+  },
+  dusk: {
+    sky: ["#5a63a8", "#7d72b4", "#a682ba", "#cf94b4", "#eea9a6", "#ffc29a", "#ffdca6"],
+    light: { y: 82, halo: "#ffd08a", sun: ["#fff0bd", "#ffb765"], clouds: ["#b98abb", "#e3a5b6", "#ffcdb4"] },
+    peaks: [["#8d7fb6", "#ffd9c8"], ["#6c659f", "#e6bfca"]],
+    snow: ["#b9b3d8", "#cdc3e0", "#dfd2e8", "#eddfec", "#f8ebee"]
+  },
+  night: {
+    sky: ["#0c1134", "#111c4a", "#192c5c", "#2b3f76", "#4a5494", "#8779b8", "#ab95c8"],
+    peaks: [["#4d5190", "#b9bfe6"], ["#363d78", "#8e9ad0"]],
+    snow: ["#899fcc", "#a6b9df", "#b4c7e7", "#c5d5ed", "#d3dff4"]
+  }
+};
 
 function pine(g, x, y, h, lights) {
   const w = h * 0.36;
@@ -57,38 +77,32 @@ function pine(g, x, y, h, lights) {
   }
   if (lights) for (let i = 8; i < h - 6; i += 7) px(g, "#ffd98a", x + Math.round(Math.sin(i * 1.7) * (i / h) * w * 0.6), y - h + i, 2, 2);
 }
-function yardBackdrop(night) {
-  if (scenery.has(night)) return scenery.get(night);
+function yardBackdrop(when) {
+  if (scenery.has(when)) return scenery.get(when);
+  const { sky, light, peaks, snow } = LOOKS[when];
   const yardCache = makeOffscreen(640, 384);
   const g = yardCache.getContext("2d"), top = YARD_ORIGIN.y + SNOW_YARD.horizon;
   let s = 90210;
   const rnd = (n) => (s = (s * 16807) % 2147483647) % n;
-  const sky = night
-    ? ["#0c1134", "#111c4a", "#192c5c", "#2b3f76", "#4a5494", "#8779b8", "#ab95c8"]
-    : ["#53a6e7", "#69b7ed", "#85c9f5", "#a2dafe", "#bce8fd", "#dcf4ff", "#fff9e2"];
   for (let y = 0; y < top; y++) {
     const f = y / top * (sky.length - 1), i = Math.floor(f);
     for (let x = 0; x < 640; x += 2) px(g, sky[Math.min(sky.length - 1, i + (f - i > ((x * 3 + y * 5) % 8) / 8 ? 1 : 0))], x, y, 2);
   }
-  if (night) {
+  if (light) sunAndClouds(g, light);
+  else {
     for (let i = 0; i < 90; i++) px(g, i % 3 ? "#c9cff5" : "#fff6d8", rnd(640), rnd(top - 50), i % 9 ? 1 : 2, i % 9 ? 1 : 2);
     galaxy(g);
-  } else daylight(g);
-  // Vị trí cây và vân tuyết giống nhau ở cả hai thời điểm.
+  }
+  // Vị trí cây và vân tuyết giống nhau ở mọi thời điểm.
   s = 56302;
-  const peaks = night
-    ? [["#4d5190", "#b9bfe6", 34, 26, 0.021], ["#363d78", "#8e9ad0", 16, 20, 0.034]]
-    : [["#98b9df", "#fffefa", 34, 26, 0.021], ["#749acb", "#dcecfb", 16, 20, 0.034]];
-  for (const [color, cap, base, amp, k] of peaks) {
+  for (const [i, [base, amp, k]] of [[34, 26, 0.021], [16, 20, 0.034]].entries()) {
+    const [color, cap] = peaks[i];
     for (let x = 0; x < 640; x++) {
       const h = Math.round(base + amp * (Math.abs(Math.sin(x * k + base)) * 0.7 + Math.abs(Math.sin(x * k * 2.3)) * 0.3));
       px(g, color, x, top - h, 1, h);
       if (h > base + amp * 0.35) px(g, cap, x, top - h, 1, 2 + (h - base) * 0.22 + (x % 3));
     }
   }
-  const snow = night
-    ? ["#899fcc", "#a6b9df", "#b4c7e7", "#c5d5ed", "#d3dff4"]
-    : ["#bed6ed", "#cfe4f6", "#e0effe", "#ebf6ff", "#f8fbff"];
   for (let y = top; y < 384; y++) {
     const f = Math.min(snow.length - 1.01, (y - top) / 46), i = Math.floor(f);
     for (let x = 0; x < 640; x += 2) px(g, snow[f - i > ((x * 5 + y * 3) % 8) / 8 ? i + 1 : i], x, y, 2);
@@ -104,16 +118,24 @@ function yardBackdrop(night) {
     glow.addColorStop(0, "rgba(255, 206, 128, 0.32)"); glow.addColorStop(1, "rgba(255, 206, 128, 0)");
     g.fillStyle = glow; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  scenery.set(night, yardCache);
+  scenery.set(when, yardCache);
   return yardCache;
 }
-// Khi bình minh hoặc chiều xuống, trộn hai phông theo ánh sáng của vườn.
-export function drawYardBackdrop(g, time, night = getTimeState().nightFactor) {
+// Trời hồng lên lúc bình minh và từ sau 15:00, cùng nhịp với SKY_STOPS mùa đông của vườn.
+export function duskAt(h) {
+  return h < 6 ? 1 : h < 7.5 ? (7.5 - h) / 1.5 : h < 15 ? 0 : h < 16.6 ? (h - 15) / 1.6 : 1;
+}
+
+// Trộn phông ngày, hoàng hôn và đêm theo giờ. ts lấy từ sky.js:
+// getTimeState() lúc đang chơi, timeStateAt(...) cho ảnh và phim.
+export function drawYardBackdrop(g, time, ts = getTimeState()) {
+  const night = ts.nightFactor, dusk = duskAt(ts.h), base = g.globalAlpha;
+  const layer = (when, alpha) => { g.globalAlpha = base * alpha; g.drawImage(yardBackdrop(when), 0, 0); };
   g.save();
-  if (night < 1) g.drawImage(yardBackdrop(false), 0, 0);
+  if (night < 1 && dusk < 1) layer("day", 1);
+  if (night < 1 && dusk > 0) layer("dusk", dusk);
   if (night > 0) {
-    g.globalAlpha *= night;
-    g.drawImage(yardBackdrop(true), 0, 0);
+    layer("night", night);
     drawAurora(g, time);
   }
   g.restore();

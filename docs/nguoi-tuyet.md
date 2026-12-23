@@ -25,7 +25,7 @@ Rời sân lúc nào cũng được. Nam giữ phần đang nặn, quay lại c�
 
 ## Mở đầu · Ơ, nó chọn sốp rồi :v
 
-Trời trong sân tuyết theo giờ trên thiết bị của khách. Ban ngày có nắng và mây trắng. Đêm xuống, cực quang xanh tím lượn qua dải sao trên đỉnh núi. Trời sáng dần từ 05:30 đến 07:00 và tối dần từ 17:30 đến 19:30. Ảnh kỷ niệm giữ ánh sáng lúc khách trao tim xong.
+Trời trong sân tuyết theo giờ trên thiết bị của khách. Ban ngày có nắng và mây trắng. Sau 15:00 trời ngả hồng dần như ngoài vườn. Đêm xuống, cực quang xanh tím lượn qua dải sao trên đỉnh núi. Trời sáng dần từ 05:30 đến 07:00 và tối dần từ 17:30 đến 19:30. Ảnh kỷ niệm và Cuộn phim giữ ánh sáng lúc khách trao tim xong.
 
 Cảnh dài 6 giây, tính từ khi màn tuyết mở hết. Lần đầu từ lúc bấm **Chơi luôn** tới khi cầm cần gạt mất khoảng 9 giây. Ai bật giảm chuyển động hoặc quay lại nặn tiếp sẽ vào thẳng phần đang chơi sau nhịp chuyển cảnh ngắn.
 

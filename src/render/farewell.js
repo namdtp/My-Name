@@ -10,7 +10,7 @@ import { drawDrink, drawBar } from "./bar.js";
 import { drawPond } from "./pond.js";
 import { drawOldBox } from "./old-box.js";
 import { plant } from "./garden.js";
-import { getTimeState, nightFactorAt } from "./sky.js";
+import { getTimeState, timeStateAt } from "./sky.js";
 import { drawYardBackdrop } from "./snow-sky.js";
 import { drawFriendSmall, drawSnowScene } from "./snowman.js";
 
@@ -195,7 +195,7 @@ const SCENES = {
     g.translate(W / 2, 36);
     g.scale(0.4, 0.4);
     g.translate(-320, -144);
-    drawYardBackdrop(g, time);
+    drawYardBackdrop(g, time, timeStateAt(m.at));
     g.restore();
     hero(g, me, 28, 66, "right");
     drawFriendSmall(g, 60, 70, m.look, { lean: m.lean, time });
@@ -284,7 +284,7 @@ export function makeSnowmanPhoto({ friend, guest, name }) {
   g.save();
   g.translate(40, 98);
   g.scale(4 / 3, 4 / 3);
-  drawSnowScene(g, 210, 285, { night: nightFactorAt(friend.at), friend: { ...friend, heart: 1 }, me: friend.me, together: 1 });
+  drawSnowScene(g, 210, 285, { ts: timeStateAt(friend.at), friend: { ...friend, heart: 1 }, me: friend.me, together: 1 });
   g.restore();
   g.font = `bold 17px ${FONT}`;
   let y = 522;

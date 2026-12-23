@@ -52,8 +52,12 @@ export function nightFactorAt(date) {
 let cachedTime;
 export function getTimeState() {
   const second = Math.floor(Date.now() / 1000);
-  if (cachedTime?.second === second) return cachedTime;
-  const now = new Date(second * 1000);
+  if (cachedTime?.second !== second) cachedTime = { second, ...timeStateAt(new Date(second * 1000)) };
+  return cachedTime;
+}
+
+// Màu trời và ánh sáng tại một thời điểm bất kỳ, để ảnh kỷ niệm giữ đúng giờ đã chụp.
+export function timeStateAt(now) {
   const h = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
   let s0 = SKY_STOPS[0];
   let s1 = SKY_STOPS[SKY_STOPS.length - 1];
@@ -77,8 +81,7 @@ export function getTimeState() {
   ];
   const nightFactor = nightFactorAt(now);
   const period = h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : h >= 17 && h < 19.5 ? "sunset" : "night";
-  cachedTime = { second, now, h, top, mid, bot, ambient, nightFactor, period };
-  return cachedTime;
+  return { now, h, top, mid, bot, ambient, nightFactor, period };
 }
 
 export function getLunarPhase(date) {

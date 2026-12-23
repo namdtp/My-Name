@@ -217,7 +217,7 @@ export function drawFriendSmall(g, x, y, look, { lean = [0, 0], time = 0, nod = 
 }
 
 // Cảnh gần giữa sân, dùng cho khung trang trí, trò chuyện và tấm ảnh. Mặt đất cao 100 tính từ đáy.
-export function drawSnowScene(g, w, h, { time = 0, night, friend = null, me = null, nam = true, together = 0, draw = null } = {}) {
+export function drawSnowScene(g, w, h, { time = 0, ts, friend = null, me = null, nam = true, together = 0, draw = null } = {}) {
   g.save();
   g.beginPath(); g.rect(0, 0, w, h); g.clip();
   // Giữ đường chân trời cách đáy 100 điểm, chừa khoảng trời cả khi khung thấp.
@@ -226,7 +226,7 @@ export function drawSnowScene(g, w, h, { time = 0, night, friend = null, me = nu
   g.translate(w / 2, h - 100);
   g.scale(scale, scale);
   g.translate(-320, -144);
-  drawYardBackdrop(g, time, night);
+  drawYardBackdrop(g, time, ts);
   g.restore();
   g.translate(w / 2, h - 18);
   g.scale(2, 2);

@@ -139,6 +139,11 @@ export function openGarden(onLeave, nextId) {
     }, REDUCED_MOTION ? 0 : 850);
   }
 
+  // Nút chụp lại cũng phải đi qua đây, nếu không khung ngắm sẽ đứng im.
+  function openCamera() {
+    viewfinder = camera(ui, openCamera);
+  }
+
   function visit(i) {
     selected = i;
     state.sown = false;
@@ -146,7 +151,7 @@ export function openGarden(onLeave, nextId) {
     const p = plants[i];
     const wet = data.watered.includes(i);
     const actions = [
-      () => { viewfinder = camera(ui); },
+      openCamera,
       () => painter(ui),
       () => stroll(ui),
       () => {

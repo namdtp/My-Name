@@ -104,13 +104,13 @@ function drawRoll(draft, timeSec, time) {
   const ox = (camera.w - SNOW_YARD.w) / 2, oy = (camera.h - SNOW_YARD.h) / 2;
   ctx.save();
   ctx.translate(ox - YARD_ORIGIN.x, oy - YARD_ORIGIN.y);
-  const night = getTimeState().nightFactor;
-  drawYardBackdrop(ctx, time, night);
+  const ts = getTimeState();
+  drawYardBackdrop(ctx, time, ts);
   ctx.restore();
   ctx.save();
   ctx.translate(ox, oy);
   if (sceneFade.snow?.intro != null) {
-    drawSnowIntro(ctx, sceneFade.snow.intro, progress.appearance, yard.nam, camera.w, camera.h, night);
+    drawSnowIntro(ctx, sceneFade.snow.intro, progress.appearance, yard.nam, camera.w, camera.h, ts.nightFactor);
     ctx.restore();
     return;
   }
