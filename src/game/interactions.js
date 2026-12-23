@@ -6,8 +6,8 @@ import { player, spawnBurst, pets, spawnHearts, roomState, setNamRoomSpeech } fr
 import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
-import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, UI_TOASTS, THOUGHTS_COPY } from "../data/content.js";
-import { ROOM_ACTORS, ROOM_TANK } from "../data/world.js";
+import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, ROOM_TOY_LINES, UI_TOASTS, THOUGHTS_COPY, POND_COPY } from "../data/content.js";
+import { ROOM_ACTORS, ROOM_TANK, ROOM_TOYS } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
 import { openSofaBoardGame } from "../ui/board-games.js";
@@ -20,6 +20,8 @@ import { openOldBox } from "../ui/old-box.js";
 import { openThoughtRoom } from "../ui/thoughts.js";
 import { pressYard } from "./snow-yard.js";
 import { openSnowInvite, openSnowTalk } from "../ui/snowman.js";
+
+const pondSaid = new Set(); // mỗi câu bên ao chỉ nói một lần trong lượt ghé
 
 export function interactAquarium() {
   const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
@@ -59,6 +61,20 @@ export function interactDesk() {
   setNamRoomSpeech(THOUGHTS_COPY.daySpeech, 4);
   showToast(THOUGHTS_COPY.dayToast, 4200);
   SFX.pick();
+}
+
+// Món nhỏ trong phòng: hình tự cử động theo roomState.toys (render/room-props.js), Nam nói một câu.
+function playToy(kind) {
+  const count = roomState.toys[kind]?.count || 0, lines = ROOM_TOY_LINES[kind];
+  roomState.toys[kind] = { at: performance.now() / 1000, count: count + 1 };
+  setNamRoomSpeech(lines[count % lines.length], 3.4);
+  vibrate(8);
+  if (kind === "tree") SFX.wish();
+  else SFX.pick();
+  if (kind === "hearth") {
+    const [l, , r, b] = ROOM_TOYS.hearth.box;
+    spawnBurst((l + r) / 2, b - 14, ["#ff9a2e", "#ffe27a", "#e0451f"], 10);
+  }
 }
 
 export function collectSecret(secret) {
@@ -118,6 +134,8 @@ export function interactNearby(target = findNearestInteractive()) {
     interactTv();
   } else if (target.kind === "desk") {
     interactDesk();
+  } else if (ROOM_TOYS[target.kind]) {
+    playToy(target.kind);
   } else if (target.kind === "oldbox") {
     openOldBox();
   } else if (target.kind === "gate") {
@@ -168,5 +186,10 @@ export function interactNearby(target = findNearestInteractive()) {
       pondCount: progress.pondCount
     });
     vibrate(12);
+    const line = ["firstVisit", action === "feed" ? "firstFeed" : "firstStone"].find((key) => !pondSaid.has(key));
+    if (line) {
+      pondSaid.add(line);
+      showToast(POND_COPY[line], line === "firstVisit" ? 4800 : 2600);
+    }
   }
 }

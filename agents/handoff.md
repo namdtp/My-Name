@@ -2,7 +2,44 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, nút thao tác trong sân tuyết khi không có nút A)
+## Trạng thái mới nhất — 2026-12-23 (Claude Code, chuyện thật của Nam và phần hình còn thiếu)
+
+Có trên cả `feat/memories` và `feat/winter`. `work`, `main`, `feat/firebase-v2` giữ nguyên.
+
+### Đã làm
+
+1. **Lời thoại.** Commit `dee79e8` (16/12) từng thay lời thật của Nam bằng lời kể mẫu. Giờ chuyện của Nam lấy lại từ [`docs/ux-writing-v1.md`](../docs/ux-writing-v1.md), cộng ba câu Nam sửa ngày 23/12 (cờ vua, bóng rổ, bản đồ Việt Nam). Giữ trang trí Giáng sinh, Tarot không đổi.
+   - **Xưng hô:** Nam nói "toi – sốp". Tâm sự, trang sách, lá thư dùng "mình – cậu". Nút và hướng dẫn trung tính. Có bài kiểm thử chặn Nam gọi khách là "bạn".
+   - **Hai chuyện riêng nhất** (người từng đi cùng, "từng thấy mình là người xấu") cố ý không đưa vào.
+2. **Chữ khớp hình, đồ trong nhà bấm được.** Xe tuần lộc bay ngang trăng, sừng của Husky, quả châu trong bể cá. Lò sưởi, cây thông, ổ mèo, ba bức tranh đều phản ứng khi chạm. Sửa **pha trăng bị ngược** (trăng tròn từng vẽ tối).
+3. **Cuộn phim và Quầy bar.** Phim vẽ đúng góc vừa ghé, đúng món bí mật đã nhặt. Chạm ảnh, sổ tay, cửa sổ, radio thì thấy cận cảnh.
+4. **Người tuyết giai đoạn 5.** Ném tuyết, đổi đồ, nặn bạn mới, mèo ghé chơi ([kịch bản](../docs/nguoi-tuyet.md)).
+
+### Nam cần xác nhận trước khi cho khách xem
+
+- Sữa còn đúng năm tuổi không.
+- "Bốn năm UX/CX", "ba năm trước học dữ liệu", "vừa chuyển sang phân tích dữ liệu" còn đúng không.
+- Câu về Mực đã đổi "cái hôn bất ngờ vừa rồi ấy" thành "cái hôn lén của bé ấy" cho hợp với món đồ trong hộp.
+
+### Câu đùa do agent viết, chờ Nam duyệt (đều ở `src/data/content.js`)
+
+| Chỗ | Tên trong tệp |
+|---|---|
+| Đồ nhỏ trong nhà | `ROOM_TOY_LINES` |
+| Cá bơi quanh quả châu | `AQUARIUM_LINES`, câu cuối |
+| Rình xe tuần lộc | `TELESCOPE_COPY`, `TELESCOPE_QUOTES` ở vị trí `SLEIGH_LINE` |
+| Việc Giáng sinh trong Todolist | dòng `NAM_TODOS.splice` |
+| Câu mùa đông của mèo | `PET_DIALOGS` |
+| Lời theo ly bí mật | `BAR_SECRET_DRINKS` |
+| Bạn tuyết khi chơi tiếp | `SNOWMAN_COPY`, từ `playAsk` tới `cats` |
+
+### QA (Chromium)
+
+51/51 unit test. `room-check` 10/10 (chạy từng mùa), `memories-check` 5/5 (thêm bốn cận cảnh ở quầy), `instagram-check` 5/5 cho từng mùa, `snowman-check` 6 cỡ màn hình cùng hai lượt không có nút A (thêm ném tuyết, đổi đồ, nặn bạn mới rồi bỏ dở, vuốt mèo đang ghé chơi). Đã xem ảnh chụp các hình mới.
+
+**Chưa kiểm:** điện thoại thật, Instagram thật, nghe bằng tai.
+
+## Bản trước — 2026-12-23 (Claude Code, nút thao tác trong sân tuyết khi không có nút A)
 
 Máy tính và máy tính bảng ẩn cần gạt lẫn nút A, nên khách lăn đủ 100% mà không biết làm gì tiếp. Giờ có nút vàng `#yard-act`: **Đưa về giữa sân** (chỉ khi đủ 100%), **Đặt xuống**, **Giữ dáng này**. Có trên cả `feat/memories` và `feat/winter`.
 
@@ -14,7 +51,6 @@ Máy tính và máy tính bảng ẩn cần gạt lẫn nút A, nên khách lăn
 
 Theo yêu cầu chủ dự án, `feat/winter` giờ chứa toàn bộ `feat/memories` tới `ebddf8a`: đổi mùa, phòng lục giác, Chiếc hộp đồ cũ, Cuộn phim, Căn phòng của những suy nghĩ, Một người bạn mùa đông. Gộp không xung đột, mã giống hệt `feat/memories`. Vẫn không có mã Firebase. `work`, `main`, `feat/firebase-v2` giữ nguyên, nên `feat/firebase-v2` **chưa có** các phần này.
 
-- `OLD_BOX_ITEMS` và `NIGHT_THOUGHTS` vẫn là chữ tạm, cần chữ thật của chủ dự án trước khi đưa cho khách.
 - Chưa thử trên điện thoại thật.
 
 ## Bản trước — 2026-12-23 (Claude Code, review `832b882` và sửa ba lỗi nhỏ)
@@ -27,7 +63,7 @@ Chỉ trên `feat/memories`. Review commit mở đầu mùa đông và tối ưu
 
 **QA (Chromium):** `node --test tests/*.test.mjs` 45/45. `snowman-check` (6 cỡ màn hình, mùa xanh, hộp đồ cũ), `memories-check` 5/5 (thêm bước chụp lại, báo hỏng trên code cũ), `room-check` 10/10, `instagram-check` 5/5. Đã xem hình lúc 12:00, 16:30, 17:30, 18:30, 23:00. Chạy từng bộ e2e một, chạy chung nhiều bộ dễ quá giờ.
 
-**Bước tiếp theo:** thử trên điện thoại thật trong Instagram (độ mượt, bàn phím đặt tên, nhịp tiếng lúc quả cầu chạm tuyết). Vẫn chờ chữ thật cho `OLD_BOX_ITEMS` và `NIGHT_THOUGHTS`.
+**Bước tiếp theo:** thử trên điện thoại thật trong Instagram (độ mượt, bàn phím đặt tên, nhịp tiếng lúc quả cầu chạm tuyết).
 
 ## Bản trước — 2026-12-23 (Codex, mở đầu Một người bạn mùa đông)
 
@@ -101,14 +137,13 @@ Mở thử: `http://localhost:8765/?season=winter`, đi tới gốc cây thông 
 
 ### Đang chờ Nam
 
-- Chữ thật cho 6 món `OLD_BOX_ITEMS` và 6 nhóm `NIGHT_THOUGHTS` (còn `draft: true`). **Không tự bịa kỷ niệm.**
 - Chơi thử rồi cho biết quãng lăn dài hay ngắn, dựng khó hay dễ.
 - Quyết định khi nào gộp `feat/memories` vào nhánh khác. Gộp xong mới xem được bản xem trước đường dẫn thật.
 
 ### Việc kế tiếp
 
 1. Chỉnh `SNOW_TUNE` theo phản hồi trên máy thật.
-2. Giai đoạn 5, khi được yêu cầu: ném tuyết, sửa diện mạo, nặn lại, hoạt cảnh mèo với bạn tuyết.
+2. Giai đoạn 5: đã xong ngày 23/12.
 3. Nhớ bạn tuyết qua các lần ghé cần Firebase, làm ở `feat/firebase-v2`, không làm ở nhánh này.
 
 ## Bản trước — 2026-12-22 (Claude Code, phòng lục giác và vẽ lại đồ vật trong nhà Nam)
@@ -129,7 +164,7 @@ Mở thử: `http://localhost:8765/?season=winter`, đi tới gốc cây thông 
   - **Cuộn phim:** cổng "Ra về" ở mép nam và nút trong lá thư 5/5. Phim chỉ kể việc khách đã làm, cuối phim có ảnh 1080×1920. Tên, lá Tarot, điều ước mặc định không lên ảnh.
   - **Căn phòng của những suy nghĩ:** bàn làm việc trong nhà, chỉ mở ban đêm, có nhạc jazz riêng. Ban ngày Nam hẹn tối quay lại.
   - Vuốt Mực thỉnh thoảng được hôn lén.
-- **Chờ Nam viết chữ thật:** 6 món trong `OLD_BOX_ITEMS` và 6 nhóm trong `NIGHT_THOUGHTS` (`src/data/content.js`) còn `draft: true`, trong game hiện câu bắt đầu bằng "✏️ Chữ tạm". Điền chữ rồi xóa `draft`. **Không tự bịa kỷ niệm.** `tests/memories.test.mjs` in ra danh sách còn thiếu.
+- Chữ của `OLD_BOX_ITEMS` và `NIGHT_THOUGHTS` đã điền ngày 23/12, bỏ cơ chế `draft`. **Không tự bịa kỷ niệm.**
 - **Kiểm tra:** `tests/memories.test.mjs`, `tests/e2e/memories-check.cjs` (5 cỡ màn hình, đủ 5 việc gọi hộp, UA Instagram, giảm chuyển động), các bài kiểm thử cũ đều đạt. Nhạc jazz −32,5 LUFS, ngang đĩa nhạc.
 - **Chưa kiểm:** điện thoại thật, nghe thật bằng tai.
 - **Quy ước nhánh (chủ dự án chốt):** tính năng game mới làm ở `feat/memories`, tách từ `feat/winter`, **không có mã Firebase**. `feat/firebase-v2` chỉ dành cho phần kết nối Firebase, không đưa tính năng game mới vào khi chưa được yêu cầu.

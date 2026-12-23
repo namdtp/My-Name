@@ -137,7 +137,7 @@ function drawFace(g, look, x, y, awake, time) {
 // Người tuyết cỡ lớn, 1 đơn vị = 1 ô vuông lớn (nơi gọi tự phóng 2 lần). (x, y) là giữa đế.
 // Bán kính 17, 13, 10 bằng nửa SNOW_TUNE.big, để độ lệch lúc dựng khớp hình.
 export const FRIEND_TOP = [0, -28, -49]; // đáy của thân, đáy của đầu so với mặt đất
-export function drawFriend(g, x, y, look, { lean = [0, 0], time = 0, parts = 3, bare = false, awake = false, heart = 0, nod = 0 } = {}) {
+export function drawFriend(g, x, y, look, { lean = [0, 0], time = 0, parts = 3, bare = false, awake = false, heart = 0, nod = 0, hat = [0, 0] } = {}) {
   const bx = x + Math.round(lean[0] * 17), by = y - 38;
   const hx = bx + Math.round(lean[1] * 13) + nod, hy = y - 56;
   snowShadow(g, x, y, 38);
@@ -168,11 +168,33 @@ export function drawFriend(g, x, y, look, { lean = [0, 0], time = 0, parts = 3, 
     stick(g, bx - 13, by - 2, bx - 5, by + 6, false); stick(g, bx + 13, by - 2, bx + 5, by + 6, false);
   }
   drawFace(g, look, hx, hy, awake, time);
-  drawHat(g, look.hat, hx, hy - 10);
+  drawHat(g, look.hat, hx + hat[0], hy - 10 + hat[1]);
+}
+
+// ---- Ném tuyết: age là số giây từ lúc ném, Infinity là đã yên (hoặc giảm chuyển động) ----
+export const TOSS = { flight: 0.5, wobble: 0.4 };
+export function tossPose(age, side) {
+  const t = age - TOSS.flight;
+  if (t < 0) return {};
+  const k = Math.min(1, t / TOSS.wobble);
+  return { hat: [side * Math.round(4 * k), Math.round(k * 2 - Math.sin(k * Math.PI) * 9)], awake: t < 1 };
+}
+export function drawToss(g, x, y, friend, age, side) { // (x, y) là giữa đế người tuyết
+  const hx = x + Math.round(friend.lean[0] * 17) + Math.round(friend.lean[1] * 13), hy = y - 62;
+  if (age < TOSS.flight) {
+    const k = age / TOSS.flight, from = x - side * 62;
+    return snowBall(g, from + (hx - from) * k, y - 4 + (hy - y + 4) * k - Math.sin(k * Math.PI) * 14, 3);
+  }
+  const t = age - TOSS.flight;
+  if (t > 1.1) return;
+  for (let i = 0; i < 16; i++) {
+    const vx = ((i * 37) % 60) - 30, vy = -20 - ((i * 23) % 34);
+    px(g, i % 3 ? "#ffffff" : "#cfdef4", Math.round(hx + vx * t), Math.round(hy + vy * t + 90 * t * t), 1 + (i % 2), 1 + (i % 2));
+  }
 }
 
 // ---- Cỡ nhỏ trong vườn: vẽ riêng từng nét theo điểm ảnh bản đồ ----
-export function drawFriendSmall(g, x, y, look, { lean = [0, 0], time = 0, nod = 0, near = false } = {}) {
+export function drawFriendSmall(g, x, y, look, { lean = [0, 0], time = 0, nod = 0, near = false, tug = 0 } = {}) {
   const r = (c, dx, dy, w = 1, h = 1) => px(g, c, x + dx, y + dy, w, h);
   const bx = Math.round(lean[0] * 9), hx = bx + Math.round(lean[1] * 7) + nod;
   r("rgba(48, 70, 112, 0.32)", -11, -1, 23, 4);
@@ -202,7 +224,7 @@ export function drawFriendSmall(g, x, y, look, { lean = [0, 0], time = 0, nod = 
   snowBall(g, x + hx, y - 28, 6);
   const [main, dark] = SCARF[look.scarf];
   const sx = Math.round((bx + hx) / 2);
-  r(INK, sx - 7, -25, 14, 4); r(main, sx - 6, -24, 12, 2); r(dark, sx - 6, -23, 12); r(INK, sx + 2, -22, 4, 6); r(main, sx + 3, -22, 2, 5);
+  r(INK, sx - 7, -25, 14, 4); r(main, sx - 6, -24, 12, 2); r(dark, sx - 6, -23, 12); r(INK, sx + 2 + tug, -22, 4, 6); r(main, sx + 3 + tug, -22, 2, 5); if (tug) r(main, sx + 3, -22, tug, 2);
   // Mắt mở là chấm cao, mắt nhắm là vạch ngang
   const f = (c, dx, dy, w = 1, h = 1) => r(c, hx + dx, dy, w, h);
   if (look.eyes === "happy") { f(INK, -4, -30, 1, 1); f(INK, -3, -31); f(INK, -2, -30); f(INK, 1, -30); f(INK, 2, -31); f(INK, 3, -30); }

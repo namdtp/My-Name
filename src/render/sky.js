@@ -91,6 +91,12 @@ export function getLunarPhase(date) {
   return (((days % synodic) + synodic) % synodic) / synodic; // 0 = new, 0.5 = full
 }
 
+// Điểm (dx, dy) tính từ tâm trăng bán kính r có được chiếu sáng không. Trăng lên sáng dần từ bên phải.
+export function moonLit(phase, dx, dy, r) {
+  const edge = Math.cos(phase * Math.PI * 2) * Math.sqrt(Math.max(0, r * r - dy * dy));
+  return phase < 0.5 ? dx >= edge : dx <= -edge;
+}
+
 const bgStars = Array.from({ length: 58 }, (_, i) => ({
   x: ((i * 73 + 19) % 100) / 100,
   y: ((i * 41 + 11) % 52) / 100,
@@ -239,13 +245,12 @@ function rebuildStaticBackdrop(ts, w, h, isRoom) {
     const my = Math.floor(h * (0.54 - arc * 0.4));
     const phase = getLunarPhase(ts.now);
     const r = 6;
-    const illum = Math.cos(phase * Math.PI * 2);
     sctx.fillStyle = "rgba(244, 240, 206, 0.2)";
     sctx.fillRect(mx - r - 2, my - r - 2, (r + 2) * 2, (r + 2) * 2);
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
         if (dx * dx + dy * dy <= r * r) {
-          const lit = phase < 0.5 ? dx >= -r * illum : dx <= r * illum;
+          const lit = moonLit(phase, dx, dy, r);
           sctx.fillStyle = lit ? "#faf4d0" : rgbStr(ts.top);
           sctx.fillRect(mx + dx, my + dy, 1, 1);
         }

@@ -20,6 +20,7 @@ import { SECRETS, POND_COPY } from "../data/content.js";
 import { drawSecretItem, drawPet } from "./animals.js";
 import { drawPlayer } from "./avatars.js";
 import { drawGate } from "./farewell.js";
+import { visitPose } from "../game/cat-visit.js";
 import { drawOldBox } from "./old-box.js";
 import { oldBox } from "../game/old-box.js";
 import { renderSnowYard, snowDrawables, drawSnowSpotTop, drawSnowCurtain } from "./snow-yard.js";
@@ -184,7 +185,10 @@ export function renderGame(ts, timeSec) {
     const isNearCat = Boolean(nearest && nearest.kind === "pet" && nearest.pet === cat);
     drawables.push({
       y: cat.y + 4,
-      draw: () => drawPet(cat, timeSec, isNearCat, ts.nightFactor)
+      draw: () => {
+        const { dx, dy } = visitPose(cat, timeSec);
+        drawPet(dx || dy ? { ...cat, x: cat.x + dx, y: cat.y + dy } : cat, timeSec, isNearCat, ts.nightFactor);
+      }
     });
   }
   drawables.push({

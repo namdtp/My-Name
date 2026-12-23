@@ -7,6 +7,7 @@ import { currentScene, sceneFade } from "../game/scene-state.js";
 import { player, particles } from "../game/entities.js";
 import { snowman, SNOW_TUNE, ballRadius, ballRatio } from "../game/snowman.js";
 import { yard, spot, aimOffset, peekLine } from "../game/snow-yard.js";
+import { visit, visitPose } from "../game/cat-visit.js";
 import { INK_OUTLINE as INK, mapCache, makeOffscreen } from "./terrain.js";
 import { drawCharacterSprite } from "./character.js";
 import { drawSnowIntro } from "./snow-intro.js";
@@ -51,7 +52,7 @@ export function snowDrawables(nearest, timeSec) {
   const list = [], time = REDUCED_MOTION ? 0 : timeSec, { friend, peek } = SNOW_SPOT, done = snowman.done;
   if (done) {
     const nod = spot.bubble && done.look.arms !== "wave" ? 1 : 0;
-    list.push({ y: friend.y, draw: () => drawFriendSmall(ctx, friend.x, friend.y, done.look, { lean: done.lean, time, nod, near: nearest?.kind === "snowman" }) });
+    list.push({ y: friend.y, draw: () => drawFriendSmall(ctx, friend.x, friend.y, done.look, { lean: done.lean, time, nod, tug: visit.cat ? visitPose(visit.cat, timeSec).tug : 0, near: nearest?.kind === "snowman" }) });
   } else if (spot.peek > 0 && !spot.nam) {
     list.push({ y: peek.y, draw: () => drawNam({ ...peek, x: peek.x + (1 - smoothStep(spot.peek)) * 22, dir: "right" }) });
   }
@@ -76,7 +77,8 @@ export function drawSnowSpotTop(nearest, timeSec) {
   const line = peekLine();
   if (line) bubble(line, peek.x, peek.y - 38);
   else if (!isMobileView && nearest?.kind === "snowtree") bubble(`E · ${nearest.btnSub}`, tree.x, tree.y - 96);
-  if (spot.bubble) bubble(spot.bubble.text, friend.x, friend.y - 46);
+  const inView = friend.x > camera.x && friend.x < camera.x + camera.w && friend.y > camera.y && friend.y < camera.y + camera.h;
+  if (spot.bubble && inView) bubble(spot.bubble.text, friend.x, friend.y - 46);
   else if (!isMobileView && nearest?.kind === "snowman") bubble(`E · ${nearest.btnSub}`, friend.x, friend.y - 46);
 }
 
@@ -213,7 +215,7 @@ export function drawSnowCurtain(timeSec) {
 }
 
 // ---- Khung mời chơi và chân dung: góc cây thông trong vườn, phóng 2 lần ----
-export function drawTreeCorner(g, w, h, time, { friend = null, me = null } = {}) {
+export function drawTreeCorner(g, w, h, time, { friend = null, me = null, draw = null } = {}) {
   const ox = 256 - w / 4, oy = 150 - h / 2;
   g.save();
   g.scale(2, 2);
@@ -222,6 +224,7 @@ export function drawTreeCorner(g, w, h, time, { friend = null, me = null } = {})
   drawXmasTree(g, time);
   if (getTimeState().nightFactor > 0.55) px(g, "rgba(16, 24, 64, 0.34)", ox, oy, w, h);
   if (friend) drawFriend(g, 262, 144, friend.look, { ...friend, time, heart: 1 });
+  draw?.(g);
   if (me) {
     drawCharacterSprite(g, 236, 138, { dir: "right", appearance: me });
     drawCharacterSprite(g, 278, 138, { dir: "left", appearance: NAM_APPEARANCE });

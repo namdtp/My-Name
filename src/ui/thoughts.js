@@ -1,4 +1,4 @@
-import { NIGHT_THOUGHTS, THOUGHT_GROUPS, THOUGHTS_COPY, MEMORY_COPY } from "../data/content.js";
+import { NIGHT_THOUGHTS, THOUGHT_GROUPS, THOUGHTS_COPY } from "../data/content.js";
 import { nightJazz } from "../data/night-jazz.js";
 import { REDUCED_MOTION } from "../data/world.js";
 import { emitGardenEvent } from "../core/hooks.js";
@@ -66,7 +66,7 @@ export function openThoughtRoom() {
     emitGardenEvent("garden:night-thoughts", { count: read });
     const group = THOUGHT_GROUPS[thought.group];
     const last = read === NIGHT_THOUGHTS.length;
-    room.screen(`${group.icon} ${group.name}`, thought.draft ? MEMORY_COPY.draftThought : thought.text, last ? [[THOUGHTS_COPY.endBtn, ending]] : []);
+    room.screen(`${group.icon} ${group.name}`, thought.text, last ? [[THOUGHTS_COPY.endBtn, ending]] : []);
     setTimeout(() => {
       if (closed) return; // khung hộp thoại này dùng chung, đừng thả suy nghĩ vào hộp khác
       button.remove();

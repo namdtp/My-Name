@@ -2,11 +2,12 @@ import { makeOffscreen } from "../render/terrain.js";
 import { emitGardenEvent } from "../core/hooks.js";
 import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
-import { lerpRgb, rgbStr, getLunarPhase, getTimeState } from "../render/sky.js";
+import { lerpRgb, rgbStr, getLunarPhase, moonLit, getTimeState } from "../render/sky.js";
 import { REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { spawnBurst } from "../game/entities.js";
-import { TELESCOPE_QUOTES, TELESCOPE_COPY, SKY_WISH_LINES, SUNSET_LINES } from "../data/content.js";
+import { TELESCOPE_QUOTES, TELESCOPE_COPY, SKY_WISH_LINES, SLEIGH_LINE, SUNSET_LINES } from "../data/content.js";
 import { WINTER } from "../data/season.js";
+import { drawSleigh } from "../render/sleigh.js";
 
 let focusBeforeTelescope = null;
 const telescopeOverlay = document.getElementById("telescope-overlay");
@@ -59,6 +60,27 @@ const skyMeteors = [];
 const sunsetBirds = [];
 let skyInteractCount = 0;
 
+// Xe tuần lộc (đêm mùa đông): bay từ trái sang phải, đúng tâm trăng (248, 52) khi đi ngang.
+// Giảm chuyển động thì xe đậu yên cạnh trăng.
+const SLEIGH = { speed: 46, first: 5, every: 26, from: -30, to: SKY_W + 50, called: 130, parked: 226 };
+const sleigh = { x: null, wait: SLEIGH.first };
+
+function moveSleigh(dt) {
+  if (REDUCED_MOTION) { sleigh.x = SLEIGH.parked; return; }
+  if (sleigh.x === null) {
+    sleigh.wait -= dt;
+    if (sleigh.wait <= 0) sleigh.x = SLEIGH.from;
+    return;
+  }
+  sleigh.x += SLEIGH.speed * dt;
+  if (sleigh.x > SLEIGH.to) { sleigh.x = null; sleigh.wait = SLEIGH.every; }
+}
+
+// Lời nhắc tới xe thì xe phải đang ở trong khung hình và chưa bay qua trăng.
+function callSleigh() {
+  if (!(sleigh.x > 40 && sleigh.x < 215)) sleigh.x = SLEIGH.called;
+}
+
 function isNightMode(ts) {
   return ts.nightFactor > 0.55;
 }
@@ -81,6 +103,7 @@ function spawnSkyMeteor(startX, startY, userTriggered = false) {
     if (skyCaption) {
       skyCaption.textContent = SKY_WISH_LINES[(skyInteractCount - 1) % SKY_WISH_LINES.length];
     }
+    if (WINTER && (skyInteractCount - 1) % SKY_WISH_LINES.length === SLEIGH_LINE) callSleigh();
   }
 }
 
@@ -495,11 +518,10 @@ function paintNightSky(g, ts) {
   g.fill();
 
   const phase = getLunarPhase(ts.now);
-  const illum = Math.cos(phase * Math.PI * 2);
   for (let dy = -mr; dy <= mr; dy++) {
     for (let dx = -mr; dx <= mr; dx++) {
       if (dx * dx + dy * dy <= mr * mr) {
-        const lit = phase < 0.5 ? dx >= -mr * illum : dx <= mr * illum;
+        const lit = moonLit(phase, dx, dy, mr);
         if (lit) {
           const crater = (dx === -4 && dy === -2) || (dx === 3 && dy === 4) || (dx === 2 && dy === -5);
           g.fillStyle = crater ? "#e0d6a8" : "#fff8d6";
@@ -561,7 +583,12 @@ function drawStarryNightScene(g, ts, dt, timeSec) {
     }
     if (m.life <= 0) skyMeteors.splice(i, 1);
   }
-  if (!WINTER) {
+  if (WINTER) {
+    moveSleigh(dt);
+    if (sleigh.x !== null) {
+      drawSleigh(g, sleigh.x, 52 - (sleigh.x - 248) * 0.11 + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.8) * 2), REDUCED_MOTION ? 0 : timeSec);
+    }
+  } else {
     // 6. Distant mountain & pine treeline horizon silhouette
     g.fillStyle = "#0b1129";
   }
@@ -653,6 +680,7 @@ export function openTelescopeViewer() {
   telescopeOverlay.classList.add("open");
   telescopeOverlay.setAttribute("aria-hidden", "false");
 
+  Object.assign(sleigh, { x: null, wait: SLEIGH.first });
   if (night) {
     spawnSkyMeteor(96, 42, false);
   } else {

@@ -65,6 +65,21 @@ test("film keeps at most six moments, in the order they happened, and can descri
   }
 });
 
+test("the film knows which corner and which treasures, and has a scene for each", async () => {
+  const { drawFilmScene } = await import("../src/render/farewell.js");
+  emitGardenEvent("garden:corner-visit", { id: "shop", visitedCount: 1 });
+  emitGardenEvent("garden:corner-visit", { id: "mail", visitedCount: 2 });
+  emitGardenEvent("garden:secret-collect", { secretId: "star", secretsCount: 1 });
+  emitGardenEvent("garden:secret-collect", { secretId: "key", secretsCount: 2 });
+  const { moments } = getJourney(), of = (id) => moments.find((m) => m.id === id);
+  assert.deepEqual([of("corners").corner, of("corners").count], ["mail", 2]);
+  assert.deepEqual(of("secret").items, ["star", "key"]);
+  const g = document.createElement("canvas").getContext("2d");
+  for (const corner of content.QUEST_ORDER) drawFilmScene(g, { id: "corners", corner }, {}, [], 1);
+  for (const { id } of content.SECRETS) drawFilmScene(g, { id: "secret", items: [id] }, {}, [], 1);
+  for (const id of Object.keys(content.FAREWELL_COPY.moments)) if (id !== "snowman") drawFilmScene(g, { id, type: 0, night: true }, {}, ["sua"], 1);
+});
+
 // Đi bằng lưới 4 px từ chỗ khách đứng, để chắc chắn tới được mọi chỗ mới.
 function reach(startX, startY) {
   const seen = new Set([`${startX},${startY}`]), queue = [[startX, startY]];
@@ -98,14 +113,13 @@ test("every box spot, the gate and the desk can be reached and stay clear of oth
   for (const spots of Object.values(world.OLD_BOX_SPOTS)) for (const s of spots) assert.ok(content.OLD_BOX_COPY.places[s.id], s.id);
 });
 
-test("placeholder text is marked, and finished text is not empty", (t) => {
-  const drafts = [];
-  for (const item of content.OLD_BOX_ITEMS) item.draft ? drafts.push(item.name) : assert.ok(item.memory.trim(), item.id);
+test("every keepsake and thought has a real story behind it", () => {
+  for (const item of content.OLD_BOX_ITEMS) assert.ok(item.memory.trim(), item.id);
   for (const item of content.NIGHT_THOUGHTS) {
     assert.ok(content.THOUGHT_GROUPS[item.group], item.group);
-    item.draft ? drafts.push(item.group) : assert.ok(item.text.trim(), item.group);
+    assert.ok(item.text.trim(), item.group);
   }
-  t.diagnostic(`Còn chữ tạm: ${drafts.join(", ") || "không"}`);
+  assert.deepEqual([...new Set(content.NIGHT_THOUGHTS.map((t) => t.group))].sort(), Object.keys(content.THOUGHT_GROUPS).sort());
 });
 
 test("every bar of the night jazz has twelve ticks", () => {

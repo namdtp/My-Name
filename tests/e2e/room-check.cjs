@@ -39,7 +39,7 @@ const KINDS = ["tv", "desk", "telescope", "bookshelf", "aquarium", "arcade", "to
     });
     const done = (kind, a, b) => (kind === "tv" || kind === "aquarium" ? a[kind] !== b[kind]
       : kind === "desk" ? b.toast !== a.toast && /tối|đêm/i.test(b.toast) || /suy nghĩ/i.test(b.dialog)
-      : kind === "bookshelf" ? /châm ngôn|sách/i.test(b.dialog) && !a.dialog : kind === "todolist" ? /todolist/i.test(b.dialog) && !a.dialog : b[kind] && !a[kind]);
+      : kind === "bookshelf" ? /châm ngôn|sách/i.test(b.dialog) && !a.dialog : kind === "todolist" ? /việc của toi/i.test(b.dialog) && !a.dialog : b[kind] && !a[kind]);
     const waitDone = async (kind, before, ms) => {
       for (let t = 0; t < ms; t += 100) { if (done(kind, before, await state())) return true; await page.waitForTimeout(100); }
       return false;
@@ -66,6 +66,17 @@ const KINDS = ["tv", "desk", "telescope", "bookshelf", "aquarium", "arcade", "to
       if (mobile) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
       ok(`tap ${kind}`, await waitDone(kind, before, 6000));
       if (kind === "sofa" && shots) await page.screenshot({ path: join(shots, `sofa-${season}-${width}x${height}.png`) });
+      await settle();
+    }
+
+    // Món nhỏ để nghịch: chạm là hình cử động và Nam nói một câu
+    for (const kind of await page.evaluate(() => Object.keys(__m.ROOM_TOYS()))) {
+      const [x, y] = await page.evaluate((k) => {
+        const [l, t, r, b] = __m.ROOM_TOYS()[k].box, c = __m.gameCanvas().getBoundingClientRect(), cam = __m.camera(), o = __m.getRoomDrawOffset()();
+        return [c.left + (o.ox + (l + r) / 2) * c.width / cam.w, c.top + (o.oy + (t + b) / 2) * c.height / cam.h];
+      }, kind);
+      if (mobile) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+      ok(`toy ${kind}`, await page.waitForFunction((k) => __m.roomState().toys[k]?.count === 1 && __m.namNpc().speech, kind, { timeout: 6000 }).then(() => true, () => false));
       await settle();
     }
 

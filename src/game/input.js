@@ -41,7 +41,7 @@ import { getRoomDrawOffset } from "../render/interior.js";
 import { bindPondActions } from "../ui/pond.js";
 import { isNearPond, sitByPond } from "./pond.js";
 import { getTimeState } from "../render/sky.js";
-import { atParasol, pondDistance, POND, ROOM_ACTORS, ROOM_LAYOUT, GATE, SNOW_SPOT, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
+import { atParasol, pondDistance, POND, ROOM_LAYOUT, ROOM_TOYS, GATE, SNOW_SPOT, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
 import { memoryRoom } from "../ui/memory-room.js";
 import { oldBox } from "./old-box.js";
 import { getNextQuestId, isBlocked, roomPropAt } from "./collision.js";
@@ -208,8 +208,7 @@ export function bindInput() {
       // Chạm vào đồ vật: đi tới trước món đó rồi dùng. Kiểm tra trước Nam để Nam không chắn chỗ chạm.
       const kind = roomPropAt(rx, ry);
       if (kind) {
-        const { standX, standY } = ROOM_ACTORS[kind];
-        const [l, t, r, b] = ROOM_LAYOUT[kind].box;
+        const { stand: [standX, standY], box: [l, t, r, b] } = ROOM_LAYOUT[kind] || ROOM_TOYS[kind];
         walkInRoomTo(standX, standY, () => interactNearby({ kind }), (l + r) / 2, (t + b) / 2);
         return;
       }

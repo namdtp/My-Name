@@ -121,6 +121,20 @@ export const ROOM_DECOR = {
   })
 };
 
+// Món nhỏ để nghịch: chạm vào là có một cử động ngắn và một câu của Nam. Nút A chỉ nhận chúng khi khách
+// không đứng gần món nào trong ROOM_LAYOUT; ba bức tranh treo sau đồ khác nên chỉ chạm hoặc bấm chuột (không có pt).
+//   pic    góc trên trái của hình trên tường        box  vùng chạm
+export const ROOM_TOYS = {
+  picCats:     { sprite: "cats",     pic: [92, 38],  box: [88, 22, 132, 60],  stand: [112, 122] },
+  picGarden:   { sprite: "garden",   pic: [139, 38], box: [134, 22, 178, 60], stand: [156, 126] },
+  picMountain: { sprite: "mountain", pic: [191, 38], box: [186, 22, 230, 58], stand: [208, 128] },
+  catBed:      { at: [259, 207], box: [260, 198, 298, 238], pt: [254, 223], stand: [252, 226], r: 18 },
+  ...(WINTER ? {
+    hearth: { box: ROOM_DECOR.hearth.box, pt: [112, 116], stand: [112, 121], r: 22 },
+    tree:   { box: ROOM_DECOR.tree.box,   pt: [94, 250],  stand: [100, 250], r: 22 }
+  } : {})
+};
+
 // Mặt trước nằm chéo được chia thành các lát dọc hẹp để va chạm bám đúng theo tường.
 function solidsOf(p) {
   if (!p.side) return p.solid ? [p.solid] : [];
@@ -168,6 +182,7 @@ export const SNOW_SPOT = {
   tree: { x: 240, y: 122, near: 62 },   // chỗ đứng trước gốc cây để nhận lời mời
   peek: { x: 203, y: 98 },              // Nam ló ra từ sau cây
   friend: { x: 274, y: 128, standX: 274, standY: 145 },
+  visit: { left: { x: 253, y: 135 }, right: { x: 294, y: 134 } }, // chỗ mèo ghé chơi
   reach: 22,                            // trong vùng này nút A chọn cây hoặc bạn tuyết trước mèo
   solid: { x0: 265, y0: 123, x1: 283, y1: 131 },
   back: { x: 246, y: 149 },             // khách đứng đây khi từ sân về

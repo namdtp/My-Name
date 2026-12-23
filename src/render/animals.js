@@ -257,6 +257,10 @@ function paintPet(ctx, cat, pal, isNapping, isHappy, step, tailWag, breath, nigh
     ctx.fillRect(x - 4, bodyTop - 1, 3, 1);
     ctx.fillRect(x + 1, bodyTop - 1, 2, 1);
     ctx.fillRect(x - 2, bodyTop, 1, 1);
+    if (cat.coat === "husky" || cat.id === "husky") {
+      drawAntlers(ctx, hx - 4, hy - 21);
+      return;
+    }
     // Santa hat sits between the ears, tip flops behind the head
     ctx.fillStyle = INK_OUTLINE;
     ctx.fillRect(hx - 4, hy - 20, 8, 5);
@@ -268,6 +272,16 @@ function paintPet(ctx, cat, pal, isNapping, isHappy, step, tailWag, breath, nigh
     ctx.fillRect(hx - 4, hy - 16, 8, 2);
     ctx.fillRect(hx - cat.dir * 5 - 1, hy - 16, 3, 2);
   }
+}
+
+// Bờm sừng tuần lộc của Husky, dùng chung cho ngoài vườn và quầy bar. (x, y) là góc trên trái.
+const ANTLERS = ["a.a...a.a", "a.a...a.a", "aaa...aaa", ".a.....a.", ".a.....a.", "rrrrrrrrr"];
+export function drawAntlers(ctx, x, y, s = 1, ink = INK_OUTLINE) {
+  const cells = (paint) => ANTLERS.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) if (row[i] !== ".") paint(x + i * s, y + j * s, row[i]);
+  });
+  if (ink) cells((px, py) => { ctx.fillStyle = ink; ctx.fillRect(px - 1, py - 1, s + 2, s + 2); });
+  cells((px, py, c) => { ctx.fillStyle = c === "r" ? WP.red : "#b98452"; ctx.fillRect(px, py, s, s); });
 }
 
 export function drawPet(cat, timeSec, nearPet, nightFactor = 0, ctx = gameCtx) {
@@ -341,6 +355,11 @@ export function drawPet(cat, timeSec, nearPet, nightFactor = 0, ctx = gameCtx) {
 }
 
 const secretPose = poseCache(20, 20, 3);
+// Chỉ hình món bí mật, tâm tại (x, y), dùng cho cuộn phim.
+export function drawSecretIcon(g, id, x, y) {
+  g.drawImage(secretPose(id, (layer) => paintSecret(layer, { id }, 10, 10)), Math.round(x) - 10, Math.round(y) - 10);
+}
+
 export function drawSecretItem(s, timeSec) {
   if (progress.secrets.includes(s.id)) return;
   const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 3.8 + s.x) * 2);

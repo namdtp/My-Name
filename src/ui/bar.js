@@ -28,6 +28,7 @@ import { emitGardenEvent } from "../core/hooks.js";
 import { getVisitorName } from "../core/profile.js";
 import { REDUCED_MOTION } from "../data/world.js";
 import { drawBar, drawDrink, drawSecretDrinkIcon } from "../render/bar.js";
+import { drawCloseup } from "../render/bar-closeups.js";
 import { drawTarotBack, drawTarotFront, makeTarotPrint } from "../render/tarot.js";
 import { getTimeState } from "../render/sky.js";
 import { pngActions } from "./png.js";
@@ -83,6 +84,12 @@ export function openBar(onLeave, nextId) {
   let lastSecretId = "";
   const wish = wishes[Math.floor(Math.random() * wishes.length)];
   const heard = new Set();
+  let closeup = null; // món đang nhìn gần: { kind, since, ... }
+  function look(next) {
+    closeup = next && { since: performance.now(), ...next };
+    view.classList.toggle("closeup", Boolean(next));
+    canvas.setAttribute("aria-label", next?.label || BAR_COPY.viewLabel);
+  }
 
   function pickSecretDrink() {
     const moodKey = currentMood.key;
@@ -111,7 +118,9 @@ export function openBar(onLeave, nextId) {
       state.fill = Math.min(1, (now - started) / 1800);
       if (state.fill >= 1) serve();
     }
-    drawBar(g, { ...state, time: REDUCED_MOTION ? 0 : now / 1000 });
+    const time = REDUCED_MOTION ? 0 : now / 1000;
+    if (closeup) return drawCloseup(g, { ...closeup, time, age: (now - closeup.since) / 1000, ts: getTimeState() });
+    drawBar(g, { ...state, time });
   }
 
   function stopRecord() {
@@ -124,6 +133,7 @@ export function openBar(onLeave, nextId) {
 
   function screen(title, message, options, tools = true) {
     state.petting = false;
+    look(null);
     panel.replaceChildren();
     const heading = document.createElement("h3");
     heading.textContent = title;
@@ -154,7 +164,7 @@ export function openBar(onLeave, nextId) {
 
   function welcome() {
     view.hidden = false;
-    screen("Nam", BAR_COPY.welcome(visitor), [
+    screen("Nam", BAR_COPY.welcome, [
       [BAR_COPY.sitBtn, sit]
     ]);
   }
@@ -472,7 +482,7 @@ export function openBar(onLeave, nextId) {
     options.push([BAR_COPY.backBtn, returnToCounter]);
     const grid = screen(
       classic ? BAR_COPY.recordsClassicTitle : BAR_COPY.recordsXmasTitle,
-      state.playing && active < 0 ? BAR_COPY.nowPlaying(state.playing) : "",
+      state.playing ? BAR_COPY.nowPlaying(state.playing) : BAR_COPY.recordsPrompt,
       options,
       false
     );
@@ -527,13 +537,17 @@ export function openBar(onLeave, nextId) {
       showRecords();
     } else if (id === "radio") {
       SFX.page();
-      detail(BAR_COPY.radioTitle, thoughts[Math.floor(Math.random() * thoughts.length)]);
+      const seed = Math.floor(Math.random() * thoughts.length);
+      detail(BAR_COPY.radioTitle, thoughts[seed]);
+      look({ kind: "radio", label: BAR_COPY.radioTitle, seed });
     } else if (id === "window") {
       detail(BAR_COPY.windowTitle, windowQuotes[getTimeState().period]);
+      look({ kind: "window", label: BAR_COPY.windowTitle });
     } else {
       if (id === "cat") SFX.meow(barCat.pitch);
       detail(...(id === "cat" ? barCat.keepsake : keepsakes[id]));
       state.petting = id === "cat";
+      if (id !== "cat") look({ kind: id, label: keepsakes[id][0], heading: BAR_COPY.journalHeading });
     }
   }
 
@@ -571,6 +585,7 @@ export function openBar(onLeave, nextId) {
     unbindSwipe?.();
     unbindSwipe = null;
     barRoom.close();
+    look(null);
     stopDrawing();
     panel.replaceChildren();
     for (const button of barRoom.querySelectorAll("button")) button.onclick = null;

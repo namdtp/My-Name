@@ -5,7 +5,10 @@ import { INK_OUTLINE as INK, mapCache } from "./terrain.js";
 import { roomHomeCache } from "./room-art.js";
 import { drawProp, drawTankLive, drawDeskLive, drawArcadeLive, drawHearthLive, drawRoomWindows } from "./room-props.js";
 import { drawCharacterSprite } from "./character.js";
-import { drawPet } from "./animals.js";
+import { drawPet, drawSecretIcon } from "./animals.js";
+import { drawFacade } from "./buildings.js";
+import { drawSleigh } from "./sleigh.js";
+import { BUILDINGS } from "../data/world.js";
 import { drawDrink, drawBar } from "./bar.js";
 import { drawPond } from "./pond.js";
 import { drawOldBox } from "./old-box.js";
@@ -72,24 +75,50 @@ function inRoom(g, x, y, paint) {
   paint();
   g.restore();
 }
+// Khách đứng bên kính thiên văn trong nhà; vòng tròn góc trái là thứ nhìn thấy qua ống kính.
 function skyScene(g, me, night, time) {
-  const grad = g.createLinearGradient(0, 0, 0, H);
-  const stops = night ? ["#0c1438", "#22306a", "#4d5a94"] : ["#5b6fb4", "#f0a27c", "#ffd9a0"];
-  stops.forEach((c, i) => grad.addColorStop(i / 2, c));
-  g.fillStyle = grad;
-  g.fillRect(0, 0, W, H);
+  const cx = 28, cy = 28, r = 24;
+  crop(g, roomHomeCache, 176, 92);
+  inRoom(g, 176, 92, () => {
+    drawRoomWindows(g, night ? { nightFactor: 1, period: "night" } : { nightFactor: 0, period: "sunset" }, time);
+    for (const kind of ["arcade", "aquarium", "telescope"]) drawProp(g, kind);
+    drawArcadeLive(g, time);
+    drawTankLive(g, time, [], time, 0);
+  });
+  px(g, night ? "rgba(10, 12, 34, 0.42)" : "rgba(255, 170, 90, 0.12)", 0, 0, W, H);
+  hero(g, me, 58, 76, "right");
+  const disc = (radius, color) => {
+    for (let y = -radius; y <= radius; y++) {
+      const half = Math.floor(Math.sqrt(radius * radius - y * y));
+      px(g, typeof color === "function" ? color(y) : color, cx - half, cy + y, half * 2 + 1);
+    }
+  };
+  disc(r + 2, INK);
+  disc(r + 1, "#d9a441");
+  const bands = night ? ["#0c1438", "#16214f", "#22306a", "#34437f"] : ["#8a6fae", "#d98a86", "#f0a27c", "#ffd9a0"];
+  disc(r, (y) => bands[Math.min(3, Math.floor((y + r) / (r * 2 + 1) * 4))]);
   if (night) {
-    for (let i = 0; i < 40; i++) px(g, `rgba(255, 250, 220, ${(time ? 0.55 + 0.4 * Math.sin(time * 2 + i) : 0.8).toFixed(2)})`, (i * 47 + 5) % W, (i * 23 + 3) % 52, i % 7 ? 1 : 2, i % 7 ? 1 : 2);
-    px(g, "#fff3c4", 88, 10, 10, 12); px(g, "#fff3c4", 87, 12, 12, 8); px(g, "#e6d59c", 91, 14, 2, 2); px(g, "#e6d59c", 94, 17, 2, 2);
+    for (let i = 0; i < 16; i++) {
+      const x = ((i * 17) % 37) - 18, y = ((i * 23) % 35) - 17;
+      if (x * x + y * y < 380) px(g, `rgba(255, 250, 220, ${(time ? 0.55 + 0.4 * Math.sin(time * 2 + i) : 0.8).toFixed(2)})`, cx + x, cy + y);
+    }
+    for (let y = -8; y <= 8; y++) { const half = Math.floor(Math.sqrt(68 - y * y)); px(g, "#fff3c4", cx + 5 - half, cy - 4 + y, half * 2 + 1); }
+    if (WINTER) {
+      g.save();
+      g.beginPath(); g.arc(cx + 0.5, cy + 0.5, r - 1, 0, Math.PI * 2); g.clip();
+      drawSleigh(g, cx + (time ? ((time * 14) % 90) - 40 : 2), cy - 3, time);
+      g.restore();
+    }
   } else {
-    px(g, "#fff1b8", 84, 34, 16, 16); px(g, "#fff1b8", 82, 37, 20, 10);
+    for (let y = -7; y <= 7; y++) { const half = Math.floor(Math.sqrt(52 - y * y)); px(g, "#fff1b8", cx + 2 - half, cy + 6 + y, half * 2 + 1); }
+    for (let x = -16; x <= 16; x++) px(g, "#6d4a6e", cx + x, cy + 14 + Math.round(Math.sin(x * 0.5) * 2), 1, 4);
+    for (const [bx, by] of [[-12, -8], [-5, -11], [1, -7]]) { px(g, INK, cx + bx, cy + by, 2); px(g, INK, cx + bx + 2, cy + by + 1); px(g, INK, cx + bx + 3, cy + by, 2); }
   }
-  px(g, night ? "#141a3a" : "#59456a", 0, 58, W, 22);
-  for (let x = 0; x < W; x += 10) px(g, night ? "#141a3a" : "#59456a", x, 54 - ((x * 7) % 9), 10, 14);
-  px(g, INK, 60, 42, 20, 7); px(g, "#d9a441", 61, 43, 18, 5); px(g, "#ffe08a", 61, 43, 18);
-  px(g, INK, 66, 49, 2, 22); px(g, INK, 72, 49, 2, 22);
-  hero(g, me, 50, 70, "right");
+  px(g, "rgba(255, 255, 255, 0.35)", cx - 15, cy - 13, 2, 7); px(g, "rgba(255, 255, 255, 0.35)", cx - 13, cy - 16, 3, 2);
 }
+
+// Khung phim quanh cửa mỗi góc: [góc trái, góc trên, chỗ khách đứng]. Tính từ chỗ đứng trước cửa của BUILDINGS.
+const CORNER_VIEW = { home: [-60, -74, 38, 74], shop: [-60, -74, 38, 74], board: [-60, -76, 34, 76], crops: [-34, -34, 78, 36], mail: [-60, -70, 40, 70] };
 
 const SCENES = {
   drink(g, m, me, time) {
@@ -158,9 +187,13 @@ const SCENES = {
   },
   secret(g, m, me, time) {
     outdoors(g, 380, 276);
-    hero(g, me, 44, 56, "right");
-    const y = 40 - (time ? Math.round(Math.sin(time * 3) * 2) : 0);
-    px(g, "rgba(255, 236, 150, 0.45)", 64, y - 8, 20, 20); px(g, INK, 71, y - 6, 6, 16); px(g, INK, 66, y - 1, 16, 6); px(g, "#ffd247", 72, y - 5, 4, 14); px(g, "#ffd247", 67, y, 14, 4);
+    hero(g, me, 34, 58, "right");
+    (m.items ?? []).forEach((id, i) => { // đúng những món đã nhặt, theo thứ tự nhặt
+      const x = 60 + i * 20, y = 44 - (time ? Math.round(Math.sin(time * 3 + i) * 2) : 0);
+      px(g, "rgba(255, 236, 150, 0.4)", x - 8, y - 8, 16, 16);
+      drawSecretIcon(g, id, x, y);
+      if (!time || Math.sin(time * 4 + i * 2) > 0) px(g, "#ffffff", x + 6, y - 8, 2, 2);
+    });
   },
   fish(g, m, me, time) {
     indoors(g, 200, 124, time);
@@ -201,9 +234,17 @@ const SCENES = {
     drawFriendSmall(g, 60, 70, m.look, { lean: m.lean, time });
     hero(g, NAM_APPEARANCE, 92, 66, "left");
   },
-  corners(g, m, me) {
-    outdoors(g, 232, 128);
-    hero(g, me, 60, 56);
+  corners(g, m, me, time) {
+    const spot = BUILDINGS.find((b) => b.id === m.corner);
+    if (!spot) { // ghé vườn mà chưa vào góc nào
+      outdoors(g, 232, 128);
+      return hero(g, me, 60, 56);
+    }
+    const [dx, dy, x, y] = CORNER_VIEW[spot.id], left = spot.doorX + dx, top = spot.doorY + dy, ts = getTimeState();
+    crop(g, mapCache, left, top);
+    inRoom(g, left, top, () => drawFacade(g, spot, ts, time));
+    if (ts.nightFactor > 0.55) px(g, "rgba(16, 24, 64, 0.34)", 0, 0, W, H);
+    hero(g, me, x, y, "right");
   }
 };
 

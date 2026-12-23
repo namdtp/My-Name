@@ -95,7 +95,7 @@ test("profile: hydrateProgress deduplicates visited/secrets and rejects prototyp
   assert.equal(getVisitorName(), progress.visitorName);
 
   hydrateProgress({ visitorName: "   " });
-  assert.equal(getVisitorName(), "bạn");
+  assert.equal(getVisitorName(), "sốp");
 });
 
 test("profile: sanitizeAppearance and escapeHtml neutralize bad inputs", () => {

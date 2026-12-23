@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta name="theme-color" content="#1b2f4f" />
   <title>Khu Vườn Mùa Đông Của Nam — Giáng Sinh Pixel</title>
-  <meta name="description" content="Chào bạn đã đến với khu vườn mùa đông của Nam — tùy chỉnh nhân vật, đội mũ ông già Noel, ghé nhà trò chuyện cùng Nam, khám phá 5 góc nhỏ phủ tuyết và mở lá thư Giáng sinh bí mật." />
+  <meta name="description" content="Khu vườn mùa đông của Nam — tùy chỉnh nhân vật, đội mũ ông già Noel, ghé nhà trò chuyện cùng Nam, khám phá 5 góc nhỏ phủ tuyết và mở lá thư Giáng sinh bí mật." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="🎄 Khu Vườn Mùa Đông Của Nam" />
   <meta property="og:description" content="Trang giới thiệu cá nhân tương tác phong cách pixel art mùa Giáng sinh — tùy chỉnh nhân vật, ghé nhà gặp Nam và khám phá 5 góc nhỏ trong tuyết." />
@@ -67,11 +67,11 @@
         </svg>
       </div>
       <h2 class="loading-title">🎄 Khu Vườn Của Nam</h2>
-      <p class="loading-sub">Chào bạn đã đến với khu vườn mùa đông của Nam</p>
+      <p class="loading-sub">Sốp chờ toi chút nha.</p>
       <div class="loading-bar-track" aria-hidden="true">
         <div id="loading-bar-fill" class="loading-bar-fill"></div>
       </div>
-      <p id="loading-status" class="loading-status">Đang mở cổng khu vườn...</p>
+      <p id="loading-status" class="loading-status">Đang mở cổng…</p>
     </div>
   </div>
 
@@ -80,13 +80,13 @@
     <form id="setup-form" class="setup-card" role="dialog" aria-modal="true" aria-labelledby="setup-title" tabindex="-1">
       <div class="setup-head">
         <div class="setup-kicker">🎄 Khu Vườn Mùa Đông · Tạo nhân vật</div>
-        <h2 id="setup-title" class="setup-title">Chào bạn đã đến với khu vườn mùa đông của Nam</h2>
-        <p class="setup-desc">Một góc nhỏ pixel phủ tuyết thay cho trang link khô khan — chỉnh nhân vật của bạn, để lại tên rồi ghé nhà trò chuyện cùng Nam nha!</p>
+        <h2 id="setup-title" class="setup-title">Hê ló sốp :v</h2>
+        <p class="setup-desc">Toi là Nam. Sốp tò mò về toi mà chưa biết nhắn gì hả? Vào đây chơi trước cũng được.</p>
       </div>
       <div class="setup-body">
         <div class="customizer-grid">
           <div class="preview-box">
-            <canvas id="preview-canvas" width="48" height="48" aria-label="Xem trước nhân vật của bạn"></canvas>
+            <canvas id="preview-canvas" width="48" height="48" aria-label="Xem trước nhân vật"></canvas>
             <div class="preview-tools">
               <button id="btn-prev-turn" type="button" class="mini-tool-btn" title="Xoay nhân vật">↻ Xoay</button>
               <button id="btn-prev-rand" type="button" class="mini-tool-btn" title="Phối ngẫu nhiên" aria-label="Phối ngẫu nhiên">🎲</button>
@@ -120,15 +120,15 @@
         </div>
 
         <div class="name-card">
-          <label for="visitor-name-input" class="name-label">✏️ Bạn muốn để lại tên gì?</label>
+          <label for="visitor-name-input" class="name-label">✏️ Toi gọi sốp là gì đây?</label>
           <div class="name-input-row">
-            <input id="visitor-name-input" class="name-input" type="text" maxlength="24" autocomplete="nickname" placeholder="Nhập tên hoặc biệt danh..." />
+            <input id="visitor-name-input" class="name-input" type="text" maxlength="24" autocomplete="nickname" placeholder="Để trống thì toi gọi là sốp nha" />
           </div>
         </div>
         <div id="setup-ext-slot" class="ext-slot" data-ext-slot="setup"></div>
       </div>
       <div class="setup-foot">
-        <span class="setup-foot-note">Có thể bấm ảnh đại diện để đổi lại sau</span>
+        <span class="setup-foot-note">Chạm ảnh đại diện để đổi tên hoặc đổi đồ sau nhé.</span>
         <div class="setup-foot-actions">
           <button id="btn-setup-cancel" type="button" class="btn" hidden>Hủy</button>
           <button id="btn-setup-ok" type="submit" class="btn btn-primary">OK ▶</button>
@@ -144,7 +144,7 @@
           <span id="hud-clock" class="pill" title="Thời gian thực">☀️ --:--</span>
         </div>
         <h1 class="title-plate">
-          <button id="btn-avatar" type="button" class="avatar-trigger" title="Bấm để tùy chỉnh nhân vật & tên của bạn" aria-label="Tùy chỉnh nhân vật và tên">
+          <button id="btn-avatar" type="button" class="avatar-trigger" title="Bấm để tùy chỉnh nhân vật & tên" aria-label="Tùy chỉnh nhân vật và tên">
             <span class="hud-avatar" aria-hidden="true">
               <canvas id="hud-avatar-canvas" width="20" height="20"></canvas>
             </span>
@@ -283,11 +283,11 @@
       <div class="bg-body">
         <div class="bg-nam-box">
           <span class="bg-nam-badge">Nam</span>
-          <p id="bg-nam-speech" class="bg-nam-speech">Ngồi sofa làm ván cờ với mình nha! Bạn đi trước ♟️</p>
+          <p id="bg-nam-speech" class="bg-nam-speech">Ngồi bên kia đi sốp!</p>
         </div>
         <div class="bg-status-row">
-          <div id="bg-status-pill" class="bg-status-pill">⬜ Lượt bạn (Trắng)</div>
-          <div id="bg-score-badge" class="bg-score-badge" title="Tỷ số đối đầu với Nam">Bạn 0–0 Nam</div>
+          <div id="bg-status-pill" class="bg-status-pill">⬜ Tới lượt sốp (Trắng)</div>
+          <div id="bg-score-badge" class="bg-score-badge" title="Tỷ số đối đầu với Nam">Sốp 0–0 Nam</div>
         </div>
         <div id="bg-stage" class="bg-stage"></div>
       </div>
@@ -316,7 +316,7 @@
         </div>
       </div>
       <div class="arc-body">
-        <p id="arc-speech" class="arc-speech">Chọn Tetris hoặc Đập chuột rồi bấm Bắt đầu để giải trí nha!</p>
+        <p id="arc-speech" class="arc-speech">Chọn Tetris hoặc Đập chuột rồi bấm Bắt đầu nha.</p>
         <div class="arc-stats">
           <div class="arc-stat">
             <small>Điểm</small>

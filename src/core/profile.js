@@ -73,7 +73,7 @@ export function saveProgress() {
 export function getVisitorName() {
   return progress.visitorName && progress.visitorName.trim()
     ? progress.visitorName.trim()
-    : "bạn";
+    : "sốp";
 }
 
 export function escapeHtml(str) {

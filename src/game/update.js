@@ -13,6 +13,7 @@ import { SFX } from "../core/audio.js";
 import { SECRETS } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { collectSecret } from "./interactions.js";
+import { visit, inviteCat, stepVisit, endVisit, restVisits } from "./cat-visit.js";
 import { camera, isMobileView } from "../core/layout.js";
 import { WORLD_W, WORLD_H, ROOM_ACTORS, ROOM_LAYOUT, ROOM_TANK } from "../data/world.js";
 import { emitGardenEvent } from "../core/hooks.js";
@@ -24,7 +25,7 @@ let firstMoveEmitted = false;
 // Khi chỉ còn chuyển động nền, vòng lặp vẫn cập nhật vật lý ở mỗi nhịp.
 export function activeMotion() {
   if (sceneFade.active || player.moving || player.target || player.tapPulse || particles.length) return true;
-  if (currentScene === "room_home") return namNpc.moving || roomState.aquariumPellets.length > 0;
+  if (currentScene === "room_home") return namNpc.moving || roomState.aquariumPellets.length > 0 || Object.values(roomState.toys).some((toy) => performance.now() / 1000 - toy.at < 2.2);
   if (currentScene === "snow_yard") {
     return yard.nam.moving || Boolean(yard.carry) || snowman.draft?.step === "stack";
   }
@@ -335,12 +336,14 @@ export function updateGame(dt) {
 
   // 3 Garden cats AI: Sữa (mèo mướp), Mực (mèo đen), Husky (mèo xám)
   if (currentScene === "outdoor_farm") {
+    restVisits(dt);
     let followerRank = 0;
     for (let i = 0; i < pets.length; i++) {
       const cat = pets[i];
       if (cat.heartTimer > 0) cat.heartTimer = Math.max(0, cat.heartTimer - dt);
 
       if (cat.followTimer > 0) {
+        if (visit.cat === cat) endVisit(); // được vuốt thì bỏ bạn tuyết mà đi theo khách
         cat.followTimer = Math.max(0, cat.followTimer - dt);
         const followDist = 28 + followerRank * 15;
         followerRank += 1;
@@ -356,7 +359,7 @@ export function updateGame(dt) {
         } else {
           cat.state = "idle";
         }
-      } else {
+      } else if (!stepVisit(cat, dt)) {
         // Wake a napping cat gently when the player walks right up to it
         if (cat.state === "nap" && player.moving && Math.hypot(player.x - cat.x, player.y - cat.y) < 34) {
           cat.state = "idle";
@@ -364,7 +367,7 @@ export function updateGame(dt) {
           cat.timer = 1.6;
         }
         cat.timer -= dt;
-        if (cat.timer <= 0) {
+        if (cat.timer <= 0 && !inviteCat(cat)) {
           if (cat.state === "walk") {
             const takeNap = Math.random() < (cat.id === "sua" ? 0.42 : 0.3);
             cat.state = takeNap ? "nap" : "idle";

@@ -1,14 +1,14 @@
 import { drawDestination } from "./feedback.js";
 import { ctx } from "../core/canvas.js";
-import { REDUCED_MOTION, ROOM_ACTORS, ROOM_LAYOUT, ROOM_DECOR, propFloor, propColumn, ROOM_W, ROOM_H } from "../data/world.js";
+import { REDUCED_MOTION, ROOM_ACTORS, ROOM_LAYOUT, ROOM_DECOR, ROOM_TOYS, propFloor, propColumn, ROOM_W, ROOM_H } from "../data/world.js";
 import { INK_OUTLINE } from "./terrain.js";
 import { player, namNpc, particles, roomState } from "../game/entities.js";
 import { drawCharacterSprite } from "./character.js";
 import { NAM_APPEARANCE, TV_CHANNELS } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { isMobileView, camera } from "../core/layout.js";
-import { roomHomeCache, roomPath, ROOM_LIGHTS } from "./room-art.js";
-import { propAt, drawProp, drawBadge, drawRoomWindows, drawTvLive, drawDeskLive, drawArcadeLive, drawTankLive, drawHearthLive } from "./room-props.js";
+import { roomHomeCache, roomPath, ROOM_LIGHTS, BARE_WALL } from "./room-art.js";
+import { propAt, drawProp, drawBadge, drawRoomWindows, drawTvLive, drawDeskLive, drawArcadeLive, drawTankLive, drawHearthLive, drawTreeLive, drawPicture, drawYarn } from "./room-props.js";
 import { drawOldBox } from "./old-box.js";
 import { oldBox } from "../game/old-box.js";
 import { WINTER, lightColor } from "../data/season.js";
@@ -17,24 +17,39 @@ import { drawPlayer } from "./avatars.js";
 // Đồ vật theo thứ tự trước sau, kèm phần chuyển động của từng món.
 const PROP_KINDS = Object.keys({ ...ROOM_LAYOUT, ...ROOM_DECOR }).filter((kind) => kind !== "exit");
 
+const toyAge = (kind, timeSec) => timeSec - (roomState.toys[kind]?.at ?? -Infinity);
+
+// Tranh và cuộn len nằm trên nền, luôn ở sau đồ vật và người.
+function drawToys(timeSec) {
+  for (const [kind, { pic }] of Object.entries(ROOM_TOYS)) {
+    if (!pic || REDUCED_MOTION || toyAge(kind, timeSec) > 1.8) continue;
+    ctx.drawImage(BARE_WALL[kind], pic[0] - 3, pic[1] - 3);
+    drawPicture(ctx, kind, toyAge(kind, timeSec));
+  }
+  drawYarn(ctx, toyAge("catBed", timeSec));
+}
+
 function drawLiveProp(kind, ts, timeSec) {
+  if (kind === "tree") return drawTreeLive(ctx, toyAge(kind, timeSec));
   drawProp(ctx, kind);
   if (kind === "tv") drawTvLive(ctx, roomState.tvChannel, timeSec);
   else if (kind === "desk") drawDeskLive(ctx, timeSec, ts.nightFactor > 0.55);
   else if (kind === "arcade") drawArcadeLive(ctx, timeSec);
   else if (kind === "aquarium") drawTankLive(ctx, timeSec, roomState.aquariumPellets, roomState.swimTime, roomState.feeding);
-  else if (kind === "hearth") drawHearthLive(ctx, timeSec);
+  else if (kind === "hearth") drawHearthLive(ctx, timeSec, toyAge(kind, timeSec));
 }
 
 function drawRoomLights(night, timeSec) {
   // Đèn vẽ sau lớp tối ban đêm, nên bỏ bóng nào nằm sau lưng người đang đứng trước cây thông.
   const hidden = (b) => [player, namNpc].some((p) => Math.abs(b.x - p.x) < 12 && b.y > p.y - 32 && b.y < p.y + 6);
+  // Vừa ngó cây thông xong: đèn đổi màu nhanh hơn trong hai giây. Giảm chuyển động thì chỉ sáng thêm.
+  const flash = toyAge("tree", timeSec) < 2;
   ROOM_LIGHTS.forEach((b, i) => {
     if (hidden(b)) return;
-    ctx.fillStyle = lightColor(i, timeSec, REDUCED_MOTION);
+    ctx.fillStyle = lightColor(i, timeSec * (flash ? 4 : 1), REDUCED_MOTION);
     ctx.fillRect(b.x, b.y, 2, 2);
     ctx.save();
-    ctx.globalAlpha = 0.18 + night * 0.18;
+    ctx.globalAlpha = 0.18 + night * 0.18 + (flash ? 0.25 : 0);
     ctx.fillRect(b.x - 1, b.y - 1, 4, 4);
     ctx.restore();
   });
@@ -153,6 +168,7 @@ export function renderRoomHome(ts, timeSec, nearest) {
   // 2. Cửa sổ theo giờ thật và ánh sáng tivi hắt xuống thảm
   drawRoomWindows(ctx, ts, timeSec);
   drawTvGlow(timeSec);
+  drawToys(timeSec);
 
   drawDestination(ctx, player, timeSec);
 
@@ -230,7 +246,7 @@ export function renderRoomHome(ts, timeSec, nearest) {
       ctx.fillRect(Math.round(ROOM_LAYOUT.desk.x - 14 + i * 5 + Math.sin(rise * 0.3 + i) * 3), Math.round(propColumn(ROOM_LAYOUT.desk, 57 + i * 5)[0] - rise), 2, 2);
     }
   }
-  if (near && ROOM_LAYOUT[near] && !player.seatedOnSofa) drawBadge(ctx, near, timeSec, night > 0.55);
+  if (near && (ROOM_LAYOUT[near] || ROOM_TOYS[near]) && !player.seatedOnSofa) drawBadge(ctx, near, timeSec, night > 0.55);
 
   // Mũi tên nhấp nhô trên thảm chỉ lối ra vườn
   if (near !== "exit") {

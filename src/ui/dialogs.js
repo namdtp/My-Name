@@ -205,13 +205,10 @@ export function openBuildingDialog(id) {
   const visitorName = getVisitorName();
   const safeName = escapeHtml(visitorName);
   let titleText = info.title;
-  let bodyHtml = info.html;
+  const bodyHtml = info.html(!isNew);
 
-  // Personalize Nam's greeting inside his house with the visitor's name
-  if (id === "home") {
-    titleText = progress.visitorName ? DIALOG_COPY.homeGreetingTitle(visitorName) : info.title;
-    bodyHtml = info.html(safeName);
-  }
+  // Nam gọi khách bằng tên ngay trên tiêu đề khi khách đã để lại tên.
+  if (id === "home" && progress.visitorName) titleText = DIALOG_COPY.homeGreetingTitle(visitorName);
 
   const nextId = getNextQuestId();
   const remaining = QUEST_ORDER.length - progress.visited.length;
@@ -279,8 +276,8 @@ export function openBookshelfDialog() {
     html: `
       <div class="quote-card">
         <div class="quote-mark" aria-hidden="true">“</div>
-        <p class="quote-text tw">${escapeHtml(q.text)}</p>
-        <div class="quote-author">— ${escapeHtml(q.author)}</div>
+        <p class="quote-text tw">${escapeHtml(q)}</p>
+        <div class="quote-author">— ${DIALOG_COPY.bookshelf.sign}</div>
       </div>
       <div class="row">
         <button type="button" class="btn btn-primary" id="btn-next-quote">${DIALOG_COPY.bookshelf.nextBtn}</button>
@@ -333,7 +330,7 @@ export function openTodolistDialog() {
       SFX.pick();
       vibrate(15);
       spawnHearts(namNpc.x, namNpc.y - 16);
-      showToast(DIALOG_COPY.todolist.cheerToast(getVisitorName()), 3200);
+      showToast(DIALOG_COPY.todolist.cheerToast, 3200);
       btnCheer.textContent = DIALOG_COPY.todolist.cheeredBtn;
     });
   }
@@ -368,8 +365,8 @@ export function openEndingDialog() {
   const safeName = escapeHtml(getVisitorName());
   const allSecrets = progress.secrets.length >= SECRETS.length;
   const secretBonus = allSecrets
-    ? `<div class="item"><h3>${ENDING_COPY.secretBonusTitle}</h3><small>${ENDING_COPY.secretBonusText(safeName)}</small></div>`
-    : `<div class="clue-box">${ENDING_COPY.secretHint(safeName, SECRETS.length - progress.secrets.length)}</div>`;
+    ? `<div class="item"><h3>${ENDING_COPY.secretBonusTitle}</h3><small>${ENDING_COPY.secretBonusText}</small></div>`
+    : `<div class="clue-box">${ENDING_COPY.secretHint(SECRETS.length - progress.secrets.length)}</div>`;
 
   openModal({
     por: ENDING_COPY.por,
@@ -380,6 +377,7 @@ export function openEndingDialog() {
     meta: ENDING_COPY.meta(getVisitorName()),
     html: `
       <p class="tw">${ENDING_COPY.intro(safeName)}</p>
+      ${ENDING_COPY.body.map((text) => `<p>${text}</p>`).join("")}
       <div class="ending-stats">
         <div class="stat-tile"><strong>${progress.visited.length}/5</strong><small>Góc đã ghé</small></div>
         <div class="stat-tile"><strong>${progress.secrets.length}/3</strong><small>Bí mật</small></div>

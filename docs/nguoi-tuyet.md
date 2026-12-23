@@ -1,6 +1,6 @@
 # Một người bạn mùa đông ⛄
 
-*Kịch bản đang chạy trong game (giai đoạn 0–4). Lời thoại nằm ở `SNOWMAN_COPY` trong [`src/data/content.js`](../src/data/content.js); sửa chữ thì sửa ở đó.*
+*Kịch bản đang chạy trong game (giai đoạn 0–5). Lời thoại nằm ở `SNOWMAN_COPY` trong [`src/data/content.js`](../src/data/content.js); sửa chữ thì sửa ở đó.*
 
 > Lúc sốp tới, bên phải cây thông còn trống. Lúc sốp về, có một người bạn đứng ở đó, đội đúng chiếc mũ sốp vừa chọn.
 
@@ -52,6 +52,25 @@ Chuyện cờ ở bản 2.1 đã bỏ theo ý Nam. Chuyện thay thế: **càng 
 
 Tám câu chung, cộng câu riêng theo đồ cầm, mắt buồn ngủ, tay vẫy, tay ôm tim. Mỗi lượt một câu. Câu đầu tiên luôn hợp với món đang cầm. Hết vòng thì xáo lại, không lặp hai câu liền nhau.
 
-## Để dành cho giai đoạn 5
+## Chơi tiếp
 
-Ném tuyết, sửa diện mạo, nặn lại, hoạt cảnh mèo với bạn tuyết, nhớ bạn tuyết qua các lần ghé (cần Firebase).
+Trong khung trò chuyện, nút **Chơi tiếp** mở ba lựa chọn:
+
+- **Ném tuyết.** Quả tuyết bay theo vòng cung, trúng thì mũ nảy lên rồi lệch sang bên, tuyết trên đầu rơi xuống, bạn tuyết nói một câu. Không tính điểm. Chạm thẳng vào bạn tuyết cũng ném.
+- **Đổi đồ.** Dùng lại màn trang trí, có Ngẫu nhiên và Hoàn tác. Đồ thay ngay trên người, đóng lúc nào cũng giữ. Ảnh, Cuộn phim và câu thoại theo diện mạo mới. Tên, dáng nghiêng và bầu trời trong ảnh giữ nguyên.
+- **Nặn bạn mới.** Hỏi lại trước và nhắc lưu ảnh. Bạn cũ vẫn đứng dưới cây thông tới khi trái tim của bạn mới đầy. Bỏ dở thì nút đổi thành **Nặn tiếp bạn mới**, không mất ai.
+
+## Mèo ghé chơi
+
+Thỉnh thoảng một bé rẽ tới cạnh bạn tuyết khoảng 9 giây, mỗi lúc một bé, xong thì nghỉ ít nhất 18 giây. Bạn tuyết nói một câu nếu khách đang ở gần. Vuốt thì bé bỏ đi theo khách.
+
+| Bé | Làm gì |
+|---|---|
+| Sữa | Nhảy vồ, kéo đuôi khăn. Bạn tuyết cầm cá thì Sữa tới thường hơn và vồ phía con cá |
+| Mực | Dụi vào người, có tim bay |
+| Husky | Nằm ngủ cạnh |
+| Xám | Ngồi nhìn |
+
+## Để dành
+
+Nhớ bạn tuyết qua các lần ghé (cần Firebase).
