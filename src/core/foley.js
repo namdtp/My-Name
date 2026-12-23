@@ -19,6 +19,13 @@ export function makeFoley({ tone, noise, burst, ping, live, quietly, out }) {
     ping(bus, 980 * pitch, 0.035, { at, type: "triangle", gain: gain * 0.7, slideTo: 700 * pitch });
     ping(bus, 215 * pitch, 0.09, { at, gain: gain * 1.1, slideTo: 140 * pitch });
   };
+  // Gỗ đặc nện xuống mặt bàn: "cộp" trầm và chắc, không có lớp ồn cao nên không lẹt xẹt
+  const thock = (bus, at, force, pitch) => {
+    burst(bus, { at, dur: 0.018, type: "lowpass", freq: 620 * pitch, q: 0.6, gain: 0.09 * force, attack: 0.001 });
+    ping(bus, 165 * pitch, 0.17, { at, gain: 0.15 * force, slideTo: 88 * pitch, attack: 0.002 });  // mặt bàn
+    ping(bus, 335 * pitch, 0.085, { at, gain: 0.085 * force, slideTo: 270 * pitch, attack: 0.002 }); // thân quân cờ
+    ping(bus, 590 * pitch, 0.04, { at, gain: 0.035 * force, attack: 0.002 });
+  };
   // Giọt nước: bọt khí dưới mặt nước nên cao độ vút lên
   const drop = (bus, at, freq, gain, dur = 0.07) => ping(bus, freq, dur, { at, gain, slideTo: freq * 1.9 });
 
@@ -150,15 +157,13 @@ export function makeFoley({ tone, noise, burst, ping, live, quietly, out }) {
         drop(bus, 0.2, rand(700, 1000), 0.012 * near, 0.045);
       }, 700);
     },
-    /** Quân cờ gỗ đặt xuống bàn; ăn quân thì hai quân chạm nhau trước. */
+    /** Quân cờ gỗ nện xuống bàn; ăn quân thì gạt quân kia trước rồi nện mạnh hơn. */
     pieceMove(capture = false) {
       noise((bus) => {
-        const p = rand(0.94, 1.07);
-        if (capture) knock(bus, 0, 0.03, 1.35 * p);
-        const at = capture ? 0.1 : 0;
-        knock(bus, at, 0.062, p);
-        knock(bus, at + 0.052, 0.013, 1.12 * p); // quân lắc nhẹ rồi đứng yên
-      }, 600);
+        const p = rand(0.95, 1.06);
+        if (capture) thock(bus, 0, 0.45, 1.3 * p);
+        thock(bus, capture ? 0.11 : 0, capture ? 1.35 : 1, p);
+      }, 700);
     },
     /** Tiếng "tách" khi bấm một nút hay một lựa chọn. */
     tap() {

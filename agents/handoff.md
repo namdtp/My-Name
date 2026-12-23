@@ -8,7 +8,7 @@ Theo yêu cầu chủ dự án. Mọi tiếng vẫn tổng hợp bằng Web Audi
 
 - **Loa bật sẵn** từ cú chạm đầu tiên (trước đây mặc định tắt). Vào vườn, sau lời chào có câu nhắc bật tiếng (`UI_TOASTS.soundTip`), một lần mỗi lượt ghé. Tắt loa chỉ được nhớ trong lượt đó.
 - **Luật riêng:** nhạc ông già Noel, bước chân, mèo không phụ thuộc loa bật hay chưa, chỉ im khi khách tự tay tắt loa.
-- **Làm lại:** tiếng mèo (có khuôn miệng, thỉnh thoảng chỉ "meo" cụt, vuốt thì gừ gừ), sỏi rơi xuống ao ("tõm" trầm, tròn), cho cá ăn (lách tách nhẹ), bước chân theo tuyết/cỏ/gỗ, đặt quân cờ.
+- **Làm lại:** tiếng mèo (có khuôn miệng, thỉnh thoảng chỉ "meo" cụt, vuốt thì gừ gừ), sỏi rơi xuống ao ("tõm" trầm, tròn), cho cá ăn (lách tách nhẹ), bước chân theo tuyết/cỏ/gỗ, đặt quân cờ ("cộp" trầm, chắc, không có tiếng ồn cao).
 - **Thêm:** leng keng khi mở cửa nhà và quầy bar, sột soạt khi vào vườn, bút viết rồi gói thư lúc đang gửi (khoảng 2 giây, lời báo đã gửi chờ hết tiếng; tắt loa thì không chờ), TV rè theo khoảng cách, tiếng "tách" ở mọi nút chưa có tiếng riêng, cá quẫy, cú đêm, chim ngày, đồ trang trí cây thông.
 - **Tiếng nền mới:** gió hàng thông (mùa thường: gió tán cây) và tiếng ù êm, đều tắt sẵn. Lớp suối và tuyết/mưa đã làm rồi bỏ theo ý chủ dự án.
 - **Hiệu năng:** nhạc nền dựng dần ở nền (`renderRecordSoftly`); khung hình lâu nhất lúc mở tiếng trên máy chậm 4 lần giảm từ 933 ms xuống khoảng 200 ms.

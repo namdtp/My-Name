@@ -198,7 +198,7 @@ export const SFX = (() => {
     bus.sources.push(src);
   }
 
-  function brewTone(bus, freq, dur, { type = "sine", gain = 0.02, at = 0, slideTo = null } = {}) {
+  function brewTone(bus, freq, dur, { type = "sine", gain = 0.02, at = 0, slideTo = null, attack = 0.012 } = {}) {
     const ac = bus.ac;
     const t0 = ac.currentTime + at;
     const osc = ac.createOscillator();
@@ -207,7 +207,7 @@ export const SFX = (() => {
     osc.frequency.setValueAtTime(freq, t0);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(gain, t0 + 0.012);
+    g.gain.linearRampToValueAtTime(gain, t0 + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
     g.connect(bus.master);
