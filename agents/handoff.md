@@ -4,10 +4,11 @@
 
 ## Trạng thái mới nhất — 2026-12-23 (Claude Code, tủ sách trích từ sách thật)
 
-Theo yêu cầu chủ dự án, tủ sách không còn là mẩu Nam kể mà là 17 câu trích từ 13 cuốn sách có thật (`BOOK_QUOTES` trong `src/data/content.js`), kèm tên sách, tác giả, người nói. Các mẩu cũ của Nam còn ở [`docs/ux-writing-v1.md`](../docs/ux-writing-v1.md).
+Theo yêu cầu chủ dự án, tủ sách không còn là mẩu Nam kể mà là 52 câu trích từ 41 cuốn sách có thật (`BOOK_QUOTES` trong `src/data/content.js`), kèm tên sách, tác giả, người nói. Các mẩu cũ của Nam còn ở [`docs/ux-writing-v1.md`](../docs/ux-writing-v1.md).
 
-- **Đối chiếu bằng tìm kiếm web**, chưa so với sách in. 11 câu của sách nước ngoài là bản tự dịch từ nguyên bản, thẻ ghi rõ "dịch từ tiếng Anh/Pháp".
-- **Nên so lại với sách in tiếng Việt:** hai câu *Chuyện con mèo dạy hải âu bay* (lấy từ trang trích dẫn Goodreads) và câu *Totto-chan bên cửa sổ* (lấy từ một bài cảm nhận).
+- **Đối chiếu bằng tìm kiếm web**, chưa so với sách in. 40 câu của sách nước ngoài là bản tự dịch, thẻ ghi rõ "dịch từ tiếng…". Bốn câu (Andersen, Collodi, Tolstoy, Coelho) dịch qua bản tiếng Anh, thẻ ghi "dịch từ bản tiếng Anh".
+- **Nên so lại với sách in tiếng Việt:** hai câu *Chuyện con mèo dạy hải âu bay* (lấy từ trang trích dẫn Goodreads) và câu *Totto-chan bên cửa sổ* (lấy từ một bài cảm nhận), câu *Vừa nhắm mắt vừa mở cửa sổ* (trang trích dẫn), câu *Lão Hạc* (các bản chép khác dấu câu), và tên tiếng Việt của *Anh chàng Hobbit*, *Sư tử, Phù thủy và Tủ quần áo*, *Phù thủy, phù thủy*, *Chuyện rừng xanh, tập hai*.
+- **Đã bỏ vì không chắc chữ:** *Momo*, *Thỏ nhung*, *Mắt biếc*, *Cây cam ngọt của tôi*, *Thép đã tôi thế đấy*.
 - **Đừng thêm câu trôi nổi trên mạng.** Ví dụ "cả thế giới là một khu vườn" là lời trong phim *The Secret Garden*, không có trong sách.
 
 ## Bản trước — 2026-12-23 (Claude Code, chuyện thật của Nam và phần hình còn thiếu)

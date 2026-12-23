@@ -13,6 +13,8 @@ const { greenContent, GREEN_PAGE } = await import("../src/data/content-green.js"
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 // Có sẵn trong bản mùa thường gốc: kệ đĩa Giáng sinh khách tự chọn, và phim We Bare Bears.
 const ALLOWED = /recordsXmasTitle|recordsToXmas|(TV_CHANNELS|tvChannels)\.1\.desc/;
+// Tên một cuốn sách có thật trong tủ, không phải ông già Noel.
+const BOOK_TITLE = /^Ông già và biển cả$/;
 const WINTRY = /noel|giáng sinh|tuyết|mùa đông|tầm gửi|trạng nguyên|ông già|tuần lộc|🎄|🎅|❄|⛄/i;
 
 function* strings(value, path) {
@@ -24,7 +26,7 @@ function* strings(value, path) {
 test("green season reaches every text the visitor can read", () => {
   assert.equal(WINTER, false);
   const left = [];
-  for (const [name, value] of Object.entries(content)) for (const [path, text] of strings(value, name)) if (WINTRY.test(text) && !ALLOWED.test(path)) left.push(`${path}: ${text.slice(0, 90)}`);
+  for (const [name, value] of Object.entries(content)) for (const [path, text] of strings(value, name)) if (WINTRY.test(text) && !ALLOWED.test(path) && !BOOK_TITLE.test(text)) left.push(`${path}: ${text.slice(0, 90)}`);
   assert.deepEqual(left, []);
   for (const [selector, , text] of GREEN_PAGE) assert.doesNotMatch(text, WINTRY, selector);
 });
