@@ -562,7 +562,7 @@ export const SFX = (() => {
 // because index.html chips use them: wind, sleigh bells, hearth fire, distant church bell.
 export const AMBIENT = (() => {
   let running = false;
-  const layers = { leaves: true, crickets: true, frogs: true, cat: true, stream: true, flakes: true, pines: false, hush: false };
+  const layers = { leaves: true, crickets: true, frogs: true, cat: true, pines: false, hush: false };
   let windNodes = null;
   let noiseBuf = null;
   const timers = { crickets: null, frogs: null, cat: null };

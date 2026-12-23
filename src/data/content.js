@@ -1460,8 +1460,6 @@ export const AMBIENT_LABELS = {
   crickets: "🔔 Chuông xe tuyết",
   frogs:    "🔥 Lửa lách tách",
   cat:      "⛪ Chuông nhà thờ xa",
-  stream:   "💧 Suối dưới băng",
-  flakes:   "🌨️ Tuyết rơi lất phất",
   pines:    "🌲 Gió qua hàng thông",
   hush:     "🌙 Tiếng ù êm"
 };

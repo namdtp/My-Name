@@ -10,7 +10,7 @@ Theo yêu cầu chủ dự án. Mọi tiếng vẫn tổng hợp bằng Web Audi
 - **Luật riêng:** nhạc ông già Noel, bước chân, mèo không phụ thuộc loa bật hay chưa, chỉ im khi khách tự tay tắt loa.
 - **Làm lại:** tiếng mèo (có khuôn miệng, thỉnh thoảng chỉ "meo" cụt, vuốt thì gừ gừ), sỏi rơi xuống ao ("tõm" trầm, tròn), cho cá ăn (lách tách nhẹ), bước chân theo tuyết/cỏ/gỗ, đặt quân cờ.
 - **Thêm:** leng keng khi mở cửa nhà và quầy bar, sột soạt khi vào vườn, bút viết rồi gói thư lúc đang gửi (khoảng 2 giây, lời báo đã gửi chờ hết tiếng; tắt loa thì không chờ), TV rè theo khoảng cách, tiếng "tách" ở mọi nút chưa có tiếng riêng, cá quẫy, cú đêm, chim ngày, đồ trang trí cây thông.
-- **Tiếng nền mới:** suối và tuyết (bật sẵn), gió hàng thông và tiếng ù êm (tắt sẵn). Mùa thường đổi tên thành suối, mưa, gió tán cây.
+- **Tiếng nền mới:** gió hàng thông (mùa thường: gió tán cây) và tiếng ù êm, đều tắt sẵn. Lớp suối và tuyết/mưa đã làm rồi bỏ theo ý chủ dự án.
 - **Hiệu năng:** nhạc nền dựng dần ở nền (`renderRecordSoftly`); khung hình lâu nhất lúc mở tiếng trên máy chậm 4 lần giảm từ 933 ms xuống khoảng 200 ms.
 - **Ngồi ghế cạnh ao:** lại gần ghế dưới dù thì nút A (và phím E) là "Ngồi"; ngồi rồi thì thành "Ném sỏi". Trước đây chỉ ngồi được bằng cách chạm vào ghế.
 - **Kiểm thử:** `tests/e2e/sound-check.cjs`. **Chưa ai nghe bằng tai**, mới đo độ to, độ dài và dải tần; chưa thử trên iPhone và Instagram thật.

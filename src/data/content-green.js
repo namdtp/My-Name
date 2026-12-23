@@ -7,8 +7,6 @@ export const greenContent = () => ({
     crickets: "🦗 Tiếng dế kêu",
     frogs: "🐸 Tiếng ếch kêu",
     cat: "🐱 Tiếng mèo kêu",
-    stream: "💧 Suối róc rách",
-    flakes: "🌧️ Mưa lất phất",
     pines: "🌳 Gió qua tán cây"
   },
   AQUARIUM_LINES: {
@@ -343,7 +341,5 @@ export const GREEN_PAGE = [
   ['[data-amb="crickets"]', "", "🦗 Tiếng dế"],
   ['[data-amb="frogs"]', "", "🐸 Tiếng ếch"],
   ['[data-amb="cat"]', "", "🐱 Mèo kêu"],
-  ['[data-amb="stream"]', "", "💧 Suối róc rách"],
-  ['[data-amb="flakes"]', "", "🌧️ Mưa lất phất"],
   ['[data-amb="pines"]', "", "🌳 Gió tán cây"]
 ];

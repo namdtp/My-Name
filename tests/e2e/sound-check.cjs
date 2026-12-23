@@ -153,9 +153,9 @@ for (const [w, h, season] of [[360, 740, "winter"], [320, 568, "winter"], [390, 
   await p.tap("#btn-ambient");
   await p.waitForTimeout(300);
   const chips = await p.locator(".amb-chip").evaluateAll((all) => all.map((c) => { const r = c.getBoundingClientRect(); return [c.dataset.amb, r.height >= 40, r.bottom <= innerHeight && r.right <= innerWidth && c.scrollWidth <= c.clientWidth]; }));
-  assert.equal(chips.length, 8);
+  assert.equal(chips.length, 6);
   for (const [name, tall, fits] of chips) assert.ok(tall && fits, name);
-  for (const key of ["hush", "stream"]) {
+  for (const key of ["hush", "pines"]) {
     const was = await p.evaluate((k) => T.AMBIENT.layers[k], key);
     await p.tap(`[data-amb="${key}"]`);
     assert.equal(await p.evaluate((k) => T.AMBIENT.layers[k], key), !was);
