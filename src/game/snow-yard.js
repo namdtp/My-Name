@@ -11,7 +11,7 @@ import { isBlocked } from "./collision.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { followFactor, smoothStep } from "../core/frame-rate.js";
 import { showToast, vibrate } from "../ui/hud.js";
-import { setYardLine, setYardHelp, setYardMeter } from "../ui/yard-hud.js";
+import { setYardLine, setYardHelp, setYardAct, setYardMeter } from "../ui/yard-hud.js";
 import { openSnowStudio } from "../ui/snowman.js";
 import { SNOW_TUNE, snowman, startDraft, ballRatio, ballRadius, pushSpeed, rollBall, finishBall, judgeDrop, placeBall } from "./snowman.js";
 
@@ -81,7 +81,7 @@ export function leaveYard() {
   if (currentScene !== "snow_yard" || sceneFade.active) return;
   const { back } = SNOW_SPOT;
   yard.carry = yard.fall = yard.tilt = null;
-  setYardLine(""); setYardHelp(""); setYardMeter("");
+  setYardLine(""); setYardHelp(""); setYardAct(""); setYardMeter("");
   transitionToScene("outdoor_farm", back.x, back.y, "right", () => {
     if (!snowman.done) return showToast(COPY.keepDraft, 5200);
     spot.bubble = { text: COPY.farewell, t: 6 };
@@ -277,6 +277,13 @@ function updateStack(dt) {
 }
 
 export function updateYard(dt) {
+  stepYard(dt);
+  // Đang lăn dở thì chưa có gì để bấm. Đủ 100% mới hiện nút đưa quả cầu về.
+  const { draft } = snowman, ready = draft && (draft.step !== "roll" || ballRatio(draft) >= 1);
+  setYardAct(ready ? yardAction()?.label ?? "" : "");
+}
+
+function stepYard(dt) {
   if (isUiBlocking() || !snowman.draft) { player.moving = false; return; }
   if (yard.wait) {
     yard.wait = Math.max(0, yard.wait - dt);

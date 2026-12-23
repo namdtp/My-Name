@@ -2,7 +2,15 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, gộp `feat/memories` vào `feat/winter`)
+## Trạng thái mới nhất — 2026-12-23 (Claude Code, nút thao tác trong sân tuyết khi không có nút A)
+
+Máy tính và máy tính bảng ẩn cần gạt lẫn nút A, nên khách lăn đủ 100% mà không biết làm gì tiếp. Giờ có nút vàng `#yard-act`: **Đưa về giữa sân** (chỉ khi đủ 100%), **Đặt xuống**, **Giữ dáng này**. Có trên cả `feat/memories` và `feat/winter`.
+
+- Nhãn lấy từ `yardAction()`, bấm gọi `pressYard()`, giống hệt nút A. Phím E, Enter, Space vẫn dùng được.
+- CSS chỉ hiện nút trong đúng điều kiện màn hình mà `styles/controls.css` ẩn `.mobile-controls`. **Đổi một bên thì phải đổi bên kia.** Lúc dựng, nút nằm góc phải để không che đế người tuyết.
+- **QA:** 45/45 unit test. `snowman-check` đạt 6 cỡ màn hình, thêm hai lượt chỉ dùng chuột (`1280×800`) và chỉ dùng ngón tay (`820×1180`). `memories-check` 5/5, `instagram-check` 5/5. `room-check` 10/10 khi chạy từng mùa; chạy cả hai mùa một lúc dễ hỏng ở "tap tv" do quá tải, thêm tham số `winter` hoặc `green` để tách.
+
+## Bản trước — 2026-12-23 (Claude Code, gộp `feat/memories` vào `feat/winter`)
 
 Theo yêu cầu chủ dự án, `feat/winter` giờ chứa toàn bộ `feat/memories` tới `ebddf8a`: đổi mùa, phòng lục giác, Chiếc hộp đồ cũ, Cuộn phim, Căn phòng của những suy nghĩ, Một người bạn mùa đông. Gộp không xung đột, mã giống hệt `feat/memories`. Vẫn không có mã Firebase. `work`, `main`, `feat/firebase-v2` giữ nguyên, nên `feat/firebase-v2` **chưa có** các phần này.
 

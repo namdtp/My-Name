@@ -12,7 +12,7 @@ Chỉ mở vào mùa đông. Không tính vào 5 góc hay 3 bí mật. Mọi th�
 |---|---|---|
 | 1. Dưới cây thông | Tới gần thì đèn sáng dần, Nam ló ra: "Sốp ơi, né xíu!", rồi chính Nam bị tuyết rơi trúng | Khách vẫn đi được. Chỉ bấm A, E hoặc chạm cây mới mở lời mời |
 | 2. Vào sân | Tuyết khép về phía cây rồi mở ra sân. Một quả cầu nhỏ tự lăn tới chỗ sốp | Bỏ qua hoặc Esc để lăn ngay |
-| 3. Lăn ba quả cầu | Đẩy tới khi đủ cỡ, bấm A cho Nam đưa về giữa sân | Đẩy vào mép sân thì quả không lớn thêm. Có Đặt lại vị trí |
+| 3. Lăn ba quả cầu | Đẩy tới khi đủ cỡ, bấm A cho Nam đưa về giữa sân. Màn hình không có nút A thì hiện nút vàng | Đẩy vào mép sân thì quả không lớn thêm. Có Đặt lại vị trí |
 | 4. Dựng | Canh giữa rồi thả. Cân thì xong, nghiêng thì hỏi "Giữ dáng này", lệch nhiều thì trượt | Trượt hai lần thì hiện "Nam đỡ giùm" |
 | 5. Trang trí | Mũ, mắt, mũi, khăn, tay, đồ cầm. Ngẫu nhiên, Hoàn tác | Chạm nền không đóng, chỉ nút hoặc Esc |
 | 6. Đặt tên | Tối đa 24 ký tự, để trống thì là "Bạn Tuyết" | Tên không đi vào sự kiện hay Cuộn phim |
