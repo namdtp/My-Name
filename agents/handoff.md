@@ -8,6 +8,7 @@ Nhánh `feat/activity` tách từ `feat/firebase-v2`, lưu những việc khách
 
 - **Luồng:** `src/services/activity.js` nghe sự kiện `garden:*`, gom trong RAM, gửi mỗi 30 giây và khi khách rời trang tới `api/activity.js`. Mỗi lượt chơi một tài liệu, tối đa 500 mục, gửi lại không trùng nhờ `seq`.
 - **Danh sách hành động** nằm ở `src/services/activity-list.js`, dùng chung cho trình duyệt và máy chủ. Thêm hành động mới thì thêm một dòng ở đó và phát `emitGardenEvent("garden:…")`.
+- **Ván cờ và máy game:** lưu lúc bắt đầu, kết quả và ván bỏ dở. Cờ: `chess:win:moves-24:undo-1` (kết quả tính theo khách, số nước khách đi, số lần đi lại). Máy game: `tetris:1200:lines-12:level-2`, `mole:320:hits-28`, thêm `:best` khi phá kỷ lục của lượt ghé. Có `start` mà không có kết quả nghĩa là khách rời trang giữa ván.
 - **Cố ý không lưu:** Tarot, tâm trạng ở quầy, điều ước, loại hạt (chuyện riêng), và việc mở hộp thư hay gửi thư (so giờ là lần ra người viết thư ẩn danh). Không lưu IP.
 - **Quyền riêng tư:** thẻ "đang nhớ" đã nói thêm về lịch sử; "Quên mình đi" xóa cả `activities`. Giữ 90 ngày rồi `purge` dọn. `CONSENT_VERSION` lên `v4`.
 - **Chưa làm:** chưa hiện lịch sử trong trang `npm run inbox` (nhánh `feat/inbox`). Chưa thử với Firestore thật. `firestore.indexes.json` có thêm mục bỏ chỉ mục cho `events`, cần `npm run deploy:firestore` để áp dụng; chưa chạy thì tính năng vẫn hoạt động.

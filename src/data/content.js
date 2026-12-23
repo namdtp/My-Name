@@ -1627,7 +1627,7 @@ export const THOUGHTS_COPY = {
 };
 
 export const PRIVACY_COPY = {
-  rememberedNote: "🍪 Khu vườn đang nhớ sốp trên trình duyệt này: tên, nhân vật, số lượt ghé, tỉnh/thành gần đúng và những việc sốp làm trong vườn.",
+  rememberedNote: "🍪 Khu vườn đang nhớ sốp trên trình duyệt này: tên, nhân vật, số lượt ghé, tỉnh/thành gần đúng và những việc sốp làm trong vườn, cả kết quả các ván chơi.",
   deleteBtn: "🗑️ Quên mình đi",
   deleteConfirm: "Xóa tên, nhân vật, lượt ghé và lịch sử trong vườn đã lưu trên máy chủ? Thư đã gửi vẫn còn nhưng sẽ gỡ liên kết với sốp.",
   deletedToast: "🧹 Đã xóa dữ liệu của sốp. Lần sau ghé, khu vườn sẽ hỏi tên lại nha.",

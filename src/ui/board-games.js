@@ -52,6 +52,14 @@ function syncScoreBadge() {
   scoreBadge.textContent = BOARDGAME_COPY.score(s.win, s.lose);
 }
 
+// Cho lịch sử hành động: số lần xin đi lại trong ván, và số nước khách đã đi (hai bên đi xen kẽ, khách trước)
+const undos = { chess: 0, caro: 0 };
+const movesBy = (mode) => Math.ceil((mode === "chess" ? chessState : caroState).history.length / 2);
+
+function noteFirstMove(mode) {
+  if (movesBy(mode) === 1 && !undos[mode]) emitGardenEvent("garden:boardgame-start", { game: mode });
+}
+
 function recordMatchOutcome(mode, outcome) {
   if (!boardScores[mode]) return;
   if (outcome === "win" || outcome === "lose" || outcome === "draw") {
@@ -62,6 +70,8 @@ function recordMatchOutcome(mode, outcome) {
   emitGardenEvent("garden:boardgame-finish", {
     game: mode,
     outcome,
+    moves: movesBy(mode),
+    undos: undos[mode],
     scores: { ...boardScores[mode] }
   });
   const reactKey = outcome === "win" ? "boardWin" : outcome === "lose" ? "boardLose" : "boardDraw";
@@ -233,6 +243,7 @@ function handleChessSquareClick(r, c) {
   if (chosenMove) {
     const cc = BOARDGAME_COPY.chess;
     chessState = applyChessMove(chessState, chosenMove);
+    noteFirstMove("chess");
     chessSelected = null;
     chessLegalTargets = [];
     SFX.pieceMove(Boolean(chosenMove.captured));
@@ -349,6 +360,7 @@ function handleCaroCellClick(r, c) {
 
   const cr = BOARDGAME_COPY.caro;
   caroState = applyCaroMove(caroState, r, c);
+  noteFirstMove("caro");
   SFX.pieceMove(false);
   vibrate(8);
 
@@ -508,6 +520,7 @@ if (boardStage) {
 if (btnUndo) {
   btnUndo.addEventListener("click", () => {
     if (aiThinking) return;
+    undos[activeMode] += 1;
     SFX.pick();
     if (activeMode === "chess") {
       chessState = undoChessMove(chessState);
@@ -526,6 +539,9 @@ if (btnReset) {
   btnReset.addEventListener("click", () => {
     clearPendingAi();
     SFX.open();
+    const over = activeMode === "chess" ? /mate|draw/.test(chessState.status) : caroState.winner;
+    if (!over && movesBy(activeMode)) emitGardenEvent("garden:boardgame-quit", { game: activeMode, moves: movesBy(activeMode) });
+    undos[activeMode] = 0;
     if (activeMode === "chess") {
       chessState = createChessState();
       chessSelected = null;
