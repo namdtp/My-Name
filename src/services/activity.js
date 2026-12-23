@@ -1,4 +1,4 @@
-import { onGardenEvent } from "../core/hooks.js";
+import { onGardenEvent, getRecentGardenEvents } from "../core/hooks.js";
 import { CONSENT_VERSION, getGuestToken, isAnalyticsEnabled, onConsentChange } from "./consent.js";
 import { generateRandomId } from "./messages.js";
 import { ACTIVITY } from "./activity-list.js";
@@ -16,8 +16,7 @@ let lastAt = 0;
 let unavailable = false;
 let bound = false;
 
-function record(action, detail) {
-  const now = Date.now();
+function record(action, detail, now) {
   if (!session || now - lastAt >= SESSION_GAP_MS) {
     session = generateRandomId("act");
     seq = 0;
@@ -79,16 +78,23 @@ async function flushAll() {
   }
 }
 
-export function initActivityService() {
+function onEvent(event) {
+  if (unavailable) return;
+  const action = event.type.replace("garden:", "");
+  const detailOf = ACTIVITY[action];
+  const detail = detailOf ? detailOf(event) : "";
+  if (detail !== false) record(action, String(detail ?? ""), event.ts);
+}
+
+/** `since`: tệp này nạp trễ, nên chép lại những việc khách đã làm từ lúc được nhớ. */
+export function initActivityService(since = Date.now()) {
   if (bound) return;
   bound = true;
-  for (const [action, detailOf] of Object.entries(ACTIVITY)) {
-    onGardenEvent(`garden:${action}`, (event) => {
-      if (unavailable) return;
-      const detail = detailOf ? detailOf(event) : "";
-      if (detail !== false) record(action, String(detail ?? ""));
-    });
+  const names = Object.keys(ACTIVITY).map((action) => `garden:${action}`);
+  for (const event of getRecentGardenEvents()) {
+    if (event.ts >= since && names.includes(event.type)) onEvent(event);
   }
+  for (const name of names) onGardenEvent(name, onEvent);
   setInterval(flushAll, FLUSH_MS);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flush();

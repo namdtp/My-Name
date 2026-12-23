@@ -1,10 +1,10 @@
 import { PRIVACY_COPY } from "../data/content.js";
 import { registerExtension, onGardenEvent } from "../core/hooks.js";
 import { progress, hydrateProgress } from "../core/profile.js";
-import { isAnalyticsEnabled } from "../services/consent.js";
+import { isAnalyticsEnabled, onConsentChange } from "../services/consent.js";
 import { fetchRememberedVisitor, rememberVisitor, forgetVisitor } from "../services/profile.js";
 import { initVisitsService } from "../services/visits.js";
-import { initActivityService } from "../services/activity.js";
+import { loadingActive } from "./customizer.js";
 import { renderHudAvatar } from "../render/avatars.js";
 import { refreshHud, showToast } from "./hud.js";
 import { mountMailboxComposer } from "./mailbox.js";
@@ -41,6 +41,23 @@ function mountRememberCard(slot) {
   sync();
 }
 
+// Lịch sử hành động không được làm chậm lúc vào vườn: chỉ tải khi khách đã được nhớ, vườn đã hiện
+// và máy đang rảnh. Việc làm trong lúc chờ được chép lại từ các sự kiện gần nhất.
+function loadActivityLater() {
+  const stop = onConsentChange((snap) => {
+    if (!snap.analytics) return;
+    stop();
+    const since = Date.now();
+    const start = () => import("../services/activity.js").then((m) => m.initActivityService(since)).catch(() => {});
+    const whenIdle = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 4000 }) : setTimeout(start, 1500));
+    const whenShown = () => {
+      if (loadingActive || document.readyState !== "complete") return setTimeout(whenShown, 500);
+      whenIdle();
+    };
+    whenShown();
+  });
+}
+
 /** Gắn backend vào game. Trả promise xong khi đã biết đây có phải khách quen không. */
 export function initRemember() {
   registerExtension("setup", mountRememberCard);
@@ -57,7 +74,7 @@ export function initRemember() {
     if (!saved) showToast(PRIVACY_COPY.saveFailedToast, 3600);
   });
   initVisitsService();
-  initActivityService();
+  loadActivityLater();
 
   return fetchRememberedVisitor().then((data) => {
     backendReady = Boolean(data);

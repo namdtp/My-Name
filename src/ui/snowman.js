@@ -1,6 +1,7 @@
 import { SNOWMAN_COPY as COPY } from "../data/content.js";
 import { REDUCED_MOTION } from "../data/world.js";
 import { SFX } from "../core/audio.js";
+import { emitGardenEvent } from "../core/hooks.js";
 import { progress } from "../core/profile.js";
 import { SNOW_TUNE, snowman, letters, clipName, cleanName, completeSnowman, nextLine, wearLook, finishRestyle } from "../game/snowman.js";
 import { enterYard, leaveYard } from "../game/snow-yard.js";
@@ -334,6 +335,7 @@ export function openSnowTalk() {
     }
   });
   if (!room) return;
+  emitGardenEvent("garden:snowman-talk");
   const calm = () => { clearTimeout(toss.timer); toss.since = 0; room.spots.replaceChildren(); };
 
   const talk = (line = nextLine(done)) => {
@@ -365,6 +367,7 @@ export function openSnowTalk() {
     toss.side *= -1;
     toss.since = performance.now();
     SFX.snowCrunch();
+    emitGardenEvent("garden:snowman-toss");
     const lines = [done.look.hat === "none" ? COPY.tossBare : COPY.tossHat, ...COPY.tossHit];
     const hit = () => {
       SFX.snowThud();

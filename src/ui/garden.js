@@ -126,6 +126,7 @@ export function openGarden(onLeave, nextId) {
     if (!REDUCED_MOTION) screen(GARDEN_COPY.wateringTitle, GARDEN_COPY.wateringText, []);
     timer = setTimeout(() => {
       state.water = -1;
+      if (i < 5) emitGardenEvent("garden:garden-water", { plant: i });
       if (i < 5 && !data.watered.includes(i)) data.watered.push(i);
       if (i === 5) {
         state.sown = false;
@@ -145,6 +146,7 @@ export function openGarden(onLeave, nextId) {
   }
 
   function visit(i) {
+    if (i < 5 && selected !== i) emitGardenEvent("garden:garden-plant", { plant: i });
     selected = i;
     state.sown = false;
     if (i === 5) return personal();
@@ -156,6 +158,7 @@ export function openGarden(onLeave, nextId) {
       () => stroll(ui),
       () => {
         data.straight = true;
+        emitGardenEvent("garden:garden-tidy");
         save();
         SFX.pick();
         visit(i);
@@ -173,6 +176,7 @@ export function openGarden(onLeave, nextId) {
     screen(GARDEN_COPY.blossomTitle, GARDEN_COPY.blossomPrompt, [
       ...dreams.map(([title, story], i) => [(data.buds.includes(i) ? "✿ " : "❀ ") + title, () => {
         if (!data.buds.includes(i)) data.buds.push(i);
+        emitGardenEvent("garden:garden-bud", { bud: i });
         save();
         SFX.page();
         screen(title, story, [[GARDEN_COPY.otherBudBtn, blossom], [GARDEN_COPY.backBtn, home]]);
@@ -236,6 +240,7 @@ export function openGarden(onLeave, nextId) {
             data.seed = previous;
             return screen(GARDEN_COPY.deleteFailTitle, GARDEN_COPY.deleteFailText, [[GARDEN_COPY.backBtn, home]]);
           }
+          emitGardenEvent("garden:seed-removed");
           home();
         }]
       ], false);
@@ -254,6 +259,7 @@ export function openGarden(onLeave, nextId) {
   }
 
   function discover(title, message, effect) {
+    emitGardenEvent("garden:garden-find", { find: Object.keys(discoveries).find((key) => discoveries[key].title === title) });
     selected = undefined;
     state.sown = false;
     if (effect && effect !== "tree") state[effect] = REDUCED_MOTION ? Infinity : performance.now() + 3200;

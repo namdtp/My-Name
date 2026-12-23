@@ -1,5 +1,7 @@
 import { MAILBOX_COPY } from "../data/content.js";
 import { progress } from "../core/profile.js";
+import { emitGardenEvent } from "../core/hooks.js";
+import { isAnalyticsEnabled } from "../services/consent.js";
 import {
   generateRandomId,
   sendPrivateMessage
@@ -22,6 +24,8 @@ function escapeAttr(str) {
 export function mountMailboxComposer(container) {
   if (!container) return;
 
+  // Khách đang được nhớ thì thư kèm hồ sơ khách, và khung thư nói rõ điều đó
+  const linked = isAnalyticsEnabled();
   const defaultAlias = progress.visitorName ? progress.visitorName.slice(0, 40) : "";
 
   const card = document.createElement("section");
@@ -36,7 +40,7 @@ export function mountMailboxComposer(container) {
     <form id="mb-form" class="mb-form" novalidate>
       <div class="mb-field">
         <label for="mb-alias" class="mb-label">${MAILBOX_COPY.aliasLabel}</label>
-        <input id="mb-alias" name="alias" type="text" maxlength="40" class="mb-input"
+        <input id="mb-alias" name="alias" type="text" maxlength="40" required class="mb-input"
           value="${escapeAttr(defaultAlias)}" placeholder="${escapeAttr(MAILBOX_COPY.aliasPlaceholder)}" />
       </div>
       <div class="mb-field">
@@ -49,6 +53,7 @@ export function mountMailboxComposer(container) {
       </div>
       <input id="mb-hp" name="website" type="text" class="mb-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div id="mb-status" class="mb-status" role="status" aria-live="polite" hidden></div>
+      <p class="mb-sub">${linked ? MAILBOX_COPY.linkedNote : MAILBOX_COPY.aliasNote}</p>
       <div class="mb-actions">
         <button id="mb-submit" type="submit" class="btn btn-primary mb-submit">${MAILBOX_COPY.submitBtn}</button>
       </div>
@@ -82,6 +87,9 @@ export function mountMailboxComposer(container) {
     counterEl.textContent = `${len}/500`;
   }
 
+  aliasInput.addEventListener("input", () => {
+    if (statusEl.classList.contains("is-error")) setStatus("", "");
+  });
   bodyInput.addEventListener("input", () => {
     updateCounter();
     if (statusEl.classList.contains("is-error")) setStatus("", "");
@@ -90,6 +98,11 @@ export function mountMailboxComposer(container) {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!aliasInput.value.trim()) {
+      setStatus("error", MAILBOX_COPY.aliasErr);
+      try { aliasInput.focus(); } catch {}
+      return;
+    }
     const cleanBody = bodyInput.value.trim();
     if (!cleanBody || cleanBody.length > 500) {
       setStatus("error", MAILBOX_COPY.emptyErr);
@@ -106,8 +119,10 @@ export function mountMailboxComposer(container) {
         messageId: pendingMessageId,
         alias: aliasInput.value,
         body: cleanBody,
-        website: hpInput.value
+        website: hpInput.value,
+        attachProfile: linked && isAnalyticsEnabled()
       });
+      if (linked) emitGardenEvent("garden:mail-sent", { messageId: pendingMessageId });
       // Reset draft and rotate messageId only AFTER server confirms storage!
       bodyInput.value = "";
       updateCounter();

@@ -7,6 +7,7 @@ import {
 import { drawing, photo } from "../render/garden-cards.js";
 import { paintPixels, scenery } from "../render/garden.js";
 import { SFX } from "../core/audio.js";
+import { emitGardenEvent } from "../core/hooks.js";
 
 function pad(width, height, label, move, key) {
   const canvas = document.createElement("canvas");
@@ -41,6 +42,7 @@ export function camera(ui, retake) {
   let x = 66, y = 31;
   function snap() {
     SFX.pick();
+    emitGardenEvent("garden:garden-photo");
     exportImage(photo(scene,x,y,name), "khoanh-khac", copy.photoTitle, copy.retakeBtn, retake);
   }
   screen(copy.cameraTitle, copy.cameraDesc, [
@@ -79,6 +81,7 @@ export function painter({ screen, tool, exportImage, back, data, save }) {
     screen(copy.painterTitle, copy.painterDesc, [
       [copy.hangBtn, () => {
         data.pixels = pixels;
+        emitGardenEvent("garden:garden-drawing");
         save();
         back();
       }],
@@ -136,6 +139,7 @@ export function stroll({ screen, tool, back }) {
     screen(copy.strollTitle, copy.strollDesc, [
       ...walks.map(([label,title,text],i) => [label, () => {
         SFX.step();
+        emitGardenEvent("garden:garden-walk", { walk: i });
         screen(title, text, [[copy.strollOtherBtn, choose], [copy.backBtn, back]], false);
         const canvas = document.createElement("canvas");
         canvas.width = 240;

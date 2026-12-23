@@ -27,8 +27,11 @@ async function call(path, { method = "GET", body, timeoutMs = 8000 } = {}) {
   }
 }
 
+// index.html nạp tệp này trước main.js để hỏi máy chủ song song với lúc tải game, thay vì đợi tải xong mới hỏi.
+const remembered = call("/api/profile", { timeoutMs: RESTORE_TIMEOUT_MS });
+
 export async function fetchRememberedVisitor() {
-  const data = await call("/api/profile", { timeoutMs: RESTORE_TIMEOUT_MS });
+  const data = await remembered;
   if (data?.known) setAnalyticsConsent(true);
   return data;
 }

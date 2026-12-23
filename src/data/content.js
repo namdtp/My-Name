@@ -1638,8 +1638,12 @@ export const PRIVACY_COPY = {
 export const MAILBOX_COPY = {
   heading: "💌 Viết thư riêng gửi Nam",
   subtitle: "Thư chỉ Nam đọc được, không hiển thị công khai trong khu vườn.",
-  aliasLabel: "Tên / Biệt danh (tùy chọn)",
-  aliasPlaceholder: "Để trống nếu muốn ẩn danh...",
+  aliasLabel: "Tên hoặc biệt danh",
+  aliasPlaceholder: "Tên gì cũng được, miễn sốp thích",
+  aliasErr: "Sốp để lại một cái tên hay biệt danh nha, để toi biết gọi là gì.",
+  // Thư chỉ được gắn với hồ sơ khách khi khung thư hiện câu linkedNote
+  linkedNote: "Thư gửi kèm biệt danh và hồ sơ khách của sốp.",
+  aliasNote: "Thư gửi kèm biệt danh của sốp.",
   bodyLabel: "Lời nhắn (1–500 ký tự)",
   bodyPlaceholder: "Chào Nam, mình vừa ghé khu vườn...",
   submitBtn: "📨 Gửi thư riêng",

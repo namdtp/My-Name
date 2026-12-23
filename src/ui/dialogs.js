@@ -297,6 +297,7 @@ export function openBookshelfDialog() {
 
 // ---- Tấm bảng Todolist của Nam ----
 export function openTodolistDialog() {
+  emitGardenEvent("garden:todolist-open");
   SFX.open();
   vibrate(12);
   const doneCount = NAM_TODOS.filter((t) => t.done).length;

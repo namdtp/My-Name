@@ -97,6 +97,8 @@ export function validateActivityPayload(body) {
     if (event.detail !== undefined && (typeof event.detail !== "string" || !ACTIVITY_DETAIL_RE.test(event.detail))) {
       throw badRequest("Invalid detail");
     }
+    // Mục không khai chi tiết thì không được kèm gì, để nội dung riêng tư không lọt vào
+    if (event.detail && !ACTIVITY[event.action]) throw badRequest("Unexpected detail");
     return {
       seq: event.seq,
       action: event.action,
