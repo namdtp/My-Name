@@ -6,7 +6,7 @@ import { player, spawnBurst, pets, spawnHearts, roomState, setNamRoomSpeech } fr
 import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
-import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, UI_TOASTS, THOUGHTS_COPY } from "../data/content.js";
+import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, UI_TOASTS, THOUGHTS_COPY, POND_COPY } from "../data/content.js";
 import { ROOM_ACTORS, ROOM_TANK } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
@@ -20,6 +20,8 @@ import { openOldBox } from "../ui/old-box.js";
 import { openThoughtRoom } from "../ui/thoughts.js";
 import { pressYard } from "./snow-yard.js";
 import { openSnowInvite, openSnowTalk } from "../ui/snowman.js";
+
+const pondSaid = new Set(); // mỗi câu bên ao chỉ nói một lần trong lượt ghé
 
 export function interactAquarium() {
   const line = AQUARIUM_LINES[roomState.aquariumFeedCount % AQUARIUM_LINES.length];
@@ -168,5 +170,10 @@ export function interactNearby(target = findNearestInteractive()) {
       pondCount: progress.pondCount
     });
     vibrate(12);
+    const line = ["firstVisit", action === "feed" ? "firstFeed" : "firstStone"].find((key) => !pondSaid.has(key));
+    if (line) {
+      pondSaid.add(line);
+      showToast(POND_COPY[line], line === "firstVisit" ? 4800 : 2600);
+    }
   }
 }

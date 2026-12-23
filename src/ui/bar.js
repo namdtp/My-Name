@@ -154,7 +154,7 @@ export function openBar(onLeave, nextId) {
 
   function welcome() {
     view.hidden = false;
-    screen("Nam", BAR_COPY.welcome(visitor), [
+    screen("Nam", BAR_COPY.welcome, [
       [BAR_COPY.sitBtn, sit]
     ]);
   }
@@ -472,7 +472,7 @@ export function openBar(onLeave, nextId) {
     options.push([BAR_COPY.backBtn, returnToCounter]);
     const grid = screen(
       classic ? BAR_COPY.recordsClassicTitle : BAR_COPY.recordsXmasTitle,
-      state.playing && active < 0 ? BAR_COPY.nowPlaying(state.playing) : "",
+      state.playing ? BAR_COPY.nowPlaying(state.playing) : BAR_COPY.recordsPrompt,
       options,
       false
     );

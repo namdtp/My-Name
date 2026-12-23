@@ -1,4 +1,4 @@
-import { OLD_BOX_ITEMS, OLD_BOX_COPY, MEMORY_COPY } from "../data/content.js";
+import { OLD_BOX_ITEMS, OLD_BOX_COPY } from "../data/content.js";
 import { SFX } from "../core/audio.js";
 import { emitGardenEvent } from "../core/hooks.js";
 import { drawBoxInside, BOX_PLACES } from "../render/old-box.js";
@@ -25,7 +25,7 @@ export function openOldBox() {
     seen.add(item.id);
     room.spots.hidden = true;
     SFX.page();
-    room.screen(item.name, item.draft ? MEMORY_COPY.draftItem : item.memory, [[OLD_BOX_COPY.putBackBtn, lid]]);
+    room.screen(item.name, item.memory, [[OLD_BOX_COPY.putBackBtn, lid]]);
   }
 
   for (const item of OLD_BOX_ITEMS) {

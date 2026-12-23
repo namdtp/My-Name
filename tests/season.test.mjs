@@ -30,7 +30,7 @@ test("green season reaches every text the visitor can read", () => {
 });
 
 test("green overlay leaves no holes in the shared content", () => {
-  for (const [name, patch] of Object.entries(greenContent(content.CONTACT))) {
+  for (const [name, patch] of Object.entries(greenContent())) {
     for (const [path, text] of strings(content[name], name)) assert.ok(text.length > 0, path);
     const walk = (target, part, path) => {
       if (Array.isArray(target)) assert.equal(Object.keys(target).length, target.length, `${path} has holes`);
@@ -41,6 +41,16 @@ test("green overlay leaves no holes in the shared content", () => {
   const { hats, outfits } = content.APPEARANCE_OPTIONS;
   assert.ok(hats.includes(content.DEFAULT_APPEARANCE.hat) && hats.includes(content.NAM_APPEARANCE.hat));
   assert.ok(!hats.includes("santa") && !outfits.some(({ id }) => id === "noel"));
+});
+
+// Nam xưng "toi", gọi khách là "sốp"; lời tâm sự dùng "mình – cậu". Lá Tarot giữ bộ chữ riêng.
+test("Nam never slips back to calling the visitor \"bạn\"", async () => {
+  // Những chữ "bạn" này chỉ người khác hoặc là tên gọi, không gọi khách.
+  const other = /[Bb]ạn (mới|tuyết|ấy|mèo|đứng trông|này|gọi toi|mùa đông)|Bạn Tuyết/g;
+  const source = readFileSync(new URL("../src/data/content.js", import.meta.url), "utf8").replace(/export const BAR_TAROT_CARDS = [\s\S]*?\n\];/, "");
+  const green = readFileSync(new URL("../src/data/content-green.js", import.meta.url), "utf8");
+  const slips = `${source}\n${green}\n${html}`.split("\n").filter((line) => !line.trim().startsWith("//") && /\b[Bb]ạn(?=[\s,.!?"<])/.test(line.replace(other, "")));
+  assert.deepEqual(slips.map((line) => line.trim().slice(0, 120)), []);
 });
 
 test("page texts and share images match index.html", () => {

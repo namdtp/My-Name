@@ -4,7 +4,7 @@ import { WINTER } from "../data/season.js";
 import { snowman } from "./snowman.js";
 import { yardAction } from "./snow-yard.js";
 import { currentScene } from "./scene-state.js";
-import { FAREWELL_COPY, OLD_BOX_COPY, THOUGHTS_COPY, SNOWMAN_COPY, POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
+import { FAREWELL_COPY, OLD_BOX_COPY, OUTDOOR_HINTS, ROOM_HINTS, THOUGHTS_COPY, SNOWMAN_COPY, POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { player, pets, namNpc } from "./entities.js";
 import { getTimeState } from "../render/sky.js";
@@ -129,6 +129,8 @@ export function getNextQuestId() {
   return QUEST_ORDER.find((id) => !progress.visited.includes(id)) || null;
 }
 
+const hintFor = (kind, [label, btnSub], rest) => ({ kind, label, btnSub, ...rest });
+
 export function findNearestInteractive() {
   if (currentScene === "snow_yard") return yardAction();
   const box = oldBox.spot;
@@ -138,33 +140,24 @@ export function findNearestInteractive() {
   if (currentScene === "room_home") {
     const isNight = getTimeState().nightFactor > 0.55;
     // Tier 1: Room interactive areas/props ALWAYS take priority over following NPC Nam
-    const roomAreas = [
-      { kind: "sofa",      label: "Ngồi sofa chơi Cờ Vua / Caro với Nam 🛋️", btnSub: "Chơi" },
-      { kind: "todolist",  label: "Xem bảng Todolist của Nam 📋", btnSub: "Xem"  },
-      { kind: "telescope", label: isNight ? "Ngắm bầu trời sao 🔭" : "Ngắm mặt trời lặn 🌇", btnSub: "Ngắm" },
-      { kind: "bookshelf", label: "Đọc châm ngôn từ tủ sách 📚",  btnSub: "Đọc"  },
-      { kind: "aquarium",  label: "Cho cá ăn 🐠",                 btnSub: "Cho ăn" },
-      { kind: "arcade",    label: "Chơi máy game (Tetris / Đập chuột) 🕹️", btnSub: "Chơi" },
-      { kind: "desk",      label: isNight ? THOUGHTS_COPY.nightHint : THOUGHTS_COPY.dayHint, btnSub: THOUGHTS_COPY.action },
-      { kind: "tv",        label: "Chuyển kênh Tivi 📺",          btnSub: "Kênh" },
-      { kind: "exit",      label: "Ra lại khu vườn 🌿",           btnSub: "Ra"   }
-    ];
+    const hints = {
+      ...ROOM_HINTS,
+      telescope: isNight ? ROOM_HINTS.telescopeNight : ROOM_HINTS.telescope,
+      desk: [isNight ? THOUGHTS_COPY.nightHint : THOUGHTS_COPY.dayHint, THOUGHTS_COPY.action]
+    };
     let best = null;
     let bestDist = Infinity;
-    for (const c of roomAreas) {
-      const { pt, r } = ROOM_LAYOUT[c.kind];
+    for (const [kind, { pt, r }] of Object.entries(ROOM_LAYOUT)) {
       const d = Math.hypot(player.x - pt[0], player.y - pt[1]);
       if (d <= r && d < bestDist) {
         bestDist = d;
-        best = c;
+        best = kind;
       }
     }
-    if (best) {
-      return { kind: best.kind, label: best.label, btnSub: best.btnSub };
-    }
+    if (best) return hintFor(best, hints[best]);
     // Tier 2: Only offer talking to Nam via E/Space/A when player is not next to any room area
     if (Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 76) {
-      return { kind: "nam", label: "Nói chuyện với Nam 👋", btnSub: "Chào" };
+      return hintFor("nam", hints.nam);
     }
     return null;
   }
@@ -183,7 +176,7 @@ export function findNearestInteractive() {
   for (const s of SECRETS) {
     if (progress.secrets.includes(s.id)) continue;
     if (Math.hypot(player.x - s.x, player.y - s.y) <= 26) {
-      return { kind: "secret", item: s, label: `Nhặt ${s.name}`, btnSub: "Nhặt" };
+      return hintFor("secret", OUTDOOR_HINTS.secret(s.name), { item: s });
     }
   }
   // 2. The whole shoreline and both seats are interactive.
@@ -211,7 +204,7 @@ export function findNearestInteractive() {
     }
   }
   if (nearCat) {
-    return { kind: "pet", pet: nearCat, label: `Vuốt ve mèo ${nearCat.name} 🐱`, btnSub: "Vuốt" };
+    return hintFor("pet", OUTDOOR_HINTS.pet(nearCat.name), { pet: nearCat });
   }
   if (Math.hypot(player.x - GATE.doorX, player.y - GATE.doorY) <= 26) {
     return { kind: "gate", label: FAREWELL_COPY.gateHint, btnSub: FAREWELL_COPY.gateAction };
@@ -220,7 +213,7 @@ export function findNearestInteractive() {
     if (closest.isPond) {
       return { kind: "pond", building: closest, label: POND_COPY.hint, btnSub: POND_COPY.action };
     }
-    return { kind: "building", building: closest, label: `Vào ${D[closest.id].name}`, btnSub: "Vào" };
+    return hintFor("building", OUTDOOR_HINTS.enter(D[closest.id].name), { building: closest });
   }
   return null;
 }

@@ -98,14 +98,13 @@ test("every box spot, the gate and the desk can be reached and stay clear of oth
   for (const spots of Object.values(world.OLD_BOX_SPOTS)) for (const s of spots) assert.ok(content.OLD_BOX_COPY.places[s.id], s.id);
 });
 
-test("placeholder text is marked, and finished text is not empty", (t) => {
-  const drafts = [];
-  for (const item of content.OLD_BOX_ITEMS) item.draft ? drafts.push(item.name) : assert.ok(item.memory.trim(), item.id);
+test("every keepsake and thought has a real story behind it", () => {
+  for (const item of content.OLD_BOX_ITEMS) assert.ok(item.memory.trim(), item.id);
   for (const item of content.NIGHT_THOUGHTS) {
     assert.ok(content.THOUGHT_GROUPS[item.group], item.group);
-    item.draft ? drafts.push(item.group) : assert.ok(item.text.trim(), item.group);
+    assert.ok(item.text.trim(), item.group);
   }
-  t.diagnostic(`Còn chữ tạm: ${drafts.join(", ") || "không"}`);
+  assert.deepEqual([...new Set(content.NIGHT_THOUGHTS.map((t) => t.group))].sort(), Object.keys(content.THOUGHT_GROUPS).sort());
 });
 
 test("every bar of the night jazz has twelve ticks", () => {

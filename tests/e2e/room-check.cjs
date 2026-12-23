@@ -39,7 +39,7 @@ const KINDS = ["tv", "desk", "telescope", "bookshelf", "aquarium", "arcade", "to
     });
     const done = (kind, a, b) => (kind === "tv" || kind === "aquarium" ? a[kind] !== b[kind]
       : kind === "desk" ? b.toast !== a.toast && /tối|đêm/i.test(b.toast) || /suy nghĩ/i.test(b.dialog)
-      : kind === "bookshelf" ? /châm ngôn|sách/i.test(b.dialog) && !a.dialog : kind === "todolist" ? /todolist/i.test(b.dialog) && !a.dialog : b[kind] && !a[kind]);
+      : kind === "bookshelf" ? /châm ngôn|sách/i.test(b.dialog) && !a.dialog : kind === "todolist" ? /việc của toi/i.test(b.dialog) && !a.dialog : b[kind] && !a[kind]);
     const waitDone = async (kind, before, ms) => {
       for (let t = 0; t < ms; t += 100) { if (done(kind, before, await state())) return true; await page.waitForTimeout(100); }
       return false;
