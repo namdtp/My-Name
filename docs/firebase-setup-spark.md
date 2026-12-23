@@ -76,7 +76,7 @@ npm run dev:emulator
 
 ### Đọc thư khách gửi (nhánh `feat/inbox`)
 
-Chạy `npm run inbox` rồi mở `http://localhost:8766/`. Trang hiện tên người gửi, giờ gửi và lời nhắn của 200 thư mới nhất, có ô tìm kiếm. Trang chỉ xem, dùng khóa trong `.env.local`, chỉ mở được trên chính máy đang chạy và không lên Vercel. Muốn xóa thư thì xóa trong Firebase Console.
+Chạy `npm run inbox` rồi mở `http://localhost:8766/`. Trang hiện tên người gửi, giờ gửi và lời nhắn của 200 thư mới nhất, có ô tìm kiếm. Tab **Khách** liệt kê 200 khách ghé gần nhất, bấm vào một khách để xem hết thông tin đang lưu: tên, nhân vật, số lần ghé, lần đầu, lần gần nhất, nơi gần đúng. Trang chỉ xem, dùng khóa trong `.env.local`, chỉ mở được trên chính máy đang chạy và không lên Vercel. Muốn xóa thư thì xóa trong Firebase Console.
 
 ## 4. Khi nào muốn đưa lên Vercel sau này
 

@@ -10,13 +10,17 @@
 <body>
   <header>
     <h1>Thư gửi Nam</h1>
+    <div class="tabs" role="group" aria-label="Chọn danh sách">
+      <button type="button" data-view="letters" aria-pressed="true">Thư</button>
+      <button type="button" data-view="visitors" aria-pressed="false">Khách</button>
+    </div>
     <div class="tools">
-      <input id="search" type="search" placeholder="Tìm tên hoặc nội dung" aria-label="Tìm tên hoặc nội dung" />
+      <input id="search" type="search" placeholder="Tìm trong thư" aria-label="Tìm" />
       <button id="reload" type="button">Tải lại</button>
     </div>
     <p id="status" role="status"></p>
   </header>
-  <main id="letters"></main>
+  <main id="list"></main>
   <script type="module" src="/inbox.js"></script>
 </body>
 </html>

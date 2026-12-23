@@ -1,4 +1,4 @@
-// Trang xem thư riêng, CHỈ chạy trên máy của Nam: `npm run inbox`.
+// Trang xem thư và khách riêng, CHỈ chạy trên máy của Nam: `npm run inbox`.
 // Chỉ đọc, chỉ nghe ở 127.0.0.1 và không nằm trong api/, src/, styles/ nên không lên Vercel.
 import http from "node:http";
 import fs from "node:fs";
@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadLocalEnv } from "../server/env.js";
 import { getDb } from "../server/firebase-admin.js";
+import { APPEARANCE_OPTIONS } from "../src/data/content.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -19,25 +20,68 @@ const FILES = {
   "/inbox.css": ["inbox.css", "text/css; charset=utf-8"]
 };
 
-// Chỉ trả những gì trang cần hiện; không trả visitorUid hay deleteTokenHash.
+const HATS = { straw: "Mũ rơm", beanie: "Mũ len", headband: "Băng đô", none: "Không mũ", santa: "Mũ Noel", reindeer: "Sừng tuần lộc" };
+const labelOf = (list, id) => list.find((option) => option.id === id)?.label ?? id ?? "";
+const known = (value) => (typeof value === "string" && value.toLowerCase() !== "unknown" ? value : "");
+const millis = (ts) => ts?.toMillis?.() ?? null;
+
+// Chỉ trả những gì trang cần hiện; không trả deleteTokenHash.
 function toLetter(doc) {
   const d = doc.data();
   const letter = {
     id: doc.id,
     sender: d.alias || "",
     body: d.body || "",
-    sentAt: d.createdAt?.toMillis?.() ?? null
+    sentAt: millis(d.createdAt)
   };
-  // Chỉ có ở thư cũ mà khách đã tự tick ô đính kèm
+  // Chỉ có ở thư cũ mà khách đã tự tick ô đính kèm. Thư không có thì để nguyên, không đoán người gửi.
+  if (typeof d.visitorUid === "string") letter.visitorId = d.visitorUid;
   if (typeof d.visitorVisitCount === "number") letter.visitCount = d.visitorVisitCount;
   const place = [d.visitorRegion, d.visitorCountry].filter(Boolean).join(", ");
   if (place) letter.place = place;
   return letter;
 }
 
-async function readLetters(db) {
-  const snap = await db.collection("messages").orderBy("createdAt", "desc").limit(PAGE_SIZE + 1).get();
-  return { ok: true, letters: snap.docs.slice(0, PAGE_SIZE).map(toLetter), hasMore: snap.size > PAGE_SIZE };
+// Mọi thứ Firebase đang lưu về một khách
+function toVisitor(doc) {
+  const d = doc.data();
+  const look = d.appearance;
+  return {
+    id: doc.id,
+    name: d.visitorName || "",
+    visitCount: Number(d.visitCount) || 0,
+    firstSeenAt: millis(d.firstSeenAt),
+    lastActiveAt: millis(d.lastActiveAt),
+    profileSavedAt: millis(d.profileSavedAt),
+    city: known(d.lastCity),
+    region: known(d.lastRegion),
+    country: known(d.lastCountry),
+    look: look ? {
+      hat: HATS[look.hat] ?? look.hat ?? "",
+      hair: labelOf(APPEARANCE_OPTIONS.hairs, look.hair),
+      skin: labelOf(APPEARANCE_OPTIONS.skins, look.skin),
+      outfit: labelOf(APPEARANCE_OPTIONS.outfits, look.outfit)
+    } : null,
+    consentVersion: d.consentVersion || ""
+  };
+}
+
+const newest = (db, name, field) => db.collection(name).orderBy(field, "desc").limit(PAGE_SIZE + 1).get();
+
+async function readAll(db) {
+  const [letters, visitors] = await Promise.all([newest(db, "messages", "createdAt"), newest(db, "visitors", "lastActiveAt")]);
+  // Thư cũ có thể trỏ tới khách nằm ngoài 200 khách gần nhất: đọc thêm đúng những khách đó.
+  const shown = visitors.docs.slice(0, PAGE_SIZE), ids = new Set(shown.map((doc) => doc.id));
+  const list = letters.docs.slice(0, PAGE_SIZE).map(toLetter);
+  const missing = [...new Set(list.map((l) => l.visitorId))].filter((id) => id && !ids.has(id));
+  const older = (await Promise.all(missing.map((id) => db.collection("visitors").doc(id).get()))).filter((doc) => doc.exists);
+  return {
+    ok: true,
+    letters: list,
+    hasMore: letters.size > PAGE_SIZE,
+    visitors: [...shown, ...older].map(toVisitor),
+    moreVisitors: visitors.size > PAGE_SIZE
+  };
 }
 
 function send(res, status, type, body) {
@@ -71,9 +115,9 @@ export function createInboxServer(deps = {}) {
         return sendJson(res, 503, { ok: false, error: "Chưa đọc được khóa Firebase. Kiểm tra tệp .env.local rồi chạy lại npm run inbox." });
       }
       try {
-        return sendJson(res, 200, await readLetters(db));
+        return sendJson(res, 200, await readAll(db));
       } catch (err) {
-        console.error("Không đọc được thư:", err?.code ?? "", err?.message ?? err);
+        console.error("Không đọc được dữ liệu:", err?.code ?? "", err?.message ?? err);
         return sendJson(res, 502, { ok: false, error: "Firebase không trả lời. Xem lỗi trong cửa sổ lệnh, thường do khóa đã bị xóa, sai dự án hoặc mất mạng." });
       }
     }

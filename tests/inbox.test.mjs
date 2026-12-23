@@ -35,12 +35,51 @@ test("Inbox lists letters newest first and leaves out internal fields", async ()
     assert.deepEqual(JSON.parse(res.body), {
       ok: true,
       hasMore: false,
+      visitors: [],
+      moreVisitors: false,
       letters: [
         { id: "new", sender: "", body: "Thư mới", sentAt: Date.parse("2026-12-23T01:00:00Z") },
         { id: "mid", sender: "Bé", body: "Thư giữa", sentAt: Date.parse("2026-12-22T01:00:00Z") },
-        { id: "old", sender: "Na", body: "Thư cũ", sentAt: Date.parse("2026-12-20T01:00:00Z"), visitCount: 3, place: "42, VN" }
+        { id: "old", sender: "Na", body: "Thư cũ", sentAt: Date.parse("2026-12-20T01:00:00Z"), visitorId: "g_secret", visitCount: 3, place: "42, VN" }
       ]
     });
+  } finally {
+    await inbox.close();
+  }
+});
+
+test("Inbox shows everything stored about a visitor", async () => {
+  const db = createMemoryFirestore();
+  const visitors = db.collection("visitors");
+  await visitors.doc("g_na").set({ visitorName: "Bé Na", visitCount: 4, firstSeenAt: at("2026-12-01T00:00:00Z"), lastActiveAt: at("2026-12-23T00:00:00Z"), profileSavedAt: at("2026-12-02T00:00:00Z"), lastCity: "Hà Tĩnh", lastRegion: "42", lastCountry: "VN", appearance: { hat: "santa", hair: "raven", skin: "warm", outfit: "la" }, consentVersion: "v3" });
+  await visitors.doc("g_new").set({ lastActiveAt: at("2026-12-24T00:00:00Z"), visitCount: 1, lastCity: "unknown", lastRegion: "UNKNOWN", lastCountry: "UNKNOWN" });
+  const inbox = await open({ getDb: () => db });
+  try {
+    const { visitors: list } = JSON.parse((await inbox.request("/data")).body);
+    assert.deepEqual(list.map((v) => v.id), ["g_new", "g_na"]);
+    assert.deepEqual([list[0].name, list[0].city, list[0].region, list[0].country, list[0].look], ["", "", "", "", null]);
+    assert.deepEqual(list[1], {
+      id: "g_na", name: "Bé Na", visitCount: 4,
+      firstSeenAt: Date.parse("2026-12-01T00:00:00Z"), lastActiveAt: Date.parse("2026-12-23T00:00:00Z"), profileSavedAt: Date.parse("2026-12-02T00:00:00Z"),
+      city: "Hà Tĩnh", region: "42", country: "VN",
+      look: { hat: "Mũ Noel", hair: "Đen tuyền", skin: "Mật ong", outfit: "la" }, consentVersion: "v3"
+    });
+  } finally {
+    await inbox.close();
+  }
+});
+
+test("Inbox opens the profile of an old letter even outside the newest visitors", async () => {
+  const db = createMemoryFirestore();
+  for (let i = 0; i < 201; i++) await db.collection("visitors").doc(`g_${i}`).set({ visitCount: 1, lastActiveAt: Timestamp.fromMillis(1000 + i) });
+  await db.collection("messages").doc("m").set({ body: "Hê ló", createdAt: Timestamp.fromMillis(1), visitorUid: "g_0" });
+  await db.collection("messages").doc("gone").set({ body: "Hê ló", createdAt: Timestamp.fromMillis(2), visitorUid: "g_deleted" });
+  const inbox = await open({ getDb: () => db });
+  try {
+    const data = JSON.parse((await inbox.request("/data")).body);
+    assert.equal(data.moreVisitors, true);
+    assert.equal(data.visitors.length, 201);
+    assert.equal(data.visitors.at(-1).id, "g_0");
   } finally {
     await inbox.close();
   }
