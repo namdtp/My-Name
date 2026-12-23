@@ -44,7 +44,7 @@ async function run(browser, w, h, season) {
   await tale.waitFor();
   await p.waitForTimeout(400);
   if (shots) await p.screenshot({ path: `${shots}/tale-${w}.png` });
-  assert.match(await tale.textContent(), /một cô gái.*Mã bên phải/s);
+  assert.match(await tale.textContent(), /một cô gái.*Mã bên trái/s);
   assert.ok(await tale.evaluate((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && e.scrollHeight <= e.clientHeight + 1; }), "thấy đủ chữ");
   await p.click(".bg-tale .btn");
   assert.equal(await tale.count(), 0);

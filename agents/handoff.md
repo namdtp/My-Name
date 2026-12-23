@@ -14,7 +14,7 @@ Theo yêu cầu chủ dự án. Mọi tiếng vẫn tổng hợp bằng Web Audi
 - **Hiệu năng:** nhạc nền dựng dần ở nền (`renderRecordSoftly`); khung hình lâu nhất lúc mở tiếng trên máy chậm 4 lần giảm từ 933 ms xuống khoảng 200 ms.
 - **Ngồi ghế cạnh ao:** lại gần ghế dưới dù thì nút A (và phím E) là "Ngồi"; ngồi rồi thì thành "Ném sỏi". Trước đây chỉ ngồi được bằng cách chạm vào ghế.
 - **Quân cờ vua vẽ lại:** `src/ui/chess-pieces.js`, lưới 18×18 có viền, sáng tối và nét khắc; sửa dáng quân thì sửa lưới chữ trong `SHAPES`.
-- **Bí mật ở bàn cờ:** đánh xong hai ván cờ vua trong một lượt ghé thì Nam kể chuyện học cờ lại; nước đầu Nam luôn đi Mã b8 (bên phải của Nam, bên trái màn hình) (lời của chủ dự án, `BOARDGAME_COPY.chess.tale`). Kiểm thử: `tests/e2e/chess-tale-check.cjs`.
+- **Bí mật ở bàn cờ:** đánh xong hai ván cờ vua trong một lượt ghé thì Nam kể chuyện học cờ lại; nước đầu Nam luôn đi Mã b8 (bên phải của Nam, bên trái màn hình); câu chuyện giữ chữ "bên trái" theo ý chủ dự án (lời của chủ dự án, `BOARDGAME_COPY.chess.tale`). Kiểm thử: `tests/e2e/chess-tale-check.cjs`.
 - **Kiểm thử:** `tests/e2e/sound-check.cjs`. **Chưa ai nghe bằng tai**, mới đo độ to, độ dài và dải tần; chưa thử trên iPhone và Instagram thật.
 
 ## Bản trước — 2026-12-23 (Claude Code, ông già Noel bay ngang vườn, `feat/firebase-v2`)

@@ -467,7 +467,7 @@ export const BOARDGAME_COPY = {
     tale: [
       "Hai ván rồi, kể sốp nghe cái này nha. Thật ra toi nghỉ chơi cờ lâu lắm rồi.",
       "Nhưng vì thích một cô gái, toi dành hẳn một tháng học chơi lại từ đầu :))",
-      "Khai cuộc toi thích thì thường đi Mã bên phải trước."
+      "Khai cuộc toi thích thì thường đi Mã bên trái trước."
     ],
     taleAgain: "Ván nữa nha",
     statusWin: "🎉 Sốp thắng (Chiếu hết)",
