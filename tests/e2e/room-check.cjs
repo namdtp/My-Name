@@ -69,6 +69,17 @@ const KINDS = ["tv", "desk", "telescope", "bookshelf", "aquarium", "arcade", "to
       await settle();
     }
 
+    // Món nhỏ để nghịch: chạm là hình cử động và Nam nói một câu
+    for (const kind of await page.evaluate(() => Object.keys(__m.ROOM_TOYS()))) {
+      const [x, y] = await page.evaluate((k) => {
+        const [l, t, r, b] = __m.ROOM_TOYS()[k].box, c = __m.gameCanvas().getBoundingClientRect(), cam = __m.camera(), o = __m.getRoomDrawOffset()();
+        return [c.left + (o.ox + (l + r) / 2) * c.width / cam.w, c.top + (o.oy + (t + b) / 2) * c.height / cam.h];
+      }, kind);
+      if (mobile) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+      ok(`toy ${kind}`, await page.waitForFunction((k) => __m.roomState().toys[k]?.count === 1 && __m.namNpc().speech, kind, { timeout: 6000 }).then(() => true, () => false));
+      await settle();
+    }
+
     // 2. Chỉ dùng cần gạt và nút A
     const j = await page.locator(".joystick").boundingBox().catch(() => null), a = await page.locator("#btn-action").boundingBox().catch(() => null);
     const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });

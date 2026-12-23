@@ -21,7 +21,8 @@ export const roomState = {
   aquariumFeedAt: -Infinity,
   swimTime: 0,
   feeding: 0,
-  aquariumPellets: []
+  aquariumPellets: [],
+  toys: {} // món nhỏ -> { at: giây bấm gần nhất, count }
 };
 
 export const namNpc = {

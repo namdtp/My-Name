@@ -1,6 +1,6 @@
 // Khung phòng lục giác của Nam: sàn, ba mảng tường, cửa ra và nền tĩnh. Đồ vật vẽ ở room-props.js.
 import { makeOffscreen, hash2, INK_OUTLINE as INK } from "./terrain.js";
-import { ROOM_W, ROOM_H, ROOM_HEX, ROOM_LAYOUT, ROOM_DECOR, roomBackY } from "../data/world.js";
+import { ROOM_W, ROOM_H, ROOM_HEX, ROOM_LAYOUT, ROOM_DECOR, ROOM_TOYS, roomBackY } from "../data/world.js";
 import { WINTER, WINTER_PALETTE as WP } from "../data/season.js";
 import { drawFlat, drawProp, drawPropShadow, drawRoomWindows, drawTvLive } from "./room-props.js";
 
@@ -21,6 +21,7 @@ export function roomPath(g) {
 
 // Bóng đèn nhấp nháy, sáng ở interior.js.
 export const ROOM_LIGHTS = [];
+export const BARE_WALL = {};
 
 const OAK_POST = "#d29a5a";
 const PLANKS = ["#c78b52", "#be8148", "#d1955c", "#c2854c", "#b87b44"];
@@ -90,11 +91,19 @@ function drawRug(g) {
   for (let j = y + 12; j < y + h - 10; j += 6) for (let i = x + 12 + ((j / 6) % 2 | 0) * 4; i < x + w - 12; i += 8) r("#e2d3b2", i, j, 2, 2);
 }
 
+// Treo tranh sau cùng, khi tường đã có dây thông, để mảng tường trống chép lại được trọn vẹn.
+function hangPictures(g) {
+  for (const [kind, { sprite, pic }] of Object.entries(ROOM_TOYS)) {
+    if (!pic) continue;
+    const [x, y] = pic, wall = makeOffscreen(41, 25); // mảng tường trống, để che tranh cũ khi khung lắc
+    wall.getContext("2d").drawImage(g.canvas, x - 3, y - 3, 41, 25, 0, 0, 41, 25);
+    BARE_WALL[kind] = wall;
+    drawFlat(g, sprite, x, y);
+  }
+}
+
 function drawWallDecor(g) {
   const r = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  drawFlat(g, "cats", 92, 38);
-  drawFlat(g, "garden", 139, 38);
-  drawFlat(g, "mountain", 191, 38);
   if (!WINTER) return;
   // Dây thông dọc ba mảng tường, nơ ở mỗi điểm treo
   for (let x = LEFT + 2; x < RIGHT - 2; x++) {
@@ -121,8 +130,9 @@ function buildRoomHomeCache() {
   drawShell(g);
   drawDoorway(g);
   drawWallDecor(g);
+  hangPictures(g);
   drawRug(g);
-  drawFlat(g, "catBed", 259, 207);
+  drawFlat(g, "catBed", ...ROOM_TOYS.catBed.at);
   drawFlat(g, "shoes", 186, 279);
   const props = Object.entries({ ...ROOM_LAYOUT, ...ROOM_DECOR }).filter(([kind]) => kind !== "exit").sort((a, b) => a[1].y - b[1].y);
   for (const [kind] of props) drawPropShadow(g, kind);

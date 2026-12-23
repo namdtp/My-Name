@@ -1,5 +1,6 @@
 import { NAM_APPEARANCE } from "../data/content.js";
 import { drawCharacterSprite } from "./character.js";
+import { drawAntlers } from "./animals.js";
 import { getTimeState, rgbStr } from "./sky.js";
 import { WINTER, WINTER_PALETTE as P, lightColor } from "../data/season.js";
 import { REDUCED_MOTION } from "../data/world.js";
@@ -561,8 +562,10 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
     box(c.eye, x === 274 ? 278 : 287, y, 4, petting ? 3 : 1);
   }
   box(c.nose, 283, y + 3, 3, 2);
-  if (WINTER) {
-    // Mũ ông già Noel (cả bốn bé đều đội giống ngoài vườn)
+  if (WINTER && cat === "husky") {
+    drawAntlers(g, 275, y - 28, 2, null);
+  } else if (WINTER) {
+    // Mũ ông già Noel, giống ngoài vườn; riêng Husky đội sừng tuần lộc
     box(P.red, 277, y - 23, 15, 5);
     box(P.red, 280, y - 27, 10, 4);
     box(P.red, 291, y - 27, 4, 3);

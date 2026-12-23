@@ -189,3 +189,16 @@ test("the first visit adds six seconds after the curtain, skipping and resuming 
     assert.equal(snowman.draft.rolled[0], 12);
   }
 });
+
+test("the moon is dark when new, whole when full, half lit in between", async () => {
+  const { moonLit, getLunarPhase } = await import("../src/render/sky.js");
+  const share = (phase) => {
+    let lit = 0, all = 0;
+    for (let y = -14; y <= 14; y++) for (let x = -14; x <= 14; x++) if (x * x + y * y <= 196) { all++; if (moonLit(phase, x, y, 14)) lit++; }
+    return lit / all;
+  };
+  assert.ok(share(0.001) < 0.06 && share(0.999) < 0.06 && share(0.5) > 0.99 && share(0.499) > 0.99);
+  for (const quarter of [0.25, 0.75]) assert.ok(Math.abs(share(quarter) - 0.5) < 0.05);
+  assert.ok(moonLit(0.25, 8, 0, 14) && !moonLit(0.25, -8, 0, 14), "waxing moon is lit on the right");
+  assert.ok(share(getLunarPhase(new Date("2026-12-24T01:28:00Z"))) > 0.97, "full moon of Christmas Eve 2026");
+});

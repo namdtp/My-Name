@@ -15,7 +15,7 @@ globalThis.dispatchEvent = () => true;
 globalThis.location = { search: "" };
 globalThis.document = { documentElement: { dataset: { season } }, getElementById: () => fakeEl, querySelector: () => fakeEl, querySelectorAll: () => [], createElement: () => fakeEl, addEventListener: () => {}, fonts: null, hidden: false };
 
-const { ROOM_LAYOUT, ROOM_DECOR, ROOM_SOLIDS, ROOM_ACTORS, ROOM_HEX, OLD_BOX_SPOTS, propColumn, roomBackY } = await import("../src/data/world.js");
+const { ROOM_LAYOUT, ROOM_DECOR, ROOM_SOLIDS, ROOM_ACTORS, ROOM_TOYS, ROOM_HEX, OLD_BOX_SPOTS, propColumn, roomBackY } = await import("../src/data/world.js");
 const { WINTER } = await import("../src/data/season.js");
 const { isBlocked, insideRoom, slideInRoom, findNearestInteractive, roomPropAt } = await import("../src/game/collision.js");
 const { buildRoomWaypoints, isSegmentClear } = await import("../src/game/navigation.js");
@@ -121,8 +121,22 @@ test("tapping the middle of a prop picks it, and small props still get a 40-unit
   }
 });
 
+test("little toys answer a tap, and button A only offers them where no older prop is in reach", () => {
+  for (const [kind, { box: [l, t, r, b], pt, stand: [x, y] }] of Object.entries(ROOM_TOYS)) {
+    assert.equal(roomPropAt((l + r) / 2, (t + b) / 2), kind);
+    assert.ok(!isBlocked(x, y), `${kind} stand is free`);
+    Object.assign(player, { x, y });
+    Object.assign(namNpc, { x: x + 40, y });
+    if (pt) assert.equal(findNearestInteractive()?.kind, kind);
+    else assert.notEqual(findNearestInteractive()?.kind, kind, `${kind} is tap only`);
+    Object.assign(namNpc, { x, y });
+    if (pt) assert.equal(findNearestInteractive()?.kind, "nam", "Nam wins when closer");
+  }
+  namNpc.x = namNpc.y = -500;
+});
+
 test("walking paths never cross furniture", () => {
-  const stops = [enter, ...kinds.map((k) => ({ x: ROOM_ACTORS[k].standX, y: ROOM_ACTORS[k].standY })), ...NAM_HOST_SPOTS, ...OLD_BOX_SPOTS.room_home];
+  const stops = [enter, ...kinds.map((k) => ({ x: ROOM_ACTORS[k].standX, y: ROOM_ACTORS[k].standY })), ...Object.values(ROOM_TOYS).map(({ stand: [x, y] }) => ({ x, y })), ...NAM_HOST_SPOTS, ...OLD_BOX_SPOTS.room_home];
   for (const a of stops) for (const b of stops) {
     assert.ok(!isBlocked(a.x, a.y), `${a.x},${a.y}`);
     let at = a;

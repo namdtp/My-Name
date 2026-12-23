@@ -1,7 +1,7 @@
 // Đồ vật trong nhà Nam. Mỗi món là một hình riêng, cùng nhìn thẳng từ trước, sáng từ trên trái.
 // Vị trí và kích thước lấy từ ROOM_LAYOUT / ROOM_DECOR trong data/world.js; ở đây chỉ có nét vẽ.
 import { INK_OUTLINE as INK, hash2, makeOffscreen } from "./terrain.js";
-import { ROOM_LAYOUT, ROOM_DECOR, ROOM_TANK, propFloor, propColumn, REDUCED_MOTION } from "../data/world.js";
+import { ROOM_LAYOUT, ROOM_DECOR, ROOM_TANK, ROOM_TOYS, propFloor, propColumn, REDUCED_MOTION } from "../data/world.js";
 import { WINTER, WINTER_PALETTE as WP } from "../data/season.js";
 
 const OAK = { hi: "#efc083", main: "#d29a5a", low: "#a86d3a", dark: "#754520" };
@@ -284,7 +284,7 @@ function pot(a, cx, top, main, low, hi) {
 
 // Đồ phẳng trên sàn và tường, không bao giờ che người.
 const FLAT = {
-  catBed: [27, 20, (a) => { // giỏ mây có hai tai mèo, đệm kem, cuộn len bên cạnh
+  catBed: [27, 20, (a) => { // giỏ mây có hai tai mèo, đệm kem; cuộn len bên cạnh vẽ riêng vì nó lăn được
     a.map(["o...........o", "oo.........oo", "opo.......opo", "oppooooooooppo"], { o: "#c98a4e", p: "#f3b2b5" }, 5, 1);
     a.oval("#c98a4e", 12, 9, 11, 6).oval("#8a5429", 12, 10, 9, 4.4).oval("#f6ecd6", 12, 11, 8.4, 3.4).oval("#fffaf0", 11, 10.4, 5.6, 1.8);
     for (let x = 1; x < 24; x++) {
@@ -292,8 +292,8 @@ const FLAT = {
       for (let k = 0; k < 5; k++) a.dot((x + (k >> 1) * 2) % 4 < 2 ? "#dba163" : "#a96c38", x, Math.min(18, y - 1 + k));
       a.dot("#efc083", x, y - 1);
     }
-    a.oval("#d9545c", 23, 16, 2.4, 2.4).dot("#f5a0a4", 22, 15).dot("#a8353f", 24, 17);
   }],
+  yarn: [7, 7, (a) => a.oval("#d9545c", 3, 3, 2.4, 2.4).dot("#f5a0a4", 2, 2).dot("#a8353f", 4, 4)],
   shoes: [15, 9, (a) => {
     for (const x of [1, 8]) a.map(["..rr..", ".rrrr.", ".wrrr.", ".rrrr.", ".rrrr.", ".wwww."], { r: "#4a7fc0", w: "#ffffff" }, x, 1);
   }],
@@ -378,12 +378,43 @@ for (const [kind, [w, h, paint]] of Object.entries(FLAT)) {
   sprites[kind] = a.outline().canvas();
 }
 
-export const propAt = (kind) => ROOM_LAYOUT[kind] || ROOM_DECOR[kind];
+export const propAt = (kind) => ROOM_LAYOUT[kind] || ROOM_DECOR[kind] || ROOM_TOYS[kind];
 export const drawFlat = (g, kind, x, y) => g.drawImage(sprites[kind], x, y);
 export function drawProp(g, kind) {
   const p = propAt(kind);
   const edge = p?.side ? 1 : 0; // hình nằm chéo chừa thêm một điểm cho nét viền
   if (p && sprites[kind]) g.drawImage(sprites[kind], p.box[0] - edge, p.box[1] - edge);
+}
+
+// ---- Món nhỏ để nghịch (ROOM_TOYS) ----
+// age: số giây từ lần chạm gần nhất (Infinity khi chưa chạm). Độ mạnh giảm dần về 0.
+const fade = (age, dur) => (age >= 0 && age < dur ? 1 - age / dur : 0);
+
+// Khung tranh lắc nhẹ: xê từng dải dọc 5 điểm ảnh, nên nét vẫn vuông.
+export function drawPicture(g, kind, age) {
+  const { sprite, pic: [x, y] } = ROOM_TOYS[kind], power = REDUCED_MOTION ? 0 : fade(age, 1.8);
+  if (!power) return;
+  const lean = Math.sin(age * 11) * power * 2.6;
+  for (let i = 0; i < 35; i += 5) g.drawImage(sprites[sprite], i, 0, 5, 19, x + i, y + Math.round(lean * (i - 15) / 17), 5, 19);
+}
+
+// Cuộn len lăn ra giữa sàn rồi tự lăn về, kéo theo một sợi dài.
+export function drawYarn(g, age) {
+  const [bx, by] = ROOM_TOYS.catBed.at, home = [bx - 2, by - 6], dur = 2;
+  const out = REDUCED_MOTION || !(age < dur) ? 0 : Math.sin(Math.PI * age / dur);
+  const x = Math.round(home[0] - out * 44), y = Math.round(home[1] - out * 8 - Math.abs(Math.sin(age * 9) * out * 2 || 0));
+  g.fillStyle = "#d9545c";
+  for (let px = x + 6; px < home[0]; px++) g.fillRect(px, Math.round(home[1] + 5 + (y - home[1]) * (home[0] - px) / 44 + Math.sin(px * 0.5)), 1, 1);
+  g.drawImage(sprites.yarn, x, y);
+}
+
+// Hộp quà dưới cây thông lắc qua lắc lại: vẽ lại riêng phần chân hình, lệch một điểm ảnh.
+export function drawTreeLive(g, age) {
+  const { box: [l, t, r, b] } = ROOM_DECOR.tree, cut = 49, power = REDUCED_MOTION ? 0 : fade(age, 1.2);
+  const dx = Math.round(Math.sin(age * 34) * power * 1.6);
+  const w = r - l;
+  g.drawImage(sprites.tree, 0, 0, w, cut, l, t, w, cut);
+  g.drawImage(sprites.tree, 0, cut, w, b - t - cut, l + (dx || 0), t + cut, w, b - t - cut);
 }
 export function drawPropShadow(g, kind) {
   const p = propAt(kind), [l, , r, b] = p.box;
@@ -403,6 +434,10 @@ function paintTank(r, time, pellets, swimTime, feeding) {
   const { w, h } = ROOM_TANK;
   r("#43bccd", 0, 0, w, 4); r("#2ea3ba", 0, 4, w, 7); r("#1f8199", 0, 11, w, 8);
   r("#c9a66b", 0, 19, w, h - 19); r("#e6cb95", 0, 19, w, 1);
+  if (WINTER) { // quả châu thả dây xuống bể
+    r("#e8dcb8", 14, 0, 1, 6); r(WP.gold, 13, 5, 3, 1);
+    r(WP.red, 13, 6, 3, 5); r(WP.red, 12, 7, 5, 3); r(WP.redDark, 15, 9, 1, 2); r("#ffb3b8", 13, 7, 1, 1);
+  }
   for (const [x, c] of [[7, "#e58d62"], [18, "#f4e4b8"], [29, "#9a69b8"]]) r(c, x, 20, 2, 1);
   // Tảng đá và lâu đài nhỏ
   r("#8d8494", 20, 14, 7, 5); r("#aaa1b1", 20, 14, 7, 1); r("#8d8494", 21, 12, 1, 2); r("#8d8494", 25, 12, 1, 2); r("#1b5a6d", 23, 16, 2, 3);
@@ -524,10 +559,10 @@ export function drawTvLive(g, channel, time) {
   r("rgba(255, 255, 255, 0.14)", 1, 1, 8, 1); r("rgba(255, 255, 255, 0.14)", 1, 2, 4, 1);
 }
 
-export function drawHearthLive(g, time) {
-  const [l, t] = ROOM_DECOR.hearth.box, r = from(g, l, t);
+export function drawHearthLive(g, time, age = Infinity) {
+  const [l, t] = ROOM_DECOR.hearth.box, r = from(g, l, t), flare = Math.round(fade(age, 1.8) * 5);
   [[8, 7, 9, 0], [12, 11, 11, 1.7], [16, 6, 7.3, 3.1]].forEach(([x, h, v, p]) => {
-    const tall = h + Math.round(wave(time, v, p) * 2);
+    const tall = Math.min(16, h + flare + Math.round(wave(time, v, p) * 2));
     r("#e0451f", x - 1, 43 - tall, 4, tall); r("#ff9a2e", x, 45 - tall, 2, tall - 2); r("#ffe27a", x, 43 - (tall >> 1), 2, tall >> 1);
   });
   const lift = REDUCED_MOTION ? 0 : Math.floor(time * 6) % 2;
@@ -544,6 +579,9 @@ const ICONS = {
   arcade: (r) => { r("#35284a", 3, 4, 5, 2); r("#35284a", 5, 2, 1, 6); r("#e84a5f", 9, 5, 2, 2); r("#4fa844", 11, 3, 1, 2); },
   todolist: (r) => { for (const y of [3, 6]) { r("#3ea847", 3, y, 2, 2); r("#6e472d", 6, y, 5, 1); } },
   sofa: (r) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) r("#8c542b", 3 + i * 2, 2 + j * 2, 2, 2); },
+  hearth: (r) => { r("#e0451f", 5, 3, 4, 5); r("#ff9a2e", 6, 2, 2, 5); r("#ffe27a", 6, 5, 2, 3); },
+  tree: (r) => { r("#c62f3a", 3, 3, 8, 5); r("#ffd247", 6, 2, 2, 6); r("#ffd247", 3, 4, 8, 1); },
+  catBed: (r) => { r("#d9545c", 4, 2, 5, 6); r("#d9545c", 3, 3, 7, 4); r("#f5a0a4", 5, 3, 1, 2); r("#d9545c", 10, 7, 2, 1); },
   exit: (r) => { r("#4fa844", 6, 2, 2, 4); r("#4fa844", 4, 5, 6, 1); r("#4fa844", 5, 6, 4, 1); r("#4fa844", 6, 7, 2, 1); }
 };
 export function drawBadge(g, kind, time, night) {

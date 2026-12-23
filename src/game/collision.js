@@ -1,5 +1,5 @@
 import { pondRange } from "./pond.js";
-import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_LAYOUT, ROOM_HEX, roomHalfWidth, propColumn, GATE, SNOW_SPOT } from "../data/world.js";
+import { pondDistance, POND, ROOM_SOLIDS, WORLD_W, WORLD_H, BUILDINGS, TILE, ROOM_LAYOUT, ROOM_TOYS, ROOM_HEX, roomHalfWidth, propColumn, GATE, SNOW_SPOT } from "../data/world.js";
 import { WINTER } from "../data/season.js";
 import { snowman } from "./snowman.js";
 import { yardAction } from "./snow-yard.js";
@@ -111,6 +111,9 @@ export function roomPropAt(x, y) {
     const span = propColumn(p, Math.floor(x)); // trúng hình món nào thì là món đó, phần trống xét sau
     if (span && y >= span[0] && y <= span[1]) return kind;
   }
+  for (const [kind, { box: [l, t, r, b] }] of Object.entries(ROOM_TOYS)) {
+    if (x >= l && x < r && y >= t && y < b) return kind;
+  }
   let best = null, bestDist = Infinity;
   for (const [kind, p] of Object.entries(ROOM_LAYOUT)) {
     const [l, t, r, b] = p.tap || p.box;
@@ -155,8 +158,14 @@ export function findNearestInteractive() {
       }
     }
     if (best) return hintFor(best, hints[best]);
+    // Món nhỏ để nghịch: nhường cho Nam nếu Nam đang đứng gần khách hơn.
+    const namDist = Math.hypot(player.x - namNpc.x, player.y - namNpc.y);
+    for (const [kind, { pt, r }] of Object.entries(ROOM_TOYS)) {
+      const d = pt ? Math.hypot(player.x - pt[0], player.y - pt[1]) : Infinity;
+      if (d <= r && d < namDist) return hintFor(kind, hints[kind]);
+    }
     // Tier 2: Only offer talking to Nam via E/Space/A when player is not next to any room area
-    if (Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 76) {
+    if (namDist <= 76) {
       return hintFor("nam", hints.nam);
     }
     return null;

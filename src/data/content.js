@@ -1424,7 +1424,12 @@ export const ROOM_HINTS = {
   arcade:    ["Chơi Tetris hoặc Đập chuột 🕹️", "Chơi"],
   tv:        ["Đổi kênh tivi 📺", "Kênh"],
   exit:      ["Ra vườn tuyết ❄️", "Ra"],
-  nam:       ["Nói chuyện với Nam 👋", "Chào"]
+  nam:       ["Nói chuyện với Nam 👋", "Chào"],
+  catBed:    ["Lăn cuộn len 🧶", "Lăn"],
+  ...(WINTER ? {
+    hearth:  ["Hơ tay bên lò sưởi 🔥", "Hơ"],
+    tree:    ["Ngó hộp quà dưới cây thông 🎁", "Ngó"]
+  } : {})
 };
 export const OUTDOOR_HINTS = {
   secret: (name) => [`Nhặt ${name}`, "Nhặt"],
@@ -1449,6 +1454,18 @@ export const NAM_ROOM_REACTIONS = {
 // ============================================================================
 // KỶ NIỆM: CHIẾC HỘP ĐỒ CŨ · CUỘN PHIM RA VỀ · CĂN PHÒNG CỦA NHỮNG SUY NGHĨ
 // ============================================================================
+// Câu Nam nói khi khách nghịch món nhỏ trong phòng (ROOM_TOYS). Bong bóng thoại chứa chừng 34 ký tự.
+export const ROOM_TOY_LINES = {
+  picCats:     ["Để bốn đứa ngồi yên khó lắm đó.", "Đố sốp đứa nào là Mực."],
+  picGarden:   ["Cái vườn ngoài kia đó.", "Hình như treo hơi nghiêng :))"],
+  picMountain: ["Nhìn cái là muốn xách balo đi.", "Đứng xem lâu là muốn đi thiệt á."],
+  catBed:      ["Lăn đi đâu đó? À, nó tự về.", "Để yên là Sữa tới liền đó.", "Ổ này nằm theo lượt :v"],
+  ...(WINTER ? {
+    hearth:    ["Hơ tay đi sốp, ấm lắm.", "Đứng xa chút, coi chừng tia lửa.", "Ngồi đây là khỏi muốn đứng dậy."],
+    tree:      ["Khoan, chưa tới giờ mở quà!", "Lắc nghe thử thôi nha :))", "Đố sốp hộp nào rỗng."]
+  } : {})
+};
+
 export const MEMORY_COPY = {
   exitBtn: "Ra vườn"
 };
