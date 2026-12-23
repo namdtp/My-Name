@@ -1626,24 +1626,20 @@ export const THOUGHTS_COPY = {
   leaveBtn: "Tắt đèn bàn, ra ngoài"
 };
 
+// Chỗ DUY NHẤT báo cho khách biết khu vườn lưu gì (màn tạo nhân vật, ngay trên nút OK).
+// Lưu thêm thứ gì mới thì sửa câu này và tăng CONSENT_VERSION để khách quen cũng thấy.
 export const PRIVACY_COPY = {
-  rememberedNote: "🍪 Khu vườn đang nhớ sốp trên trình duyệt này: tên, nhân vật, số lượt ghé, tỉnh/thành gần đúng và những việc sốp làm trong vườn, cả kết quả các ván chơi và lá Tarot đã rút.",
-  deleteBtn: "🗑️ Quên mình đi",
-  deleteConfirm: "Xóa tên, nhân vật, lượt ghé và lịch sử trong vườn đã lưu trên máy chủ? Thư đã gửi vẫn còn nhưng sẽ gỡ liên kết với sốp.",
-  deletedToast: "🧹 Đã xóa dữ liệu của sốp. Lần sau ghé, khu vườn sẽ hỏi tên lại nha.",
-  deleteFailedToast: "Chưa xóa được lúc này, sốp thử lại sau nha.",
+  setupNote: "Bấm OK là khu vườn nhớ thông tin, những việc sốp làm và thư sốp gửi để lần sau quay lại. Nam xem được nha.",
+  returningNote: "Khu vườn nhớ thông tin, những việc sốp làm và thư sốp gửi để lần sau quay lại. Nam xem được nha.",
   saveFailedToast: "Chưa lưu được tên của sốp, lần sau có thể phải điền lại nha."
 };
 
 export const MAILBOX_COPY = {
   heading: "💌 Viết thư riêng gửi Nam",
-  subtitle: "Thư chỉ Nam đọc được, không hiển thị công khai trong khu vườn.",
+  subtitle: "Thư chỉ Nam đọc được.",
   aliasLabel: "Tên hoặc biệt danh",
   aliasPlaceholder: "Tên gì cũng được, miễn sốp thích",
   aliasErr: "Sốp để lại một cái tên hay biệt danh nha, để toi biết gọi là gì.",
-  // Thư chỉ được gắn với hồ sơ khách khi khung thư hiện câu linkedNote
-  linkedNote: "Thư gửi kèm biệt danh và hồ sơ khách của sốp.",
-  aliasNote: "Thư gửi kèm biệt danh của sốp.",
   bodyLabel: "Lời nhắn (1–500 ký tự)",
   bodyPlaceholder: "Chào Nam, mình vừa ghé khu vườn...",
   submitBtn: "📨 Gửi thư riêng",

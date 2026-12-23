@@ -1,30 +1,19 @@
-/* Thẻ "đang nhớ" trong màn sửa nhân vật (gắn vào #setup-ext-slot) */
-.remember-card {
-  padding: 7px 10px;
-  background: rgba(255, 250, 232, 0.72);
-  border: 2px solid var(--wood-light);
-  border-radius: 8px;
-}
+/* Câu báo trên nút OK của màn tạo nhân vật; màn thấp thì nằm cạnh nút để ô tên không bị đẩy khuất */
+.setup-foot:has(.remember-note) { flex-wrap: wrap; }
 .remember-note {
+  flex: 1 0 100%;
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--ink-soft);
+  color: var(--ink);
 }
-.remember-forget {
-  min-height: 40px;
-  padding: 4px 6px;
-  background: transparent;
-  border: 0;
-  font-family: var(--font);
-  font-size: 11px;
-  font-weight: 700;
-  color: #8c2f27;
-  text-decoration: underline;
-  cursor: pointer;
+.remember-note[hidden] { display: none; }
+.remember-note ~ .setup-foot-note { flex: 1 1 0; }
+@media (max-width: 619px) and (max-height: 700px) {
+  .remember-note { flex: 1 1 0; font-size: 11px; line-height: 1.35; }
+  .remember-note:not([hidden]) ~ .setup-foot-note { display: none; }
 }
-.remember-card[hidden] { display: none; }
 
 /* Private Mailbox Composer inside Hộp thư (phím 5) */
 .mailbox-card {

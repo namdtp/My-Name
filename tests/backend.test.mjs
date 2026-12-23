@@ -268,6 +268,7 @@ test("Profile: first visit saves name + city, signed cookie skips the name scree
     const back = await read({ cookie, "x-real-ip": "198.51.100.7" });
     assert.equal(back.known, true, "Same browser on another network is still recognised");
     assert.equal(back.visitorName, "Bé Na");
+    assert.equal(back.consentVersion, "v2", "The game compares this to know who has not seen the newest note");
     assert.deepEqual(back.appearance, profile.appearance);
     assert.equal((await read()).known, false, "Same IP without the cookie is a different person");
     assert.equal((await read({ cookie: `${cookie}x` })).known, false, "Tampered cookie is rejected");

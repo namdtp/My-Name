@@ -24,7 +24,7 @@ function escapeAttr(str) {
 export function mountMailboxComposer(container) {
   if (!container) return;
 
-  // Khách đang được nhớ thì thư kèm hồ sơ khách, và khung thư nói rõ điều đó
+  // Thư chỉ kèm hồ sơ khách khi khách đã được báo (PRIVACY_COPY) và đang được nhớ
   const linked = isAnalyticsEnabled();
   const defaultAlias = progress.visitorName ? progress.visitorName.slice(0, 40) : "";
 
@@ -53,7 +53,6 @@ export function mountMailboxComposer(container) {
       </div>
       <input id="mb-hp" name="website" type="text" class="mb-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <div id="mb-status" class="mb-status" role="status" aria-live="polite" hidden></div>
-      <p class="mb-sub">${linked ? MAILBOX_COPY.linkedNote : MAILBOX_COPY.aliasNote}</p>
       <div class="mb-actions">
         <button id="mb-submit" type="submit" class="btn btn-primary mb-submit">${MAILBOX_COPY.submitBtn}</button>
       </div>

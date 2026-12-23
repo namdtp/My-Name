@@ -3,7 +3,7 @@
 //
 // CỐ Ý KHÔNG LƯU NỘI DUNG RIÊNG: có ghi là khách đã trả lời Nam hay gieo hạt, nhưng không ghi
 // tâm trạng, câu trả lời, điều ước hay loại hạt. Máy chủ từ chối chi tiết đi kèm các mục null.
-// Việc gửi thư kèm mã thư để biết thư thuộc phiên nào. Chỉ ghi khi khung thư đã báo là kèm hồ sơ khách.
+// Việc gửi thư kèm mã thư để biết thư thuộc phiên nào. Chỉ ghi khi khách đã được báo (PRIVACY_COPY).
 // Kết quả một lượt máy game: "tetris:1200:lines-12:level-2" hoặc "mole:320:hits-28", thêm ":best" khi phá kỷ lục
 const arcadeRound = (e) => [e.game, e.score, ...(e.game === "tetris" ? [`lines-${e.lines ?? 0}`, `level-${e.level ?? 1}`] : [`hits-${e.hits ?? 0}`]), ...(e.isNewBest ? ["best"] : [])].join(":");
 

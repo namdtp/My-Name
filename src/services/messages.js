@@ -13,7 +13,7 @@ export function generateRandomId(prefix = "msg") {
 
 /**
  * Sends a private message to POST /api/messages.
- * `attachProfile`: gắn thư với hồ sơ khách. Chỉ bật khi khung thư đã báo cho khách biết.
+ * `attachProfile`: gắn thư với hồ sơ khách. Chỉ bật khi khách đã được báo (PRIVACY_COPY).
  */
 export async function sendPrivateMessage({ messageId, alias, body, website = "", attachProfile = false }) {
   const id = messageId || generateRandomId("msg");
