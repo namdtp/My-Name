@@ -35,7 +35,7 @@ function toLetter(doc) {
     body: d.body || "",
     sentAt: millis(d.createdAt)
   };
-  // Có khi khung thư đã báo là kèm hồ sơ khách. Thư không có thì để nguyên, không đoán người gửi.
+  // Có khi khách đã được báo ở nút OK của game. Thư không có thì để nguyên, không đoán người gửi.
   if (typeof d.visitorUid === "string") letter.visitorId = d.visitorUid;
   if (typeof d.visitorVisitCount === "number") letter.visitCount = d.visitorVisitCount;
   const place = [d.visitorRegion, d.visitorCountry].filter(Boolean).join(", ");
