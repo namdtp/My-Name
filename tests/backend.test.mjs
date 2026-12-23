@@ -360,6 +360,7 @@ test("Mailbox: works without analytics consent, enforces validation/idempotency/
 
     // Stored doc has trimmed body, no visitorUid
     const snap = await ctx.db.collection("messages").doc("msg_anon_12345678").get();
+    assert.equal("expiresAt" in snap.data(), false);
     assert.equal(snap.exists, true);
     assert.equal(snap.data().body, "Chào Nam! <script>alert(1)</script> Khu vườn dễ thương lắm 🌿");
     assert.equal("visitorUid" in snap.data(), false);
@@ -490,7 +491,6 @@ test("Maintenance purge requires Bearer secret and removes only expired records"
     await ctx.db.collection("visitors").doc("new_visitor").set({ lastActiveAt: Timestamp.fromMillis(nowMs - 5 * day) });
 
     await ctx.db.collection("messages").doc("old_msg").set({ body: "old", expiresAt: Timestamp.fromMillis(nowMs - 1000) });
-    await ctx.db.collection("messages").doc("new_msg").set({ body: "new", expiresAt: Timestamp.fromMillis(nowMs + 30 * day) });
 
     const rPurge = await fetch(`${ctx.baseUrl}/api/maintenance/purge`, {
       method: "POST",
@@ -498,11 +498,12 @@ test("Maintenance purge requires Bearer secret and removes only expired records"
     });
     assert.equal(rPurge.status, 200);
     const dPurge = await rPurge.json();
-    assert.deepEqual(dPurge.deleted, { visitStarts: 1, visitors: 1, messages: 1 });
+    assert.deepEqual(dPurge.deleted, { visitStarts: 1, visitors: 1 });
 
     assert.equal((await ctx.db.collection("visitStarts").doc("new_start").get()).exists, true);
     assert.equal((await ctx.db.collection("visitors").doc("new_visitor").get()).exists, true);
-    assert.equal((await ctx.db.collection("messages").doc("new_msg").get()).exists, true);
+    // Letters are kept forever, even old ones that still carry an expiresAt
+    assert.equal((await ctx.db.collection("messages").doc("old_msg").get()).exists, true);
   } finally {
     await ctx.close();
   }
@@ -516,7 +517,7 @@ test("Purge keeps going past one batch, and reports hasMore when it stops early"
       for (let i = 0; i < count; i++) await ctx.db.collection("visitStarts").doc(`s${i}`).set({ uid: "g", expiresAt: Timestamp.fromMillis(nowMs - 1000) });
     };
     await seed(250);
-    assert.deepEqual(await purgeExpiredRecords(ctx.db, { nowMs }), { deleted: { visitStarts: 250, visitors: 0, messages: 0 }, hasMore: false });
+    assert.deepEqual(await purgeExpiredRecords(ctx.db, { nowMs }), { deleted: { visitStarts: 250, visitors: 0 }, hasMore: false });
     await seed(30);
     const capped = await purgeExpiredRecords(ctx.db, { nowMs, batchLimit: 1 });
     assert.equal(capped.deleted.visitStarts, 20);

@@ -4,7 +4,6 @@ import { readVerifiedGuest, sha256Hex, safeEqualString } from "../server/guest-t
 import { sendJson, readJsonBody, extractRateLimitKey } from "../server/http.js";
 import { validateMessageCreatePayload, validateMessageDeletePayload } from "../server/validation.js";
 import { checkRateLimit } from "../server/rate-limit.js";
-import { MESSAGE_TTL_MS } from "../server/retention.js";
 
 function isAlreadyExistsError(err) {
   return Boolean(err && (err.code === 6 || err.code === "already-exists" || /ALREADY_EXISTS/i.test(String(err.message))));
@@ -41,8 +40,7 @@ async function handleCreateMessage(req, res, deps) {
   const docData = {
     body: payload.body,
     status: "new",
-    createdAt: nowTs,
-    expiresAt: Timestamp.fromMillis(nowMs + MESSAGE_TTL_MS)
+    createdAt: nowTs
   };
   if (payload.alias) docData.alias = payload.alias;
   if (payload.deleteTokenHash) docData.deleteTokenHash = payload.deleteTokenHash;

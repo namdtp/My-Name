@@ -3,7 +3,7 @@ import { Timestamp } from "./firebase-admin.js";
 export const SESSION_GAP_MS = 30 * 60 * 1000;                  // 30 minutes inactivity window
 export const VISIT_START_TTL_MS = 24 * 60 * 60 * 1000;         // 24 hours idempotency lock
 export const VISITOR_INACTIVE_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 days inactive visitors
-export const MESSAGE_TTL_MS = 180 * 24 * 60 * 60 * 1000;       // 180 days mailbox retention
+// Thư trong `messages` được giữ mãi: không đặt hạn và không dọn, kể cả thư cũ còn trường expiresAt.
 
 // Một lần chạy xóa tối đa 20 lô mỗi loại và dừng sau 8 giây: đủ cho nhiều khách,
 // mà không vượt giờ chạy của hàm Vercel hay 20.000 lượt xóa mỗi ngày của gói Spark.
@@ -34,13 +34,12 @@ export async function purgeExpiredRecords(db, { nowMs = Date.now(), batchLimit =
   const deadline = Date.now() + TIME_BUDGET_MS;
   const now = Timestamp.fromMillis(nowMs);
   const expired = (name, field, cutoff) => deleteAll(db, db.collection(name).where(field, "<=", cutoff).limit(limit), limit, deadline);
-  const [visitStarts, visitors, messages] = await Promise.all([
+  const [visitStarts, visitors] = await Promise.all([
     expired("visitStarts", "expiresAt", now),
-    expired("visitors", "lastActiveAt", Timestamp.fromMillis(nowMs - VISITOR_INACTIVE_TTL_MS)),
-    expired("messages", "expiresAt", now)
+    expired("visitors", "lastActiveAt", Timestamp.fromMillis(nowMs - VISITOR_INACTIVE_TTL_MS))
   ]);
   return {
-    deleted: { visitStarts: visitStarts.deleted, visitors: visitors.deleted, messages: messages.deleted },
-    hasMore: visitStarts.hasMore || visitors.hasMore || messages.hasMore
+    deleted: { visitStarts: visitStarts.deleted, visitors: visitors.deleted },
+    hasMore: visitStarts.hasMore || visitors.hasMore
   };
 }

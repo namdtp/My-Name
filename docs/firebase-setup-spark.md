@@ -13,7 +13,7 @@
 | `api/profile.js` | `GET`/`POST /api/profile` — Nhớ khách quen: lưu `visitorName`, `appearance`, `lastCountry`/`lastRegion`/`lastCity` vào `visitors`, nhận ra lần sau bằng cookie `nam_guest` đã ký (HttpOnly, 90 ngày, gia hạn mỗi lần ghé). **Không nhận diện bằng IP hay vị trí** |
 | `api/messages.js` | `POST` & `DELETE /api/messages` — Hộp thư **Viết thư riêng gửi Nam** (1–500 ký tự, không yêu cầu bật thống kê, chống trùng bằng `.create()`, có thể thu hồi bằng mã xóa SHA-256 nhưng game không còn dùng) |
 | `api/privacy.js` | `POST /api/privacy` — Tắt thống kê, xóa `visitors` + `visitStarts`, gỡ liên kết `visitorUid` khỏi thư |
-| `api/maintenance/purge.js` | Dọn theo lô bản ghi quá hạn (24h / 90 ngày / 180 ngày), lặp tới khi hết, tối đa 2.000 bản ghi mỗi loại một lần chạy, bằng Bearer `PURGE_SECRET`, thay cho Firestore TTL (vốn đòi Blaze) |
+| `api/maintenance/purge.js` | Dọn theo lô bản ghi quá hạn (lượt ghé 24h, khách 90 ngày không ghé; không dọn thư), lặp tới khi hết, tối đa 2.000 bản ghi mỗi loại một lần chạy, bằng Bearer `PURGE_SECRET`, thay cho Firestore TTL (vốn đòi Blaze) |
 | `scripts/dev-server.mjs` | Server local phục vụ đồng thời game (`index.html`, `src/`, `styles/`) và `/api/*`, chặn tuyệt đối truy cập tĩnh vào `server/`, `api/`, `.env*` |
 
 ## 2. Chạy thử ngay với Firebase Emulator (không cần khóa thật)

@@ -170,7 +170,7 @@ Các mốc bên dưới là đề xuất để chốt trước phát hành. Lưu
 | `visitStarts/{uid_requestId}` | `uid`, `createdAt`, `expiresAt`, `newSession`, `visitCount` | Chống trùng trong 24 giờ. Không phát lại yêu cầu cũ quá thời hạn |
 | `dailyRegions/{date_country_region}` | `date`, `country`, `region`, `sessions`, `firstSessions`, `returnSessions` | Tổng hợp 12 tháng, không UID. Gộp nhóm quá ít mẫu khi hiển thị |
 | `accessLogs/{randomId}` | `ipAddress`, `createdAt`, `expiresAt`, `purpose` | Nhật ký tùy chọn, 7 ngày. Không ghi khi thiếu IP hoặc chưa có quyền |
-| `messages/{messageId}` | `body`, `alias?`, `visitorUid?`, `createdAt`, `status`, `deleteTokenHash` | 180 ngày hoặc đến khi xóa |
+| `messages/{messageId}` | `body`, `alias?`, `visitorUid?`, `createdAt`, `status`, `deleteTokenHash` | Giữ mãi, chỉ mất khi Nam tự xóa |
 | `profiles/{uid}` | `displayName?`, `appearance?`, `progress?`, `schemaVersion`, `updatedAt` | Giai đoạn đồng bộ tự chọn, tách khỏi phân tích |
 | `barGuests/{uid}` | `servedVisits`, `lastDrinkId`, `heardStoryIds`, `rewards` | Giai đoạn khách quen, chỉ khi bật ghi nhớ |
 
