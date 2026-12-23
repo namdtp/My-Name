@@ -2,7 +2,13 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Codex, đổi lời báo lượt ghé)
+## Trạng thái mới nhất — 2026-12-23 (Codex, lưu lại lượt ghé khi API khởi động chậm)
+
+- Màn tạo nhân vật luôn có lời báo trên nút OK của nhánh Firebase. Nếu lần đọc hồ sơ lúc tải trang lỗi, nút OK vẫn thử lưu, và báo lỗi rõ nếu lần lưu thất bại. Lưu hồ sơ thành công bật luồng lượt ghé và hoạt động.
+- Chỉ lưu thư khi có hồ sơ đã xác nhận. `POST /api/messages` kiểm tra hồ sơ và tạo thư trong cùng giao dịch. Gửi lại đúng thư của cùng khách trả thành công với `attachedProfile: true`. Thư cũ không gắn hồ sơ và thư của khách khác không bị ghi đè. Khi xác nhận thất bại, giữ nội dung trong biểu mẫu đang mở. Game thêm `mail-sent` sau phản hồi xác nhận hồ sơ.
+- Đã thử trên Chromium ở năm cỡ màn hình với lần đọc hồ sơ trả 503. Đã xác nhận luồng lưu hồ sơ, gửi thư có UID và ghi `mail-sent` cùng UID qua API dev với Firestore trong bộ nhớ. Chưa xác nhận cấu hình Vercel hoặc Firestore thật.
+
+## Bản trước — 2026-12-23 (Codex, đổi lời báo lượt ghé)
 
 Hai câu trong `PRIVACY_COPY` trên `feat/firebase-v2` chỉ báo rằng Nam biết khách đã ghé, theo yêu cầu của chủ dự án. Firebase vẫn lưu hồ sơ, hoạt động và thư theo luồng hiện tại. Phiên bản thông báo là `v6`. Đã kiểm tra màn tạo nhân vật trên năm cỡ màn hình và lời báo cho khách quay lại trên Chromium với API giả lập.
 

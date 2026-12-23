@@ -91,7 +91,7 @@ const CASES = {
   },
   async "gửi thư: nghe viết và gói xong rồi mới báo; tắt loa thì không phải chờ"(b) {
     const p = await open(b);
-    await p.route("**/api/messages", (route) => route.fulfill({ status: 201, contentType: "application/json", body: '{"ok":true}' }));
+    await p.route("**/api/messages", (route) => route.fulfill({ status: 201, json: { ok: true, attachedProfile: true } }));
     await enter(p);
     const send = async () => {
       await p.fill("#mb-body", "Chào Nam");
@@ -103,6 +103,8 @@ const CASES = {
     // Máy chủ tĩnh không có backend nên gắn thẳng khung viết thư
     await p.evaluate(async () => {
       const { mountMailboxComposer } = await import("/src/ui/mailbox.js");
+      const { setAnalyticsConsent } = await import("/src/services/consent.js");
+      setAnalyticsConsent(true);
       T.dialogs.openBuildingDialog("mail");
       mountMailboxComposer(document.getElementById("dlg-body"));
     });

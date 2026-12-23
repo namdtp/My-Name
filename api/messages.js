@@ -5,10 +5,6 @@ import { sendJson, readJsonBody, extractRateLimitKey } from "../server/http.js";
 import { validateMessageCreatePayload, validateMessageDeletePayload } from "../server/validation.js";
 import { checkRateLimit } from "../server/rate-limit.js";
 
-function isAlreadyExistsError(err) {
-  return Boolean(err && (err.code === 6 || err.code === "already-exists" || /ALREADY_EXISTS/i.test(String(err.message))));
-}
-
 async function handleCreateMessage(req, res, deps) {
   const nowMs = typeof deps.nowMs === "number" ? deps.nowMs : Date.now();
   const rl = checkRateLimit(extractRateLimitKey(req, "msg_post"), { limit: 5, windowMs: 10 * 60_000, nowMs });
@@ -29,57 +25,58 @@ async function handleCreateMessage(req, res, deps) {
     return sendJson(res, err.status || 400, { ok: false, error: err.message });
   }
 
+  if (!payload.attachProfile) {
+    return sendJson(res, 400, { ok: false, error: "Thư gửi kèm hồ sơ khách." });
+  }
+
   let db;
+  let guest;
   try {
+    guest = readVerifiedGuest(req);
     db = deps.db || getDb();
   } catch {
     return sendJson(res, 503, { ok: false, error: "Hộp thư tạm thời chưa kết nối được." });
   }
 
-  const nowTs = Timestamp.fromMillis(nowMs);
+  const profileError = { ok: false, error: "Cần xác nhận hồ sơ trước khi gửi thư." };
+  if (!guest) return sendJson(res, 401, profileError);
   const docData = {
     body: payload.body,
     status: "new",
-    createdAt: nowTs
+    createdAt: Timestamp.fromMillis(nowMs),
+    visitorUid: guest.uid
   };
   if (payload.alias) docData.alias = payload.alias;
   if (payload.deleteTokenHash) docData.deleteTokenHash = payload.deleteTokenHash;
 
-  if (payload.attachProfile) {
-    const guest = readVerifiedGuest(req);
-    if (!guest) {
-      return sendJson(res, 401, { ok: false, error: "Cần bật thống kê hợp lệ để đính kèm thông tin lượt ghé." });
-    }
-    docData.visitorUid = guest.uid;
-    try {
-      const vSnap = await db.collection("visitors").doc(guest.uid).get();
-      if (vSnap.exists) {
-        const vData = vSnap.data();
-        if (typeof vData.visitCount === "number") docData.visitorVisitCount = vData.visitCount;
-        if (typeof vData.lastCountry === "string") docData.visitorCountry = vData.lastCountry;
-        if (typeof vData.lastRegion === "string") docData.visitorRegion = vData.lastRegion;
-      }
-    } catch {
-      // Non-fatal: still keep verified visitorUid even if profile lookup misses
-    }
-  }
-
+  const profileRef = db.collection("visitors").doc(guest.uid);
+  const messageRef = db.collection("messages").doc(payload.messageId);
   try {
-    // `.create()` guarantees no overwrite and prevents leaking any existing message on collision.
-    await db.collection("messages").doc(payload.messageId).create(docData);
-    return sendJson(res, 201, {
+    const status = await db.runTransaction(async (tx) => {
+      const [profileSnap, messageSnap] = await Promise.all([tx.get(profileRef), tx.get(messageRef)]);
+      const profile = profileSnap.data();
+      if (!profile?.profileSavedAt) return 401;
+      if (messageSnap.exists) return messageSnap.data().visitorUid === guest.uid ? 200 : 409;
+
+      tx.set(messageRef, {
+        ...docData,
+        ...(typeof profile.visitCount === "number" ? { visitorVisitCount: profile.visitCount } : {}),
+        ...(typeof profile.lastCountry === "string" ? { visitorCountry: profile.lastCountry } : {}),
+        ...(typeof profile.lastRegion === "string" ? { visitorRegion: profile.lastRegion } : {})
+      });
+      return 201;
+    });
+    if (status === 401) return sendJson(res, status, profileError);
+    if (status === 409) {
+      return sendJson(res, status, { ok: false, error: "Không thể dùng mã thư này." });
+    }
+    return sendJson(res, status, {
       ok: true,
       messageId: payload.messageId,
-      attachedProfile: Boolean(docData.visitorUid)
+      attachedProfile: true,
+      ...(status === 200 ? { idempotent: true } : {})
     });
-  } catch (err) {
-    if (isAlreadyExistsError(err)) {
-      return sendJson(res, 200, {
-        ok: true,
-        idempotent: true,
-        messageId: payload.messageId
-      });
-    }
+  } catch {
     return sendJson(res, 500, { ok: false, error: "Không thể lưu thư lúc này, sốp thử lại nha." });
   }
 }

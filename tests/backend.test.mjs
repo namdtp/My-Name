@@ -337,88 +337,79 @@ test("Visits: Two concurrent tabs opening simultaneously only count 1 session", 
   }
 });
 
-test("Mailbox: works without analytics consent, enforces validation/idempotency/delete token & optional profile link", async () => {
+test("Mailbox requires a saved profile and preserves it on retry", async () => {
   const ctx = await makeContext();
   try {
-    // 1. Send anonymous message WITHOUT any guest token (user rejected analytics)
-    const delToken = "secret-delete-token-0123456789abcdef";
-    const rCreate = await fetch(`${ctx.baseUrl}/api/messages`, {
+    const mail = (payload, guestToken) => fetch(`${ctx.baseUrl}/api/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(guestToken ? { "X-Guest-Token": guestToken } : {}) },
+      body: JSON.stringify(payload)
+    });
+    const messageId = "msg_linked_12345678";
+    const deleteToken = "secret-delete-token-0123456789abcdef";
+    const message = {
+      messageId, alias: "Minh", body: "  Chào Nam! <script>alert(1)</script> 🌿  ",
+      attachProfile: true, deleteTokenHash: sha256(deleteToken)
+    };
+    const ref = ctx.db.collection("messages").doc(messageId);
+
+    assert.equal((await mail({ ...message, attachProfile: false })).status, 400);
+    assert.equal((await mail(message)).status, 401);
+    assert.equal((await ref.get()).exists, false);
+
+    const profile = await fetch(`${ctx.baseUrl}/api/profile`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messageId: "msg_anon_12345678",
-        alias: "Minh",
-        body: "  Chào Nam! <script>alert(1)</script> Khu vườn dễ thương lắm 🌿  ",
-        attachProfile: false,
-        deleteTokenHash: sha256(delToken),
-        website: ""
-      })
+      body: JSON.stringify({ visitorName: "Minh", consentVersion: "v6", appearance: { hat: "santa", hair: "raven", skin: "warm", outfit: "denim" } })
     });
-    assert.equal(rCreate.status, 201);
-    const dCreate = await rCreate.json();
-    assert.equal(dCreate.ok, true);
-    assert.equal(dCreate.attachedProfile, false);
+    const { guestToken } = await profile.json();
+    assert.ok(guestToken);
+    const created = await mail(message, guestToken);
+    assert.equal(created.status, 201);
+    assert.deepEqual(await created.json(), { ok: true, messageId, attachedProfile: true });
 
-    // Stored doc has trimmed body, no visitorUid
-    const snap = await ctx.db.collection("messages").doc("msg_anon_12345678").get();
-    assert.equal("expiresAt" in snap.data(), false);
-    assert.equal(snap.exists, true);
-    assert.equal(snap.data().body, "Chào Nam! <script>alert(1)</script> Khu vườn dễ thương lắm 🌿");
-    assert.equal("visitorUid" in snap.data(), false);
+    const saved = (await ref.get()).data();
+    assert.ok(saved.visitorUid);
+    assert.equal(saved.body, "Chào Nam! <script>alert(1)</script> 🌿");
+    assert.equal("expiresAt" in saved, false);
 
-    // 2. Duplicate messageId does NOT overwrite or leak original content
-    const rDup = await fetch(`${ctx.baseUrl}/api/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messageId: "msg_anon_12345678",
-        body: "Attempt to overwrite!"
-      })
-    });
-    assert.equal(rDup.status, 200);
-    const dDup = await rDup.json();
-    assert.equal(dDup.idempotent, true);
-    assert.equal("body" in dDup, false);
-    const snapAfter = await ctx.db.collection("messages").doc("msg_anon_12345678").get();
-    assert.match(snapAfter.data().body, /Chào Nam!/);
+    const retry = await mail({ ...message, body: "Không ghi đè" }, guestToken);
+    assert.equal(retry.status, 200);
+    assert.deepEqual(await retry.json(), { ok: true, messageId, attachedProfile: true, idempotent: true });
+    assert.equal((await ref.get()).data().body, saved.body);
 
-    // 3. Reject honeypot, empty body, >500 chars, and attachProfile without token
-    const rBot = await fetch(`${ctx.baseUrl}/api/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messageId: "msg_bot_12345678", body: "Spam", website: "https://spam.example" })
-    });
-    assert.equal(rBot.status, 400);
+    // Thư cũ chưa gắn hồ sơ không thể báo đã gắn khi gửi lại cùng mã.
+    const oldId = "msg_legacy_12345678";
+    const oldRef = ctx.db.collection("messages").doc(oldId);
+    await oldRef.set({ body: "Thư cũ" });
+    assert.equal((await mail({ ...message, messageId: oldId }, guestToken)).status, 409);
+    assert.equal((await oldRef.get()).data().visitorUid, undefined);
 
-    const rLong = await fetch(`${ctx.baseUrl}/api/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messageId: "msg_long_1234567", body: "a".repeat(501) })
-    });
-    assert.equal(rLong.status, 400);
-
-    const rNoTok = await fetch(`${ctx.baseUrl}/api/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messageId: "msg_notok_123456", body: "Hi", attachProfile: true })
-    });
-    assert.equal(rNoTok.status, 401);
-
-    // 4. Wrong deleteToken -> 403; right deleteToken -> 200 deleted
-    const rWrongDel = await fetch(`${ctx.baseUrl}/api/messages`, {
+    const deleteMail = (token) => fetch(`${ctx.baseUrl}/api/messages`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messageId: "msg_anon_12345678", deleteToken: "wrong-token-1234567890" })
+      body: JSON.stringify({ messageId, deleteToken: token })
     });
-    assert.equal(rWrongDel.status, 403);
+    assert.equal((await deleteMail("wrong-token-1234567890")).status, 403);
+    assert.equal((await deleteMail(deleteToken)).status, 200);
+    assert.equal((await ref.get()).exists, false);
+  } finally {
+    await ctx.close();
+  }
+});
 
-    const rOkDel = await fetch(`${ctx.baseUrl}/api/messages`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messageId: "msg_anon_12345678", deleteToken: delToken })
-    });
-    assert.equal(rOkDel.status, 200);
-    assert.equal((await ctx.db.collection("messages").doc("msg_anon_12345678").get()).exists, false);
+test("Mailbox rejects invalid submissions", async () => {
+  const ctx = await makeContext();
+  try {
+    for (const invalid of [{ body: "Spam", website: "https://spam.example" }, { body: "" }, { body: "a".repeat(501) }]) {
+      const response = await fetch(`${ctx.baseUrl}/api/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messageId: "msg_invalid_123456", attachProfile: true, ...invalid })
+      });
+      assert.equal(response.status, 400);
+    }
+    assert.equal((await ctx.db.collection("messages").get()).size, 0);
   } finally {
     await ctx.close();
   }
@@ -434,6 +425,13 @@ test("Privacy delete unlinks profile from messages and removes visitor/visitStar
       body: JSON.stringify({ requestId: "req_priv_1234", consentVersion: "v1", kind: "start" })
     });
     const { guestToken } = await rVisit.json();
+
+    const saveProfile = await fetch(`${ctx.baseUrl}/api/profile`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Guest-Token": guestToken, "x-vercel-ip-country": "VN", "x-vercel-ip-country-region": "DN" },
+      body: JSON.stringify({ visitorName: "Minh", consentVersion: "v6", appearance: { hat: "santa", hair: "raven", skin: "warm", outfit: "denim" } })
+    });
+    assert.equal(saveProfile.status, 200);
 
     // Send a message WITH profile attached
     const rMsg = await fetch(`${ctx.baseUrl}/api/messages`, {
@@ -469,6 +467,13 @@ test("Privacy delete unlinks profile from messages and removes visitor/visitStar
     const msgAfter = (await ctx.db.collection("messages").doc("msg_linked_12345").get()).data();
     assert.equal(msgAfter.body, "Gửi kèm số lần ghé nhé!");
     assert.equal("visitorUid" in msgAfter, false);
+    const afterDelete = await fetch(`${ctx.baseUrl}/api/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Guest-Token": guestToken },
+      body: JSON.stringify({ messageId: "msg_after_delete_12345", body: "Thư sau khi xóa hồ sơ", attachProfile: true })
+    });
+    assert.equal(afterDelete.status, 401);
+    assert.equal((await ctx.db.collection("messages").doc("msg_after_delete_12345").get()).exists, false);
     assert.equal((await ctx.db.collection("dailyRegions").doc("2026-12-14_VN_DN").get()).data().sessions, 1);
   } finally {
     await ctx.close();
