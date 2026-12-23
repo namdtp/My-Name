@@ -1639,11 +1639,10 @@ export const THOUGHTS_COPY = {
   leaveBtn: "Tắt đèn bàn, ra ngoài"
 };
 
-// Chỗ DUY NHẤT báo cho khách biết khu vườn lưu gì (màn tạo nhân vật, ngay trên nút OK).
-// Lưu thêm thứ gì mới thì sửa câu này và tăng CONSENT_VERSION để khách quen cũng thấy.
+// Lời báo lượt ghé trên nút OK và trong thông báo cho khách quay lại.
 export const PRIVACY_COPY = {
-  setupNote: "Bấm OK là khu vườn nhớ thông tin, những việc sốp làm và thư sốp gửi để lần sau quay lại. Nam xem được nha.",
-  returningNote: "Khu vườn nhớ thông tin, những việc sốp làm và thư sốp gửi để lần sau quay lại. Nam xem được nha.",
+  setupNote: "Bấm OK để Nam biết sốp đã ghé nha.",
+  returningNote: "Nam biết sốp đã ghé lại nha.",
   saveFailedToast: "Chưa lưu được tên của sốp, lần sau có thể phải điền lại nha."
 };
 

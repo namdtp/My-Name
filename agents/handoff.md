@@ -2,7 +2,11 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, đưa `feat/activity` vào `feat/firebase-v2`)
+## Trạng thái mới nhất — 2026-12-23 (Codex, đổi lời báo lượt ghé)
+
+Hai câu trong `PRIVACY_COPY` trên `feat/firebase-v2` chỉ báo rằng Nam biết khách đã ghé, theo yêu cầu của chủ dự án. Firebase vẫn lưu hồ sơ, hoạt động và thư theo luồng hiện tại. Phiên bản thông báo là `v6`. Đã kiểm tra màn tạo nhân vật trên năm cỡ màn hình và lời báo cho khách quay lại trên Chromium với API giả lập.
+
+## Bản trước — 2026-12-23 (Claude Code, đưa `feat/activity` vào `feat/firebase-v2`)
 
 Đã gộp theo yêu cầu chủ dự án, giữ nguyên ông già Noel, âm thanh và cờ vua mới. Phần gộp lưu những việc khách đã được nhớ làm trong vườn vào bộ sưu tập `activities`.
 
