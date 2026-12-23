@@ -1,3 +1,5 @@
+import { getGuestToken } from "./consent.js";
+
 export function generateRandomId(prefix = "msg") {
   try {
     const bytes = new Uint8Array(12);
@@ -11,9 +13,9 @@ export function generateRandomId(prefix = "msg") {
 
 /**
  * Sends a private message to POST /api/messages.
- * Thư chỉ gồm tên khách tự điền và lời nhắn, không kèm số lần ghé hay vùng truy cập.
+ * `attachProfile`: gắn thư với hồ sơ khách. Chỉ bật khi khách đã được báo (PRIVACY_COPY).
  */
-export async function sendPrivateMessage({ messageId, alias, body, website = "" }) {
+export async function sendPrivateMessage({ messageId, alias, body, website = "", attachProfile = false }) {
   const id = messageId || generateRandomId("msg");
 
   const payload = {
@@ -23,12 +25,15 @@ export async function sendPrivateMessage({ messageId, alias, body, website = "" 
   };
   if (alias && alias.trim()) payload.alias = alias.trim();
 
-  const res = await fetch("/api/messages", {
+  const post = (extra) => fetch("/api/messages", {
     method: "POST",
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    headers: { "Content-Type": "application/json", ...(getGuestToken() ? { "X-Guest-Token": getGuestToken() } : {}) },
+    body: JSON.stringify({ ...payload, ...extra })
   });
+  let res = await post(attachProfile ? { attachProfile } : {});
+  // Mã khách hết hạn thì vẫn gửi được thư, chỉ là không gắn với hồ sơ
+  if (res.status === 401 && attachProfile) res = await post({});
 
   let data = null;
   try {

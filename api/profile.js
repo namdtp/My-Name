@@ -66,7 +66,8 @@ export async function handleProfile(req, res, deps = {}) {
         known: true,
         visitorName: data.visitorName || "",
         appearance: data.appearance || {},
-        visitCount: Number(data.visitCount) || 0
+        visitCount: Number(data.visitCount) || 0,
+        consentVersion: data.consentVersion || ""
       }, cookie);
     }
 

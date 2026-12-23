@@ -35,7 +35,7 @@ export async function handlePrivacy(req, res, deps = {}) {
     return sendJson(
       res,
       200,
-      { ok: true, action: "delete", deletedVisitor: false, deletedStarts: 0, affectedMessages: 0 },
+      { ok: true, action: "delete", deletedVisitor: false, deletedStarts: 0, deletedActivities: 0, affectedMessages: 0 },
       clearHeaders
     );
   }
@@ -63,6 +63,18 @@ export async function handlePrivacy(req, res, deps = {}) {
       for (const doc of startsSnap.docs) batch.delete(doc.ref);
       await batch.commit();
       deletedStarts = startsSnap.size;
+    }
+
+    // Khách đã xóa ở trên nên không có đợt mới nào ghi thêm được trong lúc dọn
+    let deletedActivities = 0;
+    for (let size = 200; size === 200;) {
+      const snap = await db.collection("activities").where("uid", "==", guest.uid).limit(200).get();
+      size = snap.size;
+      if (!size) break;
+      const batch = db.batch();
+      for (const doc of snap.docs) batch.delete(doc.ref);
+      await batch.commit();
+      deletedActivities += size;
     }
 
     const msgSnap = await db.collection("messages").where("visitorUid", "==", guest.uid).limit(200).get();
@@ -93,6 +105,7 @@ export async function handlePrivacy(req, res, deps = {}) {
         action: "delete",
         deletedVisitor,
         deletedStarts,
+        deletedActivities,
         affectedMessages
       },
       clearHeaders

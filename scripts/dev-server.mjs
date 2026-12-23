@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadLocalEnv } from "../server/env.js";
 import { handleVisits } from "../api/visits.js";
+import { handleActivity } from "../api/activity.js";
 import { handleProfile } from "../api/profile.js";
 import { handleMessages } from "../api/messages.js";
 import { handlePrivacy } from "../api/privacy.js";
@@ -66,6 +67,7 @@ export function createDevServer(deps = {}) {
       }
 
       if (pathname === "/api/profile") return handleProfile(req, res, deps);
+      if (pathname === "/api/activity") return handleActivity(req, res, deps);
       if (pathname === "/api/visits") return handleVisits(req, res, deps);
       if (pathname === "/api/messages") return handleMessages(req, res, deps);
       if (pathname === "/api/privacy") return handlePrivacy(req, res, deps);

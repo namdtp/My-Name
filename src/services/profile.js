@@ -27,10 +27,15 @@ async function call(path, { method = "GET", body, timeoutMs = 8000 } = {}) {
   }
 }
 
+// index.html nạp tệp này trước main.js để hỏi máy chủ song song với lúc tải game, thay vì đợi tải xong mới hỏi.
+const remembered = call("/api/profile", { timeoutMs: RESTORE_TIMEOUT_MS });
+
 export async function fetchRememberedVisitor() {
-  const data = await call("/api/profile", { timeoutMs: RESTORE_TIMEOUT_MS });
-  if (data?.known) setAnalyticsConsent(true);
-  return data;
+  const data = await remembered;
+  // Khách quen chưa thấy lời báo mới nhất thì chưa lưu gì thêm, xem showReturningNote trong ui/remember.js
+  const informed = data?.consentVersion === CONSENT_VERSION;
+  if (data?.known && informed) setAnalyticsConsent(true);
+  return data && { ...data, informed };
 }
 
 export async function rememberVisitor({ visitorName, appearance }) {
@@ -42,13 +47,5 @@ export async function rememberVisitor({ visitorName, appearance }) {
   // Bật đếm lượt ghé SAU khi có token để hai yêu cầu đầu tiên không tạo hai khách khác nhau
   setGuestToken(data.guestToken);
   setAnalyticsConsent(true);
-  return true;
-}
-
-export async function forgetVisitor() {
-  const data = await call("/api/privacy", { method: "POST", body: { action: "delete" } });
-  if (!data) return false;
-  setGuestToken(null);
-  setAnalyticsConsent(false);
   return true;
 }

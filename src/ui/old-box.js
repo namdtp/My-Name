@@ -23,6 +23,7 @@ export function openOldBox() {
   function pick(item) {
     picked = item.id;
     seen.add(item.id);
+    emitGardenEvent("garden:old-box-item", { item: item.id });
     room.spots.hidden = true;
     SFX.page();
     room.screen(item.name, item.memory, [[OLD_BOX_COPY.putBackBtn, lid]]);

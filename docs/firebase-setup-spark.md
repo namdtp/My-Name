@@ -10,10 +10,11 @@
 | `firestore.indexes.json` | Chỉ mục truy vấn `messages` theo `status` / `visitorUid` + `createdAt DESC`, bỏ index thừa trên `body` & `deleteTokenHash` |
 | `server/` | `firebase-admin.js`, `guest-token.js` (HMAC-SHA256 không cần Firebase Web SDK), `validation.js`, `rate-limit.js`, `retention.js`, `http.js`, `env.js` |
 | `api/visits.js` | `POST /api/visits` — Phiên 30 phút, giao dịch chống trùng (`visitStarts`), tổng hợp `dailyRegions` theo giờ Việt Nam (`Asia/Ho_Chi_Minh`), **không lưu IP gốc** |
+| `api/activity.js` | `POST /api/activity` — Lịch sử hành động của khách đã được nhớ, mỗi lượt chơi một tài liệu trong `activities`, giữ 90 ngày. Chỉ nhận hành động có trong `src/services/activity-list.js`. Tắt bằng `ACTIVITY_ENABLED=false` |
 | `api/profile.js` | `GET`/`POST /api/profile` — Nhớ khách quen: lưu `visitorName`, `appearance`, `lastCountry`/`lastRegion`/`lastCity` vào `visitors`, nhận ra lần sau bằng cookie `nam_guest` đã ký (HttpOnly, 90 ngày, gia hạn mỗi lần ghé). **Không nhận diện bằng IP hay vị trí** |
 | `api/messages.js` | `POST` & `DELETE /api/messages` — Hộp thư **Viết thư riêng gửi Nam** (1–500 ký tự, không yêu cầu bật thống kê, chống trùng bằng `.create()`, có thể thu hồi bằng mã xóa SHA-256 nhưng game không còn dùng) |
-| `api/privacy.js` | `POST /api/privacy` — Tắt thống kê, xóa `visitors` + `visitStarts`, gỡ liên kết `visitorUid` khỏi thư |
-| `api/maintenance/purge.js` | Dọn theo lô bản ghi quá hạn (lượt ghé 24h, khách 90 ngày không ghé; không dọn thư), lặp tới khi hết, tối đa 2.000 bản ghi mỗi loại một lần chạy, bằng Bearer `PURGE_SECRET`, thay cho Firestore TTL (vốn đòi Blaze) |
+| `api/privacy.js` | `POST /api/privacy` — Tắt thống kê, xóa `visitors` + `visitStarts` + `activities`, gỡ liên kết `visitorUid` khỏi thư |
+| `api/maintenance/purge.js` | Dọn theo lô bản ghi quá hạn (lượt ghé 24h, lịch sử hành động 90 ngày, khách 90 ngày không ghé; không dọn thư), lặp tới khi hết, tối đa 2.000 bản ghi mỗi loại một lần chạy, bằng Bearer `PURGE_SECRET`, thay cho Firestore TTL (vốn đòi Blaze) |
 | `scripts/dev-server.mjs` | Server local phục vụ đồng thời game (`index.html`, `src/`, `styles/`) và `/api/*`, chặn tuyệt đối truy cập tĩnh vào `server/`, `api/`, `.env*` |
 
 ## 2. Chạy thử ngay với Firebase Emulator (không cần khóa thật)
@@ -76,6 +77,6 @@ npm run dev:emulator
 
 ## 4. Khi nào muốn đưa lên Vercel sau này
 
-- Các tệp `api/profile.js`, `api/visits.js`, `api/messages.js`, `api/privacy.js`, `api/maintenance/purge.js` đã đúng chuẩn Vercel Node.js Functions (chỉ dùng **5/12** hàm của gói Hobby).
+- Các tệp `api/activity.js`, `api/profile.js`, `api/visits.js`, `api/messages.js`, `api/privacy.js`, `api/maintenance/purge.js` đã đúng chuẩn Vercel Node.js Functions (chỉ dùng **6/12** hàm của gói Hobby).
 - Chỉ cần cấu hình các biến môi trường từ `.env.local` vào **Vercel Project Settings → Environment Variables**, **chỉ chọn Production** để bản Preview không ghi vào dữ liệu thật, rồi deploy lại. `vercel.json` đã đặt sẵn lệnh build ra `dist` (không lộ tài liệu/mã server) và lịch dọn dữ liệu quá hạn mỗi ngày (cần `CRON_SECRET`, chỉ chạy trên Production).
 - Khi chưa có biến môi trường, API trả 503 và game tự chạy như bản tĩnh: không nhớ tên, không có ô viết thư.

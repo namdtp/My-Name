@@ -171,11 +171,13 @@ export function openBar(onLeave, nextId) {
 
   function sit() {
     view.hidden = false;
+    if (!state.seated) emitGardenEvent("garden:bar-sit");
     state.seated = true;
     resume = sit;
     screen("Nam", BAR_COPY.sitPrompt, moods.map(([label, reply, suggestion, moodKey]) =>
       [label, () => {
         currentMood = { key: moodKey || "curious", label };
+        emitGardenEvent("garden:bar-mood");
         menu(reply, suggestion);
       }]
     ));
@@ -306,6 +308,7 @@ export function openBar(onLeave, nextId) {
     resume = () => tell(topic);
     const label = state.drink.name + " · " + topic.title;
     screen(label, topic.story, topic.answers.map(([answer, reply]) => [answer, () => {
+      if (!heard.has(topic)) emitGardenEvent("garden:bar-story", { topic: topic.id || `talk-${conversations.indexOf(topic)}` });
       heard.add(topic);
       SFX.page();
       resume = () => screen("Nam", reply, [
@@ -347,7 +350,7 @@ export function openBar(onLeave, nextId) {
     const card = tarotCards[cardIdx];
     const message = card.messages[Math.floor(Math.random() * card.messages.length)];
     drawnTarot = { card, message, print: null };
-    emitGardenEvent("garden:tarot-draw");
+    emitGardenEvent("garden:tarot-draw", { card: card.art });
     keepPrivate("tarot", card.name);
     showTarotResult(drawnTarot);
   }
@@ -438,7 +441,10 @@ export function openBar(onLeave, nextId) {
   }
 
   function showBill() {
-    if (!receipt) receipt = makeReceipt(visitor, state.drink, wish);
+    if (!receipt) {
+      receipt = makeReceipt(visitor, state.drink, wish);
+      emitGardenEvent("garden:bar-bill");
+    }
     view.hidden = true;
     const back = () => {
       view.hidden = false;
@@ -521,6 +527,7 @@ export function openBar(onLeave, nextId) {
       stopMusic = playRecord(ctx, record, SFX.musicBus || ctx.destination);
       state.playing = record.title;
     }
+    emitGardenEvent("garden:bar-record", { record: `${classic ? "classic" : "xmas"}-${(classic ? records : christmasRecords).indexOf(record)}` });
     showRecords(classic);
   }
 
@@ -533,6 +540,7 @@ export function openBar(onLeave, nextId) {
     if (state.pouring) return;
     if (id === "nam") return state.seated ? returnToCounter() : sit();
     if (id === "tarot") return tarotSpread();
+    if (id !== "vinyl") emitGardenEvent("garden:bar-object", { object: id === "cat" ? `cat-${barCat.id}` : id });
     if (id === "vinyl") {
       showRecords();
     } else if (id === "radio") {

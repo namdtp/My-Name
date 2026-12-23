@@ -1,4 +1,5 @@
 import { PNG_COPY } from "../data/content.js";
+import { emitGardenEvent } from "../core/hooks.js";
 
 // Trình duyệt tích hợp của app (Instagram, Facebook, TikTok, Zalo...) thường bỏ qua `download` và
 // không có Web Share cho tệp. Ở đó KHÔNG được điều hướng sang ảnh vì tiến trình chỉ nằm trong RAM.
@@ -96,9 +97,12 @@ export function pngActions(canvas, status, filename) {
     status.append(" ", view);
   }
 
+  const image = filename.replace(/\.png$/, "");
+
   async function download() {
     const blob = await blobReady;
     if (!blob) return say(PNG_COPY.failed);
+    emitGardenEvent("garden:image-save", { image });
     if (isInAppBrowser()) {
       say(PNG_COPY.previewOpened);
       return showImagePreview(blob);
@@ -124,6 +128,7 @@ export function pngActions(canvas, status, filename) {
     try {
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file] });
+        emitGardenEvent("garden:image-share", { image });
         return say(PNG_COPY.shared);
       }
     } catch (error) {

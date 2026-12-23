@@ -671,6 +671,8 @@ function handleTetrisOver() {
   emitGardenEvent("garden:arcade-score", {
     game: "tetris",
     score: tetrisState.score,
+    lines: tetrisState.lines,
+    level: tetrisState.level,
     best: bestScores.tetris,
     isNewBest
   });
@@ -735,6 +737,11 @@ function startOrResumeActive() {
 }
 
 function restartActive() {
+  const old = getActiveState();
+  if (old.status === "playing" || old.status === "paused") {
+    emitGardenEvent("garden:arcade-quit", { game: activeMode, score: old.score, lines: old.lines, level: old.level, hits: old.hits });
+  }
+  emitGardenEvent("garden:arcade-start", { game: activeMode });
   SFX.open();
   vibrate(10);
   if (activeMode === "tetris") {

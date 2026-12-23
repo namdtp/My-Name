@@ -63,7 +63,7 @@ export function openThoughtRoom() {
       const born = performance.now() / 1000;
       for (let i = 0; i < 26; i++) motes.push({ x: x + Math.random() * SIZE[0], y: y + Math.random() * SIZE[1], vx: Math.random() * 8 - 4, vy: -4 - Math.random() * 12, born, life: 1.4 + Math.random() * 1.8 });
     }
-    emitGardenEvent("garden:night-thoughts", { count: read });
+    emitGardenEvent("garden:night-thoughts", { count: read, group: thought.group });
     const group = THOUGHT_GROUPS[thought.group];
     const last = read === NIGHT_THOUGHTS.length;
     room.screen(`${group.icon} ${group.name}`, thought.text, last ? [[THOUGHTS_COPY.endBtn, ending]] : []);

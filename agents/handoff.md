@@ -2,7 +2,25 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, làm lại âm thanh, `feat/firebase-v2`)
+## Trạng thái mới nhất — 2026-12-23 (Claude Code, đưa `feat/activity` vào `feat/firebase-v2`)
+
+Đã gộp theo yêu cầu chủ dự án, giữ nguyên ông già Noel, âm thanh và cờ vua mới. Phần gộp lưu những việc khách đã được nhớ làm trong vườn vào bộ sưu tập `activities`.
+
+- **Luồng:** `src/services/activity.js` nghe sự kiện `garden:*`, gom trong RAM, gửi mỗi 30 giây và khi khách rời trang tới `api/activity.js`. Mỗi lượt chơi một tài liệu, tối đa 500 mục, gửi lại không trùng nhờ `seq`.
+- **Danh sách hành động** nằm ở `src/services/activity-list.js`, dùng chung cho trình duyệt và máy chủ. Thêm hành động mới thì thêm một dòng ở đó và phát `emitGardenEvent("garden:…")`.
+- **Ván cờ và máy game:** lưu lúc bắt đầu, kết quả và ván bỏ dở. Cờ: `chess:win:moves-24:undo-1` (kết quả tính theo khách, số nước khách đi, số lần đi lại). Máy game: `tetris:1200:lines-12:level-2`, `mole:320:hits-28`, thêm `:best` khi phá kỷ lục của lượt ghé. Có `start` mà không có kết quả nghĩa là khách rời trang giữa ván.
+- **Quầy bar và Vườn đam mê:** ghi đủ: ngồi quầy, trả lời Nam, món đã uống, chuyện đã nghe, đồ đã xem, đĩa đã mở, rút Tarot, lấy hóa đơn; ghé và tưới từng luống, chụp ảnh, treo tranh, dạo, dựng cây, xem nụ, góc khám phá, gieo hoặc bỏ hạt; lưu và chia sẻ ảnh. Ngoài ra có món trong hộp đồ cũ, nhóm suy nghĩ đã đọc, xem Todolist, trò chuyện và ném tuyết, đổi ngoại hình.
+- **Lá Tarot có lưu** (chủ dự án yêu cầu 2026-12-23): `tarot-draw` kèm mã lá (`art` trong `BAR_TAROT_CARDS`). Lượt rút trước đó không có tên lá.
+- **Không ghi nội dung riêng:** tâm trạng, câu trả lời cho Nam, điều ước, loại hạt (mục đó khai `null`, máy chủ từ chối nếu có chi tiết). Không lưu IP.
+- **Thư không còn ẩn danh:** biệt danh bắt buộc. Khung thư chỉ ghi "Thư chỉ Nam đọc được."; việc thư kèm hồ sơ khách (`visitorUid`) và phiên gửi (`mail-sent`) đã báo trong câu trên nút OK. Khách không được nhớ, hoặc chưa thấy câu báo, thì thư chỉ kèm biệt danh. Đừng suy ra người gửi các thư ẩn danh cũ.
+- **Tốc độ tải:** phần lịch sử chỉ tải khi khách đã được nhớ, vườn đã hiện và máy rảnh (`loadActivityLater` trong `src/ui/remember.js`). `services/profile.js` được nạp trước `main.js` để hỏi máy chủ song song với lúc tải game.
+- **Báo cho khách** (chủ dự án chốt 2026-12-23): chỉ một câu ngay trên nút OK (`PRIVACY_COPY.setupNote`), nói rõ có lưu việc khách làm, thư khách gửi và Nam xem được. Khách quen thấy câu đó một lần trong thông báo nhỏ, đủ 4 giây rồi mới lưu tiếp (`showReturningNote`). Câu này là chỗ báo duy nhất: **đừng bỏ hay rút ngắn mà vẫn lưu**; lưu thêm thứ mới thì sửa câu và tăng `CONSENT_VERSION` (đang là `v6`).
+- **Đã bỏ** thẻ "đang nhớ" và nút "Quên mình đi". Khách nhắn xin xóa thì Nam xóa trong Firestore: tài liệu của khách trong `visitors`, các tài liệu cùng `uid` trong `activities`, và trường `visitorUid` ở `messages`. API `/api/privacy` còn đó nhưng game không gọi. Lịch sử giữ 90 ngày rồi `purge` dọn.
+- **Xem lịch sử:** `npm run inbox` ở nhánh `feat/inbox`.
+- **Kiểm thử:** `room-check` và `instagram-check` giờ chờ màn chuyển cảnh xong hẳn. Đừng dùng `waitForFunction(async …)`: Playwright coi Promise là "đúng" ngay nên không chờ gì.
+- **Chưa làm:** chưa thử với Firestore thật. `firestore.indexes.json` có thêm mục bỏ chỉ mục cho `events`, cần `npm run deploy:firestore` để áp dụng; chưa chạy thì tính năng vẫn hoạt động.
+
+## Bản trước — 2026-12-23 (Claude Code, làm lại âm thanh, `feat/firebase-v2`)
 
 Theo yêu cầu chủ dự án. Mọi tiếng vẫn tổng hợp bằng Web Audio, không có tệp âm thanh.
 

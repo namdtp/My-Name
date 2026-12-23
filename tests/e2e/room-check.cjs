@@ -30,7 +30,8 @@ const KINDS = ["tv", "desk", "telescope", "bookshelf", "aquarium", "arcade", "to
       await page.waitForFunction(() => !__m.sceneFade().active); // chờ màn chuyển cảnh trước xong hẳn
       await page.evaluate(() => __m.enterNamHouse()());
       await page.waitForFunction(() => __m.currentScene() === "room_home").catch(() => {});
-      await page.waitForTimeout(700);
+      await page.waitForFunction(() => !__m.sceneFade().active); // game chưa nhận chạm khi màn chuyển cảnh còn chạy
+      await page.waitForTimeout(200);
     };
     const state = () => page.evaluate(() => {
       const r = __m.roomState();

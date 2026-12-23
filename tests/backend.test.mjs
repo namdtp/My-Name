@@ -268,6 +268,7 @@ test("Profile: first visit saves name + city, signed cookie skips the name scree
     const back = await read({ cookie, "x-real-ip": "198.51.100.7" });
     assert.equal(back.known, true, "Same browser on another network is still recognised");
     assert.equal(back.visitorName, "Bé Na");
+    assert.equal(back.consentVersion, "v2", "The game compares this to know who has not seen the newest note");
     assert.deepEqual(back.appearance, profile.appearance);
     assert.equal((await read()).known, false, "Same IP without the cookie is a different person");
     assert.equal((await read({ cookie: `${cookie}x` })).known, false, "Tampered cookie is rejected");
@@ -474,6 +475,69 @@ test("Privacy delete unlinks profile from messages and removes visitor/visitStar
   }
 });
 
+test("Activity: one document per session, retries never duplicate, forgetting erases it for good", async () => {
+  const ctx = await makeContext();
+  try {
+    let token;
+    const post = async (path, body, headers = {}) => {
+      const res = await fetch(`${ctx.baseUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { "X-Guest-Token": token } : {}), ...headers }, body: JSON.stringify(body) });
+      return { status: res.status, ...(await res.json()) };
+    };
+    const batch = (events, extra = {}) => ({ consentVersion: "v4", sessionId: "act_session_1", events, ...extra });
+    const pet = { seq: 0, action: "pet-cat", detail: "muc", count: 3, ago: 60_000 };
+    const book = { seq: 1, action: "book-read", count: 1, ago: 0 };
+    const rows = async () => (await ctx.db.collection("activities").get()).docs.map((doc) => doc.data());
+
+    // A stranger the garden does not remember leaves no trace
+    assert.equal((await post("/api/activity", batch([pet]))).stored, 0);
+    assert.equal((await rows()).length, 0);
+
+    token = (await post("/api/profile", { visitorName: "Bé Na", consentVersion: "v4", appearance: { hat: "santa", hair: "raven", skin: "warm", outfit: "denim" } })).guestToken;
+    assert.equal((await post("/api/activity", batch([pet]))).stored, 1);
+    assert.equal((await post("/api/activity", batch([pet, book]), { "x-forwarded-for": "203.0.113.9" })).stored, 1);
+    const [doc, ...others] = await rows();
+    assert.equal(others.length, 0);
+    assert.deepEqual(doc.events.map(({ at, ...event }) => ({ ...event, at: at.toMillis() })), [
+      { seq: 0, action: "pet-cat", detail: "muc", count: 3, at: Date.parse("2026-12-14T01:59:00Z") },
+      { seq: 1, action: "book-read", count: 1, at: Date.parse("2026-12-14T02:00:00Z") }
+    ]);
+    assert.equal(doc.expiresAt.toMillis(), Date.parse("2026-12-14T02:00:00Z") + 90 * 24 * 3600_000);
+    assert.doesNotMatch(JSON.stringify(doc), /203\.0\.113/);
+
+    // Private things and anything off the list are refused
+    for (const event of [
+      { ...pet, action: "tarot-draw", detail: "Kẻ Khờ" }, { ...pet, action: "bar-mood", detail: "tired" }, { ...pet, action: "seed-sown", detail: "love" }, { ...pet, action: "mail-open" }, { ...pet, action: "constructor" }, { ...pet, detail: "chữ tự do" }, { ...pet, count: 0 }, { ...pet, ago: -1 }, { ...pet, note: "x" }
+    ]) assert.equal((await post("/api/activity", batch([event]))).status, 400, JSON.stringify(event));
+    assert.equal((await post("/api/activity", batch([]))).status, 400);
+
+    await post("/api/activity", batch([book], { sessionId: "act_session_2" }));
+    assert.equal((await post("/api/privacy", { action: "delete" })).deletedActivities, 2);
+    // A late batch from a page still open must not bring the history back
+    assert.equal((await post("/api/activity", batch([pet]))).stored, 0);
+    assert.equal((await rows()).length, 0);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test("Activity: a session keeps at most 500 entries, and the flag turns recording off", async () => {
+  const ctx = await makeContext();
+  try {
+    const { guestToken } = await (await fetch(`${ctx.baseUrl}/api/visits`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId: "req_cap_12345", consentVersion: "v4" }) })).json();
+    const send = async (from) => (await fetch(`${ctx.baseUrl}/api/activity`, {
+      method: "POST", headers: { "Content-Type": "application/json", "X-Guest-Token": guestToken },
+      body: JSON.stringify({ consentVersion: "v4", sessionId: "act_session_1", events: Array.from({ length: 50 }, (_, i) => ({ seq: from + i, action: "fish-feed", count: 1, ago: 0 })) })
+    })).json();
+    for (let i = 0; i < 10; i++) assert.equal((await send(i * 50)).stored, 50);
+    assert.equal((await send(500)).stored, 0);
+    process.env.ACTIVITY_ENABLED = "false";
+    assert.equal((await send(550)).disabled, true);
+  } finally {
+    delete process.env.ACTIVITY_ENABLED;
+    await ctx.close();
+  }
+});
+
 test("Maintenance purge requires Bearer secret and removes only expired records", async () => {
   const ctx = await makeContext();
   try {
@@ -487,6 +551,9 @@ test("Maintenance purge requires Bearer secret and removes only expired records"
     await ctx.db.collection("visitStarts").doc("old_start").set({ uid: "g1", expiresAt: Timestamp.fromMillis(nowMs - 1000) });
     await ctx.db.collection("visitStarts").doc("new_start").set({ uid: "g2", expiresAt: Timestamp.fromMillis(nowMs + day) });
 
+    await ctx.db.collection("activities").doc("old_act").set({ uid: "g1", events: [], expiresAt: Timestamp.fromMillis(nowMs - 1000) });
+    await ctx.db.collection("activities").doc("new_act").set({ uid: "g2", events: [], expiresAt: Timestamp.fromMillis(nowMs + day) });
+
     await ctx.db.collection("visitors").doc("old_visitor").set({ lastActiveAt: Timestamp.fromMillis(nowMs - 95 * day) });
     await ctx.db.collection("visitors").doc("new_visitor").set({ lastActiveAt: Timestamp.fromMillis(nowMs - 5 * day) });
 
@@ -498,10 +565,11 @@ test("Maintenance purge requires Bearer secret and removes only expired records"
     });
     assert.equal(rPurge.status, 200);
     const dPurge = await rPurge.json();
-    assert.deepEqual(dPurge.deleted, { visitStarts: 1, visitors: 1 });
+    assert.deepEqual(dPurge.deleted, { visitStarts: 1, activities: 1, visitors: 1 });
 
     assert.equal((await ctx.db.collection("visitStarts").doc("new_start").get()).exists, true);
     assert.equal((await ctx.db.collection("visitors").doc("new_visitor").get()).exists, true);
+    assert.equal((await ctx.db.collection("activities").doc("new_act").get()).exists, true);
     // Letters are kept forever, even old ones that still carry an expiresAt
     assert.equal((await ctx.db.collection("messages").doc("old_msg").get()).exists, true);
   } finally {
@@ -517,7 +585,7 @@ test("Purge keeps going past one batch, and reports hasMore when it stops early"
       for (let i = 0; i < count; i++) await ctx.db.collection("visitStarts").doc(`s${i}`).set({ uid: "g", expiresAt: Timestamp.fromMillis(nowMs - 1000) });
     };
     await seed(250);
-    assert.deepEqual(await purgeExpiredRecords(ctx.db, { nowMs }), { deleted: { visitStarts: 250, visitors: 0 }, hasMore: false });
+    assert.deepEqual(await purgeExpiredRecords(ctx.db, { nowMs }), { deleted: { visitStarts: 250, activities: 0, visitors: 0 }, hasMore: false });
     await seed(30);
     const capped = await purgeExpiredRecords(ctx.db, { nowMs, batchLimit: 1 });
     assert.equal(capped.deleted.visitStarts, 20);
