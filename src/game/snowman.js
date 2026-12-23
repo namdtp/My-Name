@@ -86,7 +86,7 @@ export { letters };
 export const clipName = (text) => letters(text).slice(0, SNOW_TUNE.nameMax).join("");
 export const cleanName = (text) => clipName(String(text ?? "").replace(/[\s\p{Cc}]+/gu, " ").trim()).trim() || COPY.nameDefault;
 
-// ---- Chốt: tim đầy là xong, và chỉ xong một lần ----
+// ---- Chốt: tim đầy là xong, và chỉ xong một lần. Bạn cũ (nếu có) đứng yên tới đúng lúc này ----
 export function completeSnowman(me) {
   const { draft } = snowman;
   if (!draft || draft.step !== "heart") return snowman.done;
@@ -96,6 +96,15 @@ export function completeSnowman(me) {
   // Sự kiện chỉ mang mã ngoại hình. Tên khách tự đặt ở lại trong RAM.
   emitGardenEvent("garden:snowman-complete", { look: { ...snowman.done.look }, lean: [...snowman.done.lean] });
   return snowman.done;
+}
+
+// ---- Đổi đồ sau khi đã xong: câu chuyện, tên và dáng giữ nguyên, chỉ thay diện mạo ----
+export function wearLook(look) {
+  Object.assign(snowman.done, { look: { ...look }, queue: [] });
+}
+export function finishRestyle() {
+  const { look, lean } = snowman.done;
+  emitGardenEvent("garden:snowman-restyle", { look: { ...look }, lean: [...lean] });
 }
 
 // ---- Trò chuyện ----

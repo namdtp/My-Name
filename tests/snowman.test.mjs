@@ -190,6 +190,63 @@ test("the first visit adds six seconds after the curtain, skipping and resuming 
   }
 });
 
+test("changing clothes or building again never loses the friend already standing there", () => {
+  fullDraft({ hat: "santa", held: "coffee" }).name = "Bông";
+  const old = completeSnowman({}), at = old.at;
+  rules.wearLook({ ...old.look, hat: "crown", held: "book" });
+  rules.finishRestyle();
+  assert.equal(snowman.done, old);
+  assert.deepEqual([old.name, old.at, old.look.hat], ["Bông", at, "crown"]);
+  assert.equal(nextLine(old), COPY.own.held.book);
+  const moment = () => getJourney().moments.find((m) => m.id === "snowman");
+  assert.equal(moment().look.hat, "crown", "cuộn phim theo diện mạo mới");
+  assert.ok(moment().at, "bầu trời trong phim vẫn là lúc trao tim");
+  const next = startDraft(); // bắt đầu nặn bạn mới, đi qua từng bước
+  for (const step of ["roll", "stack", "decorate", "name"]) {
+    next.step = step;
+    assert.equal(completeSnowman({}), old);
+    assert.equal(snowman.done, old);
+    assert.equal(startDraft(), next, "bỏ dở rồi quay lại vẫn là bản nháp đó");
+  }
+  Object.assign(next, { step: "heart", name: "Cục Tròn" });
+  assert.equal(completeSnowman({}).name, "Cục Tròn");
+  assert.equal(snowman.draft, null);
+});
+
+test("each cat can walk over to the snowman, stay a while and leave, and petting calls it away", async () => {
+  const { visit, inviteCat, stepVisit, endVisit } = await import("../src/game/cat-visit.js");
+  const { spot } = await import("../src/game/snow-yard.js");
+  fullDraft({ held: "none" });
+  completeSnowman({});
+  for (const at of Object.values(SNOW_SPOT.visit)) assert.equal(isBlocked(at.x, at.y), false);
+  Object.assign(player, { x: SNOW_SPOT.friend.standX, y: SNOW_SPOT.friend.standY });
+  for (const cat of pets) for (const held of cat.id === "sua" ? ["none", "fish"] : ["none"]) for (const [x, y] of cat.waypoints) {
+    snowman.done.look.held = held;
+    spot.bubble = null;
+    visit.rest = 0;
+    Object.assign(cat, { x, y, followTimer: 0 });
+    assert.equal(inviteCat(cat, 0), true);
+    assert.equal(inviteCat(pets.find((c) => c !== cat), 0), false, "mỗi lúc một bé");
+    let steps = 0;
+    while (visit.cat && !visit.there && steps++ < 60 * 25) stepVisit(cat, 1 / 60);
+    assert.ok(visit.there, `${cat.id} từ ${x},${y} không tới được`);
+    assert.equal(spot.bubble.text, COPY.cats[held === "fish" ? "fish" : cat.id]);
+    assert.equal(cat.dir, Math.sign(SNOW_SPOT.friend.x - cat.x), "quay mặt về bạn tuyết");
+    while (visit.cat && steps++ < 60 * 60) stepVisit(cat, 1 / 60);
+    assert.equal(visit.cat, null);
+    assert.equal(inviteCat(cat, 0), false, "nghỉ một lúc rồi mới có bé khác tới");
+  }
+  const { updateGame } = await import("../src/game/update.js"), { setCurrentScene, sceneFade } = await import("../src/game/scene-state.js");
+  setCurrentScene("outdoor_farm");
+  sceneFade.active = false;
+  visit.rest = 0;
+  inviteCat(pets[1], 0);
+  pets[1].followTimer = 5;
+  updateGame(1 / 60);
+  assert.equal(visit.cat, null);
+  endVisit();
+});
+
 test("the moon is dark when new, whole when full, half lit in between", async () => {
   const { moonLit, getLunarPhase } = await import("../src/render/sky.js");
   const share = (phase) => {

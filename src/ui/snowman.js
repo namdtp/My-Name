@@ -2,9 +2,10 @@ import { SNOWMAN_COPY as COPY } from "../data/content.js";
 import { REDUCED_MOTION } from "../data/world.js";
 import { SFX } from "../core/audio.js";
 import { progress } from "../core/profile.js";
-import { SNOW_TUNE, snowman, letters, clipName, cleanName, completeSnowman, nextLine } from "../game/snowman.js";
+import { SNOW_TUNE, snowman, letters, clipName, cleanName, completeSnowman, nextLine, wearLook, finishRestyle } from "../game/snowman.js";
 import { enterYard, leaveYard } from "../game/snow-yard.js";
 import { drawSnowScene, drawTreeCorner, pixelHeart } from "../render/snow-yard.js";
+import { TOSS, tossPose, drawToss } from "../render/snowman.js";
 import { makeSnowmanPhoto } from "../render/farewell.js";
 import { openMemoryRoom, makeButton } from "./memory-room.js";
 import { pngActions } from "./png.js";
@@ -40,12 +41,62 @@ export function openSnowInvite() {
   ]).firstElementChild.classList.add("primary");
 }
 
+function fill(room, ...nodes) {
+  room.panel.replaceChildren(...nodes);
+  room.panel.scrollTop = 0;
+}
+
+// Màn chọn đồ, dùng cho cả lúc mới nặn lẫn lúc đổi đồ về sau. look() đọc, wear() thay ngay, finish() khi bấm Xong rồi.
+function decorator(room, { look, wear, finish }) {
+  let group = 0;
+  const past = [];
+  function decorate(focus = "") {
+    const { id, name, items } = COPY.groups[group];
+    const title = el("h3", "", name);
+    title.setAttribute("aria-live", "polite");
+    const nav = el("div", "snow-nav");
+    const turn = (step, label, sign, key) => {
+      const b = makeButton(sign, () => { group = (group + step + COPY.groups.length) % COPY.groups.length; SFX.pick(); decorate(key); });
+      b.setAttribute("aria-label", label);
+      b.dataset.key = key;
+      return b;
+    };
+    nav.append(turn(-1, COPY.prevGroup, "◀", "prev"), title, turn(1, COPY.nextGroup, "▶", "next"));
+    const chips = el("div", "memories-choices snow-chips");
+    chips.append(...items.map(([value, label]) => {
+      const chip = makeButton(label, () => change({ ...look(), [id]: value }, value));
+      chip.setAttribute("aria-pressed", String(look()[id] === value));
+      chip.dataset.key = value;
+      return chip;
+    }));
+    const undo = makeButton(COPY.undo, () => { if (past.length) { wear(past.pop()); SFX.pick(); decorate("undo"); } });
+    undo.disabled = !past.length;
+    undo.dataset.key = "undo";
+    const random = makeButton(COPY.random, () => {
+      const pick = (list) => list[Math.floor(Math.random() * list.length)][0];
+      change(Object.fromEntries(COPY.groups.map((g) => [g.id, pick(g.items)])), "random");
+    });
+    random.dataset.key = "random";
+    fill(room, nav, chips, row(random, undo, makeButton(COPY.done, finish, "primary")));
+    const target = focus && room.panel.querySelector(`[data-key="${focus}"]:not([disabled])`);
+    try { (target || room.panel).focus({ preventScroll: true }); } catch {}
+  }
+  function change(next, focus) {
+    if (JSON.stringify(next) !== JSON.stringify(look())) past.push({ ...look() });
+    wear(next);
+    SFX.pick();
+    decorate(focus);
+  }
+  return decorate;
+}
+
 // ---- Từ trang trí tới tấm ảnh, tất cả trong một khung ----
 export function openSnowStudio() {
   const { draft } = snowman;
   if (!draft) return;
   const view = { bare: draft.step === "decorate", together: 0, near: false, wakeUntil: 0, holding: false, last: 0 };
   let closed = false;
+  let finished = false; // bạn đang nặn đã xong; bạn cũ có thể vẫn còn trong snowman.done
   let timer = 0;
 
   const room = openMemoryRoom({
@@ -55,12 +106,12 @@ export function openSnowStudio() {
       view.last = now;
       if (view.holding) fillHeart(dt / SNOW_TUNE.heartSeconds);
       if (view.near) view.together = REDUCED_MOTION ? 1 : Math.min(1, view.together + dt * 1.2);
-      const friend = snowman.done ?? draft;
+      const friend = finished ? snowman.done : draft;
       drawSnowScene(g, 240, 200, {
         time, me: progress.appearance, together: view.together,
-        friend: { look: friend.look, lean: friend.lean, bare: view.bare, heart: snowman.done ? 1 : 0, awake: now < view.wakeUntil },
+        friend: { look: friend.look, lean: friend.lean, bare: view.bare, heart: finished ? 1 : 0, awake: now < view.wakeUntil },
         draw(u) { // trái tim bay từ tay Nam vào ngực bạn tuyết
-          if (snowman.done || draft.step !== "heart") return;
+          if (finished || draft.step !== "heart") return;
           const k = draft.heart, float = time ? Math.round(Math.sin(time * 3) * 1.5) : 0;
           pixelHeart(u, Math.round(29 * (1 - k)), Math.round(-26 - 10 * k) + float, "#ff5c7a", 0.5 + k / 2);
         }
@@ -80,51 +131,14 @@ export function openSnowStudio() {
   const dialog = room.view.closest("dialog");
   const nam = (text, options) => room.screen(COPY.guide, text, options);
 
-  function content(...nodes) {
-    room.panel.replaceChildren(...nodes);
-    room.panel.scrollTop = 0;
-  }
+  const content = (...nodes) => fill(room, ...nodes);
 
   // Chương 3 · Trang trí
-  let group = 0;
-  const past = [];
-  function decorate(focus = "") {
-    const { id, name, items } = COPY.groups[group];
-    const title = el("h3", "", name);
-    title.setAttribute("aria-live", "polite");
-    const nav = el("div", "snow-nav");
-    const turn = (step, label, sign, key) => {
-      const b = makeButton(sign, () => { group = (group + step + COPY.groups.length) % COPY.groups.length; SFX.pick(); decorate(key); });
-      b.setAttribute("aria-label", label);
-      b.dataset.key = key;
-      return b;
-    };
-    nav.append(turn(-1, COPY.prevGroup, "◀", "prev"), title, turn(1, COPY.nextGroup, "▶", "next"));
-    const chips = el("div", "memories-choices snow-chips");
-    chips.append(...items.map(([value, label]) => {
-      const chip = makeButton(label, () => change({ ...draft.look, [id]: value }, value));
-      chip.setAttribute("aria-pressed", String(draft.look[id] === value));
-      chip.dataset.key = value;
-      return chip;
-    }));
-    const undo = makeButton(COPY.undo, () => { if (past.length) { draft.look = past.pop(); SFX.pick(); decorate("undo"); } });
-    undo.disabled = !past.length;
-    undo.dataset.key = "undo";
-    const random = makeButton(COPY.random, () => {
-      const pick = (list) => list[Math.floor(Math.random() * list.length)][0];
-      change(Object.fromEntries(COPY.groups.map((g) => [g.id, pick(g.items)])), "random");
-    });
-    random.dataset.key = "random";
-    content(nav, chips, row(random, undo, makeButton(COPY.done, () => { draft.step = "name"; SFX.pick(); naming(); }, "primary")));
-    const target = focus && room.panel.querySelector(`[data-key="${focus}"]:not([disabled])`);
-    try { (target || room.panel).focus({ preventScroll: true }); } catch {}
-  }
-  function change(look, focus) {
-    if (JSON.stringify(look) !== JSON.stringify(draft.look)) past.push({ ...draft.look });
-    draft.look = look;
-    SFX.pick();
-    decorate(focus);
-  }
+  const decorate = decorator(room, {
+    look: () => draft.look,
+    wear: (look) => { draft.look = look; },
+    finish: () => { draft.step = "name"; SFX.pick(); naming(); }
+  });
 
   // Chương 4 · Đặt tên
   function fitKeyboard() { // bàn phím ảo che nửa dưới màn hình: dời khung lên phần còn thấy
@@ -193,7 +207,7 @@ export function openSnowStudio() {
     document.removeEventListener("visibilitychange", stopHold);
   }
   function fillHeart(amount) {
-    if (snowman.done || draft.step !== "heart") return;
+    if (finished || draft.step !== "heart") return;
     draft.heart = Math.min(1, draft.heart + amount);
     holdButton?.style.setProperty("--fill", draft.heart.toFixed(3));
     if (draft.heart >= 1) awaken();
@@ -223,6 +237,7 @@ export function openSnowStudio() {
     stopHoldListeners();
     holdButton = null;
     completeSnowman(progress.appearance);
+    finished = true;
     SFX.secret();
     vibrate(30);
     view.wakeUntil = performance.now() + 2600;
@@ -299,18 +314,86 @@ function showPhoto(room, backLabel) {
   intro.replaceWith(choices, frame, actions, status, row(makeButton(backLabel, room.close)));
 }
 
-// ---- Gặp lại trong vườn ----
+// ---- Gặp lại trong vườn: trò chuyện, ném tuyết, đổi đồ, nặn bạn mới ----
+let hits = 0; // đi lần lượt qua các câu khi trúng tuyết
 export function openSnowTalk() {
   const { done } = snowman;
   if (!done) return;
+  const toss = { since: 0, side: 1, timer: 0 };
+  let changed = false;
+  const age = () => (!toss.since ? -1 : REDUCED_MOTION ? Infinity : (performance.now() - toss.since) / 1000);
   const room = openMemoryRoom({
     kind: "snowman", title: COPY.title, width: 240, height: 200, label: done.name,
-    draw: (g, time) => drawTreeCorner(g, 240, 200, time, { friend: done })
+    draw: (g, time) => drawTreeCorner(g, 240, 200, time, {
+      friend: { ...done, ...(toss.since ? tossPose(age(), toss.side) : {}) },
+      draw: (u) => { if (toss.since) drawToss(u, 262, 144, done, age(), toss.side); }
+    }),
+    onClose() {
+      clearTimeout(toss.timer);
+      if (changed) finishRestyle();
+    }
   });
   if (!room) return;
-  const talk = () => {
+  const calm = () => { clearTimeout(toss.timer); toss.since = 0; room.spots.replaceChildren(); };
+
+  const talk = (line = nextLine(done)) => {
     room.view.hidden = false;
-    room.screen(done.name, nextLine(done), [[COPY.talkMore, () => { SFX.page(); talk(); }], [COPY.seePhoto, () => showPhoto(room, COPY.stroll)], [COPY.stroll, room.close]]);
+    room.screen(done.name, line, [
+      [COPY.talkMore, () => { SFX.page(); talk(); }], [COPY.playAction, play],
+      [COPY.seePhoto, () => showPhoto(room, COPY.stroll)], [COPY.stroll, room.close]
+    ]);
   };
+  function play() {
+    calm();
+    SFX.pick();
+    room.screen(done.name, COPY.playAsk, [
+      [COPY.tossAction, () => aim(COPY.tossReady, COPY.tossAction)], [COPY.restyleAction, restyle],
+      [snowman.draft ? COPY.rebuildResume : COPY.rebuildAction, rebuild], [COPY.back, () => talk()]
+    ]);
+  }
+
+  // Ném tuyết: không điểm, không thua. Chạm thẳng vào bạn tuyết cũng ném.
+  function aim(line, label) {
+    room.spots.replaceChildren();
+    const target = room.spot(60, 30, 130, 160, "", fling);
+    target.setAttribute("aria-hidden", "true");
+    target.tabIndex = -1;
+    room.screen(done.name, line, [[label, fling], [COPY.back, play]]).firstElementChild.classList.add("primary");
+  }
+  function fling() {
+    room.spots.replaceChildren();
+    toss.side *= -1;
+    toss.since = performance.now();
+    SFX.snowCrunch();
+    const lines = [done.look.hat === "none" ? COPY.tossBare : COPY.tossHat, ...COPY.tossHit];
+    const hit = () => {
+      SFX.snowThud();
+      vibrate(15);
+      aim(lines[hits++ % lines.length], COPY.tossAgain);
+    };
+    if (REDUCED_MOTION) return hit();
+    room.screen(done.name, COPY.tossFlying, [[COPY.back, play]]);
+    toss.timer = setTimeout(hit, TOSS.flight * 1000);
+  }
+
+  // Đổi đồ: thay ngay trên người bạn tuyết, nên đóng lúc nào cũng không mất.
+  function restyle() {
+    SFX.pick();
+    decorator(room, {
+      look: () => done.look,
+      wear: (look) => { wearLook(look); changed = true; },
+      finish: () => { SFX.pick(); talk(COPY.restyled); }
+    })();
+  }
+
+  // Nặn bạn mới: bạn cũ chỉ nhường chỗ khi trái tim của bạn mới đầy.
+  function rebuild() {
+    const go = (quick) => { room.close(); showToast(quick ? COPY.resume : COPY.yes, 2200); enterYard(quick); };
+    if (snowman.draft) return go(true);
+    SFX.page();
+    room.screen(COPY.guide, COPY.rebuildAsk(done.name), [
+      [COPY.rebuildAction, () => go(false)], [COPY.seePhoto, () => showPhoto(room, COPY.stroll)], [COPY.rebuildNo, play]
+    ]);
+  }
   talk();
 }

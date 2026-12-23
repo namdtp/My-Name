@@ -1726,6 +1726,38 @@ export const SNOWMAN_COPY = !WINTER ? null : {
   talkMore: "Nói thêm câu nữa",
   seePhoto: "Xem lại ảnh",
   stroll: "Đi dạo tiếp",
+  // Chơi tiếp với bạn tuyết đã nặn xong
+  back: "Quay lại",
+  playAction: "Chơi tiếp",
+  playAsk: "Mình rảnh hết mùa đông luôn. Sốp muốn chơi gì nè?",
+  tossAction: "Ném tuyết",
+  tossReady: "Mình đứng im cho nè. Sốp nhắm kỹ nha.",
+  tossFlying: "Vèo…",
+  tossAgain: "Ném quả nữa",
+  tossHit: [
+    "Ơ, tuyết mà cũng bị ném tuyết hả sốp? :v",
+    "Mát ghê. Thêm quả nữa đi sốp.",
+    "Mình có né mà. Tại mình né hơi chậm.",
+    "Quả này tròn ghê. Để dành làm đầu cho bạn mới được đó.",
+    "Nam ơi, sốp ném mình kìa! Ủa, Nam trốn đâu rồi?"
+  ],
+  tossHat: "Khoan khoan, lệch mũ mình rồi.",
+  tossBare: "Trúng đỉnh đầu luôn. Vậy là mình có mũ tuyết rồi nè!",
+  restyleAction: "Đổi đồ",
+  restyled: "Mình xoay một vòng cho sốp coi nha. …Ủa, mình xoay hông được.",
+  rebuildAction: "Nặn bạn mới",
+  rebuildResume: "Nặn tiếp bạn mới",
+  rebuildAsk: (name) => `Nặn xong bạn mới thì ${name} sẽ nhường chỗ dưới cây thông. Từ giờ tới lúc đó bạn ấy vẫn đứng đây.\nSốp muốn giữ ảnh ${name} thì lưu trước nha.`,
+  rebuildNo: "Để lúc khác",
+  keepRebuild: (name) => `Toi giữ bạn mới đang nặn dở cho sốp rồi. Ghé ${name}, chọn Chơi tiếp là nặn tiếp được nha.`,
+  // Bạn tuyết nói khi có mèo ghé chơi
+  cats: {
+    sua: "Ê Sữa, khăn của mình mà!",
+    fish: "Cá này của mình nha Sữa…",
+    muc: "Mực dụi mình hoài. Nhột ghê.",
+    husky: "Suỵt, Husky ngủ rồi.",
+    xam: "Xám nhìn mình nãy giờ. Mặt mình dính gì hả ta?"
+  },
   // Mỗi người tuyết có 8 câu chung, một câu theo đồ cầm, thêm câu theo mắt và tay nếu có.
   shared: [
     "Sốp thử đứng im một tí coi. Nghe tiếng tuyết rơi khum?",

@@ -322,7 +322,78 @@ const only = process.argv[4]; // ví dụ 390x680, để chạy riêng một c�
     ok("photo choices reset", !(await label()).includes("Bé Na") && (await label()).includes("Bông"));
     await panel("Đi dạo tiếp").click();
     ok("closed", !(await page.evaluate(() => document.getElementById("memories").open)));
-    ok("nothing stored", !/Bông|snowman/i.test(await page.evaluate(() => JSON.stringify(localStorage))));
+
+    // 11. Chơi tiếp: ném tuyết, đổi đồ, nặn bạn mới rồi bỏ dở mà bạn cũ vẫn còn
+    const say = () => page.locator("#memories-panel p").first().textContent();
+    await page.waitForTimeout(150);
+    await press();
+    await panel("Chơi tiếp").click();
+    await fits("play");
+    await visible("play menu", panel("Quay lại"));
+    await shot("play");
+    await panel("Ném tuyết").click();
+    await panel("Ném tuyết").click();
+    if (!reduced) { await page.waitForTimeout(260); await shot("toss"); }
+    await panel("Ném quả nữa").waitFor();
+    const first = await say();
+    await page.waitForTimeout(120);
+    await shot("hit");
+    const middle = await page.locator("#memories .memories-view").boundingBox(); // chạm thẳng vào bạn tuyết
+    await page.mouse.click(middle.x + middle.width * 0.52, middle.y + middle.height * 0.5);
+    await page.waitForTimeout(reduced ? 100 : 900);
+    ok("another line per throw", (await say()) !== first);
+    await fits("toss");
+    await panel("Quay lại").click();
+    await panel("Đổi đồ").click();
+    await page.locator('.snow-chips [data-key="crown"]').click();
+    ok("new hat at once", (await look(`({ snowman }) => snowman.done.look.hat`)) === "crown");
+    await panel("Hoàn tác").click();
+    ok("undo the new hat", (await look(`({ snowman }) => snowman.done.look.hat`)) === "cone");
+    await page.locator('.snow-chips [data-key="crown"]').click();
+    await fits("restyle");
+    await visible("restyle done", panel("Xong rồi"));
+    await shot("restyle");
+    await panel("Xong rồi").click();
+    await panel("Đi dạo tiếp").click();
+    ok("film follows the new hat", await page.evaluate(async () => (await import("/src/core/journey.js")).getJourney().moments.find((m) => m.id === "snowman").look.hat === "crown"));
+    await page.waitForTimeout(150);
+    await press();
+    await panel("Chơi tiếp").click();
+    await panel("Nặn bạn mới").click();
+    ok("asks first", (await say()).includes("vẫn đứng đây") && !(await look(`({ snowman }) => snowman.draft`)));
+    await fits("rebuild");
+    await shot("rebuild");
+    await panel("Nặn bạn mới").click();
+    if (!reduced) { await page.waitForTimeout(400); await page.locator("#yard-skip").click(); }
+    await settled("snow_yard");
+    await page.keyboard.press("Escape");
+    await settled("outdoor_farm");
+    ok("old friend still there", await look(`({ snowman }) => snowman.done.name === "<b>Bông</b>" && snowman.done.look.hat === "crown" && snowman.draft.step === "roll"`));
+    await shot("old-friend");
+    // Nhảy tới bước trao tim của bạn mới
+    await look(`({ snowman, player, SNOW_SPOT }) => { Object.assign(snowman.draft, { step: "heart", name: "Cục Tròn" }); player.x = SNOW_SPOT.friend.standX; player.y = SNOW_SPOT.friend.standY; }`);
+    await page.waitForTimeout(150);
+    await press();
+    await panel("Chơi tiếp").click();
+    await panel("Nặn tiếp bạn mới").click();
+    await panel("Chạm một lần").click();
+    ok("new friend speaks", (await page.locator("#memories-panel h3").textContent()) === "Cục Tròn");
+    await panel("Tiếp").click(); await panel("Tiếp").click(); await panel("Bỏ qua").click();
+    await panel("Về vườn").click();
+    await settled("outdoor_farm");
+    ok("new friend took the place", await look(`({ snowman }) => snowman.done.name === "Cục Tròn" && !snowman.draft`));
+
+    // 12. Mèo ghé chơi, vẫn vuốt được
+    await look(`async ({ pets, player, spot }) => { const v = await import("/src/game/cat-visit.js"); spot.bubble = null; spot.nam = null; v.endVisit(); v.visit.rest = 0; pets[1].followTimer = 0; pets[1].x = 330; pets[1].y = 160; player.x = 310; player.y = 158; v.inviteCat(pets[1], 0); }`);
+    await until("Mực comes over", `async () => (await import("/src/game/cat-visit.js")).visit.there`);
+    await page.waitForTimeout(400);
+    await shot("cat");
+    await look(`({ player }) => { player.x = 304; player.y = 142; }`);
+    await page.waitForTimeout(120);
+    await press();
+    ok("visiting cat can be petted", await look(`({ pets }) => pets[1].followTimer > 0`));
+
+    ok("nothing stored", !/Bông|Cục Tròn|snowman/i.test(await page.evaluate(() => JSON.stringify(localStorage))));
 
     console.log(`${width}x${height}${reduced ? " reduced" : ""}: ${bad.length ? "FAIL " + bad.join("; ") : "ok"}${errors.length ? " | errors: " + errors.join(" | ") : ""}`);
     await context.close();

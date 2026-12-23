@@ -98,6 +98,7 @@ Sàn lục giác `ROOM_HEX`: `(84,98) (236,98) (310,194) (236,290) (84,290) (10,
 - **Nhật ký chuyến ghé:** `src/core/journey.js` nghe sự kiện `garden:*`, chỉ nằm trong RAM. Điều riêng tư (lá Tarot, điều ước) đi qua `keepPrivate()`, **không bao giờ** đặt vào sự kiện.
 - **Chiếc hộp:** `src/game/old-box.js` (`BOX_TRIGGERS`), vị trí ở `OLD_BOX_SPOTS` trong `world.js`. Thêm vị trí thì thêm câu chỉ chỗ trong `OLD_BOX_COPY.places`. Không tính vào 3 bí mật.
 - **Cuộn phim:** `src/ui/farewell.js`, `src/render/farewell.js` (`SCENES`, `makeKeepsakePhoto`). Thêm một loại việc: nghe sự kiện trong `journey.js`, thêm vào `PRIORITY`, thêm câu ở `FAREWELL_COPY.moments` và một cảnh trong `SCENES`.
+- **Cảnh phim theo đúng việc khách làm:** mục `corners` giữ thêm `corner` (góc ghé gần nhất), mục `secret` giữ `items` (mã món theo thứ tự nhặt). Thêm một công trình thì thêm khung nhìn ở `CORNER_VIEW` trong `src/render/farewell.js`.
 - **Phòng suy nghĩ:** `src/ui/thoughts.js`, nhạc ở `src/data/night-jazz.js`. Mở khi `nightFactor > 0.55` (khoảng 18h40 đến 6h10). Mỗi nhóm viết bao nhiêu câu cũng được.
 
 ## Một người bạn mùa đông (chỉ khi `WINTER`)
@@ -110,16 +111,25 @@ Kịch bản: [`docs/nguoi-tuyet.md`](../docs/nguoi-tuyet.md). Mùa thường `S
 | `src/game/snow-yard.js` | Phần chạy theo khung hình: vào, rời sân, đẩy quả cầu, thả quả; Nam ló ra và Nam đi về |
 | `src/ui/yard-hud.js` | Lớp chữ, nút trên sân (`#yard-hud` trong `index.html`), gồm nút Bỏ qua lúc chuyển cảnh |
 | `src/ui/snowman.js` | Lời mời, khung trang trí → tên → tim → chuyện → ảnh (một `openMemoryRoom` duy nhất), trò chuyện |
-| `src/render/snowman.js` | Hình người tuyết hai cỡ (`drawFriend`, `drawFriendSmall`), cảnh gần `drawSnowScene` |
+| `src/game/cat-visit.js` | Mèo ghé chơi với bạn tuyết: mời, đi tới, dáng chơi, ra về. Chỗ đứng ở `SNOW_SPOT.visit`, các con số ở `TUNE` đầu tệp |
+| `src/render/snowman.js` | Hình người tuyết hai cỡ (`drawFriend`, `drawFriendSmall`), quả tuyết ném (`tossPose`, `drawToss`), cảnh gần `drawSnowScene` |
 | `src/render/snow-sky.js` | Vẽ ba phông ngày, hoàng hôn, đêm (`LOOKS`), dải sao và cực quang, rồi trộn theo giờ. Sân dùng `getTimeState()`, ảnh kỷ niệm và Cuộn phim dùng `timeStateAt(at)` từ `sky.js`. Đổi `SKY_STOPS` mùa đông thì xem lại `duskAt` |
 | `src/render/snow-yard.js` | Vẽ sân theo từng bước, màn tuyết `drawSnowCurtain`, phần quanh cây thông |
 | `src/render/snow-intro.js` | Vẽ sao bay, dấu chân, tuyết bật lên, quả cầu và hai người trong đoạn mở đầu |
 
 - **Các bước của bản nháp:** `roll → stack → decorate → name → heart`. Tim đầy thì `completeSnowman()` chuyển `draft` thành `done` đúng một lần và phát `garden:snowman-complete` với `{ look, lean }`. **Tên bạn tuyết không bao giờ nằm trong sự kiện.**
+- **Sau khi đã xong:** `wearLook()` thay diện mạo của `done` tại chỗ, `finishRestyle()` phát `garden:snowman-restyle`. Nặn bạn mới thì `draft` và `done` **cùng tồn tại**; đừng suy ra "đã xong" từ `snowman.done`, trong khung nặn hãy dùng biến `finished`.
 - **Cảnh `snow_yard`:** khung chơi `320×320` (`SNOW_YARD`) nằm giữa ở mọi máy, máy tính vẽ thêm cảnh hai bên. Mèo, ao, hộp đồ cũ, phím `1–5`, ảnh đại diện và nút tiến độ đều nghỉ trong lúc này. Đang ở cảnh khác vườn thì so với `"outdoor_farm"`, đừng so với `"room_home"`.
 - **Màn tuyết** dùng `sceneFade` để khóa thao tác trong lúc chuyển cảnh. Lần vào đầu có thêm `snow.intro` đếm giây ở pha `intro` sau `out → in`. `updateSnowIntro` phát tiếng và hiện lời theo các mốc `SNOW_TUNE.intro`. Bỏ qua, Esc và kết thúc tự nhiên đều gọi `endTransition()`. Nặn tiếp bỏ qua pha này. Giảm chuyển động chỉ dùng một nhịp mờ ngắn.
 - **Trong vườn** (`SNOW_SPOT`): đứng trong 22 điểm quanh `(240,122)` hoặc `(274,128)` thì nút A chọn cây hoặc bạn tuyết trước mèo. Vùng chạm cũng xét trước Quầy bar và mèo. Đế bạn tuyết chỉ chặn đường khi đã nặn xong.
 - **Khung `openMemoryRoom`** có thêm `exitOnly` (chỉ đóng bằng nút hoặc Esc) và `exitLabel`.
+
+## Nhìn gần ở Quầy bar, xe tuần lộc, đồ nhỏ trong nhà
+
+- **Cận cảnh quầy:** `src/render/bar-closeups.js` vẽ ảnh, sổ tay, cửa sổ, radio trên chính canvas của quầy. `look()` trong `src/ui/bar.js` bật, `screen()` tự tắt. Cửa sổ theo giờ thật, mùa và pha trăng.
+- **Xe tuần lộc:** `src/render/sleigh.js`, dùng ở kính thiên văn (`callSleigh`) và Cuộn phim. Câu nhắc tới xe nằm ở vị trí `SLEIGH_LINE` trong `content.js`.
+- **Đồ nhỏ trong nhà:** `ROOM_TOYS` (`world.js`), `ROOM_TOY_LINES` (`content.js`), `playToy()` (`interactions.js`). Ba bức tranh chỉ chạm hoặc bấm chuột, không giành nút A.
+- **Pha trăng:** `moonLit()` trong `sky.js` dùng chung cho trời ngoài vườn, kính thiên văn và cửa sổ quầy.
 
 ## Đổi mùa
 

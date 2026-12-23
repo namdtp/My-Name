@@ -46,6 +46,7 @@ onGardenEvent("garden:cheer", () => remember("cheer"));
 onGardenEvent("garden:fish-feed", () => remember("fish"));
 onGardenEvent("garden:old-box", () => remember("oldbox"));
 onGardenEvent("garden:snowman-complete", (e) => remember("snowman", { look: e.look, lean: e.lean, at: new Date() }));
+onGardenEvent("garden:snowman-restyle", (e) => remember("snowman", { look: e.look, lean: e.lean }));
 onGardenEvent("garden:night-thoughts", (e) => remember("thoughts", { count: Math.max(e.count, moments.get("thoughts")?.count ?? 0) }));
 
 // Việc đáng nhớ nhất đứng trước; cuộn phim lấy tối đa `limit` việc rồi xếp lại theo thứ tự đã xảy ra.

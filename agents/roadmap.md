@@ -52,7 +52,7 @@ Chỉ triển khai sau khi có lưu trữ Firebase cho từng khách. Hiện t�
 
 - [x] **Kỷ niệm:** Chiếc hộp đồ cũ, Cuộn phim của chuyến ghé thăm, Căn phòng của những suy nghĩ.
 - [x] **Một người bạn mùa đông:** nặn người tuyết cùng Nam, giai đoạn 0–4 ([kịch bản](../docs/nguoi-tuyet.md)).
-- [ ] Người tuyết giai đoạn 5: ném tuyết, sửa diện mạo, nặn lại, hoạt cảnh mèo.
+- [x] Người tuyết giai đoạn 5: ném tuyết, đổi đồ, nặn bạn mới, mèo ghé chơi. Còn lại: nhớ bạn tuyết qua các lần ghé (cần Firebase).
 - [x] Chữ thật cho 6 món đồ và 6 nhóm suy nghĩ (lấy từ `docs/ux-writing-v1.md` và ba câu Nam sửa ngày 23/12).
 - [ ] `room_secret` — Tầng hầm / Xưởng bí mật trưng bày Easter eggs & Lá Thư Bí Mật.
 - [ ] **Cá nhân hóa nội dung thật:** Cập nhật đường dẫn Instagram/TikTok/Email thật và các cột mốc cá nhân của Nam trong `D`, `PET_LINES`, `SECRETS`.

@@ -182,6 +182,7 @@ export const SNOW_SPOT = {
   tree: { x: 240, y: 122, near: 62 },   // chỗ đứng trước gốc cây để nhận lời mời
   peek: { x: 203, y: 98 },              // Nam ló ra từ sau cây
   friend: { x: 274, y: 128, standX: 274, standY: 145 },
+  visit: { left: { x: 253, y: 135 }, right: { x: 294, y: 134 } }, // chỗ mèo ghé chơi
   reach: 22,                            // trong vùng này nút A chọn cây hoặc bạn tuyết trước mèo
   solid: { x0: 265, y0: 123, x1: 283, y1: 131 },
   back: { x: 246, y: 149 },             // khách đứng đây khi từ sân về

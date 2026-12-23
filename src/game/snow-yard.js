@@ -83,7 +83,7 @@ export function leaveYard() {
   yard.carry = yard.fall = yard.tilt = null;
   setYardLine(""); setYardHelp(""); setYardAct(""); setYardMeter("");
   transitionToScene("outdoor_farm", back.x, back.y, "right", () => {
-    if (!snowman.done) return showToast(COPY.keepDraft, 5200);
+    if (snowman.draft) return showToast(snowman.done ? COPY.keepRebuild(snowman.done.name) : COPY.keepDraft, 5200);
     spot.bubble = { text: COPY.farewell, t: 6 };
   }, { out: 1.1, in: 1.1 });
   // Nam đưa khách ra tận cây, vẫy tay rồi vào nhà.
