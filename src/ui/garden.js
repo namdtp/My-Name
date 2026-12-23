@@ -1,4 +1,6 @@
-import { frameLimiter } from "../core/frame-rate.js";
+import { emitGardenEvent } from "../core/hooks.js";
+import { keepPrivate } from "../core/journey.js";
+import { animateView } from "../core/frame-rate.js";
 import {
   D,
   GARDEN_PLANTS as plants,
@@ -52,8 +54,7 @@ export function openGarden(onLeave, nextId) {
   const layer = scene.cloneNode();
   const layerCtx = layer.getContext("2d");
   let bedsDirty = true;
-  const shouldDraw = frameLimiter(24);
-  let frame, viewfinder, timer, wateringAt, selected, unbindSwipe;
+  let viewfinder, timer, wateringAt, selected, unbindSwipe;
   let stored = true;
   let melody;
   let pending;
@@ -65,9 +66,7 @@ export function openGarden(onLeave, nextId) {
   }
 
   function draw(now) {
-    if (!gardenRoom.open) return;
-    frame = requestAnimationFrame(draw);
-    if ((plots.hidden && !viewfinder) || !shouldDraw(now)) return;
+    if (REDUCED_MOTION && !bedsDirty && state.water < 0 && !viewfinder) return;
     if (state.water >= 0) state.growth = Math.min(1, Math.max(0, (now - wateringAt) / 850));
     state.now = now;
     // Rebuild the six beds only when the garden changes or a plant is growing.
@@ -131,11 +130,18 @@ export function openGarden(onLeave, nextId) {
       if (i === 5) {
         state.sown = false;
         data.seed = pending;
+        emitGardenEvent("garden:seed-sown", { seedType: pending.type, seedName: seeds[pending.type][0] });
+        keepPrivate("wish", pending.wish);
       }
       save();
       SFX.wish();
       done();
     }, REDUCED_MOTION ? 0 : 850);
+  }
+
+  // Nút chụp lại cũng phải đi qua đây, nếu không khung ngắm sẽ đứng im.
+  function openCamera() {
+    viewfinder = camera(ui, openCamera);
   }
 
   function visit(i) {
@@ -145,7 +151,7 @@ export function openGarden(onLeave, nextId) {
     const p = plants[i];
     const wet = data.watered.includes(i);
     const actions = [
-      () => { viewfinder = camera(ui); },
+      openCamera,
       () => painter(ui),
       () => stroll(ui),
       () => {
@@ -224,6 +230,7 @@ export function openGarden(onLeave, nextId) {
         [GARDEN_COPY.keepBtn, card], [GARDEN_COPY.confirmDeleteBtn, () => {
           const previous = data.seed;
           data.seed = null;
+          keepPrivate("wish", "");
           save();
           if (!stored) {
             data.seed = previous;
@@ -312,7 +319,7 @@ export function openGarden(onLeave, nextId) {
     if (!gardenRoom.open) return;
     unbindSwipe?.();
     unbindSwipe = null;
-    cancelAnimationFrame(frame);
+    stopDrawing();
     clearTimeout(timer);
     clearInterval(melody);
     gardenRoom.close();
@@ -338,5 +345,5 @@ export function openGarden(onLeave, nextId) {
   syncSound();
   gardenRoom.showModal();
   home();
-  draw(performance.now());
+  const stopDrawing = animateView(gardenRoom, plots, 24, draw, () => Boolean(viewfinder));
 }

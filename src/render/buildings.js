@@ -3,7 +3,7 @@ import { TILE, REDUCED_MOTION, BUILDINGS, TREES } from "../data/world.js";
 import { ctx } from "../core/canvas.js";
 import { drawPond } from "./pond.js";
 import { progress } from "../core/profile.js";
-import { WINTER_PALETTE, lightColor } from "../data/season.js";
+import { WINTER, WINTER_PALETTE, lightColor } from "../data/season.js";
 
 const SNOW = WINTER_PALETTE.snow;
 const ICE = WINTER_PALETTE.ice;
@@ -96,12 +96,14 @@ function wireLights(g, b) {
   for (let px = s.x0; px <= s.x1; px++) g.fillRect(px, swagY(s, px), 1, 1);
 }
 const BUILDING_LIGHTS = new Map();
-for (const b of BUILDINGS) {
-  const s = lightSpec(b);
-  if (!s) continue;
-  const pts = [];
-  for (let px = s.x0; px <= s.x1; px += s.step) pts.push({ x: px, y: swagY(s, px) });
-  BUILDING_LIGHTS.set(b.id, pts);
+if (WINTER) {
+  for (const b of BUILDINGS) {
+    const s = lightSpec(b);
+    if (!s) continue;
+    const pts = [];
+    for (let px = s.x0; px <= s.x1; px += s.step) pts.push({ x: px, y: swagY(s, px) });
+    BUILDING_LIGHTS.set(b.id, pts);
+  }
 }
 
 // ---- Hero Christmas tree (same 76x80 footprint / anchor as the old oak) ----
@@ -109,12 +111,14 @@ const TREE_W = 76, TREE_H = 80, TREE_CX = 38;
 const TIERS = [[9, 27, 3, 16], [21, 43, 5, 23], [36, 60, 7, 30]];
 const tierHalf = (t, y) => Math.round(t[2] + (t[3] - t[2]) * (y - t[0]) / (t[1] - t[0]));
 const TREE_LIGHTS = [];
-for (const t of TIERS) {
-  for (const f of [0.34, 0.7]) {
-    const y = Math.round(t[0] + (t[1] - t[0]) * f);
-    const hw = tierHalf(t, y);
-    for (const u of [-0.72, -0.24, 0.24, 0.72]) {
-      TREE_LIGHTS.push({ x: TREE_CX + Math.round(u * hw), y: y + (Math.abs(u) < 0.5 ? 2 : 0) });
+if (WINTER) {
+  for (const t of TIERS) {
+    for (const f of [0.34, 0.7]) {
+      const y = Math.round(t[0] + (t[1] - t[0]) * f);
+      const hw = tierHalf(t, y);
+      for (const u of [-0.72, -0.24, 0.24, 0.72]) {
+        TREE_LIGHTS.push({ x: TREE_CX + Math.round(u * hw), y: y + (Math.abs(u) < 0.5 ? 2 : 0) });
+      }
     }
   }
 }
@@ -298,15 +302,17 @@ function snowySprite(kind) {
 
 // World-space bulb list for render.js glow pass: [{ x, y, i }].
 export const STRING_LIGHTS = [];
-{
-  let off = 0;
-  for (const pts of BUILDING_LIGHTS.values()) {
-    pts.forEach((p, i) => STRING_LIGHTS.push({ x: p.x, y: p.y + 1, i: i + off }));
-    off += 2;
+if (WINTER) {
+  {
+    let off = 0;
+    for (const pts of BUILDING_LIGHTS.values()) {
+      pts.forEach((p, i) => STRING_LIGHTS.push({ x: p.x, y: p.y + 1, i: i + off }));
+      off += 2;
+    }
+    TREE_LIGHTS.forEach((p, i) => STRING_LIGHTS.push({
+      x: OAK.x - 38 + p.x, y: OAK.y - 68 + p.y, i: i + 1
+    }));
   }
-  TREE_LIGHTS.forEach((p, i) => STRING_LIGHTS.push({
-    x: OAK.x - 38 + p.x, y: OAK.y - 68 + p.y, i: i + 1
-  }));
 }
 
 function drawBulbs(g, pts, offset, timeSec) {
@@ -326,7 +332,7 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
 
   if (b.id === "home") {
     // Soft ground contact shadow
-    ctx.fillStyle = "rgba(60, 86, 130, 0.32)";
+    ctx.fillStyle = WINTER ? "rgba(60, 86, 130, 0.32)" : "rgba(18, 38, 18, 0.34)";
     ctx.fillRect(x + 2, y + h - 6, w - 2, 11);
     ctx.fillRect(x + 6, y + h + 3, w - 10, 4);
 
@@ -394,15 +400,16 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
         ctx.fillRect(rx + 2, ry + 1, 5, 2);
       }
     }
-
-    // Winter: snow on every roof step, chimney cap, icicles under the eave
-    snowCap(ctx, x + 14, y + 4, w - 28, 4);
-    snowCap(ctx, x + 8, y + 9, w - 16, 4);
-    snowCap(ctx, x + 5, y + 15, w - 10, 4);
-    snowCap(ctx, x + 3, y + 20, w - 6, 4);
-    snowCap(ctx, x + w - 30, y - 1, 16, 3);
-    icicles(ctx, x + 5, x + w - 5, y + 40, 1);
-    wireLights(ctx, b);
+    if (WINTER) {
+      // Winter: snow on every roof step, chimney cap, icicles under the eave
+      snowCap(ctx, x + 14, y + 4, w - 28, 4);
+      snowCap(ctx, x + 8, y + 9, w - 16, 4);
+      snowCap(ctx, x + 5, y + 15, w - 10, 4);
+      snowCap(ctx, x + 3, y + 20, w - 6, 4);
+      snowCap(ctx, x + w - 30, y - 1, 16, 3);
+      icicles(ctx, x + 5, x + w - 5, y + 40, 1);
+      wireLights(ctx, b);
+    }
 
     // Recessed timber door + stone doorstep
     ctx.fillStyle = "#b8b3a4";
@@ -418,7 +425,9 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + w / 2 - 1, y + h - 31, 2, 31);
     ctx.fillStyle = "#ffd65c";
     ctx.fillRect(x + w / 2 + 5, y + h - 17, 3, 3);
-    wreath(ctx, x + w / 2, y + h - 22, isNearby ? "#b36f36" : "#804921");
+    if (WINTER) {
+      wreath(ctx, x + w / 2, y + h - 22, isNearby ? "#b36f36" : "#804921");
+    }
 
     // Porch lantern beside door
     const lx = x + w / 2 + 16;
@@ -429,8 +438,8 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(lx, ly + 1, 5, 5);
 
     // Framed multipane windows + cute blooming flower boxes
-    const winCol = night > 0.28 ? "#ffd769" : "#f2c46a";
-    const winHi = night > 0.28 ? "#fff3b0" : "#ffe9a8";
+    const winCol = night > 0.28 ? "#ffd769" : (WINTER ? "#f2c46a" : "#7ec4e6");
+    const winHi = night > 0.28 ? "#fff3b0" : (WINTER ? "#ffe9a8" : "#bfe8fa");
     for (const wx of [x + 17, x + w - 37]) {
       ctx.fillStyle = INK_OUTLINE;
       ctx.fillRect(wx - 2, y + 46, 22, 19);
@@ -448,24 +457,30 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
       ctx.fillRect(wx - 3, y + 63, 24, 8);
       ctx.fillStyle = "#8a4f28";
       ctx.fillRect(wx - 2, y + 65, 22, 5);
-      ctx.fillStyle = PINE[1];
+      ctx.fillStyle = WINTER ? PINE[1] : "#3d8c37";
       ctx.fillRect(wx - 1, y + 61, 20, 4);
-      ctx.fillStyle = WINTER_PALETTE.red;
-      ctx.fillRect(wx + 1, y + 60, 3, 3);
-      ctx.fillRect(wx + 13, y + 60, 3, 3);
-      ctx.fillStyle = SNOW[0];
-      ctx.fillRect(wx + 4, y + 59, 8, 2);
-      ctx.fillRect(wx + 15, y + 60, 4, 1);
-      // Snow on the window lintel
-      ctx.fillStyle = SNOW[1];
-      ctx.fillRect(wx - 3, y + 44, 24, 3);
-      ctx.fillStyle = SNOW[3];
-      ctx.fillRect(wx - 2, y + 47, 22, 1);
+      ctx.fillStyle = WINTER ? WINTER_PALETTE.red : "#ff6b8a";
+      ctx.fillRect(wx + 1, y + 60, WINTER ? 3 : 4, 3);
+      ctx.fillRect(wx + 13, y + 60, WINTER ? 3 : 4, 3);
+      ctx.fillStyle = WINTER ? SNOW[0] : "#ffe066";
+      if (WINTER) {
+        ctx.fillRect(wx + 4, y + 59, 8, 2);
+        ctx.fillRect(wx + 15, y + 60, 4, 1);
+        // Snow on the window lintel
+        ctx.fillStyle = SNOW[1];
+        ctx.fillRect(wx - 3, y + 44, 24, 3);
+        ctx.fillStyle = SNOW[3];
+        ctx.fillRect(wx - 2, y + 47, 22, 1);
+      } else {
+        ctx.fillRect(wx + 7, y + 59, 4, 3);
+      }
     }
-    drift(ctx, x + 2, x + w, y + h + 1, x + w / 2 - 17, x + w / 2 + 17);
+    if (WINTER) {
+      drift(ctx, x + 2, x + w, y + h + 1, x + w / 2 - 17, x + w / 2 + 17);
+    }
   } else if (b.id === "shop") {
     // Soft ground shadow
-    ctx.fillStyle = "rgba(60, 86, 130, 0.32)";
+    ctx.fillStyle = WINTER ? "rgba(60, 86, 130, 0.32)" : "rgba(18, 38, 18, 0.34)";
     ctx.fillRect(x + 2, y + h - 6, w - 2, 11);
     ctx.fillRect(x + 6, y + h + 3, w - 10, 4);
 
@@ -497,10 +512,11 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + 8, y + 10, w - 16, 12);
     ctx.fillStyle = "#915d3b";
     ctx.fillRect(x + 12, y + 8, w - 24, 5);
-
-    snowCap(ctx, x + 12, y + 6, w - 24, 4);
-    snowCap(ctx, x + 5, y + 13, w - 10, 4);
-    snowCap(ctx, x + 3, y + 20, w - 6, 3);
+    if (WINTER) {
+      snowCap(ctx, x + 12, y + 6, w - 24, 4);
+      snowCap(ctx, x + 5, y + 13, w - 10, 4);
+      snowCap(ctx, x + 3, y + 20, w - 6, 3);
+    }
 
     // Striped scalloped café awning + shadow cast on wall
     ctx.fillStyle = "rgba(40, 20, 10, 0.25)";
@@ -515,9 +531,10 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
       ctx.fillStyle = red ? "#a63826" : "#e3d1ab";
       ctx.fillRect(ax + 1, y + 44, 12, 3);
     }
-
-    icicles(ctx, x + 6, x + w - 6, y + 48, 2);
-    wireLights(ctx, b);
+    if (WINTER) {
+      icicles(ctx, x + 6, x + w - 6, y + 48, 2);
+      wireLights(ctx, b);
+    }
 
     // Café door with glass pane
     ctx.fillStyle = INK_OUTLINE;
@@ -528,10 +545,12 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + 24, y + h - 27, 12, 11);
     ctx.fillStyle = "#ffd65c";
     ctx.fillRect(x + 35, y + h - 14, 3, 3);
-    wreath(ctx, x + 30, y + h - 25, "#6e401f");
+    if (WINTER) {
+      wreath(ctx, x + 30, y + h - 25, "#6e401f");
+    }
 
     // Large café display window with cozy interior shelf silhouettes
-    const winCol = night > 0.28 ? "#ffd769" : "#f2c46a";
+    const winCol = night > 0.28 ? "#ffd769" : (WINTER ? "#f2c46a" : "#92cde8");
     ctx.fillStyle = INK_OUTLINE;
     ctx.fillRect(x + 50, y + 51, 60, 27);
     ctx.fillStyle = "#693b1c";
@@ -539,7 +558,7 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillStyle = winCol;
     ctx.fillRect(x + 55, y + 56, 50, 17);
     // Interior bottles/cups silhouettes + diagonal glass sheen
-    ctx.fillStyle = night > 0.28 ? "#c77a28" : "#c58a3a";
+    ctx.fillStyle = night > 0.28 ? "#c77a28" : (WINTER ? "#c58a3a" : "#5e9eb8");
     ctx.fillRect(x + 55, y + 66, 50, 2);
     ctx.fillRect(x + 60, y + 61, 4, 5);
     ctx.fillRect(x + 67, y + 62, 5, 4);
@@ -581,20 +600,22 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + w - 14, y + h - 7, 8, 6);
     ctx.fillStyle = "#3f9c3d";
     ctx.fillRect(x + w - 15, y + h - 12, 10, 5);
-    ctx.fillStyle = PINE[3];
+    ctx.fillStyle = WINTER ? PINE[3] : "#76d156";
     ctx.fillRect(x + w - 13, y + h - 13, 6, 3);
-    ctx.fillStyle = WINTER_PALETTE.red;
-    ctx.fillRect(x + w - 11, y + h - 11, 2, 2);
-    ctx.fillStyle = SNOW[0];
-    ctx.fillRect(x + w - 15, y + h - 13, 4, 2);
-    // Snow on window ledge, chalkboard and foundation
-    ctx.fillStyle = SNOW[1];
-    ctx.fillRect(x + 48, y + 48, 64, 3);
-    ctx.fillRect(x + 2, y + h - 17, 13, 2);
-    drift(ctx, x + 2, x + w, y + h + 1, x + 16, x + 44);
+    if (WINTER) {
+      ctx.fillStyle = WINTER_PALETTE.red;
+      ctx.fillRect(x + w - 11, y + h - 11, 2, 2);
+      ctx.fillStyle = SNOW[0];
+      ctx.fillRect(x + w - 15, y + h - 13, 4, 2);
+      // Snow on window ledge, chalkboard and foundation
+      ctx.fillStyle = SNOW[1];
+      ctx.fillRect(x + 48, y + 48, 64, 3);
+      ctx.fillRect(x + 2, y + h - 17, 13, 2);
+      drift(ctx, x + 2, x + w, y + h + 1, x + 16, x + 44);
+    }
   } else if (b.id === "board") {
     // Ground shadow
-    ctx.fillStyle = "rgba(60, 86, 130, 0.32)";
+    ctx.fillStyle = WINTER ? "rgba(60, 86, 130, 0.32)" : "rgba(18, 38, 18, 0.34)";
     ctx.fillRect(x + 6, y + h - 6, w - 12, 9);
     // Outlined timber posts
     ctx.fillStyle = INK_OUTLINE;
@@ -640,15 +661,16 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + 8, y + 3, w - 16, 7);
     ctx.fillStyle = "#d97a52";
     ctx.fillRect(x + 12, y + 3, w - 24, 2);
-
-    snowCap(ctx, x + 7, y + 1, w - 14, 4);
-    snowCap(ctx, x + 3, y + 8, w - 6, 3);
-    icicles(ctx, x + 4, x + w - 4, y + 18, 3);
-    wireLights(ctx, b);
-    // Snow along the top of the corkboard + drifts at the posts
-    ctx.fillStyle = SNOW[1];
-    ctx.fillRect(x + 9, y + 46, w - 18, 2);
-    drift(ctx, x + 6, x + w - 4, y + h + 2, -1, -1);
+    if (WINTER) {
+      snowCap(ctx, x + 7, y + 1, w - 14, 4);
+      snowCap(ctx, x + 3, y + 8, w - 6, 3);
+      icicles(ctx, x + 4, x + w - 4, y + 18, 3);
+      wireLights(ctx, b);
+      // Snow along the top of the corkboard + drifts at the posts
+      ctx.fillStyle = SNOW[1];
+      ctx.fillRect(x + 9, y + 46, w - 18, 2);
+      drift(ctx, x + 6, x + w - 4, y + h + 2, -1, -1);
+    }
 
     // Small hanging side lantern
     ctx.fillStyle = INK_OUTLINE;
@@ -657,7 +679,7 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + w - 8, y + 20, 4, 4);
   } else if (b.id === "crops") {
     // Ground shadow + outlined rustic timber raised-bed garden
-    ctx.fillStyle = "rgba(60, 86, 130, 0.3)";
+    ctx.fillStyle = WINTER ? "rgba(60, 86, 130, 0.3)" : "rgba(18, 38, 18, 0.3)";
     ctx.fillRect(x + 2, y + 10, w - 4, h - 10);
     ctx.fillStyle = INK_OUTLINE;
     ctx.fillRect(x + 2, y + 4, w - 4, h - 8);
@@ -718,19 +740,20 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
         }
       }
     }
-
-    // Winter: snow rim on the frame, drifts across the soil, caps on the posts
-    ctx.fillStyle = SNOW[1];
-    ctx.fillRect(x + 4, y + 5, w - 8, 2);
-    for (let sx = x + 10; sx < x + w - 14; sx += 17) {
-      ctx.fillRect(sx, y + 12, 9, 3);
-      ctx.fillRect(sx + 6, y + h - 14, 8, 2);
+    if (WINTER) {
+      // Winter: snow rim on the frame, drifts across the soil, caps on the posts
+      ctx.fillStyle = SNOW[1];
+      ctx.fillRect(x + 4, y + 5, w - 8, 2);
+      for (let sx = x + 10; sx < x + w - 14; sx += 17) {
+        ctx.fillRect(sx, y + 12, 9, 3);
+        ctx.fillRect(sx + 6, y + h - 14, 8, 2);
+      }
+      ctx.fillStyle = SNOW[0];
+      for (const [cxp, cyp] of [[x + 2, y + 3], [x + w - 9, y + 3], [x + 2, y + h - 11], [x + w - 9, y + h - 11]]) {
+        ctx.fillRect(cxp, cyp - 1, 7, 3);
+      }
+      wireLights(ctx, b);
     }
-    ctx.fillStyle = SNOW[0];
-    for (const [cxp, cyp] of [[x + 2, y + 3], [x + w - 9, y + 3], [x + 2, y + h - 11], [x + w - 9, y + h - 11]]) {
-      ctx.fillRect(cxp, cyp - 1, 7, 3);
-    }
-    wireLights(ctx, b);
 
     // Cute wooden garden sign at top entrance
     ctx.fillStyle = INK_OUTLINE;
@@ -744,8 +767,10 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + 76, y - 8, 4, 4);
     ctx.fillStyle = "#ffd23f";
     ctx.fillRect(x + 77, y - 9, 2, 2);
-    ctx.fillStyle = SNOW[0];
-    ctx.fillRect(x + 66, y - 13, 24, 3);
+    if (WINTER) {
+      ctx.fillStyle = SNOW[0];
+      ctx.fillRect(x + 66, y - 13, 24, 3);
+    }
 
     // Tiny metallic watering can sitting on bottom-right corner
     ctx.fillStyle = INK_OUTLINE;
@@ -756,7 +781,7 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + w - 20, y + h - 12, 8, 2);
     ctx.fillRect(x + w - 12, y + h - 11, 3, 2);
   } else if (b.id === "mail") {
-    ctx.fillStyle = "rgba(60, 86, 130, 0.32)";
+    ctx.fillStyle = WINTER ? "rgba(60, 86, 130, 0.32)" : "rgba(18, 38, 18, 0.34)";
     ctx.fillRect(x + 6, y + h - 5, 20, 7);
     // Outlined post + rounded classic blue mailbox
     ctx.fillStyle = INK_OUTLINE;
@@ -777,11 +802,12 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
     ctx.fillRect(x + 9, y + 3, 12, 2);
     ctx.fillStyle = "#264673";
     ctx.fillRect(x + 7, y + 8, 10, 2);
-
-    snowCap(ctx, x + 6, y - 1, 20, 3);
-    icicles(ctx, x + 7, x + 24, y + 17, 4);
-    wireLights(ctx, b);
-    drift(ctx, x + 2, x + 30, y + h + 1, -1, -1);
+    if (WINTER) {
+      snowCap(ctx, x + 6, y - 1, 20, 3);
+      icicles(ctx, x + 7, x + 24, y + 17, 4);
+      wireLights(ctx, b);
+      drift(ctx, x + 2, x + 30, y + h + 1, -1, -1);
+    }
 
     // Red mail flag (raised when quest target)
     ctx.fillStyle = INK_OUTLINE;
@@ -808,31 +834,52 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
 // highlights and progress markers live. Only the latest lighting/door variant is retained.
 const facades = new Map();
 
-function drawSwayingCrops(x, y, timeSec) {
+function drawSwayingCrops(x, y, timeSec, g = ctx) {
   const rySun = y + 16;
   const ryCar = y + 64;
   for (let c = 0; c < 6; c++) {
     const cxp = x + 21 + c * 21;
     const swaySun = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 2 + c) * 1);
-    ctx.fillStyle = INK_OUTLINE;
-    ctx.fillRect(cxp - 1 + swaySun, rySun - 4, 12, 11);
-    ctx.fillStyle = "#ffca2b";
-    ctx.fillRect(cxp + swaySun, rySun - 3, 10, 9);
-    ctx.fillStyle = "#ffe875";
-    ctx.fillRect(cxp + 1 + swaySun, rySun - 3, 8, 3);
-    ctx.fillStyle = "#5c2e14";
-    ctx.fillRect(cxp + 3 + swaySun, rySun, 4, 4);
-    ctx.fillStyle = SNOW[0];
-    ctx.fillRect(cxp + 1 + swaySun, rySun - 5, 8, 2);
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(cxp - 1 + swaySun, rySun - 4, 12, 11);
+    g.fillStyle = "#ffca2b";
+    g.fillRect(cxp + swaySun, rySun - 3, 10, 9);
+    g.fillStyle = "#ffe875";
+    g.fillRect(cxp + 1 + swaySun, rySun - 3, 8, 3);
+    g.fillStyle = "#5c2e14";
+    g.fillRect(cxp + 3 + swaySun, rySun, 4, 4);
+    if (WINTER) {
+      g.fillStyle = SNOW[0];
+      g.fillRect(cxp + 1 + swaySun, rySun - 5, 8, 2);
+    }
 
     const swayCar = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 2 + c + 2) * 1);
-    ctx.fillStyle = "#1f5425";
-    ctx.fillRect(cxp + 1 + swayCar, ryCar - 2, 9, 7);
-    ctx.fillStyle = "#52ba45";
-    ctx.fillRect(cxp + 2 + swayCar, ryCar - 1, 7, 5);
-    ctx.fillStyle = SNOW[1];
-    ctx.fillRect(cxp + 2 + swayCar, ryCar - 2, 7, 2);
+    g.fillStyle = "#1f5425";
+    g.fillRect(cxp + 1 + swayCar, ryCar - 2, 9, 7);
+    g.fillStyle = "#52ba45";
+    g.fillRect(cxp + 2 + swayCar, ryCar - 1, 7, 5);
+    g.fillStyle = WINTER ? SNOW[1] : "#8ee060";
+    if (WINTER) {
+      g.fillRect(cxp + 2 + swayCar, ryCar - 2, 7, 2);
+    } else {
+      g.fillRect(cxp + 3 + swayCar, ryCar - 1, 3, 2);
+    }
   }
+}
+
+// Chỉ hình công trình, không dấu nhiệm vụ hay khung chọn, theo tọa độ bản đồ. Dùng cho cuộn phim.
+const filmFacades = new Map();
+export function drawFacade(g, b, ts, timeSec) {
+  const x = b.tx * TILE, y = b.ty * TILE, pad = 16, variant = ts.nightFactor > 0.28;
+  let item = filmFacades.get(b.id);
+  if (item?.variant !== variant) {
+    const image = makeOffscreen(b.tw * TILE + pad * 2, b.th * TILE + pad * 2), layer = image.getContext("2d");
+    layer.translate(pad - x, pad - y);
+    paintBuilding(layer, b, ts, timeSec, false, false);
+    filmFacades.set(b.id, item = { image, variant });
+  }
+  g.drawImage(item.image, x - pad, y - pad);
+  if (b.id === "crops") drawSwayingCrops(x, y, timeSec, g);
 }
 
 export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
@@ -860,8 +907,10 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
     }
     ctx.drawImage(item.image, x - pad, y - pad);
     if (crops) drawSwayingCrops(x, y, timeSec);
-    const bulbs = BUILDING_LIGHTS.get(b.id);
-    if (bulbs) drawBulbs(ctx, bulbs, b.tx, timeSec);
+    if (WINTER) {
+      const bulbs = BUILDING_LIGHTS.get(b.id);
+      if (bulbs) drawBulbs(ctx, bulbs, b.tx, timeSec);
+    }
   }
 
   if (b.id === "home" && !REDUCED_MOTION) {
@@ -870,7 +919,7 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
       const sx = Math.floor(x + w - 24 + Math.sin(p * 5 + s) * 4);
       const sy = Math.floor(y - 3 - p * 20);
       const sz = 4 + Math.floor(p * 4);
-      ctx.fillStyle = `rgba(236, 242, 250, ${((1 - p) * 0.62).toFixed(2)})`;
+      ctx.fillStyle = WINTER ? `rgba(236, 242, 250, ${((1 - p) * 0.62).toFixed(2)})` : `rgba(255, 250, 238, ${((1 - p) * 0.58).toFixed(2)})`;
       ctx.fillRect(sx, sy, sz, sz - 1);
     }
   }
@@ -943,32 +992,57 @@ export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {
 
 // Hero oak is now the decorated Christmas tree (same anchor: sprite at t.x-38, t.y-68).
 // Lights twinkle at runtime on top of the cached sprite; pines/bushes use snow-covered sprites.
+// Cây thông lớn cùng đèn nhấp nháy, theo tọa độ bản đồ.
+export function drawXmasTree(g, timeSec) {
+  if (!xmasTree) xmasTree = buildXmasTree();
+  const ox = Math.round(OAK.x - 38), oy = Math.round(OAK.y - 68);
+  g.drawImage(xmasTree, ox, oy);
+  for (let i = 0; i < TREE_LIGHTS.length; i++) {
+    const p = TREE_LIGHTS[i];
+    const on = REDUCED_MOTION || Math.sin(timeSec * 3 + i * 1.7) > -0.5;
+    g.fillStyle = on ? lightColor(i + 1, timeSec, REDUCED_MOTION) : PINE[0];
+    g.fillRect(ox + p.x - 1, oy + p.y, 2, 2);
+  }
+}
+export const treeLights = () => TREE_LIGHTS.map((p) => ({ x: OAK.x - 38 + p.x, y: OAK.y - 68 + p.y }));
+
 export function drawTree(t, timeSec) {
   if (t.kind === "oak") {
-    if (!xmasTree) xmasTree = buildXmasTree();
-    const ox = Math.round(t.x - 38);
-    const oy = Math.round(t.y - 68);
-    ctx.drawImage(xmasTree, ox, oy);
-    for (let i = 0; i < TREE_LIGHTS.length; i++) {
-      const p = TREE_LIGHTS[i];
-      const on = REDUCED_MOTION || Math.sin(timeSec * 3 + i * 1.7) > -0.5;
-      ctx.fillStyle = on ? lightColor(i + 1, timeSec, REDUCED_MOTION) : PINE[0];
-      ctx.fillRect(ox + p.x - 1, oy + p.y, 2, 2);
-    }
-    if (!REDUCED_MOTION) {
-      // Star sparkle
-      const s = Math.sin(timeSec * 4);
-      if (s > 0.2) {
-        ctx.fillStyle = "#fff6c4";
-        const len = s > 0.7 ? 5 : 3;
-        ctx.fillRect(ox + 37, oy + 5 - len, 2, len);
-        ctx.fillRect(ox + 33 - (len >> 1), oy + 5, len + 2, 1);
-        ctx.fillRect(ox + 40, oy + 5, len, 1);
+    if (WINTER) {
+      const ox = Math.round(t.x - 38);
+      const oy = Math.round(t.y - 68);
+      drawXmasTree(ctx, timeSec);
+      if (!REDUCED_MOTION) {
+        // Star sparkle
+        const s = Math.sin(timeSec * 4);
+        if (s > 0.2) {
+          ctx.fillStyle = "#fff6c4";
+          const len = s > 0.7 ? 5 : 3;
+          ctx.fillRect(ox + 37, oy + 5 - len, 2, len);
+          ctx.fillRect(ox + 33 - (len >> 1), oy + 5, len + 2, 1);
+          ctx.fillRect(ox + 40, oy + 5, len, 1);
+        }
       }
+    } else {
+      ctx.drawImage(SPRITES.oak, Math.round(t.x - 38), Math.round(t.y - 68));
+      if (REDUCED_MOTION) return;
+      // Stagger two drifting leaves without allocating persistent particles.
+      for (let i = 0; i < 2; i++) {
+        const phase = (timeSec / 6 + i * 0.5) % 1;
+        if (phase > 0.72) continue;
+        const x = Math.round(t.x - 19 + i * 34 + phase * 21 + Math.sin(phase * 13) * 6);
+        const y = Math.round(t.y - 34 + phase * 66);
+        ctx.globalAlpha = Math.min(1, phase * 12, (0.72 - phase) * 10);
+        ctx.fillStyle = "#5a702b";
+        ctx.fillRect(x, y, 4, 2);
+        ctx.fillStyle = "#e7d755";
+        ctx.fillRect(x + (Math.sin(phase * 19) > 0 ? 0 : 2), y - 1, 2, 2);
+      }
+      ctx.globalAlpha = 1;
     }
   } else if (t.kind === "bush") {
-    ctx.drawImage(snowySprite("bush"), Math.round(t.x - 14), Math.round(t.y - 16));
+    ctx.drawImage(WINTER ? snowySprite("bush") : SPRITES.bush, Math.round(t.x - 14), Math.round(t.y - 16));
   } else {
-    ctx.drawImage(snowySprite("pine"), Math.round(t.x - 21), Math.round(t.y - 49));
+    ctx.drawImage(WINTER ? snowySprite("pine") : SPRITES.pine, Math.round(t.x - 21), Math.round(t.y - 49));
   }
 }

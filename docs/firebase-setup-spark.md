@@ -13,7 +13,7 @@
 | `api/profile.js` | `GET`/`POST /api/profile` — Nhớ khách quen: lưu `visitorName`, `appearance`, `lastCountry`/`lastRegion`/`lastCity` vào `visitors`, nhận ra lần sau bằng cookie `nam_guest` đã ký (HttpOnly, 90 ngày, gia hạn mỗi lần ghé). **Không nhận diện bằng IP hay vị trí** |
 | `api/messages.js` | `POST` & `DELETE /api/messages` — Hộp thư **Viết thư riêng gửi Nam** (1–500 ký tự, không yêu cầu bật thống kê, chống trùng bằng `.create()`, thu hồi bằng mã xóa SHA-256) |
 | `api/privacy.js` | `POST /api/privacy` — Tắt thống kê, xóa `visitors` + `visitStarts`, gỡ liên kết `visitorUid` khỏi thư |
-| `api/maintenance/purge.js` | Dọn theo lô bản ghi quá hạn (24h / 90 ngày / 180 ngày) bằng Bearer `PURGE_SECRET`, thay cho Firestore TTL (vốn đòi Blaze) |
+| `api/maintenance/purge.js` | Dọn theo lô bản ghi quá hạn (24h / 90 ngày / 180 ngày), lặp tới khi hết, tối đa 2.000 bản ghi mỗi loại một lần chạy, bằng Bearer `PURGE_SECRET`, thay cho Firestore TTL (vốn đòi Blaze) |
 | `scripts/dev-server.mjs` | Server local phục vụ đồng thời game (`index.html`, `src/`, `styles/`) và `/api/*`, chặn tuyệt đối truy cập tĩnh vào `server/`, `api/`, `.env*` |
 
 ## 2. Chạy thử ngay với Firebase Emulator (không cần khóa thật)
@@ -70,8 +70,10 @@ npm run dev:emulator
    ```
    Mở `http://127.0.0.1:8765/`, nhập tên rồi bấm **OK, nhớ mình**, tải lại trang (phải vào thẳng vườn, không hỏi tên) và gửi 1 lá thư thử trong **Hộp thư (phím `5`)** — sau đó mở **Firebase Console → Firestore Database** để xem ngay 3 collection `visitors`, `dailyRegions`, và `messages`.
 
+   Thử trên điện thoại cùng Wi-Fi: chạy `npm run dev:lan` rồi mở IPv4 của máy tính ở cổng 8765. **Không dùng `python -m http.server`** khi đã có `.env.local`, vì nó cho người cùng mạng tải tệp khóa.
+
 ## 4. Khi nào muốn đưa lên Vercel sau này
 
 - Các tệp `api/profile.js`, `api/visits.js`, `api/messages.js`, `api/privacy.js`, `api/maintenance/purge.js` đã đúng chuẩn Vercel Node.js Functions (chỉ dùng **5/12** hàm của gói Hobby).
-- Chỉ cần cấu hình các biến môi trường từ `.env.local` vào **Vercel Project Settings → Environment Variables**, rồi deploy lại. `vercel.json` đã đặt sẵn lệnh build ra `dist` (không lộ tài liệu/mã server) và lịch dọn dữ liệu quá hạn mỗi ngày (cần `CRON_SECRET`, chỉ chạy trên Production).
+- Chỉ cần cấu hình các biến môi trường từ `.env.local` vào **Vercel Project Settings → Environment Variables**, **chỉ chọn Production** để bản Preview không ghi vào dữ liệu thật, rồi deploy lại. `vercel.json` đã đặt sẵn lệnh build ra `dist` (không lộ tài liệu/mã server) và lịch dọn dữ liệu quá hạn mỗi ngày (cần `CRON_SECRET`, chỉ chạy trên Production).
 - Khi chưa có biến môi trường, API trả 503 và game tự chạy như bản tĩnh: không có nút "nhớ mình", không có ô viết thư.

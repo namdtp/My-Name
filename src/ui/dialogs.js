@@ -1,3 +1,5 @@
+import { letters } from "../core/letters.js";
+import { openFarewell } from "./farewell.js";
 import { REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { SFX } from "../core/audio.js";
 import {
@@ -40,7 +42,6 @@ export let dialogOpen = false;
 let lastFocusEl = null;
 let pendingEndingAfterClose = false;
 let endingTimer = null;
-let lastBookQuoteIdx = -1;
 
 function clearPendingEndingTimer() {
   if (endingTimer) {
@@ -51,7 +52,7 @@ function clearPendingEndingTimer() {
 
 function finishTypewriter() {
   if (!typeQueue) return;
-  clearInterval(typeTimer);
+  cancelAnimationFrame(typeTimer);
   for (const item of typeQueue) {
     item.el.textContent = item.full;
   }
@@ -59,7 +60,7 @@ function finishTypewriter() {
 }
 
 function runTypewriter(container) {
-  clearInterval(typeTimer);
+  cancelAnimationFrame(typeTimer);
   typeQueue = null;
   if (REDUCED_MOTION) return;
   const nodes = Array.from(container.querySelectorAll(".tw"));
@@ -67,22 +68,31 @@ function runTypewriter(container) {
   const queue = nodes.map((el) => {
     const full = el.textContent;
     el.textContent = "";
-    return { el, full, idx: 0 };
+    const node = document.createTextNode("");
+    el.append(node);
+    return { el, node, full, chars: letters(full), idx: 0 };
   });
   typeQueue = queue;
   let cur = 0;
-  typeTimer = setInterval(() => {
-    if (cur >= queue.length) {
-      clearInterval(typeTimer);
-      typeQueue = null;
-      return;
+  // Giữ nhịp cũ (2 ký tự / 24 ms), mỗi lần vẽ chỉ sửa DOM một lần.
+  let last = performance.now(), elapsed = 0;
+  function type(now) {
+    elapsed += Math.min(72, Math.max(0, now - last));
+    last = now;
+    const ticks = Math.floor(elapsed / 24);
+    if (ticks > 0) {
+      elapsed -= ticks * 24;
+      const item = queue[cur];
+      const end = Math.min(item.chars.length, item.idx + ticks * 2);
+      item.node.appendData(item.chars.slice(item.idx, end).join(""));
+      item.idx = end;
+      SFX.type();
+      if (end === item.chars.length) cur++;
     }
-    const item = queue[cur];
-    item.idx += 2;
-    item.el.textContent = item.full.slice(0, item.idx);
-    SFX.type();
-    if (item.idx >= item.full.length) cur++;
-  }, 24);
+    if (cur < queue.length) typeTimer = requestAnimationFrame(type);
+    else typeQueue = null;
+  }
+  typeTimer = requestAnimationFrame(type);
 }
 
 // Tap inside dialog body to skip typewriter animation immediately
@@ -122,7 +132,7 @@ function openModal({ por, kicker, title, html, meta, ending = false, closeLabel 
 
 export function closeModal() {
   if (!dialogOpen) return;
-  clearInterval(typeTimer);
+  cancelAnimationFrame(typeTimer);
   typeQueue = null;
   dialogOpen = false;
   dialogEl.style.transform = "";
@@ -194,13 +204,10 @@ export function openBuildingDialog(id) {
   const visitorName = getVisitorName();
   const safeName = escapeHtml(visitorName);
   let titleText = info.title;
-  let bodyHtml = info.html;
+  const bodyHtml = info.html(!isNew);
 
-  // Personalize Nam's greeting inside his house with the visitor's name
-  if (id === "home") {
-    titleText = progress.visitorName ? DIALOG_COPY.homeGreetingTitle(visitorName) : info.title;
-    bodyHtml = info.html(safeName);
-  }
+  // Nam gọi khách bằng tên ngay trên tiêu đề khi khách đã để lại tên.
+  if (id === "home" && progress.visitorName) titleText = DIALOG_COPY.homeGreetingTitle(visitorName);
 
   const nextId = getNextQuestId();
   const remaining = QUEST_ORDER.length - progress.visited.length;
@@ -244,17 +251,21 @@ export function openBuildingDialog(id) {
   }
 }
 
-// ---- Tủ sách: Rút câu châm ngôn ngẫu nhiên ----
-function pickRandomBookQuote() {
-  if (BOOK_QUOTES.length <= 1) return BOOK_QUOTES[0];
-  let idx = Math.floor(Math.random() * BOOK_QUOTES.length);
-  if (idx === lastBookQuoteIdx) idx = (idx + 1) % BOOK_QUOTES.length;
-  lastBookQuoteIdx = idx;
-  return BOOK_QUOTES[idx];
+// ---- Tủ sách: rút lần lượt cho hết cả tủ rồi mới xáo lại, không gặp lại ngay câu vừa đọc ----
+let shelf = [];
+let lastBook = null;
+export function nextBookQuote() {
+  if (!shelf.length) {
+    shelf = BOOK_QUOTES.map((quote) => [Math.random(), quote]).sort((a, b) => a[0] - b[0]).map(([, quote]) => quote);
+    if (shelf[0] === lastBook) shelf.push(shelf.shift());
+  }
+  return (lastBook = shelf.shift());
 }
 
 export function openBookshelfDialog() {
-  const q = pickRandomBookQuote();
+  const q = nextBookQuote();
+  const source = [q.author, q.at, q.from && DIALOG_COPY.bookshelf.translated(q.from)].filter(Boolean).join(" · ");
+  emitGardenEvent("garden:book-read");
   SFX.page();
   vibrate(12);
   spawnBurst(ROOM_ACTORS.bookshelf.x, ROOM_ACTORS.bookshelf.y - 24, ["#ffe26a", "#fff7d6", "#ff9e7d"], 10);
@@ -268,7 +279,7 @@ export function openBookshelfDialog() {
       <div class="quote-card">
         <div class="quote-mark" aria-hidden="true">“</div>
         <p class="quote-text tw">${escapeHtml(q.text)}</p>
-        <div class="quote-author">— ${escapeHtml(q.author)}</div>
+        <div class="quote-author"><cite>${escapeHtml(q.book)}</cite>${escapeHtml(source)}</div>
       </div>
       <div class="row">
         <button type="button" class="btn btn-primary" id="btn-next-quote">${DIALOG_COPY.bookshelf.nextBtn}</button>
@@ -317,10 +328,11 @@ export function openTodolistDialog() {
   const btnCheer = dlgBody.querySelector("#btn-cheer-nam");
   if (btnCheer) {
     btnCheer.addEventListener("click", () => {
+      emitGardenEvent("garden:cheer");
       SFX.pick();
       vibrate(15);
       spawnHearts(namNpc.x, namNpc.y - 16);
-      showToast(DIALOG_COPY.todolist.cheerToast(getVisitorName()), 3200);
+      showToast(DIALOG_COPY.todolist.cheerToast, 3200);
       btnCheer.textContent = DIALOG_COPY.todolist.cheeredBtn;
     });
   }
@@ -355,8 +367,8 @@ export function openEndingDialog() {
   const safeName = escapeHtml(getVisitorName());
   const allSecrets = progress.secrets.length >= SECRETS.length;
   const secretBonus = allSecrets
-    ? `<div class="item"><h3>${ENDING_COPY.secretBonusTitle}</h3><small>${ENDING_COPY.secretBonusText(safeName)}</small></div>`
-    : `<div class="clue-box">${ENDING_COPY.secretHint(safeName, SECRETS.length - progress.secrets.length)}</div>`;
+    ? `<div class="item"><h3>${ENDING_COPY.secretBonusTitle}</h3><small>${ENDING_COPY.secretBonusText}</small></div>`
+    : `<div class="clue-box">${ENDING_COPY.secretHint(SECRETS.length - progress.secrets.length)}</div>`;
 
   openModal({
     por: ENDING_COPY.por,
@@ -367,6 +379,7 @@ export function openEndingDialog() {
     meta: ENDING_COPY.meta(getVisitorName()),
     html: `
       <p class="tw">${ENDING_COPY.intro(safeName)}</p>
+      ${ENDING_COPY.body.map((text) => `<p>${text}</p>`).join("")}
       <div class="ending-stats">
         <div class="stat-tile"><strong>${progress.visited.length}/5</strong><small>Góc đã ghé</small></div>
         <div class="stat-tile"><strong>${progress.secrets.length}/3</strong><small>Bí mật</small></div>
@@ -377,7 +390,14 @@ export function openEndingDialog() {
         <a class="btn btn-primary" data-outbound="instagram" href="${CONTACT.instagram}" target="_blank" rel="noopener">📸 Nhắn Instagram</a>
         <a class="btn" data-outbound="email" href="mailto:${CONTACT.email}" target="_blank" rel="noopener">✉️ Email</a>
       </div>
+      <div class="row">
+        <button type="button" class="btn" id="btn-farewell-film">${ENDING_COPY.filmBtn}</button>
+      </div>
     `
+  });
+  dlgBody.querySelector("#btn-farewell-film").addEventListener("click", () => {
+    closeModal();
+    openFarewell();
   });
 }
 

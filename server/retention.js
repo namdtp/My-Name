@@ -5,47 +5,42 @@ export const VISIT_START_TTL_MS = 24 * 60 * 60 * 1000;         // 24 hours idemp
 export const VISITOR_INACTIVE_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 days inactive visitors
 export const MESSAGE_TTL_MS = 180 * 24 * 60 * 60 * 1000;       // 180 days mailbox retention
 
-async function deleteQueryBatch(db, query) {
-  const snap = await query.get();
-  if (snap.empty) return { deleted: 0, hasMore: false };
-  const batch = db.batch();
-  for (const doc of snap.docs) {
-    batch.delete(doc.ref);
+// Một lần chạy xóa tối đa 20 lô mỗi loại và dừng sau 8 giây: đủ cho nhiều khách,
+// mà không vượt giờ chạy của hàm Vercel hay 20.000 lượt xóa mỗi ngày của gói Spark.
+const MAX_ROUNDS = 20;
+const TIME_BUDGET_MS = 8000;
+
+async function deleteAll(db, query, limit, deadline) {
+  let deleted = 0;
+  for (let round = 0; round < MAX_ROUNDS && Date.now() < deadline; round++) {
+    const snap = await query.get();
+    if (!snap.empty) {
+      const batch = db.batch();
+      for (const doc of snap.docs) batch.delete(doc.ref);
+      await batch.commit();
+      deleted += snap.size;
+    }
+    if (snap.size < limit) return { deleted, hasMore: false };
   }
-  await batch.commit();
-  return { deleted: snap.size, hasMore: snap.size > 0 };
+  return { deleted, hasMore: true };
 }
 
 /**
  * Deletes expired records in small Spark-safe batches (no Firestore TTL / Blaze required).
+ * `hasMore` = stopped at the round or time limit; the next run continues.
  */
 export async function purgeExpiredRecords(db, { nowMs = Date.now(), batchLimit = 100 } = {}) {
   const limit = Math.max(1, Math.min(200, Number(batchLimit) || 100));
-  const nowTs = Timestamp.fromMillis(nowMs);
-  const visitorCutoffTs = Timestamp.fromMillis(nowMs - VISITOR_INACTIVE_TTL_MS);
-
-  const visitStartsRes = await deleteQueryBatch(
-    db,
-    db.collection("visitStarts").where("expiresAt", "<=", nowTs).limit(limit)
-  );
-  const visitorsRes = await deleteQueryBatch(
-    db,
-    db.collection("visitors").where("lastActiveAt", "<=", visitorCutoffTs).limit(limit)
-  );
-  const messagesRes = await deleteQueryBatch(
-    db,
-    db.collection("messages").where("expiresAt", "<=", nowTs).limit(limit)
-  );
-
+  const deadline = Date.now() + TIME_BUDGET_MS;
+  const now = Timestamp.fromMillis(nowMs);
+  const expired = (name, field, cutoff) => deleteAll(db, db.collection(name).where(field, "<=", cutoff).limit(limit), limit, deadline);
+  const [visitStarts, visitors, messages] = await Promise.all([
+    expired("visitStarts", "expiresAt", now),
+    expired("visitors", "lastActiveAt", Timestamp.fromMillis(nowMs - VISITOR_INACTIVE_TTL_MS)),
+    expired("messages", "expiresAt", now)
+  ]);
   return {
-    deleted: {
-      visitStarts: visitStartsRes.deleted,
-      visitors: visitorsRes.deleted,
-      messages: messagesRes.deleted
-    },
-    hasMore:
-      visitStartsRes.deleted >= limit ||
-      visitorsRes.deleted >= limit ||
-      messagesRes.deleted >= limit
+    deleted: { visitStarts: visitStarts.deleted, visitors: visitors.deleted, messages: messages.deleted },
+    hasMore: visitStarts.hasMore || visitors.hasMore || messages.hasMore
   };
 }

@@ -108,7 +108,8 @@ export function createDevServer(deps = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   loadLocalEnv(ROOT);
   const port = Number(process.env.PORT) || 8765;
-  const host = process.env.HOST || "127.0.0.1";
+  // --lan: mở cho điện thoại cùng Wi-Fi; máy chủ này vẫn chỉ trả index.html, src/ và styles/
+  const host = process.argv.includes("--lan") ? "0.0.0.0" : process.env.HOST || "127.0.0.1";
   const server = createDevServer();
   server.listen(port, host, () => {
     const mode = process.env.FIRESTORE_EMULATOR_HOST

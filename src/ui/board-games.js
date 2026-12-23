@@ -17,7 +17,6 @@ import {
 } from "../game/caro.js";
 import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
-import { getVisitorName } from "../core/profile.js";
 import { ROOM_ACTORS } from "../data/world.js";
 import { BOARDGAME_COPY, NAM_ROOM_REACTIONS } from "../data/content.js";
 import { player, spawnBurst, resetNamFollower, setNamRoomSpeech } from "../game/entities.js";
@@ -50,7 +49,7 @@ function saveBoardScores() {}
 function syncScoreBadge() {
   if (!scoreBadge) return;
   const s = boardScores[activeMode] || { win: 0, lose: 0, draw: 0 };
-  scoreBadge.textContent = `Bạn ${s.win}–${s.lose} Nam`;
+  scoreBadge.textContent = BOARDGAME_COPY.score(s.win, s.lose);
 }
 
 function recordMatchOutcome(mode, outcome) {
@@ -242,7 +241,7 @@ function handleChessSquareClick(r, c) {
     if (chessState.status === "checkmate_w") {
       SFX.fanfare();
       recordMatchOutcome("chess", "win");
-      setNamMessage(cc.playerWin(getVisitorName()));
+      setNamMessage(cc.playerWin);
       renderChessBoard();
       return;
     }
@@ -356,7 +355,7 @@ function handleCaroCellClick(r, c) {
   if (caroState.winner === "X") {
     SFX.fanfare();
     recordMatchOutcome("caro", "win");
-    setNamMessage(cr.playerWin(getVisitorName()));
+    setNamMessage(cr.playerWin);
     renderCaroBoard();
     return;
   }
@@ -417,9 +416,9 @@ export function switchBoardGameMode(mode) {
   chessLegalTargets = [];
   SFX.pick();
   if (mode === "chess") {
-    setNamMessage(BOARDGAME_COPY.chess.switchTo(getVisitorName()));
+    setNamMessage(BOARDGAME_COPY.chess.switchTo);
   } else {
-    setNamMessage(BOARDGAME_COPY.caro.switchTo(getVisitorName()));
+    setNamMessage(BOARDGAME_COPY.caro.switchTo);
   }
   renderActiveGame();
 }
@@ -433,7 +432,7 @@ export function openSofaBoardGame(initialMode = activeMode) {
   player.seatedOnSofa = true;
   player.x = ROOM_ACTORS.sofa.seatPlayerX;
   player.y = ROOM_ACTORS.sofa.seatY;
-  player.dir = "down";
+  player.dir = "up";
   player.moving = false;
   player.target = null;
   spawnBurst(ROOM_ACTORS.sofa.x, ROOM_ACTORS.sofa.y - 8, ["#ffe26a", "#fff7d6", "#7cc2b5"], 12);
@@ -448,13 +447,13 @@ export function openSofaBoardGame(initialMode = activeMode) {
   if (activeMode === "chess") {
     setNamMessage(
       chessState.moveCount === 0
-        ? BOARDGAME_COPY.chess.openNew(getVisitorName())
+        ? BOARDGAME_COPY.chess.openNew
         : BOARDGAME_COPY.chess.openResume
     );
   } else {
     setNamMessage(
       caroState.history.length === 0
-        ? BOARDGAME_COPY.caro.openNew(getVisitorName())
+        ? BOARDGAME_COPY.caro.openNew
         : BOARDGAME_COPY.caro.openResume
     );
   }
@@ -483,7 +482,7 @@ export function closeSofaBoardGame() {
   player.dir = "down";
   player.moving = false;
   player.target = null;
-  resetNamFollower(ROOM_ACTORS.sofa.standX + 26, ROOM_ACTORS.sofa.standY, "left");
+  resetNamFollower(ROOM_ACTORS.sofa.standX + 28, ROOM_ACTORS.sofa.standY, "left");
 
   if (focusBeforeOpen && typeof focusBeforeOpen.focus === "function") {
     try { focusBeforeOpen.focus({ preventScroll: true }); } catch (_) {}

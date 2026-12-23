@@ -18,8 +18,11 @@ export const player = {
 export const roomState = {
   tvChannel: 0,
   aquariumFeedCount: 0,
-  aquariumFeedAt: 0,
-  aquariumPellets: []
+  aquariumFeedAt: -Infinity,
+  swimTime: 0,
+  feeding: 0,
+  aquariumPellets: [],
+  toys: {} // món nhỏ -> { at: giây bấm gần nhất, count }
 };
 
 export const namNpc = {

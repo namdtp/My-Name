@@ -1,42 +1,48 @@
-import { updatePond } from "./pond.js";
+import { followFactor } from "../core/frame-rate.js";
+import { pondTosses, updatePond } from "./pond.js";
 import { sceneFade, currentScene } from "./scene-state.js";
-import { applySceneSwitch, exitHouseToGarden } from "./scene.js";
+import { applySceneSwitch, endTransition, exitHouseToGarden } from "./scene.js";
+import { yard, spot, updateYard, updateSnowSpot, updateSnowIntro } from "./snow-yard.js";
+import { snowman } from "./snowman.js";
 import { isUiBlocking } from "../ui/overlays.js";
-import { keys, joy } from "./controls.js";
+import { readMove } from "./controls.js";
 import { player, spawnDust, pets, namNpc, roomState, particles } from "./entities.js";
-import { isBlocked, stepWalker } from "./collision.js";
+import { isBlocked, stepWalker, slideInRoom } from "./collision.js";
 import { buildRoomWaypoints } from "./navigation.js";
 import { SFX } from "../core/audio.js";
 import { SECRETS } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { collectSecret } from "./interactions.js";
+import { visit, inviteCat, stepVisit, endVisit, restVisits } from "./cat-visit.js";
 import { camera, isMobileView } from "../core/layout.js";
-import { WORLD_W, WORLD_H, ROOM_ACTORS } from "../data/world.js";
+import { WORLD_W, WORLD_H, ROOM_ACTORS, ROOM_LAYOUT, ROOM_TANK } from "../data/world.js";
 import { emitGardenEvent } from "../core/hooks.js";
 
 let dustCooldown = 0;
 let firstMoveEmitted = false;
 
-// Open-floor living-room perches in the wide aisles around the coffee table, clear of all 8 props & entryway
-const NAM_HOST_SPOTS = [
-  { x: 102, y: 164 },
-  { x: 206, y: 164 },
-  { x: 106, y: 202 },
-  { x: 206, y: 204 },
-  { x: 224, y: 196 },
-  { x: 230, y: 242 }
+// Giữ nhịp màn hình cho điều khiển, chuyển cảnh và các hiệu ứng ngắn.
+// Khi chỉ còn chuyển động nền, vòng lặp vẫn cập nhật vật lý ở mỗi nhịp.
+export function activeMotion() {
+  if (sceneFade.active || player.moving || player.target || player.tapPulse || particles.length) return true;
+  if (currentScene === "room_home") return namNpc.moving || roomState.aquariumPellets.length > 0 || Object.values(roomState.toys).some((toy) => performance.now() / 1000 - toy.at < 2.2);
+  if (currentScene === "snow_yard") {
+    return yard.nam.moving || Boolean(yard.carry) || snowman.draft?.step === "stack";
+  }
+  return pondTosses.length > 0 || Boolean(spot.nam) || (spot.peek > 0 && spot.peek < 1);
+}
+
+// Chỗ Nam đứng chờ: trong lối đi rộng quanh sofa, không chắn món nào.
+export const NAM_HOST_SPOTS = [
+  { x: 114, y: 186 },
+  { x: 204, y: 158 },
+  { x: 108, y: 226 },
+  { x: 212, y: 224 },
+  { x: 196, y: 246 },
+  { x: 126, y: 246 }
 ];
 
-const ROOM_PROP_POINTS = [
-  ROOM_ACTORS.bookshelf,
-  ROOM_ACTORS.telescope,
-  ROOM_ACTORS.todolist,
-  ROOM_ACTORS.sofa,
-  ROOM_ACTORS.aquarium,
-  ROOM_ACTORS.arcade,
-  ROOM_ACTORS.tv,
-  ROOM_ACTORS.exit
-];
+const ROOM_PROP_POINTS = Object.keys(ROOM_LAYOUT).map((kind) => ROOM_ACTORS[kind]);
 
 function facePoint(actor, tx, ty) {
   const dx = tx - actor.x;
@@ -100,7 +106,7 @@ function updateNamFollower(dt) {
   if (player.seatedOnSofa) {
     namNpc.x = ROOM_ACTORS.sofa.seatNamX;
     namNpc.y = ROOM_ACTORS.sofa.seatY;
-    namNpc.dir = "down";
+    namNpc.dir = "up";
     namNpc.moving = false;
     namNpc.path.length = 0;
     namNpc.goal = null;
@@ -120,7 +126,7 @@ function updateNamFollower(dt) {
   const finalTarget = getFinalPlayerTarget();
   const tooClose = distToPlayer < 34;
   const tooFar = distToPlayer > 78;
-  const inVestibule = namNpc.x > 238;
+  const inDoorway = Math.hypot(namNpc.x - ROOM_ACTORS.exit.x, namNpc.y - ROOM_ACTORS.exit.y) < 34;
   const blockingTarget = Boolean(
     finalTarget && Math.hypot(namNpc.x - finalTarget.x, namNpc.y - finalTarget.y) < 32
   );
@@ -131,7 +137,7 @@ function updateNamFollower(dt) {
     (!finalTarget || Math.hypot(namNpc.goal.x - finalTarget.x, namNpc.goal.y - finalTarget.y) >= 30)
   );
 
-  if ((tooClose || tooFar || inVestibule || blockingTarget) && (!goalStillClear || namNpc.path.length === 0)) {
+  if ((tooClose || tooFar || inDoorway || blockingTarget) && (!goalStillClear || namNpc.path.length === 0)) {
     const anchor = finalTarget || player;
     const spot = pickPoliteNamSpot(anchor.x, anchor.y, finalTarget);
     if (Math.hypot(spot.x - namNpc.x, spot.y - namNpc.y) > 8) {
@@ -185,35 +191,34 @@ function updateNamFollower(dt) {
 export function updateGame(dt) {
   // Scene fade transition state machine
   if (sceneFade.active) {
+    if (sceneFade.phase === "intro") {
+      if (updateSnowIntro(dt)) endTransition();
+      return;
+    }
     if (sceneFade.phase === "out") {
-      sceneFade.alpha = Math.min(1, sceneFade.alpha + dt * 5.2);
+      sceneFade.alpha = Math.min(1, sceneFade.alpha + dt * (sceneFade.snow?.out ?? 5.2));
       if (sceneFade.alpha >= 1) {
         applySceneSwitch(sceneFade.targetScene, sceneFade.spawnX, sceneFade.spawnY, sceneFade.spawnDir);
         sceneFade.phase = "in";
       }
     } else {
-      sceneFade.alpha = Math.max(0, sceneFade.alpha - dt * 4.8);
+      sceneFade.alpha = Math.max(0, sceneFade.alpha - dt * (sceneFade.snow?.in ?? 4.8));
       if (sceneFade.alpha <= 0) {
-        sceneFade.active = false;
-        const cb = sceneFade.afterEnter;
-        sceneFade.afterEnter = null;
-        if (cb) cb();
+        if (sceneFade.snow?.intro != null) sceneFade.phase = "intro";
+        else endTransition();
       }
     }
   }
 
-  if (!isUiBlocking()) {
-    let vx = 0;
-    let vy = 0;
-    if (keys.arrowleft || keys.a) vx -= 1;
-    if (keys.arrowright || keys.d) vx += 1;
-    if (keys.arrowup || keys.w) vy -= 1;
-    if (keys.arrowdown || keys.s) vy += 1;
+  // Sân tuyết có luật riêng: không mèo, không ao, không bí mật.
+  if (currentScene === "snow_yard") {
+    updateYard(dt);
+    fadeParticles(dt);
+    return;
+  }
 
-    if (joy.dx !== 0 || joy.dy !== 0) {
-      vx = joy.dx;
-      vy = joy.dy;
-    }
+  if (!isUiBlocking()) {
+    let { vx, vy } = readMove();
 
     if (vx === 0 && vy === 0 && player.target) {
       if (player.target.forNam && Math.hypot(player.x - namNpc.x, player.y - namNpc.y) <= 36) {
@@ -249,17 +254,20 @@ export function updateGame(dt) {
       const scale = mag > 1 ? 1 / mag : 1;
       const stepX = vx * scale * player.speed * dt;
       const stepY = vy * scale * player.speed * dt;
-      let moved = false;
+      const fromX = player.x, fromY = player.y;
+      if (!isBlocked(player.x + stepX, player.y)) player.x += stepX;
+      if (!isBlocked(player.x, player.y + stepY)) player.y += stepY;
 
-      if (!isBlocked(player.x + stepX, player.y)) {
-        player.x += stepX;
-        moved = true;
-      }
-      if (!isBlocked(player.x, player.y + stepY)) {
-        player.y += stepY;
-        moved = true;
+      if (Math.hypot(player.x - fromX, player.y - fromY) < Math.hypot(stepX, stepY) * 0.3) {
+        const to = slideInRoom(player.x, player.y, stepX, stepY);
+        if (to) {
+          player.x = to.x;
+          player.y = to.y;
+        }
       }
 
+      const distance = Math.hypot(player.x - fromX, player.y - fromY);
+      const moved = distance > 0;
       if (!moved && player.target) {
         player.target = null;
       }
@@ -276,7 +284,7 @@ export function updateGame(dt) {
           firstMoveEmitted = true;
           emitGardenEvent("garden:first-move", { x: Math.round(player.x), y: Math.round(player.y) });
         }
-        player.walkPhase += dt;
+        player.walkPhase += distance / player.speed;
         SFX.step();
         dustCooldown -= dt;
         if (dustCooldown <= 0) {
@@ -289,8 +297,8 @@ export function updateGame(dt) {
     }
 
     if (currentScene === "room_home") {
-      // Walk right through the entryway vestibule welcome mat to return outside
-      if (player.x >= 290 && player.y >= 166 && player.y <= 212 && player.dir === "right") {
+      // Đi thẳng xuống qua thảm chùi chân là ra vườn
+      if (player.y >= 281 && Math.abs(player.x - ROOM_ACTORS.exit.x) <= 15 && player.dir === "down" && player.moving) {
         exitHouseToGarden();
       }
     } else {
@@ -308,6 +316,10 @@ export function updateGame(dt) {
   // Update Nam follower, speech timer & sinking aquarium fish pellets inside room_home
   if (currentScene === "room_home") {
     updateNamFollower(dt);
+    // Tăng tốc khi cho ăn mà không đổi đột ngột vị trí đàn cá.
+    const fed = performance.now() - roomState.aquariumFeedAt < 4200;
+    roomState.feeding += (Number(fed) - roomState.feeding) * followFactor(5, dt);
+    roomState.swimTime += dt * (1 + 0.8 * roomState.feeding);
     if (namNpc.speechTimer > 0) {
       namNpc.speechTimer = Math.max(0, namNpc.speechTimer - dt);
       if (namNpc.speechTimer === 0) namNpc.speech = null;
@@ -316,7 +328,7 @@ export function updateGame(dt) {
       const pel = roomState.aquariumPellets[i];
       pel.y += dt * pel.vy;
       pel.life -= dt;
-      if (pel.life <= 0 || pel.y >= 87) {
+      if (pel.life <= 0 || pel.y >= ROOM_TANK.y + 19) {
         roomState.aquariumPellets.splice(i, 1);
       }
     }
@@ -324,12 +336,14 @@ export function updateGame(dt) {
 
   // 3 Garden cats AI: Sữa (mèo mướp), Mực (mèo đen), Husky (mèo xám)
   if (currentScene === "outdoor_farm") {
+    restVisits(dt);
     let followerRank = 0;
     for (let i = 0; i < pets.length; i++) {
       const cat = pets[i];
       if (cat.heartTimer > 0) cat.heartTimer = Math.max(0, cat.heartTimer - dt);
 
       if (cat.followTimer > 0) {
+        if (visit.cat === cat) endVisit(); // được vuốt thì bỏ bạn tuyết mà đi theo khách
         cat.followTimer = Math.max(0, cat.followTimer - dt);
         const followDist = 28 + followerRank * 15;
         followerRank += 1;
@@ -345,7 +359,7 @@ export function updateGame(dt) {
         } else {
           cat.state = "idle";
         }
-      } else {
+      } else if (!stepVisit(cat, dt)) {
         // Wake a napping cat gently when the player walks right up to it
         if (cat.state === "nap" && player.moving && Math.hypot(player.x - cat.x, player.y - cat.y) < 34) {
           cat.state = "idle";
@@ -353,7 +367,7 @@ export function updateGame(dt) {
           cat.timer = 1.6;
         }
         cat.timer -= dt;
-        if (cat.timer <= 0) {
+        if (cat.timer <= 0 && !inviteCat(cat)) {
           if (cat.state === "walk") {
             const takeNap = Math.random() < (cat.id === "sua" ? 0.42 : 0.3);
             cat.state = takeNap ? "nap" : "idle";
@@ -404,8 +418,24 @@ export function updateGame(dt) {
   }
 
   updatePond(dt);
+  updateSnowSpot(dt);
+  fadeParticles(dt);
 
-  // Update particles and tap pulse
+  // Camera follow: locked 1:1 inside room_home, smooth follow outdoors on mobile
+  if (currentScene === "room_home") {
+    camera.x = 0;
+    camera.y = 0;
+  } else if (isMobileView) {
+    const targetCamX = Math.max(0, Math.min(WORLD_W - camera.w, player.x - camera.w / 2));
+    const targetCamY = Math.max(0, Math.min(WORLD_H - camera.h, player.y - camera.h / 2));
+    const follow = followFactor(8.6, dt);
+    camera.x += (targetCamX - camera.x) * follow;
+    camera.y += (targetCamY - camera.y) * follow;
+  }
+}
+
+// Update particles and tap pulse
+function fadeParticles(dt) {
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx * dt;
@@ -418,16 +448,5 @@ export function updateGame(dt) {
   if (player.tapPulse) {
     player.tapPulse.life -= dt;
     if (player.tapPulse.life <= 0) player.tapPulse = null;
-  }
-
-  // Camera follow: locked 1:1 inside room_home, smooth follow outdoors on mobile
-  if (currentScene === "room_home") {
-    camera.x = 0;
-    camera.y = 0;
-  } else if (isMobileView) {
-    const targetCamX = Math.max(0, Math.min(WORLD_W - camera.w, player.x - camera.w / 2));
-    const targetCamY = Math.max(0, Math.min(WORLD_H - camera.h, player.y - camera.h / 2));
-    camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
-    camera.y += (targetCamY - camera.y) * Math.min(1, dt * 8);
   }
 }

@@ -1,4 +1,6 @@
 import { currentScene } from "../game/scene-state.js";
+import { WINTER } from "../data/season.js";
+import { greenAmbience } from "./ambience-green.js";
 
 export const SFX = (() => {
   let ctx = null;
@@ -205,6 +207,18 @@ export const SFX = (() => {
     brewTone(bus, 4699, 0.1, { at, gain: gain * 0.5 });
   }
 
+  // Một tràng tiếng động ngắn; im lặng khi loa đang tắt.
+  let lastCrunchAt = 0;
+  function noise(play, ms) {
+    const ac = enabled ? ensureCtx() : null;
+    if (!ac) return;
+    try {
+      const bus = makeBrewBus(ac);
+      play(bus);
+      setTimeout(() => bus.stop(), ms);
+    } catch (_) {}
+  }
+
   function grinder(bus, at) {
     // Low, short burr-grinder rumble plus a soft tamp.
     brewNoiseBurst(bus, { at, dur: 0.5, type: "bandpass", freq: 520, sweep: 700, q: 2.2, gain: 0.03, attack: 0.08 });
@@ -404,11 +418,21 @@ export const SFX = (() => {
       tone(220, 0.12, "sine", 0.05, 0.07, 480);
     },
     secret() {
-      jingle();
-      [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, "triangle", 0.03, i * 0.075));
+      if (WINTER) jingle();
+      [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, WINTER ? "triangle" : "square", WINTER ? 0.03 : 0.045, i * 0.075));
     },
     jingle,
     gift,
+    // Sân tuyết: gió cuốn, tuyết lạo xạo khi lăn, quả cầu chạm đất, tiếng máy ảnh.
+    gust() { noise((bus) => { brewNoiseBurst(bus, { dur: 2.2, freq: 420, sweep: 900, q: 0.8, gain: 0.05, attack: 0.9 }); }, 3200); tone(1568, 0.9, "sine", 0.014, 0.5); },
+    snowCrunch() {
+      const now = performance.now();
+      if (!enabled || now - lastCrunchAt < 170) return;
+      lastCrunchAt = now;
+      noise((bus) => brewNoiseBurst(bus, { dur: 0.1, freq: 1700 + Math.random() * 900, sweep: 900, q: 0.9, gain: 0.022, attack: 0.012 }), 500);
+    },
+    snowThud() { noise((bus) => brewNoiseBurst(bus, { dur: 0.16, freq: 700, sweep: 300, q: 0.8, gain: 0.05, attack: 0.01 }), 600); tone(150, 0.12, "triangle", 0.05, 0, 80); },
+    shutter() { noise((bus) => { brewNoiseBurst(bus, { dur: 0.04, freq: 3200, q: 0.9, gain: 0.05, attack: 0.004 }); brewNoiseBurst(bus, { at: 0.09, dur: 0.05, freq: 2200, q: 0.9, gain: 0.04, attack: 0.004 }); }, 500); },
     fanfare() {
       const notes = [
         [523, 0.11, 0], [659, 0.11, 0.11], [784, 0.11, 0.22],
@@ -426,6 +450,7 @@ export const SFX = (() => {
       try { this.pianoNote(freq); } finally { toMusic = false; }
     },
     get musicBus() { return musicBus; },
+    get sfxBus() { return sfxBus; },
     get musicFocus() { return musicFocus; },
     setMusicFocus(on) {
       musicFocus = Boolean(on);
@@ -536,9 +561,11 @@ export const AMBIENT = (() => {
 
   const indoors = () => currentScene === "room_home";
   const windScale = () => (indoors() ? 0.3 : 1.0);
-  const hearthScale = () => (indoors() ? 1.0 : 0.4);
+  const hearthScale = () => (indoors() ? 2.5 : 1.0);
   const bellScale = () => (indoors() ? 0.5 : 1.0);
   const WIND_LEVEL = 0.07;
+  // SFX owns the buses; the ambience must go through its sfxBus to duck under bar records.
+  const out = (ac) => SFX.sfxBus || ac.destination;
 
   function whiteNoise(ac) {
     if (noiseBuf && noiseBuf.sampleRate === ac.sampleRate) return noiseBuf;
@@ -602,7 +629,7 @@ export const AMBIENT = (() => {
       src.connect(lp);
       lp.connect(gust);
       gust.connect(master);
-      master.connect(sfxBus || ac.destination);
+      master.connect(out(ac));
       src.start(now);
       lfo.start(now);
       windNodes = { src, lfo, master };
@@ -715,8 +742,16 @@ export const AMBIENT = (() => {
     } catch (_) {}
   }
 
-  const PLAY = { crickets: playBells, frogs: playHearth, cat: playChurchBell };
-  const GAPS = { crickets: [3000, 6500], frogs: [500, 1900], cat: [9000, 17000] };
+  const winter = {
+    start: startWind,
+    stop: stopWind,
+    refresh: updateWindVolume,
+    play: { crickets: playBells, frogs: playHearth, cat: playChurchBell },
+    gaps: { crickets: [3000, 6500], frogs: [500, 1900], cat: [9000, 17000] }
+  };
+  const VOICES = WINTER ? winter : greenAmbience({ getCtx: () => SFX.getCtx(), out, indoors });
+  const PLAY = VOICES.play;
+  const GAPS = VOICES.gaps;
 
   function scheduleLayer(name, minMs, maxMs, playFn) {
     clearTimeout(timers[name]);
@@ -750,7 +785,7 @@ export const AMBIENT = (() => {
     hasAnyLayer() { return Object.values(layers).some(Boolean); },
     start() {
       running = true;
-      if (layers.leaves) startWind();
+      if (layers.leaves) VOICES.start();
       for (const name of Object.keys(PLAY)) {
         if (layers[name]) scheduleLayer(name, ...GAPS[name], PLAY[name]);
       }
@@ -758,10 +793,10 @@ export const AMBIENT = (() => {
     stop() {
       running = false;
       clearAllTimers();
-      stopWind();
+      VOICES.stop();
     },
     updateSceneMood() {
-      if (running) updateWindVolume();
+      if (running) VOICES.refresh();
     },
     toggleLayer(name) {
       if (!(name in layers)) return { active: false, wokeMaster: false };
@@ -781,13 +816,13 @@ export const AMBIENT = (() => {
         if (!running) {
           this.start();
         } else if (name === "leaves") {
-          startWind();
+          VOICES.start();
         } else {
           scheduleLayer(name, ...GAPS[name], PLAY[name]);
         }
         PLAY[name]?.();
       } else if (name === "leaves") {
-        stopWind();
+        VOICES.stop();
       } else {
         clearTimeout(timers[name]);
         timers[name] = null;

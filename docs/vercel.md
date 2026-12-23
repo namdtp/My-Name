@@ -2,7 +2,7 @@
 
 [Quay lại sơ đồ trang](./so-do-trang.md) · [Repo trên GitHub](https://github.com/namdtp/My-Name) · [Tạo dự án Vercel](https://vercel.com/new)
 
-Hướng dẫn này áp dụng cho **game tĩnh v1.5**. Khi triển khai [kiến trúc API và Firebase](architecture.md), cần bổ sung bước cài phụ thuộc, kiểm tra triển khai hàm và tách bí mật ngoài đầu ra tĩnh. Xem mục 10 của tài liệu kiến trúc.
+Hướng dẫn này áp dụng cho **game tĩnh v1.5**. Với nhánh `feat/firebase-v2`, xem [hướng dẫn nối Firebase](firebase-setup-spark.md) thay cho mục 3: `vercel.json` ở nhánh đó đã đặt sẵn lệnh build và thư mục xuất. Khi triển khai [kiến trúc API và Firebase](architecture.md), cần bổ sung bước cài phụ thuộc, kiểm tra triển khai hàm và tách bí mật ngoài đầu ra tĩnh. Xem mục 10 của tài liệu kiến trúc.
 
 ## 1. Chọn đúng phiên bản
 

@@ -17,7 +17,7 @@ async function handleCreateMessage(req, res, deps) {
     return sendJson(
       res,
       429,
-      { ok: false, error: "Bạn gửi hơi nhanh rồi, chờ một lát rồi gửi tiếp nhé!" },
+      { ok: false, error: "Gửi hơi nhanh rồi, sốp chờ một lát rồi gửi tiếp nha!" },
       { "Retry-After": String(rl.retryAfterSec) }
     );
   }
@@ -82,7 +82,7 @@ async function handleCreateMessage(req, res, deps) {
         messageId: payload.messageId
       });
     }
-    return sendJson(res, 500, { ok: false, error: "Không thể lưu thư lúc này, bạn thử lại nhé." });
+    return sendJson(res, 500, { ok: false, error: "Không thể lưu thư lúc này, sốp thử lại nha." });
   }
 }
 

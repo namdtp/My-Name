@@ -21,7 +21,6 @@ import { ARCADE_COPY, NAM_ROOM_REACTIONS } from "../data/content.js";
 import { ROOM_ACTORS, REDUCED_MOTION } from "../data/world.js";
 import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
-import { getVisitorName } from "../core/profile.js";
 import { spawnBurst, setNamRoomSpeech } from "../game/entities.js";
 import { emitGardenEvent } from "../core/hooks.js";
 import { setAmbientPopOpen, syncAudioUi, toggleSound } from "./sound-controls.js";
@@ -687,7 +686,11 @@ function tick(now) {
   if (getActiveState().status !== "playing") return;
 
   if (activeMode === "tetris") {
+    const row = tetrisState.current?.row;
+    const flashing = tetrisState.flashTimer > 0;
     const res = stepTetris(tetrisState, dtMs);
+    // Thao tác phím đã vẽ ngay. Giữa hai nhịp rơi chỉ hiệu ứng xóa hàng thay đổi.
+    if (!flashing && !res.locked && !res.over && row === tetrisState.current?.row) return;
     if (res.cleared > 0) {
       SFX.secret();
       vibrate(14);
@@ -839,9 +842,8 @@ export function switchArcadeMode(mode) {
   if (molePane) molePane.hidden = isTetris;
 
   const st = getActiveState();
-  const visitor = getVisitorName();
   if (st.status === "idle") {
-    setSpeech(isTetris ? ARCADE_COPY.tetris.intro(visitor) : ARCADE_COPY.mole.intro(visitor));
+    setSpeech(isTetris ? ARCADE_COPY.tetris.intro : ARCADE_COPY.mole.intro);
   } else if (st.status === "paused") {
     setSpeech(isTetris ? ARCADE_COPY.tetris.paused : ARCADE_COPY.mole.paused);
   }

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { createDevServer } from "../scripts/dev-server.mjs";
 import { getDb, resetDbForTest, Timestamp } from "../server/firebase-admin.js";
+import { purgeExpiredRecords } from "../server/retention.js";
 import { resetRateLimits } from "../server/rate-limit.js";
 import { createMemoryFirestore } from "./helpers/memory-firestore.mjs";
 
@@ -502,6 +503,24 @@ test("Maintenance purge requires Bearer secret and removes only expired records"
     assert.equal((await ctx.db.collection("visitStarts").doc("new_start").get()).exists, true);
     assert.equal((await ctx.db.collection("visitors").doc("new_visitor").get()).exists, true);
     assert.equal((await ctx.db.collection("messages").doc("new_msg").get()).exists, true);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test("Purge keeps going past one batch, and reports hasMore when it stops early", async () => {
+  const ctx = await makeContext();
+  try {
+    const nowMs = Date.parse("2026-12-14T02:00:00.000Z");
+    const seed = async (count) => {
+      for (let i = 0; i < count; i++) await ctx.db.collection("visitStarts").doc(`s${i}`).set({ uid: "g", expiresAt: Timestamp.fromMillis(nowMs - 1000) });
+    };
+    await seed(250);
+    assert.deepEqual(await purgeExpiredRecords(ctx.db, { nowMs }), { deleted: { visitStarts: 250, visitors: 0, messages: 0 }, hasMore: false });
+    await seed(30);
+    const capped = await purgeExpiredRecords(ctx.db, { nowMs, batchLimit: 1 });
+    assert.equal(capped.deleted.visitStarts, 20);
+    assert.equal(capped.hasMore, true);
   } finally {
     await ctx.close();
   }

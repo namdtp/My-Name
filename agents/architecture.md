@@ -2,7 +2,7 @@
 
 [Kiến trúc toàn hệ thống](../docs/architecture.md) mô tả frontend, API dự kiến, mô hình Firestore và chính sách IP. Tài liệu này tập trung vào mã game hiện tại và tọa độ tương tác.
 
-[`index.html`](../index.html) tải CSS từ `styles/` và khởi chạy [`src/main.js`](../src/main.js). Mỗi khung hình gọi `updateGame` trong `src/game/update.js` rồi `renderGame` trong `src/render/render.js`. Xem [bảng tra cứu tệp theo chức năng](../README.md#chỉnh-sửa-theo-chức-năng).
+[`index.html`](../index.html) tải CSS từ `styles/` và khởi chạy [`src/main.js`](../src/main.js). Khi đang chơi, mỗi nhịp màn hình gọi `updateGame` trong `src/game/update.js`. Hàm `activeMotion()` cho phép `renderGame` vẽ theo nhịp màn hình khi di chuyển, chuyển cảnh hoặc tương tác ngắn. Khi đứng nghỉ, bản đồ vẽ tối đa 30 lần/giây (15 nếu bật giảm chuyển động). Quầy bar, Vườn đam mê và Cuộn phim dùng `animateView` trong `src/core/frame-rate.js` để ngừng vẽ khi ẩn khung cảnh. Xem [bảng tra cứu tệp theo chức năng](../README.md#chỉnh-sửa-theo-chức-năng).
 
 ## 1. Cấu trúc các lớp hiển thị & Đa màn hình (`currentScene`)
 
@@ -16,9 +16,9 @@
 3. **Lớp nền bầu trời / phòng tối (`#bg-canvas`)**
    - Khi ở `outdoor_farm`: đọc `new Date()` qua `getTimeState()`, vẽ bầu trời 14 dải màu, mặt trời/pha trăng (`getLunarPhase()`), sao băng, mây trôi mượt, chim, núi đồi, cối xay gió, nhà xa và đom đóm đêm.
    - Khi ở `room_home`: tự chuyển sang nền tối ấm kiểu *Eastward* (`#0b0912` → `#181120`) kèm quầng sáng trung tâm và hạt bụi ấm.
-4. **Lớp thế giới game (`#game`) — 2 cảnh chuyển mượt (`transitionToScene`)**
+4. **Lớp thế giới game (`#game`) — 3 cảnh chuyển mượt (`transitionToScene`)**
    - **`outdoor_farm` (`640 × 384 px`, lưới `20 × 12` ô `32px`):** Nền địa hình hữu cơ 16-bit (`mapCache`), sprite cache cây sồi/thông/bụi, Ao cá bờ đá cong (`POND_RIM_CACHE`), 5 công trình, 3 bé mèo Sữa / Mực / Husky, 3 bí mật, tia nắng xiên ngày & quầng đèn vàng đêm.
-   - **`room_home` (`320 × 320 px` cutaway phòng khách top-down):** Offscreen cache `roomHomeCache` (tường sau xanh lá sage, sàn gỗ mật ong sọc dọc, hốc lối vào bên phải có thảm chevron & móc treo áo vàng, tủ sách đứng góc trái, cửa sổ có rèm, sofa 3 chỗ + đèn cây đứng + cụm tranh & Todolist, bể cá góc trên phải, thảm kem sọc tua rua, bàn làm việc và máy game thùng dọc tường trái, Tivi quay mặt về phía Sofa ở cạnh dưới kẹp giữa 2 chậu cây sứ trắng).
+   - **`room_home` (`320 × 320 px`, phòng lục giác):** Offscreen cache `roomHomeCache` (`src/render/room-art.js`: sàn gỗ, ba mảng tường sau, thảm, tranh, cửa ra ở cạnh dưới). Đồ vật vẽ ở `src/render/room-props.js`, mỗi món một hàm nhìn thẳng từ trước; `interior.js` vẽ lại chúng mỗi khung hình theo thứ tự `y` để người đứng sau bị che đúng.
      - Mobile (`320×320`): khóa camera `(0, 0)` hiển thị trọn căn phòng 1:1.
      - Desktop (`640×384`): vẽ căn phòng căn giữa tại offset `(160, 32)` trên nền tối `#08070d`.
      - **Hoạt ảnh & ánh sáng động:** Tên người chơi (`getVisitorName()`) hiển thị trên đầu nhân vật ở cả 2 cảnh; NPC Nam (`namNpc`) tự đi theo người chơi trong phòng và sang ngồi cạnh trên sofa khi chơi cờ; bể cá 3 chú cá bơi + hạt thức ăn vàng rơi xuống nước khi cho ăn; TV hắt ánh sáng động lên thảm theo 3 kênh; cửa sổ đổi trời ngày/đêm.
@@ -43,26 +43,35 @@
 | `mail` | Hộp thư | `16, 8, 1, 1` | Có | `528, 306` | Chặng 5: Link Instagram, Email (đã bỏ TikTok) |
 | `pond` | Ao cá | `11, 6, 5, 3.5` | Theo đường bờ | `448, 190` hoặc hai ghế | Ngồi dưới ô, cho cá ăn hoặc thả sỏi |
 
-### Trong phòng `room_home` (`ROOM_ACTORS`, tọa độ `320×320`)
+### Trong phòng `room_home` (`ROOM_LAYOUT`, tọa độ `320×320`)
 
-| Thực thể | Tọa độ `(x, y)` | Tương tác |
-|---|---|---|
-| **NPC Nam** (`namNpc`) | Động (khi vào phòng `222, 188`) | Chủ động đi theo người chơi khắp phòng bằng breadcrumb (`36px`); trò chuyện chào bằng tên người chơi, đánh dấu góc `home` (`1/5`), sang ngồi cạnh trên Sofa khi chơi cờ |
-| **Tủ sách châm ngôn** (`bookshelf`) | `(36, 112)` | Kệ sách đứng sát góc trái; mỗi lần tương tác rút ngẫu nhiên 1 câu châm ngôn trong `BOOK_QUOTES` kèm nút `📖 Mở trang khác` |
-| **Cửa sổ & Kính thiên văn** (`telescope`) | `(78, 112)` | Đặt ngay sát khung cửa sổ; chia 2 chế độ theo thời gian thực qua `#telescope-overlay`: **ban ngày ngắm mặt trời lặn + gọi đàn chim chiều**, **ban đêm ngắm bầu trời sao + gọi sao băng** |
-| **Bảng Todolist của Nam** (`todolist`) | `(157, 110)` | Treo gọn trên tường xanh sage phía trên Sofa; mở danh sách việc (`NAM_TODOS`) kèm thanh tiến độ và nút `💪 Cổ vũ Nam!` |
-| **Sofa & Bàn trà cờ mini** (`sofa`) | `(152, 114)` | Ngồi xuống sofa cùng Nam (`seatedOnSofa = true`) và mở `#boardgame-overlay` chơi **♟️ Cờ Vua** (`src/game/chess.js`) hoặc **⭕ Cờ Caro** (`src/game/caro.js`) |
-| **Bể cá thủy sinh** (`aquarium`) | `(233, 112)` | Chạm để **cho cá ăn**: thả hạt thức ăn vàng rơi trong bể, 3 chú cá bơi ùa lên mặt nước đớp mồi + bọt khí |
-| **Máy chơi game thùng** (`arcade`) | `(58, 236)` | Thay đàn piano ở góc dưới trái; màn hình CRT chạy gạch pixel động + ánh sáng xanh tím; chạm mở `#arcade-overlay` chọn chơi **🧱 Tetris** (`src/game/tetris.js`) hoặc **🐹 Đập chuột** (`src/game/whack-mole.js`), lưu kỷ lục tại `nam_arcade_scores_v1` |
-| **Màn hình Tivi** (`tv`) | `(153, 244)` | Đặt ở cạnh dưới quay mặt về Sofa (kẹp giữa 2 chậu cây); chạm để chuyển 3 kênh (`TV_CHANNELS`: T1 sắp thua CKTG, We Bare Bears, Vlog 1 triệu gói mè) & đổi màu ánh sáng hắt lên thảm |
-| **Hốc cửa bên phải** (`exit`) | `(288, 192)` | Đi sang phải qua thảm chùi chân hoặc bấm `← Ra vườn` (`#scene-exit-btn`) để quay lại `outdoor_farm` tại `(128, 154)` |
-| **Bàn làm việc** | Tường trái (tĩnh) | Đồ nội thất trang trí có màn hình code nhấp nháy nhẹ (có va chạm solid) |
+Sàn lục giác `ROOM_HEX`: `(84,98) (236,98) (310,194) (236,290) (84,290) (10,194)`, tường sau cao 68. **Muốn dời hay đổi cỡ món nào, sửa một dòng trong `ROOM_LAYOUT` / `ROOM_DECOR` (`src/data/world.js`)**: hình, va chạm, vùng chạm, tâm bấm A, ánh sáng và huy hiệu đều đọc từ đó. Hình cây, tivi... vẽ theo đúng cỡ `box`, nên đổi cỡ phải sửa cả hàm vẽ.
+
+| Món | Khung hình `box` | Tâm bấm A · bán kính | Chỗ đứng | Việc |
+| --- | --- | --- | --- | --- |
+| Tivi `tv` | `126,62 → 186,114` | `156,114` · 34 | `156,126` | Đổi 3 kênh, hình thật trên màn hình (`CHANNELS` trong `room-props.js`, cùng thứ tự `TV_CHANNELS`) |
+| Bàn làm việc `desk` | tường trái, cột 54–94 | `88,151` · 32 | `101,156` | Đêm mở Căn phòng của những suy nghĩ |
+| Kính thiên văn `telescope` | `230,110 → 262,154` | `246,156` · 32 | `244,168` | Ngắm trời |
+| Tủ sách `bookshelf` | tường trái, cột 18–45 | `42,192` · 34 | `50,196` | Châm ngôn |
+| Bể cá `aquarium` | tường phải, cột 264–302 | `278,200` · 34 | `270,202` | Cho cá ăn (lòng kính: `ROOM_TANK`) |
+| Máy game `arcade` | `194,58 → 222,116` | `208,118` · 34 | `208,128` | Tetris / Đập chuột |
+| Bảng `todolist` | `228,214 → 256,256` | `242,258` · 32 | `236,268` | Todolist |
+| Sofa `sofa` | `128,184 → 192,216` | `160,206` · 46 | `204,206` | Cờ cùng Nam; hai người ngồi quay lưng ở `148,194` và `172,194` |
+| Cửa ra `exit` | `142,270 → 178,294` | `160,284` · 22 | `160,278` | Ra vườn (đi thẳng xuống qua thảm cũng ra) |
+
+- **Tựa lưng vào tường chéo:** `leaning(tường, cột trái, cột phải, chiều cao, …)`. Hình vẽ phẳng như thường, `lean()` trong `room-props.js` tự xếp từng cột theo độ dốc của tường và thêm mặt trên, mặt hông; va chạm cũng tự tính theo. Tủ, máy lớn luôn phải áp lưng vào một trong ba mảng tường sau (chủ dự án yêu cầu); góc dưới phòng chỉ đặt cây, bảng đứng.
+- **Chỉ trang trí:** ghế xoay, bàn trà, cây treo áo kèm ô; mùa thường có dương xỉ và trầu bà, mùa đông thay bằng lò sưởi và cây thông. Ổ mèo, giày, thảm, tranh không chắn đường.
+- **NPC Nam** (`namNpc`): vào phòng đứng ở `196,240`, đi theo khách và chờ ở `NAM_HOST_SPOTS` (`src/game/update.js`).
+- **Cần gạt:** `slideInRoom()` cho trượt dọc tường chéo và lách qua góc đồ vật; `ROOM_AISLES` là các điểm rẽ khi tự đi.
+- **Mức phải giữ** (`tests/room.test.mjs`, cả hai mùa): sàn đi được từ 66%, tâm hai món cách nhau từ 50, vùng bấm A từ 1.000 điểm vuông (cửa ra 700), lối đi từ 36, hình không chồng nhau, vùng chạm từ 40 điểm, đồ lớn áp lưng vào tường.
 
 ### Thực thể phụ & Easter Eggs (`outdoor_farm`)
 - **Ao cá** hoạt động ngay trong `outdoor_farm`. `src/data/world.js` định nghĩa đường bờ và hai ghế tại `(329, 200)`, `(361, 200)`. `src/game/pond.js` kiểm tra khoảng cách, quản lý tư thế ngồi và tối đa 32 hiệu ứng đồng thời trong `pondTosses`. `src/render/pond.js` vẽ cá, đường ném, hạt thức ăn và sóng nước. Mỗi lượt cho ăn hoặc ném sỏi tăng `pondCount` một lần, độc lập với 5 chặng.
 - `src/ui/pond.js` hiện nút tròn B (`#btn-feed`) cạnh A (`#btn-action`) bên phải trên điện thoại. B cho cá ăn, A ném sỏi ngay cả khi có mèo đi ngang. Chạm vào mèo để vuốt ve. Cả hai nút nhận đa chạm qua `bindTouchAction` trong `src/game/controls.js`. Máy tính chỉ hiện lời nhắc `#pond-hint` ở góc dưới bên phải. Khi gần ao, F cho ăn và E ném sỏi. Nếu có thêm đối tượng ở gần, Space hoặc Enter tương tác với đối tượng đó. Chạm mặt nước để chọn điểm ném, chạm ghế hoặc ô để ngồi và di chuyển để đứng dậy.
 - **4 bé mèo (`pets` — Sữa mèo mướp, Mực mèo đen, Husky mèo xám, Xám mèo vằn nâu):** mỗi bé có waypoint, giọng meo (`pitch`) và lời thoại riêng trong `PET_DIALOGS`; vuốt ve (bán kính `32px`, chọn bé gần nhất) → tim bay, âm thanh meo (nếu bật), đi theo người chơi `10s`. `pet` vẫn là alias của `pets[0]`.
 - **3 Vật phẩm bí mật (`SECRETS`):** `clover` `(76, 332)`, `star` `(438, 344)`, `key` `(588, 162)` — tự nhặt khi đi ngang (`18px`) hoặc chạm/bấm `A` (`26px`).
+
+- **Cổng "Ra về"** (`GATE` trong `world.js`): giữa mép nam, chỗ đứng `(308, 334)`.
 
 ## 3. Luồng hành trình, Điều hướng & Mini-Ending
 
@@ -83,3 +92,51 @@
   - Web Audio API 8-bit (`pick`, `page`, `wish`, `door`, `step`, `type`, `open`, `close`, `meow`, `plop`, `secret`, `fanfare`) kết hợp bộ âm thanh nền thiên nhiên tổng hợp (`AMBIENT`: tiếng lá xào xạc pink-noise LFO, tiếng dế, tiếng ếch, tiếng mèo kêu — tự dịu nhẹ hơn khi vào trong phòng).
   - **Mặc định TẮT** (`enabled = false`); bật/tắt chung bằng nút loa (`#btn-sound`) và tùy chỉnh từng lớp qua popover `#ambient-pop` (`🍃`).
 
+## Kỷ niệm: Chiếc hộp đồ cũ, Cuộn phim, Căn phòng của những suy nghĩ
+
+- **Khung chung:** `<dialog id="memories">` + `src/ui/memory-room.js` (cảnh canvas, vùng chạm là `<button>` thật, bảng chữ). Mỗi lúc chỉ mở được một tính năng.
+- **Nhật ký chuyến ghé:** `src/core/journey.js` nghe sự kiện `garden:*`, chỉ nằm trong RAM. Điều riêng tư (lá Tarot, điều ước) đi qua `keepPrivate()`, **không bao giờ** đặt vào sự kiện.
+- **Chiếc hộp:** `src/game/old-box.js` (`BOX_TRIGGERS`), vị trí ở `OLD_BOX_SPOTS` trong `world.js`. Thêm vị trí thì thêm câu chỉ chỗ trong `OLD_BOX_COPY.places`. Không tính vào 3 bí mật.
+- **Cuộn phim:** `src/ui/farewell.js`, `src/render/farewell.js` (`SCENES`, `makeKeepsakePhoto`). Thêm một loại việc: nghe sự kiện trong `journey.js`, thêm vào `PRIORITY`, thêm câu ở `FAREWELL_COPY.moments` và một cảnh trong `SCENES`.
+- **Cảnh phim theo đúng việc khách làm:** mục `corners` giữ thêm `corner` (góc ghé gần nhất), mục `secret` giữ `items` (mã món theo thứ tự nhặt). Thêm một công trình thì thêm khung nhìn ở `CORNER_VIEW` trong `src/render/farewell.js`.
+- **Phòng suy nghĩ:** `src/ui/thoughts.js`, nhạc ở `src/data/night-jazz.js`. Mở khi `nightFactor > 0.55` (khoảng 18h40 đến 6h10). Mỗi nhóm viết bao nhiêu câu cũng được.
+
+## Một người bạn mùa đông (chỉ khi `WINTER`)
+
+Kịch bản: [`docs/nguoi-tuyet.md`](../docs/nguoi-tuyet.md). Mùa thường `SNOWMAN_COPY` là `null`, nên module nào đọc nó lúc nạp phải chịu được `null`.
+
+| Tệp | Việc |
+|---|---|
+| `src/game/snowman.js` | Trạng thái `snowman = { draft, done, peeked }`, luật lăn, dựng, tên, chốt, chọn câu thoại. Hàm thuần, thử được bằng Node. **Mọi con số chỉnh cảm giác chơi ở `SNOW_TUNE`** |
+| `src/game/snow-yard.js` | Phần chạy theo khung hình: vào, rời sân, đẩy quả cầu, thả quả; Nam ló ra và Nam đi về |
+| `src/ui/yard-hud.js` | Lớp chữ, nút trên sân (`#yard-hud` trong `index.html`), gồm nút Bỏ qua lúc chuyển cảnh |
+| `src/ui/snowman.js` | Lời mời, khung trang trí → tên → tim → chuyện → ảnh (một `openMemoryRoom` duy nhất), trò chuyện |
+| `src/game/cat-visit.js` | Mèo ghé chơi với bạn tuyết: mời, đi tới, dáng chơi, ra về. Chỗ đứng ở `SNOW_SPOT.visit`, các con số ở `TUNE` đầu tệp |
+| `src/render/snowman.js` | Hình người tuyết hai cỡ (`drawFriend`, `drawFriendSmall`), quả tuyết ném (`tossPose`, `drawToss`), cảnh gần `drawSnowScene` |
+| `src/render/snow-sky.js` | Vẽ ba phông ngày, hoàng hôn, đêm (`LOOKS`), dải sao và cực quang, rồi trộn theo giờ. Sân dùng `getTimeState()`, ảnh kỷ niệm và Cuộn phim dùng `timeStateAt(at)` từ `sky.js`. Đổi `SKY_STOPS` mùa đông thì xem lại `duskAt` |
+| `src/render/snow-yard.js` | Vẽ sân theo từng bước, màn tuyết `drawSnowCurtain`, phần quanh cây thông |
+| `src/render/snow-intro.js` | Vẽ sao bay, dấu chân, tuyết bật lên, quả cầu và hai người trong đoạn mở đầu |
+
+- **Các bước của bản nháp:** `roll → stack → decorate → name → heart`. Tim đầy thì `completeSnowman()` chuyển `draft` thành `done` đúng một lần và phát `garden:snowman-complete` với `{ look, lean }`. **Tên bạn tuyết không bao giờ nằm trong sự kiện.**
+- **Sau khi đã xong:** `wearLook()` thay diện mạo của `done` tại chỗ, `finishRestyle()` phát `garden:snowman-restyle`. Nặn bạn mới thì `draft` và `done` **cùng tồn tại**; đừng suy ra "đã xong" từ `snowman.done`, trong khung nặn hãy dùng biến `finished`.
+- **Cảnh `snow_yard`:** khung chơi `320×320` (`SNOW_YARD`) nằm giữa ở mọi máy, máy tính vẽ thêm cảnh hai bên. Mèo, ao, hộp đồ cũ, phím `1–5`, ảnh đại diện và nút tiến độ đều nghỉ trong lúc này. Đang ở cảnh khác vườn thì so với `"outdoor_farm"`, đừng so với `"room_home"`.
+- **Màn tuyết** dùng `sceneFade` để khóa thao tác trong lúc chuyển cảnh. Lần vào đầu có thêm `snow.intro` đếm giây ở pha `intro` sau `out → in`. `updateSnowIntro` phát tiếng và hiện lời theo các mốc `SNOW_TUNE.intro`. Bỏ qua, Esc và kết thúc tự nhiên đều gọi `endTransition()`. Nặn tiếp bỏ qua pha này. Giảm chuyển động chỉ dùng một nhịp mờ ngắn.
+- **Trong vườn** (`SNOW_SPOT`): đứng trong 22 điểm quanh `(240,122)` hoặc `(274,128)` thì nút A chọn cây hoặc bạn tuyết trước mèo. Vùng chạm cũng xét trước Quầy bar và mèo. Đế bạn tuyết chỉ chặn đường khi đã nặn xong.
+- **Khung `openMemoryRoom`** có thêm `exitOnly` (chỉ đóng bằng nút hoặc Esc) và `exitLabel`.
+
+## Nhìn gần ở Quầy bar, xe tuần lộc, đồ nhỏ trong nhà
+
+- **Cận cảnh quầy:** `src/render/bar-closeups.js` vẽ ảnh, sổ tay, cửa sổ, radio trên chính canvas của quầy. `look()` trong `src/ui/bar.js` bật, `screen()` tự tắt. Cửa sổ theo giờ thật, mùa và pha trăng.
+- **Xe tuần lộc:** `src/render/sleigh.js`, dùng ở kính thiên văn (`callSleigh`) và Cuộn phim. Câu nhắc tới xe nằm ở vị trí `SLEIGH_LINE` trong `content.js`.
+- **Đồ nhỏ trong nhà:** `ROOM_TOYS` (`world.js`), `ROOM_TOY_LINES` (`content.js`), `playToy()` (`interactions.js`). Ba bức tranh chỉ chạm hoặc bấm chuột, không giành nút A.
+- **Tủ sách:** `BOOK_QUOTES` là câu trích từ sách có thật `{ text, book, author, at, from }`. Chỉ thêm câu đã đối chiếu được nguồn; có `from` nghĩa là câu tự dịch, thẻ sẽ ghi "dịch từ tiếng…". `nextBookQuote()` đi hết tủ rồi mới xáo lại.
+- **Pha trăng:** `moonLit()` trong `sky.js` dùng chung cho trời ngoài vườn, kính thiên văn và cửa sổ quầy.
+
+## Đổi mùa
+
+Công tắc duy nhất: `<html data-season="winter">` trong `index.html`. Đổi thành `green` để về mùa thường. Xem thử không cần sửa file: `?season=green` hoặc `?season=winter`.
+
+- **JS:** `src/data/season.js` đọc thuộc tính đó ra hằng `WINTER`; các module vẽ, âm thanh và va chạm rẽ nhánh theo hằng này.
+- **Chữ:** `content.js` là bản mùa đông và bản chung. `content-green.js` chỉ ghi câu khác đi, theo vị trí phần tử, nên thêm/xóa phần tử trong mảng của `content.js` phải sửa số bên đó. `tests/season.test.mjs` bắt chữ mùa đông còn sót.
+- **CSS:** khai báo riêng từng mùa bọc trong `:where([data-season="..."])` để không tăng độ ưu tiên.
+- **Phải sửa tay khi đổi mùa thật sự** (ứng dụng chat không chạy JS khi lấy bản xem trước): `theme-color`, `title`, `description`, `og:title`, `og:description`, `og:image` (`src/share/green.png`), `og:image:alt` và biểu tượng trong `index.html`.

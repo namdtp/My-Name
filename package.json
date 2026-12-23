@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
+    "dev:lan": "node scripts/dev-server.mjs --lan",
     "dev:emulator": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node scripts/dev-server.mjs",
     "emulator": "npx firebase-tools emulators:start --only firestore",
     "test": "node --test tests/*.test.mjs",

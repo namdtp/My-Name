@@ -1,7 +1,8 @@
 import { NAM_APPEARANCE } from "../data/content.js";
 import { drawCharacterSprite } from "./character.js";
+import { drawAntlers } from "./animals.js";
 import { getTimeState, rgbStr } from "./sky.js";
-import { WINTER_PALETTE as P, lightColor } from "../data/season.js";
+import { WINTER, WINTER_PALETTE as P, lightColor } from "../data/season.js";
 import { REDUCED_MOTION } from "../data/world.js";
 
 const ink = "#281626";
@@ -165,14 +166,18 @@ function treeHalf(k) {
 // Đèn dây: [x, y] phẳng; dây treo 5 nhịp võng trên tường + đèn trên cây thông.
 function swagY(x) { return 11 + Math.round(5 * Math.sin(Math.PI * ((x % 64) / 64))); }
 const bulbs = [];
-for (let x = 6; x < 320; x += 10) bulbs.push(x, swagY(x) + 3);
-for (let j = 0; j < 7; j++) {
-  const k = 4 + j * 5;
-  bulbs.push(TREE_X + (j % 2 ? -1 : 1) * Math.max(1, treeHalf(k) - 2), TREE_BASE - 5 - k);
+if (WINTER) {
+  for (let x = 6; x < 320; x += 10) bulbs.push(x, swagY(x) + 3);
+  for (let j = 0; j < 7; j++) {
+    const k = 4 + j * 5;
+    bulbs.push(TREE_X + (j % 2 ? -1 : 1) * Math.max(1, treeHalf(k) - 2), TREE_BASE - 5 - k);
+  }
 }
 
 const BULB_GLOW = {}, BULB_DIM = {};
-for (const c of P.lights) { BULB_GLOW[c] = c + "55"; BULB_DIM[c] = c + "99"; }
+if (WINTER) {
+  for (const c of P.lights) { BULB_GLOW[c] = c + "55"; BULB_DIM[c] = c + "99"; }
+}
 
 // Quầng sáng nến vẽ sẵn một lần (không tạo gradient mỗi khung hình).
 const glow = (() => {
@@ -248,32 +253,38 @@ function drawWindow(g) {
   rect(g, "#b26241", 10, 19, 62, 70);
   for (let i = 0; i < 3; i++) rect(g, rgbStr([sky.top, sky.mid, sky.bot][i]), 13, 22 + 16 * i, 56, 17);
   disc(g, "#fff0ad", 53, 36, 7);
-  const night = sky.nightFactor > 0.5;
+  const night = WINTER ? sky.nightFactor > 0.5 : undefined;
   // Đồi tuyết và vài cây thông ngoài cửa sổ
   for (let i = 0; i < 14; i++) {
     const x = 15 + i * 4;
     const y = 59 + Math.round(Math.sin(i * 1.3) * 5);
-    rect(g, night ? "#7f98b8" : P.snow[2], x - 2, y, 4, 85 - y);
-    rect(g, night ? "#5f7aa0" : P.snow[3], x - 2, y + 9, 4, 76 - y);
+    rect(g, WINTER ? (night ? "#7f98b8" : P.snow[2]) : (sky.nightFactor > 0.5 ? "#224251" : "#46745b"), x - 2, y, 4, 85 - y);
+    rect(g, WINTER ? (night ? "#5f7aa0" : P.snow[3]) : "#273945", x - 2, y + 9, 4, 76 - y);
   }
-  for (const [px, py, ph] of [[20, 58, 9], [31, 61, 8], [58, 56, 10], [65, 62, 7]]) {
-    drawPine(g, px, py, ph, night ? P.pine[0] : P.pine[1]);
+  if (WINTER) {
+    for (const [px, py, ph] of [[20, 58, 9], [31, 61, 8], [58, 56, 10], [65, 62, 7]]) {
+      drawPine(g, px, py, ph, night ? P.pine[0] : P.pine[1]);
+    }
   }
   rect(g, ink, 39, 22, 4, 64);
   rect(g, ink, 13, 48, 56, 3);
-  // Sương giá ở hai góc kính và tuyết đọng trên bậu cửa
-  for (let k = 0; k < 7; k++) {
-    rect(g, "#ffffffaa", 13, 22 + k, 7 - k, 1);
-    rect(g, "#ffffffaa", 62 + k, 85 - k, 7 - k, 1);
+  if (WINTER) {
+    // Sương giá ở hai góc kính và tuyết đọng trên bậu cửa
+    for (let k = 0; k < 7; k++) {
+      rect(g, "#ffffffaa", 13, 22 + k, 7 - k, 1);
+      rect(g, "#ffffffaa", 62 + k, 85 - k, 7 - k, 1);
+    }
+    rect(g, P.snow[1], 6, 87, 70, 3);
+    rect(g, P.snow[3], 6, 89, 70, 1);
+    rect(g, P.snow[0], 8, 86, 14, 1);
+    rect(g, P.snow[0], 50, 86, 20, 1);
+  } else {
+    rect(g, honey, 6, 88, 70, 2);
   }
-  rect(g, P.snow[1], 6, 87, 70, 3);
-  rect(g, P.snow[3], 6, 89, 70, 1);
-  rect(g, P.snow[0], 8, 86, 14, 1);
-  rect(g, P.snow[0], 50, 86, 20, 1);
 }
 
 function drawShelves(g) {
-  const colors = ["#2a8a5a", "#e0a62c", P.red, P.ice[2], "#a3577f"];
+  const colors = WINTER ? ["#2a8a5a", "#e0a62c", P.red, P.ice[2], "#a3577f"] : ["#6fbb99", "#e79739", "#c85960", "#96a2be", "#ad7499"];
   for (const x of [84, 190]) {
     rect(g, "#321c2a", x, 25, 46, 65);
     for (const y of [52, 81]) {
@@ -290,13 +301,15 @@ function drawShelves(g) {
       rect(g, "#a75a39", x - 2, y, 50, 5);
       rect(g, honey, x - 2, y, 50, 1);
     }
-    // Vòng lá thông, quả đỏ và tuyết trên đỉnh kệ
-    rect(g, P.pine[1], x - 2, 22, 50, 3);
-    rect(g, P.pine[2], x - 2, 22, 50, 1);
-    for (let i = 0; i < 8; i++) rect(g, P.pine[3], x + i * 6, 21, 2, 1);
-    for (let i = 0; i < 4; i++) rect(g, P.red, x + 3 + i * 12, 23, 2, 2);
-    rect(g, P.snow[0], x + 6, 20, 10, 1);
-    rect(g, P.snow[0], x + 28, 20, 8, 1);
+    if (WINTER) {
+      // Vòng lá thông, quả đỏ và tuyết trên đỉnh kệ
+      rect(g, P.pine[1], x - 2, 22, 50, 3);
+      rect(g, P.pine[2], x - 2, 22, 50, 1);
+      for (let i = 0; i < 8; i++) rect(g, P.pine[3], x + i * 6, 21, 2, 1);
+      for (let i = 0; i < 4; i++) rect(g, P.red, x + 3 + i * 12, 23, 2, 2);
+      rect(g, P.snow[0], x + 6, 20, 10, 1);
+      rect(g, P.snow[0], x + 28, 20, 8, 1);
+    }
   }
 }
 
@@ -307,7 +320,7 @@ function drawLamp(g, x, y) {
   light.addColorStop(1, "#ff930000");
   rect(g, light, x - 42, y - 42, 84, 84);
   disc(g, "#fff0a2", x, y + 2, 5);
-  for (let i = 0; i < 6; i++) rect(g, i === 5 ? honey : P.redDark, x - 4 - 2*i, y - 9 + i*2, 8 + i*4, 2);
+  for (let i = 0; i < 6; i++) rect(g, i === 5 ? honey : (WINTER ? P.redDark : "#215154"), x - 4 - 2*i, y - 9 + i*2, 8 + i*4, 2);
 }
 
 function paintBackdrop(g) {
@@ -321,17 +334,19 @@ function paintBackdrop(g) {
   box("#b5653f", 0, 8, 320, 2);
   drawWindow(g);
   drawShelves(g);
-  drawGarland(g);
-  drawTree(g);
-  // Gilded landscape photograph and tabletop radio.
+  if (WINTER) {
+    drawGarland(g);
+    drawTree(g);
+  }
+  // Tấm ảnh cuối phố và chiếc radio.
   box(ink, 251, 18, 56, 38);
   box(honey, 254, 21, 50, 32);
   box("#e88964", 257, 24, 44, 26);
-  disc(g, "#ffe7a2", 287, 34, 6);
-  for (let i = 0; i < 11; i++) {
-    const h = 6 + Math.round(4 * Math.sin(i * .85));
-    box("#385054", 257 + i * 4, 50 - h, 4, h);
-  }
+  disc(g, "#ffe7a2", 279, 36, 4);
+  for (const [x, w, h, c] of [[257, 8, 20, "#7a4655"], [265, 6, 14, "#96606a"], [292, 9, 22, "#6d3e4c"], [286, 6, 15, "#8a5360"]]) box(c, x, 46 - h, w, h);
+  for (const [x, y] of [[259, 31], [260, 38], [294, 29], [297, 36]]) box("#ffe08a", x, y, 2, 3);
+  box("#b06a5e", 257, 45, 44, 5);
+  box("#5b3040", 288, 47, 13, 2);
   box(ink, 255, 64, 48, 29);
   box("#cb7541", 257, 66, 44, 24);
   for (let i = 0; i < 7; i++) box("#582b30", 260 + i*3, 70, 2, 16);
@@ -349,9 +364,11 @@ function paintBackdrop(g) {
   drawLamp(g, 80, 25);
   drawLamp(g, 240, 25);
   box(ink, 132, 14, 56, 19);
-  box(P.snow[0], 132, 13, 56, 2);
-  box(P.snow[2], 134, 15, 20, 1);
-  for (const [sx, sc] of [[136, P.red], [144, P.green], [176, P.green], [184, P.red]]) drawStocking(g, sx, 35, sc);
+  if (WINTER) {
+    box(P.snow[0], 132, 13, 56, 2);
+    box(P.snow[2], 134, 15, 20, 1);
+    for (const [sx, sc] of [[136, P.red], [144, P.green], [176, P.green], [184, P.red]]) drawStocking(g, sx, 35, sc);
+  }
 }
 
 // Cache the wooden walls, shelves, lamps and changing sky at native resolution.
@@ -368,6 +385,49 @@ const BAR_CAT_COATS = {
   xam:   { tail: "#9a8b76", stripe: "#3f362e", body: "#a3957f", ear: "#8a7a66", inner: "#e3a8a0", belly: "#efe8da", nose: "#b9786c", eye: "#3b3024", rim: null }
 };
 
+// Mặt quầy và ba ghế chỉ thay đổi khi khách ngồi xuống hoặc đứng lên.
+let counter, counterSeated;
+function counterLayer(seated) {
+  if (counter && counterSeated === seated) return counter;
+  if (!counter) {
+    counter = document.createElement("canvas");
+    counter.width = 320;
+    counter.height = 62;
+  }
+  counterSeated = seated;
+  const g = counter.getContext("2d");
+  const box = (color, x, y, w, h) => rect(g, color, x, y - 98, w, h);
+  // Polished walnut counter, brass rail and stools.
+  box(ink, 0, 99, 320, 61);
+  box("#a45635", 0, 101, 320, 28);
+  for (let i = 0; i < 28; i++) box("#c6724088", (i*47)%310, 102+(i*7)%26, 9+i%20, 1);
+  box("#ffbc65", 0, 128, 320, 3);
+  for (let x = 0; x < 320; x += 16) box("#67302b", x, 134, 14, 26);
+  box("#b97239", 0, 151, 320, 2);
+  if (WINTER) {
+    // Vòng lá thông và quả holly dọc mép quầy
+    box(P.pine[1], 0, 99, 320, 3);
+    box(P.pine[2], 0, 99, 320, 1);
+    for (let x = 2; x < 320; x += 8) {
+      box(P.pine[3], x, 98, 3, 1);
+      box(P.pine[0], x + 3, 101, 3, 1);
+    }
+    for (let x = 12; x < 320; x += 28) {
+      box(P.green, x - 3, 99, 3, 2);
+      box(P.red, x, 100, 2, 2);
+      box(P.red, x + 3, 101, 2, 2);
+      box("#ffffff", x, 100, 1, 1);
+    }
+  }
+  for (const x of [62, 160, 258]) {
+    if (seated && x === 160) continue;
+    box(ink, x-18, 142, 36, 18);
+    box("#b4463d", x-16, 144, 32, 9);
+    box("#ff9961", x-13, 144, 26, 2);
+  }
+  return counter;
+}
+
 export function drawBar(g, { drink, fill, time, playing, petting, seated, pouring, cat = "sua" }) {
   const minute = Math.floor(getTimeState().second / 60);
   if (minute !== backdropMinute) {
@@ -378,16 +438,23 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   const box = (...args) => rect(g, ...args);
   // Tuyết rơi ngoài cửa sổ
   for (let i = 0; i < 14; i++) {
-    const x = 15 + (i * 37) % 54 + Math.round(Math.sin(time * 1.3 + i) * 2);
-    if (x < 38 || x > 43) box("#ffffffdd", x, 22 + (i * 13 + time * 9) % 62, i % 3 ? 1 : 2, i % 3 ? 1 : 2);
+    if (WINTER) {
+      const x = 15 + (i * 37) % 54 + Math.round(Math.sin(time * 1.3 + i) * 2);
+      if (x < 38 || x > 43) box("#ffffffdd", x, 22 + (i * 13 + time * 9) % 62, i % 3 ? 1 : 2, i % 3 ? 1 : 2);
+    } else {
+      const x = 15 + i * 4;
+      if (x !== 39) box("#ffed9699", x, 51 + (i * 17 + time * 4) % 28, 1, 2);
+    }
   }
-  // Đèn dây nhấp nháy (đứng yên khi giảm chuyển động)
-  for (let i = 0, n = 0; i < bulbs.length; i += 2, n++) {
-    const bx = bulbs[i], by = bulbs[i + 1];
-    const c = lightColor(n, time, REDUCED_MOTION);
-    const dim = !REDUCED_MOTION && time > 0 && ((Math.floor(time * 3) + n) & 3) === 0;
-    if (!dim) box(BULB_GLOW[c], bx - 1, by - 1, 4, 5);
-    box(dim ? BULB_DIM[c] : c, bx, by, 2, 3);
+  if (WINTER) {
+    // Đèn dây nhấp nháy (đứng yên khi giảm chuyển động)
+    for (let i = 0, n = 0; i < bulbs.length; i += 2, n++) {
+      const bx = bulbs[i], by = bulbs[i + 1];
+      const c = lightColor(n, time, REDUCED_MOTION);
+      const dim = !REDUCED_MOTION && time > 0 && ((Math.floor(time * 3) + n) & 3) === 0;
+      if (!dim) box(BULB_GLOW[c], bx - 1, by - 1, 4, 5);
+      box(dim ? BULB_DIM[c] : c, bx, by, 2, 3);
+    }
   }
   for (let i = 0; i < 4; i++) box("#fff3d582", 88 + Math.sin(time*3+i)*2, 87-(time*8+i*4)%17, 2, 3);
   g.font = "bold 11px 'IBM Plex Mono', monospace";
@@ -399,38 +466,13 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   g.scale(2, 2);
   drawCharacterSprite(g, 0, 0, { appearance: NAM_APPEARANCE, bob: Math.round(Math.sin(time*2)), armSwing: pouring ? Math.round(3*Math.sin(time*12)) : 0 });
   g.restore();
-  // Polished walnut counter, brass rail and stools.
-  box(ink, 0, 99, 320, 61);
-  box("#a45635", 0, 101, 320, 28);
-  for (let i = 0; i < 28; i++) box("#c6724088", (i*47)%310, 102+(i*7)%26, 9+i%20, 1);
-  box("#ffbc65", 0, 128, 320, 3);
-  for (let x = 0; x < 320; x += 16) box("#67302b", x, 134, 14, 26);
-  box("#b97239", 0, 151, 320, 2);
-  // Vòng lá thông và quả holly dọc mép quầy
-  box(P.pine[1], 0, 99, 320, 3);
-  box(P.pine[2], 0, 99, 320, 1);
-  for (let x = 2; x < 320; x += 8) {
-    box(P.pine[3], x, 98, 3, 1);
-    box(P.pine[0], x + 3, 101, 3, 1);
-  }
-  for (let x = 12; x < 320; x += 28) {
-    box(P.green, x - 3, 99, 3, 2);
-    box(P.red, x, 100, 2, 2);
-    box(P.red, x + 3, 101, 2, 2);
-    box("#ffffff", x, 100, 1, 1);
-  }
-  for (const x of [62, 160, 258]) {
-    if (seated && x === 160) continue;
-    box(ink, x-18, 142, 36, 18);
-    box("#b4463d", x-16, 144, 32, 9);
-    box("#ff9961", x-13, 144, 26, 2);
-  }
+  g.drawImage(counterLayer(seated), 0, 98);
   // Record player, open notebook and sleeping tabby.
   box(ink, 13, 99, 47, 22);
   box("#c97d40", 15, 101, 43, 16);
   disc(g, "#201e30", 34, 104, 13);
   disc(g, "#ba4845", 34, 104, 5);
-  box("#fff1b8", 34 + Math.cos(time * 4)*8, 104 + Math.sin(time * 4)*8, 2, 2);
+  box("#fff1b8", 34 + Math.cos(playing ? time * 4 : 0)*8, 104 + Math.sin(playing ? time * 4 : 0)*8, 2, 2);
   box("#f7d297", 48, 98, 3, 12);
   if (playing) {
     g.fillStyle = "#fff2aa";
@@ -450,37 +492,39 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   box("#fff2b5", 233, 111, 2, 4);
   box("#f8c962", 232, 112, 4, 2);
   box("#d9a959", 226, 119, 15, 2);
-  // Cốc ca cao nóng với marshmallow cạnh bàn xoay đĩa
-  box("#f4f9ff", 66, 112, 9, 9);
-  box("#f4f9ff", 75, 114, 2, 5);
-  box("#5a2f1c", 67, 112, 7, 2);
-  box(P.cream, 68, 111, 3, 2);
-  box(P.red, 66, 117, 9, 1);
-  box("#ffffff88", 69 + Math.round(Math.sin(time * 2)), 108 - (time * 6) % 6, 1, 2);
-  // Nhà bánh gừng
-  box("#8a4a28", 133, 113, 13, 8);
-  box(P.snow[0], 133, 113, 13, 1);
-  box(P.snow[0], 131, 111, 15, 2);
-  box(P.snow[0], 133, 109, 11, 2);
-  box(P.snow[0], 136, 107, 5, 2);
-  box(P.red, 138, 116, 4, 5);
-  box(P.gold, 134, 115, 2, 2);
-  box(P.green, 143, 115, 2, 2);
-  // Nến ấm áp
-  g.globalAlpha = REDUCED_MOTION ? 0.85 : 0.75 + 0.15 * Math.sin(time * 7);
-  g.drawImage(glow, 112, 92);
-  g.globalAlpha = 1;
-  box(P.cream, 126, 111, 4, 9);
-  box(P.red, 126, 114, 4, 1);
-  box(P.gold, 127, 108 - (time > 0 && Math.sin(time * 9) > 0 ? 1 : 0), 2, 3);
-  // Quà Giáng sinh cạnh cây thông
-  box(P.red, 301, 112, 12, 9);
-  box(P.gold, 306, 112, 2, 9);
-  box(P.gold, 301, 116, 12, 2);
-  box(P.gold, 304, 110, 3, 2);
-  box(P.gold, 308, 110, 3, 2);
-  box(P.green, 311, 116, 7, 5);
-  box(P.cream, 314, 116, 1, 5);
+  if (WINTER) {
+    // Cốc ca cao nóng với marshmallow cạnh bàn xoay đĩa
+    box("#f4f9ff", 66, 112, 9, 9);
+    box("#f4f9ff", 75, 114, 2, 5);
+    box("#5a2f1c", 67, 112, 7, 2);
+    box(P.cream, 68, 111, 3, 2);
+    box(P.red, 66, 117, 9, 1);
+    box("#ffffff88", 69 + Math.round(Math.sin(time * 2)), 108 - (time * 6) % 6, 1, 2);
+    // Nhà bánh gừng
+    box("#8a4a28", 133, 113, 13, 8);
+    box(P.snow[0], 133, 113, 13, 1);
+    box(P.snow[0], 131, 111, 15, 2);
+    box(P.snow[0], 133, 109, 11, 2);
+    box(P.snow[0], 136, 107, 5, 2);
+    box(P.red, 138, 116, 4, 5);
+    box(P.gold, 134, 115, 2, 2);
+    box(P.green, 143, 115, 2, 2);
+    // Nến ấm áp
+    g.globalAlpha = REDUCED_MOTION ? 0.85 : 0.75 + 0.15 * Math.sin(time * 7);
+    g.drawImage(glow, 112, 92);
+    g.globalAlpha = 1;
+    box(P.cream, 126, 111, 4, 9);
+    box(P.red, 126, 114, 4, 1);
+    box(P.gold, 127, 108 - (time > 0 && Math.sin(time * 9) > 0 ? 1 : 0), 2, 3);
+    // Quà Giáng sinh cạnh cây thông
+    box(P.red, 301, 112, 12, 9);
+    box(P.gold, 306, 112, 2, 9);
+    box(P.gold, 301, 116, 12, 2);
+    box(P.gold, 304, 110, 3, 2);
+    box(P.gold, 308, 110, 3, 2);
+    box(P.green, 311, 116, 7, 5);
+    box(P.cream, 314, 116, 1, 5);
+  }
   // Gentle staggered glint pixels on interactive props (vinyl, journal, tarot, photo, radio)
   const glints = [
     [20, 95, 0],
@@ -518,16 +562,20 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
     box(c.eye, x === 274 ? 278 : 287, y, 4, petting ? 3 : 1);
   }
   box(c.nose, 283, y + 3, 3, 2);
-  // Mũ ông già Noel (cả bốn bé đều đội giống ngoài vườn)
-  box(P.red, 277, y - 23, 15, 5);
-  box(P.red, 280, y - 27, 10, 4);
-  box(P.red, 291, y - 27, 4, 3);
-  box(P.red, 294, y - 25, 3, 3);
-  box(P.snow[0], 296, y - 24, 4, 4);
-  box(P.snow[0], 275, y - 18, 19, 3);
+  if (WINTER && cat === "husky") {
+    drawAntlers(g, 275, y - 28, 2, ink);
+  } else if (WINTER) {
+    // Mũ ông già Noel, giống ngoài vườn; riêng Husky đội sừng tuần lộc
+    box(P.red, 277, y - 23, 15, 5);
+    box(P.red, 280, y - 27, 10, 4);
+    box(P.red, 291, y - 27, 4, 3);
+    box(P.red, 294, y - 25, 3, 3);
+    box(P.snow[0], 296, y - 24, 4, 4);
+    box(P.snow[0], 275, y - 18, 19, 3);
+  }
   if (petting) {
     g.fillStyle = "#ffaea3";
-    g.fillText("♥", 268, 86);
+    g.fillText("♥", WINTER ? 268 : 281, WINTER ? 86 : 80);
   }
   if (drink) {
     g.save();

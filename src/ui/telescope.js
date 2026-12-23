@@ -1,9 +1,13 @@
+import { makeOffscreen } from "../render/terrain.js";
+import { emitGardenEvent } from "../core/hooks.js";
 import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
-import { lerpRgb, rgbStr, getLunarPhase, getTimeState } from "../render/sky.js";
+import { lerpRgb, rgbStr, getLunarPhase, moonLit, getTimeState } from "../render/sky.js";
 import { REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { spawnBurst } from "../game/entities.js";
-import { TELESCOPE_QUOTES, TELESCOPE_COPY, SKY_WISH_LINES, SUNSET_LINES } from "../data/content.js";
+import { TELESCOPE_QUOTES, TELESCOPE_COPY, SKY_WISH_LINES, SLEIGH_LINE, SUNSET_LINES } from "../data/content.js";
+import { WINTER } from "../data/season.js";
+import { drawSleigh } from "../render/sleigh.js";
 
 let focusBeforeTelescope = null;
 const telescopeOverlay = document.getElementById("telescope-overlay");
@@ -56,6 +60,27 @@ const skyMeteors = [];
 const sunsetBirds = [];
 let skyInteractCount = 0;
 
+// Xe tuần lộc (đêm mùa đông): bay từ trái sang phải, đúng tâm trăng (248, 52) khi đi ngang.
+// Giảm chuyển động thì xe đậu yên cạnh trăng.
+const SLEIGH = { speed: 46, first: 5, every: 26, from: -30, to: SKY_W + 50, called: 130, parked: 226 };
+const sleigh = { x: null, wait: SLEIGH.first };
+
+function moveSleigh(dt) {
+  if (REDUCED_MOTION) { sleigh.x = SLEIGH.parked; return; }
+  if (sleigh.x === null) {
+    sleigh.wait -= dt;
+    if (sleigh.wait <= 0) sleigh.x = SLEIGH.from;
+    return;
+  }
+  sleigh.x += SLEIGH.speed * dt;
+  if (sleigh.x > SLEIGH.to) { sleigh.x = null; sleigh.wait = SLEIGH.every; }
+}
+
+// Lời nhắc tới xe thì xe phải đang ở trong khung hình và chưa bay qua trăng.
+function callSleigh() {
+  if (!(sleigh.x > 40 && sleigh.x < 215)) sleigh.x = SLEIGH.called;
+}
+
 function isNightMode(ts) {
   return ts.nightFactor > 0.55;
 }
@@ -78,6 +103,7 @@ function spawnSkyMeteor(startX, startY, userTriggered = false) {
     if (skyCaption) {
       skyCaption.textContent = SKY_WISH_LINES[(skyInteractCount - 1) % SKY_WISH_LINES.length];
     }
+    if (WINTER && (skyInteractCount - 1) % SKY_WISH_LINES.length === SLEIGH_LINE) callSleigh();
   }
 }
 
@@ -321,7 +347,129 @@ function drawWinterDuskScene(g, dt, timeSec) {
   drawSkySnowfall(g, timeSec);
 }
 
-function drawStarryNightScene(g, ts, dt, timeSec) {
+function drawSunsetScene(g, dt, timeSec) {
+  const w = SKY_W;
+  const h = SKY_H;
+
+  // 1. Rich 16-band warm twilight -> coral -> tangerine -> golden horizon gradient
+  const bands = 16;
+  const bh = Math.ceil(h / bands);
+  const cTop = [64, 42, 98];
+  const cMid = [212, 94, 96];
+  const cLow = [255, 168, 86];
+  const cHor = [255, 224, 134];
+  for (let i = 0; i < bands; i++) {
+    const p = i / (bands - 1);
+    let col;
+    if (p < 0.42) col = lerpRgb(cTop, cMid, p / 0.42);
+    else if (p < 0.74) col = lerpRgb(cMid, cLow, (p - 0.42) / 0.32);
+    else col = lerpRgb(cLow, cHor, (p - 0.74) / 0.26);
+    g.fillStyle = rgbStr(col);
+    g.fillRect(0, i * bh, w, bh + 1);
+  }
+
+  // 2. Radiant golden solar halo & large setting sun dipping behind the horizon
+  const sunX = 160;
+  const sunY = 154 + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 0.35) * 2);
+  const sunR = 28;
+  const halo = g.createRadialGradient(sunX, sunY, sunR * 0.6, sunX, sunY, sunR * 3.6);
+  halo.addColorStop(0, "rgba(255, 240, 170, 0.55)");
+  halo.addColorStop(0.45, "rgba(255, 178, 92, 0.24)");
+  halo.addColorStop(1, "rgba(255, 140, 80, 0)");
+  g.fillStyle = halo;
+  g.beginPath();
+  g.arc(sunX, sunY, sunR * 3.6, 0, Math.PI * 2);
+  g.fill();
+
+  // Crisp 16-bit pixel sun disc with warm sunset horizontal banding
+  for (let dy = -sunR; dy <= sunR; dy++) {
+    const py = Math.round(sunY + dy);
+    if (py > 186) continue;
+    const span = Math.floor(Math.sqrt(sunR * sunR - dy * dy));
+    const t = (dy + sunR) / (sunR * 2);
+    // Subtle retro sunset horizon gaps near bottom of sun
+    if (t > 0.72 && Math.abs(dy) % 4 === 0) continue;
+    g.fillStyle = t < 0.35 ? "#fff9cc" : t < 0.68 ? "#ffd76b" : "#ff9b4a";
+    g.fillRect(sunX - span, py, span * 2, 1);
+  }
+
+  // 3. First 6 faint dusk stars twinkling high near the zenith
+  for (let i = 0; i < 12; i++) {
+    const st = skyStars[i];
+    if (st.y > 72) continue;
+    const tw = REDUCED_MOTION ? 0.5 : (0.25 + 0.45 * (0.5 + 0.5 * Math.sin(timeSec * st.speed + st.phase)));
+    g.fillStyle = `rgba(255, 246, 214, ${tw.toFixed(2)})`;
+    g.fillRect(st.x, st.y, 1, 1);
+  }
+
+  // 4. Drifting warm sunset clouds
+  for (const cl of sunsetClouds) {
+    const cx = Math.floor((cl.x + (REDUCED_MOTION ? 0 : timeSec * cl.spd)) % (w + cl.w + 20)) - cl.w;
+    g.fillStyle = "rgba(150, 68, 98, 0.68)";
+    g.fillRect(cx + 4, cl.y + 4, cl.w - 4, cl.h - 2);
+    g.fillStyle = "rgba(255, 190, 134, 0.85)";
+    g.fillRect(cx, cl.y + 2, cl.w - 6, cl.h - 4);
+    g.fillStyle = "rgba(255, 232, 178, 0.92)";
+    g.fillRect(cx + 8, cl.y, Math.floor(cl.w * 0.58), Math.max(3, Math.floor(cl.h * 0.45)));
+  }
+
+  // 5. Shimmering golden water bay reflection at horizon (y: 178..210)
+  g.fillStyle = "#8a425e";
+  g.fillRect(0, 178, w, 34);
+  g.fillStyle = "#b85866";
+  g.fillRect(0, 178, w, 12);
+  for (let ry = 180; ry < 208; ry += 3) {
+    const wave = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 3.2 + ry) * 3);
+    const rw = Math.max(10, 44 - (ry - 180) * 1.1);
+    g.fillStyle = ry < 190 ? "rgba(255, 224, 130, 0.82)" : "rgba(255, 174, 94, 0.62)";
+    g.fillRect(Math.round(sunX - rw / 2 + wave), ry, Math.round(rw), 2);
+  }
+
+  // 6. Distant layered twilight mountain ridges framing the setting sun
+  g.fillStyle = "#4d274a";
+  for (let x = 0; x < w; x += 4) {
+    const dip = Math.abs(x - sunX) < 52 ? 12 : 0;
+    const ridge = Math.max(16, Math.floor(Math.sin(x * 0.028) * 12 + Math.cos(x * 0.015) * 9 + 44 - dip));
+    g.fillRect(x, 182 - ridge + 26, 4, ridge);
+  }
+
+  // 7. Foreground silhouetted pine hills at bottom edge
+  g.fillStyle = "#24132b";
+  for (let x = 0; x < w; x += 4) {
+    const hill = Math.floor(Math.sin(x * 0.036 + 1.1) * 7 + Math.cos(x * 0.02) * 5 + 24);
+    g.fillRect(x, h - hill, 4, hill);
+  }
+  g.fillStyle = "#170b1f";
+  for (let x = 2; x < w; x += 10) {
+    const ph = 11 + (x % 8);
+    g.fillRect(x + 3, h - ph - 7, 2, ph + 7);
+    g.fillRect(x + 1, h - ph - 3, 6, 4);
+    g.fillRect(x, h - ph + 1, 8, ph);
+  }
+
+  // 8. Silhouetted evening birds gliding across the sunset sky
+  if (!REDUCED_MOTION && sunsetBirds.length < 3 && Math.random() < dt * 0.28) {
+    spawnSunsetBirdFlock(undefined, undefined, false);
+  }
+  for (let i = sunsetBirds.length - 1; i >= 0; i--) {
+    const b = sunsetBirds[i];
+    if (!REDUCED_MOTION) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt + Math.sin(timeSec * 3 + b.phase) * 4 * dt;
+      b.life -= dt;
+    }
+    const bx = Math.round(b.x);
+    const by = Math.round(b.y);
+    const wingUp = !REDUCED_MOTION && Math.sin(timeSec * 9 + b.phase) > 0;
+    g.fillStyle = "#291229";
+    g.fillRect(bx, by, 2, 1);
+    g.fillRect(bx - 2, wingUp ? by - 1 : by + 1, 2, 1);
+    g.fillRect(bx + 2, wingUp ? by - 1 : by + 1, 2, 1);
+    if (b.life <= 0 || b.x > w + 16) sunsetBirds.splice(i, 1);
+  }
+}
+
+function paintNightSky(g, ts) {
   const w = SKY_W;
   const h = SKY_H;
 
@@ -370,11 +518,10 @@ function drawStarryNightScene(g, ts, dt, timeSec) {
   g.fill();
 
   const phase = getLunarPhase(ts.now);
-  const illum = Math.cos(phase * Math.PI * 2);
   for (let dy = -mr; dy <= mr; dy++) {
     for (let dx = -mr; dx <= mr; dx++) {
       if (dx * dx + dy * dy <= mr * mr) {
-        const lit = phase < 0.5 ? dx >= -mr * illum : dx <= mr * illum;
+        const lit = moonLit(phase, dx, dy, mr);
         if (lit) {
           const crater = (dx === -4 && dy === -2) || (dx === 3 && dy === 4) || (dx === 2 && dy === -5);
           g.fillStyle = crater ? "#e0d6a8" : "#fff8d6";
@@ -385,6 +532,20 @@ function drawStarryNightScene(g, ts, dt, timeSec) {
       }
     }
   }
+
+}
+
+let nightSky, moonMinute;
+function drawStarryNightScene(g, ts, dt, timeSec) {
+  const w = SKY_W, h = SKY_H;
+  // Mặt trăng thay đổi chậm. Chỉ cập nhật lớp này khi sang phút mới.
+  const minute = Math.floor(ts.now.getTime() / 60000);
+  if (!nightSky || minute !== moonMinute) {
+    nightSky ??= makeOffscreen(w, h);
+    paintNightSky(nightSky.getContext("2d"), ts);
+    moonMinute = minute;
+  }
+  g.drawImage(nightSky, 0, 0);
 
   // 4. Twinkling & sparkling stars
   for (const st of skyStars) {
@@ -422,22 +583,45 @@ function drawStarryNightScene(g, ts, dt, timeSec) {
     }
     if (m.life <= 0) skyMeteors.splice(i, 1);
   }
+  if (WINTER) {
+    moveSleigh(dt);
+    if (sleigh.x !== null) {
+      drawSleigh(g, sleigh.x, 52 - (sleigh.x - 248) * 0.11 + (REDUCED_MOTION ? 0 : Math.sin(timeSec * 1.8) * 2), REDUCED_MOTION ? 0 : timeSec);
+    }
+  } else {
+    // 6. Distant mountain & pine treeline horizon silhouette
+    g.fillStyle = "#0b1129";
+  }
 
   // 6. Snowy ridge under the stars: dark hills with moonlit snow on top, snow-capped pines
   for (let x = 0; x < w; x += 4) {
-    const ridge = Math.floor(Math.sin(x * 0.032) * 8 + Math.cos(x * 0.017) * 6 + 22);
-    g.fillStyle = "#1b2a52";
+    const ridge = Math.floor(Math.sin(x * 0.032) * 8 + Math.cos(x * 0.017) * 6 + (WINTER ? 22 : 18));
+    if (WINTER) {
+      g.fillStyle = "#1b2a52";
+    }
     g.fillRect(x, h - ridge, 4, ridge);
-    g.fillStyle = "#b9cdee";
-    g.fillRect(x, h - ridge, 4, 3);
-    g.fillStyle = "#8aa2d0";
-    g.fillRect(x, h - ridge + 3, 4, 2);
+    if (WINTER) {
+      g.fillStyle = "#b9cdee";
+      g.fillRect(x, h - ridge, 4, 3);
+      g.fillStyle = "#8aa2d0";
+      g.fillRect(x, h - ridge + 3, 4, 2);
+    }
   }
-  for (const [px, k] of [[16, 0.9], [44, 0.7], [86, 1], [228, 0.85], [262, 1.05], [300, 0.75]]) {
-    drawSnowPine(g, px, h - 8, Math.round(44 * k), "#0f2a34", "#cfdcf4");
+  if (WINTER) {
+    for (const [px, k] of [[16, 0.9], [44, 0.7], [86, 1], [228, 0.85], [262, 1.05], [300, 0.75]]) {
+      drawSnowPine(g, px, h - 8, Math.round(44 * k), "#0f2a34", "#cfdcf4");
+    }
+    // 7. Soft snowfall drifting in front of the stars
+    drawSkySnowfall(g, timeSec, "226, 238, 255");
+  } else {
+    g.fillStyle = "#070b1a";
+    for (let x = 2; x < w; x += 11) {
+      const ph = 10 + (x % 7);
+      g.fillRect(x + 3, h - ph - 6, 2, ph + 6);
+      g.fillRect(x + 1, h - ph - 2, 6, 4);
+      g.fillRect(x, h - ph + 2, 8, ph);
+    }
   }
-  // 7. Soft snowfall drifting in front of the stars
-  drawSkySnowfall(g, timeSec, "226, 238, 255");
 }
 
 export function renderTelescopeSky(ts, dt, timeSec) {
@@ -449,7 +633,11 @@ export function renderTelescopeSky(ts, dt, timeSec) {
   if (isNightMode(ts)) {
     drawStarryNightScene(g, ts, dt, timeSec);
   } else {
-    drawWinterDuskScene(g, dt, timeSec);
+    if (WINTER) {
+      drawWinterDuskScene(g, dt, timeSec);
+    } else {
+      drawSunsetScene(g, dt, timeSec);
+    }
   }
 
   // Subtle brass telescope eyepiece vignette rim
@@ -469,11 +657,12 @@ export function openTelescopeViewer() {
   vibrate(12);
   const ts = getTimeState();
   const night = isNightMode(ts);
+  emitGardenEvent("garden:sky-watch", { night });
 
   spawnBurst(
     ROOM_ACTORS.telescope.x - 4,
     ROOM_ACTORS.telescope.y - 22,
-    night ? ["#ffe26a", "#ffffff", "#85d6ff"] : ["#ffffff", "#cfe6ff", "#ffc9d6"],
+    night ? ["#ffe26a", "#ffffff", "#85d6ff"] : (WINTER ? ["#ffffff", "#cfe6ff", "#ffc9d6"] : ["#ffb85c", "#ff758f", "#ffe896"]),
     10
   );
 
@@ -491,6 +680,7 @@ export function openTelescopeViewer() {
   telescopeOverlay.classList.add("open");
   telescopeOverlay.setAttribute("aria-hidden", "false");
 
+  Object.assign(sleigh, { x: null, wait: SLEIGH.first });
   if (night) {
     spawnSkyMeteor(96, 42, false);
   } else {

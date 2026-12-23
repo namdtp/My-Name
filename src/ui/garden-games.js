@@ -36,12 +36,12 @@ function pad(width, height, label, move, key) {
 
 const clamp = (x, max) => Math.max(0, Math.min(max, Math.floor(x)));
 
-export function camera(ui) {
+export function camera(ui, retake) {
   const { screen, tool, scene, exportImage, name, back } = ui;
   let x = 66, y = 31;
   function snap() {
     SFX.pick();
-    exportImage(photo(scene,x,y,name), "khoanh-khac", copy.photoTitle, copy.retakeBtn, () => camera(ui));
+    exportImage(photo(scene,x,y,name), "khoanh-khac", copy.photoTitle, copy.retakeBtn, retake);
   }
   screen(copy.cameraTitle, copy.cameraDesc, [
     [copy.snapBtn, snap], [copy.backBtn, back]

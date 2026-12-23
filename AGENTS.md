@@ -32,7 +32,7 @@ My-Name/
 
 ## 3. Các nguyên tắc bất di bất dịch (Hard Constraints)
 
-1. **Tách theo chức năng:** Giữ HTML trong `index.html`, CSS trong `styles/` và ES modules trong `src/`; không thêm bundler (Vite/Webpack), không framework UI, không file ảnh ngoài. Tài nguyên ngoài duy nhất là Google Font `IBM Plex Mono` (có fallback `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`).
+1. **Tách theo chức năng:** Giữ HTML trong `index.html`, CSS trong `styles/` và ES modules trong `src/`; không thêm bundler (Vite/Webpack), không framework UI, không file ảnh ngoài (ngoại lệ duy nhất: hai ảnh chia sẻ đường dẫn trong `src/share/`, vì `og:image` bắt buộc là tệp ảnh; vẽ lại bằng `tests/e2e/share-image.mjs`). Tài nguyên ngoài duy nhất là Google Font `IBM Plex Mono` (có fallback `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`).
 2. **Ưu tiên Mobile dọc (Instagram In-App Browser — chuẩn Thumb-Zone):**
    - Khung nhìn mobile là `320×320` đo động theo `.stage-wrap` + `visualViewport`; vùng trên giữ gọn 2 hàng HUD (`<= 80px`), vùng dưới (Thumb Zone) gồm joystick ảo (`128px`, tự thu `110px` trên màn hình thấp `<= 700px`) và nút `A` (`84px` / `74px`) đa chạm + `safe-area-inset`.
    - Hộp thoại hiển thị dạng **Bottom Sheet** (vuốt xuống để đóng, chạm để hiện nhanh chữ chạy `.tw`), khóa `overscroll-behavior` tránh trượt đóng nhầm WebView Instagram, vùng chạm chính `>= 40–44px`, không tràn ngang ở `360px–390px`.
@@ -53,6 +53,16 @@ Không cần bước build hay cài dependency cho nhánh `main`:
 python3 -m http.server 8765
 # Mở http://localhost:8765/
 ```
+
+Nhánh `feat/firebase-v2` có backend, dùng Node thay cho máy chủ Python:
+
+```bash
+npm ci
+npm run dev        # hoặc npm run dev:lan để thử trên điện thoại cùng Wi-Fi
+npm test
+```
+
+**Không chạy `python -m http.server` khi thư mục có `.env.local`**: nó phục vụ cả tệp chứa khóa Firebase.
 
 Sau mọi thay đổi giao diện hoặc gameplay, **bắt buộc** kiểm tra:
 - Không có lỗi JS trên browser console (`node --check` cho từng module).

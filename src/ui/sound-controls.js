@@ -14,6 +14,7 @@ const btnArcSound = document.getElementById("arc-btn-sound");
 const btnBgSound = document.getElementById("bg-btn-sound");
 const btnBarSound = document.getElementById("bar-sound");
 const btnPassionSound = document.getElementById("passion-sound");
+const btnMemoriesSound = document.getElementById("memories-sound");
 
 export let ambientPopOpen = false;
 
@@ -21,7 +22,7 @@ export function syncAudioUi() {
   const on = SFX.enabled;
   soundIcon.textContent = on ? "🔊" : "🔇";
   btnSound.setAttribute("aria-pressed", String(on));
-  for (const btn of [btnArcSound, btnBgSound, btnBarSound, btnPassionSound]) {
+  for (const btn of [btnArcSound, btnBgSound, btnBarSound, btnPassionSound, btnMemoriesSound]) {
     if (!btn) continue;
     btn.textContent = on ? "🔊" : "🔇";
     btn.setAttribute("aria-pressed", String(on));
