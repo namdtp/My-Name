@@ -1,3 +1,4 @@
+import { makeOffscreen } from "../render/terrain.js";
 import { emitGardenEvent } from "../core/hooks.js";
 import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
@@ -445,7 +446,7 @@ function drawSunsetScene(g, dt, timeSec) {
   }
 }
 
-function drawStarryNightScene(g, ts, dt, timeSec) {
+function paintNightSky(g, ts) {
   const w = SKY_W;
   const h = SKY_H;
 
@@ -509,6 +510,20 @@ function drawStarryNightScene(g, ts, dt, timeSec) {
       }
     }
   }
+
+}
+
+let nightSky, moonMinute;
+function drawStarryNightScene(g, ts, dt, timeSec) {
+  const w = SKY_W, h = SKY_H;
+  // Mặt trăng thay đổi chậm. Chỉ cập nhật lớp này khi sang phút mới.
+  const minute = Math.floor(ts.now.getTime() / 60000);
+  if (!nightSky || minute !== moonMinute) {
+    nightSky ??= makeOffscreen(w, h);
+    paintNightSky(nightSky.getContext("2d"), ts);
+    moonMinute = minute;
+  }
+  g.drawImage(nightSky, 0, 0);
 
   // 4. Twinkling & sparkling stars
   for (const st of skyStars) {

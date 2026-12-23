@@ -1,7 +1,8 @@
 import { WINTER_PALETTE as WP } from "../data/season.js";
 import { NAM_APPEARANCE } from "../data/content.js";
-import { SNOW_YARD } from "../data/world.js";
+import { drawYardBackdrop } from "./snow-sky.js";
 import { INK_OUTLINE as INK, makeOffscreen } from "./terrain.js";
+import { smoothStep } from "../core/frame-rate.js";
 import { drawCharacterSprite } from "./character.js";
 
 // Hình người tuyết (cỡ lớn cho sân, ảnh, chân dung; cỡ nhỏ cho vườn) và phông sân tuyết.
@@ -34,7 +35,7 @@ export const snowShadow = (g, x, y, w) => {
   px(g, "rgba(48, 66, 118, 0.2)", Math.round(x - w / 2) + 3, y - 2, Math.round(w) - 6, 5);
 };
 export function rollingBall(g, x, y, r, spin) {
-  snowShadow(g, x, y, r * 2 + 2);
+  snowShadow(g, x, Math.round(y), r * 2 + 2);
   const cy = y - r + 2;
   snowBall(g, x, cy, r);
   // Vài đốm bám trên mặt quả cầu, chạy theo chiều lăn để thấy nó đang quay.
@@ -215,90 +216,24 @@ export function drawFriendSmall(g, x, y, look, { lean = [0, 0], time = 0, nod = 
   else if (look.hat === "crown") { h(INK, -6, -38, 12, 5); h(INK, -6, -41, 3, 4); h(INK, -1, -41, 3, 4); h(INK, 3, -41, 3, 4); h(WP.gold, -5, -37, 10, 3); h(WP.gold, -5, -40, 1, 3); h(WP.gold, 0, -40, 1, 3); h(WP.gold, 4, -40, 1, 3); h(WP.red, 0, -36, 1, 1); }
 }
 
-// ---- Phông sân tuyết: 640 × 384, khung chơi 320 × 320 nằm ở (160, 32) ----
-export const YARD_ORIGIN = { x: 160, y: 32 };
-let yardCache = null;
-function pine(g, x, y, h, lights) {
-  const w = h * 0.36;
-  px(g, "rgba(40, 56, 110, 0.35)", Math.round(x - w), y - 1, Math.round(w * 2), 3);
-  px(g, "#3b2630", x - 1, y - 5, 3, 5);
-  for (let i = 0; i < h - 4; i++) {
-    const yy = y - h + i, tier = (i % Math.max(8, h / 4 | 0)) / Math.max(8, h / 4 | 0);
-    const half = Math.max(1, Math.round((i / h) * w * 0.72 + tier * w * 0.34));
-    px(g, "#14263f", x - half - 1, yy, half * 2 + 3);
-    px(g, "#1f4a4a", x - half, yy, half * 2 + 1);
-    px(g, "#2f6a5c", x - half, yy, Math.max(1, half * 0.5 | 0));
-    if (tier < 0.24 && i > 2) px(g, i % 2 ? "#e6eefb" : "#ffffff", x - Math.max(1, half - 1), yy, Math.max(2, half * 1.5 | 0));
-  }
-  if (lights) for (let i = 8; i < h - 6; i += 7) px(g, "#ffd98a", x + Math.round(Math.sin(i * 1.7) * (i / h) * w * 0.6), y - h + i, 2, 2);
-}
-export function yardBackdrop() {
-  if (yardCache) return yardCache;
-  yardCache = makeOffscreen(640, 384);
-  const g = yardCache.getContext("2d"), top = YARD_ORIGIN.y + SNOW_YARD.horizon;
-  let s = 90210;
-  const rnd = (n) => (s = (s * 16807) % 2147483647) % n;
-  const sky = ["#1b2150", "#252c66", "#33397c", "#474a92", "#625ea6", "#8779b8", "#ab95c8"];
-  for (let y = 0; y < top; y++) {
-    const f = y / top * (sky.length - 1), i = Math.floor(f);
-    for (let x = 0; x < 640; x += 2) px(g, sky[Math.min(sky.length - 1, i + (f - i > ((x * 3 + y * 5) % 8) / 8 ? 1 : 0))], x, y, 2);
-  }
-  for (let i = 0; i < 90; i++) px(g, i % 3 ? "#c9cff5" : "#fff6d8", rnd(640), rnd(top - 50), i % 9 ? 1 : 2, i % 9 ? 1 : 2);
-  for (const [color, cap, base, amp, k] of [["#4d5190", "#b9bfe6", 34, 26, 0.021], ["#363d78", "#8e9ad0", 16, 20, 0.034]]) {
-    for (let x = 0; x < 640; x++) {
-      const h = Math.round(base + amp * (Math.abs(Math.sin(x * k + base)) * 0.7 + Math.abs(Math.sin(x * k * 2.3)) * 0.3));
-      px(g, color, x, top - h, 1, h);
-      if (h > base + amp * 0.35) px(g, cap, x, top - h, 1, 2 + (h - base) * 0.22 + (x % 3));
-    }
-  }
-  const snow = ["#a9bbe0", "#bccbe9", "#ccd8f0", "#d9e3f5", "#e3ebf9"];
-  for (let y = top; y < 384; y++) {
-    const f = Math.min(snow.length - 1.01, (y - top) / 46), i = Math.floor(f);
-    for (let x = 0; x < 640; x += 2) px(g, snow[f - i > ((x * 5 + y * 3) % 8) / 8 ? i + 1 : i], x, y, 2);
-  }
-  for (let i = 0; i < 420; i++) px(g, i % 3 ? "#f4f8ff" : "#b7c7e6", rnd(640), top + 8 + rnd(384 - top - 10), 2 + rnd(5), 1);
-  // Hai hàng thông ôm lấy khoảng sân trống, đèn vàng treo ở cây gần
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 9; i++) pine(g, 320 + side * (70 + i * 30 + rnd(8)), top + 5 + (i % 3) * 3, 34 + rnd(14), false);
-    for (const [dx, dy, h] of [[112, 20, 58], [140, 34, 66], [178, 30, 72], [226, 56, 84], [282, 84, 96], [196, 100, 78], [250, 160, 92]]) pine(g, 320 + side * (dx + 30), top + dy, h, true);
-  }
-  for (const [x, y, r] of [[178, top + 40, 40], [462, top + 40, 40], [130, top + 70, 54], [510, top + 70, 54]]) {
-    const glow = g.createRadialGradient(x, y, 2, x, y, r);
-    glow.addColorStop(0, "rgba(255, 206, 128, 0.32)"); glow.addColorStop(1, "rgba(255, 206, 128, 0)");
-    g.fillStyle = glow; g.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  return yardCache;
-}
-// Dải cực quang lướt chậm sau rặng núi, theo tọa độ phông 640 × 384.
-export function drawAurora(g, time) {
-  for (const [y0, h, color, k, speed] of [[34, 34, "92, 240, 196", 0.018, 0.22], [54, 26, "150, 140, 255", 0.026, -0.16]]) {
-    for (let x = 0; x < 640; x += 4) {
-      const y = Math.round(y0 + Math.sin(x * k + time * speed) * 12 + Math.sin(x * k * 2.7 - time * speed) * 5);
-      const a = 0.1 + 0.09 * Math.sin(x * 0.05 + time * 0.5);
-      px(g, `rgba(${color}, ${Math.max(0, a).toFixed(3)})`, x, y, 4, h);
-      px(g, `rgba(${color}, ${Math.max(0, a * 1.3).toFixed(3)})`, x, y + h - 8, 4, 6);
-    }
-  }
-}
-
 // Cảnh gần giữa sân, dùng cho khung trang trí, trò chuyện và tấm ảnh. Mặt đất cao 100 tính từ đáy.
-export function drawSnowScene(g, w, h, { time = 0, friend = null, me = null, nam = true, together = 0, draw = null } = {}) {
-  const cw = w / 2, ch = h / 2, ox = YARD_ORIGIN.x + 160 - cw / 2, oy = YARD_ORIGIN.y + SNOW_YARD.horizon - (h - 100) / 2;
+export function drawSnowScene(g, w, h, { time = 0, night, friend = null, me = null, nam = true, together = 0, draw = null } = {}) {
   g.save();
   g.beginPath(); g.rect(0, 0, w, h); g.clip();
-  g.scale(2, 2);
-  g.translate(-ox, -oy);
-  const back = yardBackdrop();
-  g.drawImage(back, 0, 0);
+  // Giữ đường chân trời cách đáy 100 điểm, chừa khoảng trời cả khi khung thấp.
+  const scale = Math.max(1, (h - 100) / 144);
   g.save();
-  g.beginPath(); g.rect(0, 0, 640, YARD_ORIGIN.y + SNOW_YARD.horizon - 42); g.clip();
-  drawAurora(g, time);
+  g.translate(w / 2, h - 100);
+  g.scale(scale, scale);
+  g.translate(-320, -144);
+  drawYardBackdrop(g, time, night);
   g.restore();
-  g.translate(ox + cw / 2, oy + ch - 9);
+  g.translate(w / 2, h - 18);
+  g.scale(2, 2);
   if (friend) drawFriend(g, 0, 0, friend.look, { ...friend, time });
   draw?.(g);
   g.restore();
-  const step = together * 10;
+  const step = smoothStep(together) * 10;
   for (const [who, x, dir] of [[me, w / 2 - 84 + step, "right"], [nam && NAM_APPEARANCE, w / 2 + 84 - step, "left"]]) {
     if (!who) continue;
     g.save();

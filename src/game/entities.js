@@ -18,7 +18,9 @@ export const player = {
 export const roomState = {
   tvChannel: 0,
   aquariumFeedCount: 0,
-  aquariumFeedAt: 0,
+  aquariumFeedAt: -Infinity,
+  swimTime: 0,
+  feeding: 0,
   aquariumPellets: []
 };
 

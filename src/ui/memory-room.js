@@ -1,6 +1,6 @@
 import { REDUCED_MOTION } from "../data/world.js";
 import { MEMORY_COPY } from "../data/content.js";
-import { frameLimiter } from "../core/frame-rate.js";
+import { animateView } from "../core/frame-rate.js";
 import { SFX } from "../core/audio.js";
 import { bindSheetSwipe } from "./overlays.js";
 import { toggleSound, setAmbientPopOpen, syncAudioUi } from "./sound-controls.js";
@@ -41,12 +41,8 @@ export function openMemoryRoom({ kind, title, width, height, scale = 2, label, d
   view.style.setProperty("--ratio", `${width} / ${height}`);
   view.hidden = false;
   const g = canvas.getContext("2d");
-  const due = frameLimiter(30);
-  let animation = 0;
 
   function render(now) {
-    animation = requestAnimationFrame(render);
-    if (view.hidden || !due(now)) return;
     g.setTransform(scale, 0, 0, scale, 0, 0);
     g.imageSmoothingEnabled = false;
     g.globalAlpha = 1;
@@ -78,7 +74,7 @@ export function openMemoryRoom({ kind, title, width, height, scale = 2, label, d
 
   function close() {
     if (!memoryRoom.open) return;
-    cancelAnimationFrame(animation);
+    stopDrawing();
     unbindSwipe();
     onClose?.();
     memoryRoom.close();
@@ -103,6 +99,6 @@ export function openMemoryRoom({ kind, title, width, height, scale = 2, label, d
   syncAudioUi();
   SFX.open();
   memoryRoom.showModal();
-  animation = requestAnimationFrame(render);
+  const stopDrawing = animateView(memoryRoom, view, 30, render);
   return { panel, spots, view, screen, spot, close };
 }

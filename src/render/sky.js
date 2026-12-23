@@ -44,6 +44,11 @@ export function rgbStr(c, a = 1) {
   return a < 1 ? `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})` : `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
+export function nightFactorAt(date) {
+  const h = date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600;
+  return h < 5.5 ? 1 : h < 7 ? (7 - h) / 1.5 : h < 17.5 ? 0 : h < 19.5 ? (h - 17.5) / 2 : 1;
+}
+
 let cachedTime;
 export function getTimeState() {
   const second = Math.floor(Date.now() / 1000);
@@ -70,7 +75,7 @@ export function getTimeState() {
     Math.round(lerp(s0.ambient[2], s1.ambient[2], t)),
     lerp(s0.ambient[3], s1.ambient[3], t)
   ];
-  const nightFactor = h < 5.5 ? 1 : h < 7 ? (7 - h) / 1.5 : h < 17.5 ? 0 : h < 19.5 ? (h - 17.5) / 2 : 1;
+  const nightFactor = nightFactorAt(now);
   const period = h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "day" : h >= 17 && h < 19.5 ? "sunset" : "night";
   cachedTime = { second, now, h, top, mid, bot, ambient, nightFactor, period };
   return cachedTime;
@@ -406,12 +411,15 @@ export function drawBackdrop(ts, dt, timeSec) {
 
   // Stars + occasional shooting star at night
   if (ts.nightFactor > 0.12) {
+    ctx.fillStyle = "#fffad7";
     for (const st of bgStars) {
       const twinkle = REDUCED_MOTION ? 0.8 : 0.45 + 0.55 * Math.sin(timeSec * 2.4 + st.phase);
-      ctx.fillStyle = `rgba(255, 250, 215, ${(ts.nightFactor * twinkle).toFixed(3)})`;
+      if (twinkle <= 0) continue;
+      ctx.globalAlpha = ts.nightFactor * twinkle;
       ctx.fillRect(Math.floor(st.x * w), Math.floor(st.y * h), st.size, st.size);
     }
 
+    ctx.globalAlpha = 1;
     if (!REDUCED_MOTION && !shootingStar && Math.random() < dt * 0.12) {
       shootingStar = {
         x: (0.2 + Math.random() * 0.6) * w,
@@ -513,13 +521,15 @@ export function drawBackdrop(ts, dt, timeSec) {
   } else {
     // Nighttime fireflies in foreground
     if (ts.nightFactor > 0.35) {
+      ctx.fillStyle = "#fff078";
       for (const ff of bgFireflies) {
         const glow = REDUCED_MOTION ? 0.7 : 0.3 + 0.7 * Math.abs(Math.sin(timeSec * 2 + ff.phase));
         const fx = Math.floor(ff.x * w + (REDUCED_MOTION ? 0 : Math.sin(timeSec + ff.phase) * 4));
         const fy = Math.floor(ff.y * h + (REDUCED_MOTION ? 0 : Math.cos(timeSec * 1.3 + ff.phase) * 3));
-        ctx.fillStyle = `rgba(255, 240, 120, ${(ts.nightFactor * glow).toFixed(3)})`;
+        ctx.globalAlpha = ts.nightFactor * glow;
         ctx.fillRect(fx, fy, 2, 2);
       }
+      ctx.globalAlpha = 1;
     }
   }
 }

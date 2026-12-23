@@ -130,6 +130,7 @@ export function openSnowStudio() {
   function fitKeyboard() { // bàn phím ảo che nửa dưới màn hình: dời khung lên phần còn thấy
     const v = window.visualViewport, typing = window.innerHeight - v.height > 120;
     dialog.classList.toggle("typing", typing);
+    room.view.hidden = typing;
     dialog.style.setProperty("--seen", `${Math.round(v.height)}px`);
     dialog.style.setProperty("--seen-top", `${Math.round(v.offsetTop)}px`);
   }
@@ -168,6 +169,7 @@ export function openSnowStudio() {
       input.blur();
       window.visualViewport?.removeEventListener("resize", fitKeyboard);
       dialog.classList.remove("typing");
+      room.view.hidden = false;
       SFX.pick();
       heart();
     };

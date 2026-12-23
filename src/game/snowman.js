@@ -1,3 +1,4 @@
+import { letters } from "../core/letters.js";
 import { SNOWMAN_COPY as COPY } from "../data/content.js";
 import { emitGardenEvent } from "../core/hooks.js";
 
@@ -6,6 +7,7 @@ import { emitGardenEvent } from "../core/hooks.js";
 
 // Mọi con số chỉnh cảm giác chơi nằm ở đây.
 export const SNOW_TUNE = {
+  intro: { seconds: 6, impact: 2.35, chosen: 4.05 },
   walk: 112,
   balls: [ // roll: quãng lăn cho đủ cỡ; speed: tốc độ đẩy khi quả đã lớn; r0 → r1: bán kính
     { roll: 420, speed: 70, r0: 7, r1: 21 },
@@ -80,11 +82,7 @@ export function placeBall(draft, lean) {
 }
 
 // ---- Tên: đếm theo ký tự nhìn thấy, không cắt đôi dấu tiếng Việt hay emoji ----
-const segmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("vi", { granularity: "grapheme" }) : null;
-const FALLBACK = /\p{RI}\p{RI}|.(?:[\p{M}\p{Emoji_Modifier}\ufe0f]|\u200d.)*/gsu;
-export function letters(text, useSegmenter = segmenter) {
-  return useSegmenter ? Array.from(useSegmenter.segment(text), (s) => s.segment) : text.match(FALLBACK) || [];
-}
+export { letters };
 export const clipName = (text) => letters(text).slice(0, SNOW_TUNE.nameMax).join("");
 export const cleanName = (text) => clipName(String(text ?? "").replace(/[\s\p{Cc}]+/gu, " ").trim()).trim() || COPY.nameDefault;
 

@@ -687,7 +687,11 @@ function tick(now) {
   if (getActiveState().status !== "playing") return;
 
   if (activeMode === "tetris") {
+    const row = tetrisState.current?.row;
+    const flashing = tetrisState.flashTimer > 0;
     const res = stepTetris(tetrisState, dtMs);
+    // Thao tác phím đã vẽ ngay. Giữa hai nhịp rơi chỉ hiệu ứng xóa hàng thay đổi.
+    if (!flashing && !res.locked && !res.over && row === tetrisState.current?.row) return;
     if (res.cleared > 0) {
       SFX.secret();
       vibrate(14);

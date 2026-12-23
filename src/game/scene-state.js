@@ -9,7 +9,7 @@ export const sceneFade = {
   spawnY: 0,
   spawnDir: "down",
   afterEnter: null,
-  snow: null // màn tuyết: { out, in } là tốc độ khép và mở
+  snow: null // màn tuyết: { out, in } là tốc độ khép và mở, intro đếm giây từ khi mở hết
 };
 
 export function setCurrentScene(scene) {

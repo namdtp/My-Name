@@ -9,10 +9,13 @@ import { snowman, SNOW_TUNE, ballRadius, ballRatio } from "../game/snowman.js";
 import { yard, spot, aimOffset, peekLine } from "../game/snow-yard.js";
 import { INK_OUTLINE as INK, mapCache, makeOffscreen } from "./terrain.js";
 import { drawCharacterSprite } from "./character.js";
+import { drawSnowIntro } from "./snow-intro.js";
 import { drawPlayer } from "./avatars.js";
 import { drawDestination } from "./feedback.js";
 import { treeLights, drawXmasTree } from "./buildings.js";
-import { yardBackdrop, drawAurora, drawSnowScene, drawFriend, drawFriendSmall, rollingBall, snowBall, pixelHeart, YARD_ORIGIN } from "./snowman.js";
+import { drawYardBackdrop, YARD_ORIGIN } from "./snow-sky.js";
+import { drawSnowScene, drawFriend, drawFriendSmall, rollingBall, snowBall, pixelHeart } from "./snowman.js";
+import { smoothStep } from "../core/frame-rate.js";
 import { getTimeState } from "./sky.js";
 
 const px = (g, color, x, y, w = 1, h = 1) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
@@ -50,7 +53,7 @@ export function snowDrawables(nearest, timeSec) {
     const nod = spot.bubble && done.look.arms !== "wave" ? 1 : 0;
     list.push({ y: friend.y, draw: () => drawFriendSmall(ctx, friend.x, friend.y, done.look, { lean: done.lean, time, nod, near: nearest?.kind === "snowman" }) });
   } else if (spot.peek > 0 && !spot.nam) {
-    list.push({ y: peek.y, draw: () => drawNam({ ...peek, x: peek.x + (1 - spot.peek) * 22, dir: "right" }) });
+    list.push({ y: peek.y, draw: () => drawNam({ ...peek, x: peek.x + (1 - smoothStep(spot.peek)) * 22, dir: "right" }) });
   }
   if (spot.nam) list.push({ y: spot.nam.y + 4, draw: () => drawNam(spot.nam, spot.nam.wave, timeSec) });
   return list;
@@ -101,14 +104,16 @@ function drawRoll(draft, timeSec, time) {
   const ox = (camera.w - SNOW_YARD.w) / 2, oy = (camera.h - SNOW_YARD.h) / 2;
   ctx.save();
   ctx.translate(ox - YARD_ORIGIN.x, oy - YARD_ORIGIN.y);
-  ctx.drawImage(yardBackdrop(), 0, 0);
-  ctx.save();
-  ctx.beginPath(); ctx.rect(0, 0, 640, YARD_ORIGIN.y + SNOW_YARD.horizon - 46); ctx.clip();
-  drawAurora(ctx, time);
-  ctx.restore();
+  const night = getTimeState().nightFactor;
+  drawYardBackdrop(ctx, time, night);
   ctx.restore();
   ctx.save();
   ctx.translate(ox, oy);
+  if (sceneFade.snow?.intro != null) {
+    drawSnowIntro(ctx, sceneFade.snow.intro, progress.appearance, yard.nam, camera.w, camera.h, night);
+    ctx.restore();
+    return;
+  }
   layTracks();
   ctx.drawImage(trail, 0, 0);
   const { wait } = SNOW_YARD, ratio = draft.step === "roll" ? ballRatio(draft) : 0;
@@ -151,6 +156,11 @@ function drawStack(draft, time) {
       else if (f) {
         const t = Math.min(1, f.t / 0.28);
         y = rest - 24 * (1 - t * t);
+        if (f.result !== "slipped" && f.t > 0.28 && !REDUCED_MOTION) {
+          // Chạm tuyết, nảy nhẹ rồi đứng yên trước khi chuyển sang phần tiếp.
+          const bounce = Math.min(1, (f.t - 0.28) / 0.2);
+          y -= 8 * bounce * (1 - bounce);
+        }
         if (f.result === "slipped" && f.t > 0.28) { // lăn khỏi vai rồi rớt xuống tuyết
           const k = Math.min(1, (f.t - 0.28) / 0.8), side = Math.sign(offset) || 1;
           x += side * k * 34;
@@ -180,13 +190,18 @@ export function drawSnowCurtain(timeSec) {
   if (a <= 0.005) return;
   const w = camera.w, h = camera.h, outdoor = currentScene === "outdoor_farm";
   const cx = outdoor ? SNOW_SPOT.friend.x - 16 - camera.x : w / 2, cy = outdoor ? SNOW_SPOT.friend.y - 24 - camera.y : h / 2;
-  const radius = Math.pow(1 - a, 1.2) * Math.hypot(w, h);
+  const farthest = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
+  const radius = (1 - smoothStep(a)) * farthest;
   ctx.save();
   for (const [grow, color] of [[46, "rgba(238, 245, 255, 0.35)"], [20, "rgba(238, 245, 255, 0.6)"], [0, "#eef5ff"]]) {
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.rect(0, 0, w, h);
-    if (a < 1) ctx.arc(cx, cy, radius + grow, 0, Math.PI * 2, true);
+    if (a < 1) {
+      const r = radius + grow * (1 - a);
+      ctx.moveTo(cx + r, cy);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2, true);
+    }
     ctx.fill();
   }
   const count = Math.round(110 * Math.min(1, a * 1.6));

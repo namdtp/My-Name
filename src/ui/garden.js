@@ -1,6 +1,6 @@
 import { emitGardenEvent } from "../core/hooks.js";
 import { keepPrivate } from "../core/journey.js";
-import { frameLimiter } from "../core/frame-rate.js";
+import { animateView } from "../core/frame-rate.js";
 import {
   D,
   GARDEN_PLANTS as plants,
@@ -54,8 +54,7 @@ export function openGarden(onLeave, nextId) {
   const layer = scene.cloneNode();
   const layerCtx = layer.getContext("2d");
   let bedsDirty = true;
-  const shouldDraw = frameLimiter(24);
-  let frame, viewfinder, timer, wateringAt, selected, unbindSwipe;
+  let viewfinder, timer, wateringAt, selected, unbindSwipe;
   let stored = true;
   let melody;
   let pending;
@@ -67,9 +66,7 @@ export function openGarden(onLeave, nextId) {
   }
 
   function draw(now) {
-    if (!gardenRoom.open) return;
-    frame = requestAnimationFrame(draw);
-    if ((plots.hidden && !viewfinder) || !shouldDraw(now)) return;
+    if (REDUCED_MOTION && !bedsDirty && state.water < 0 && !viewfinder) return;
     if (state.water >= 0) state.growth = Math.min(1, Math.max(0, (now - wateringAt) / 850));
     state.now = now;
     // Rebuild the six beds only when the garden changes or a plant is growing.
@@ -317,7 +314,7 @@ export function openGarden(onLeave, nextId) {
     if (!gardenRoom.open) return;
     unbindSwipe?.();
     unbindSwipe = null;
-    cancelAnimationFrame(frame);
+    stopDrawing();
     clearTimeout(timer);
     clearInterval(melody);
     gardenRoom.close();
@@ -343,5 +340,5 @@ export function openGarden(onLeave, nextId) {
   syncSound();
   gardenRoom.showModal();
   home();
-  draw(performance.now());
+  const stopDrawing = animateView(gardenRoom, plots, 24, draw, () => Boolean(viewfinder));
 }

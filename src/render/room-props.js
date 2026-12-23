@@ -136,7 +136,7 @@ const DRAW = {
   aquarium(a) { // 38 × 54
     a.rect("#2d3442", 1, 1, 36, 4).rect("#56617a", 1, 1, 36, 1).rect("#b9f7ff", 4, 5, 30, 1);
     a.rect("#195a73", 1, 5, 1, 25).rect("#195a73", 36, 5, 1, 25);
-    paintTank((c, x, y, w, h) => a.rect(c, 2 + x, 6 + y, w, h), 0, [], false);
+    paintTank((c, x, y, w, h) => a.rect(c, 2 + x, 6 + y, w, h), 0, [], 0, 0);
     a.rect("#2d3442", 1, 29, 36, 2);
     a.rect(WALNUT.hi, 1, 31, 36, 2).rect(WALNUT.main, 1, 33, 36, 18).rect(WALNUT.low, 34, 33, 3, 18).rect(WALNUT.dark, 18, 34, 1, 16);
     for (const x of [3, 20]) a.rect(WALNUT.low, x, 35, 14, 14).rect(WALNUT.main, x + 1, 36, 12, 12).rect(WALNUT.hi, x + 1, 36, 12, 1);
@@ -399,7 +399,7 @@ export function drawPropShadow(g, kind) {
 // ---- Phần chuyển động ----
 
 // Nước, cây và cá, tọa độ tính trong lòng kính (34 × 23).
-function paintTank(r, time, pellets, excited) {
+function paintTank(r, time, pellets, swimTime, feeding) {
   const { w, h } = ROOM_TANK;
   r("#43bccd", 0, 0, w, 4); r("#2ea3ba", 0, 4, w, 7); r("#1f8199", 0, 11, w, 8);
   r("#c9a66b", 0, 19, w, h - 19); r("#e6cb95", 0, 19, w, 1);
@@ -410,11 +410,10 @@ function paintTank(r, time, pellets, excited) {
     for (let i = 0; i < tall; i++) r(i % 3 ? "#37a261" : "#7ddf83", x + Math.round(wave(time, 1.8, phase + i * 0.5) * i / tall * 1.6), 18 - i, 2, 1);
   });
   for (const p of pellets) r("#ffe478", Math.round(p.x - ROOM_TANK.x), Math.round(p.y - ROOM_TANK.y), 1, 1);
-  const speed = excited ? 1.8 : 1;
   [["#ff8c42", "#ffd966", 0.72, 0.4, 5], ["#ffe159", "#ff9e5e", 0.58, 2.8, 11], ["#f7f3ff", "#ff5c7a", 0.9, 5.1, 8]].forEach(([body, fin, v, phase, y]) => {
-    const t = REDUCED_MOTION ? phase : time * v * speed + phase;
+    const t = REDUCED_MOTION ? phase : swimTime * v + phase;
     const right = Math.cos(t) >= 0, x = Math.round(4 + (Math.sin(t) * 0.5 + 0.5) * (w - 13));
-    const yy = Math.max(1, Math.round(y - (excited ? 3 : 0) + wave(time, 2.6, phase)));
+    const yy = Math.max(1, Math.round(y - 3 * feeding + wave(time, 2.6, phase)));
     r(body, x + 1, yy, 4, 1); r(body, x, yy + 1, 6, 1); r(body, x + 1, yy + 2, 4, 1);
     const tail = right ? x - 2 : x + 6;
     r(fin, tail, yy, 1, 1); r(fin, right ? tail + 1 : tail, yy + 1, 1, 1); r(fin, tail, yy + 2, 1, 1);
@@ -435,9 +434,9 @@ function onWall(g, kind, x, y, w, h, paint, [dx, dy] = [0, 0]) {
     g.drawImage(panel, i, 0, 1, h, col + dx, propFloor(p, col) - p.h + y + dy, 1, h);
   }
 }
-export function drawTankLive(g, time, pellets, excited) {
+export function drawTankLive(g, time, pellets, swimTime, feeding) {
   const { x, y, w, h } = ROOM_TANK;
-  onWall(g, "aquarium", x, y, w, h, (r) => paintTank(r, time, pellets, excited));
+  onWall(g, "aquarium", x, y, w, h, (r) => paintTank(r, time, pellets, swimTime, feeding));
 }
 
 export function drawArcadeLive(g, time) {
@@ -598,11 +597,22 @@ function paintWindow(ts, time) {
   }
 }
 // Mảng tường chéo: mỗi cột điểm ảnh lùi xuống theo độ dốc của tường, nên cửa sổ nằm đúng trên tường.
+const slope = Math.round((WIN_W - 1) * 96 / 74);
+const windows = makeOffscreen(WIN_W * 2, WIN_H + slope);
+let windowKey;
 export function drawRoomWindows(g, ts, time) {
-  paintWindow(ts, time);
-  for (let i = 0; i < WIN_W; i++) {
-    const lift = Math.round(i * 96 / 74);
-    g.drawImage(flat, i, 0, 1, WIN_H, 48 + i, 83 - lift, 1, WIN_H);
-    g.drawImage(flat, i, 0, 1, WIN_H, 238 + i, 39 + lift, 1, WIN_H);
+  // Cảnh xa sau cửa kính chỉ trôi tối đa 9 điểm/giây. Ghép cột trên lớp nhỏ.
+  const key = [ts.nightFactor > 0.55, ts.period, REDUCED_MOTION ? 0 : Math.floor(time * 15)].join("|");
+  if (key !== windowKey) {
+    paintWindow(ts, time);
+    const layer = windows.getContext("2d");
+    for (let i = 0; i < WIN_W; i++) {
+      const lift = Math.round(i * 96 / 74);
+      layer.drawImage(flat, i, 0, 1, WIN_H, i, slope - lift, 1, WIN_H);
+      layer.drawImage(flat, i, 0, 1, WIN_H, WIN_W + i, lift, 1, WIN_H);
+    }
+    windowKey = key;
   }
+  g.drawImage(windows, 0, 0, WIN_W, windows.height, 48, 83 - slope, WIN_W, windows.height);
+  g.drawImage(windows, WIN_W, 0, WIN_W, windows.height, 238, 39, WIN_W, windows.height);
 }

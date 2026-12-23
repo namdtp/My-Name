@@ -23,9 +23,12 @@ export function bindYardHud(onHelp, onSkip) {
 export function syncYardHud() {
   if (!COPY) return;
   const inYard = currentScene === "snow_yard";
+  const intro = sceneFade.snow?.intro != null;
+  app.classList.toggle("snow-intro", intro);
   app.classList.toggle("in-yard", inYard || Boolean(sceneFade.snow));
   hud.hidden = !inYard && !sceneFade.snow;
   line.hidden = meter.hidden = help.hidden = true;
+  if (intro && sceneFade.phase === "intro") line.hidden = !line.textContent;
   if (inYard && !sceneFade.active) {
     line.hidden = !line.textContent;
     meter.hidden = !meterText.textContent;

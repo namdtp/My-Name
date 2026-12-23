@@ -166,15 +166,21 @@ export function renderGame(ts, timeSec) {
     drawables.push({ y: t.y + yOff, draw: () => drawTree(t, timeSec) });
   }
   const still = REDUCED_MOTION ? 0 : timeSec;
-  drawables.push({ y: GATE.y, draw: () => drawGate(ctx, GATE, nearest?.kind === "gate") });
+  if (GATE.x + 30 >= camX && GATE.x - 30 <= camX + camera.w && GATE.y - 44 <= camY + camera.h) {
+    drawables.push({ y: GATE.y, draw: () => drawGate(ctx, GATE, nearest?.kind === "gate") });
+  }
   const box = oldBox.spot;
   if (box?.scene === "outdoor_farm") {
     drawables.push({ y: box.y, draw: () => drawOldBox(ctx, box.x, box.y, still, nearest?.kind === "oldbox") });
   }
   for (const s of SECRETS) {
+    if (s.x + 10 < camX || s.x - 10 > camX + camera.w || s.y + 12 < camY || s.y - 12 > camY + camera.h) continue;
     drawables.push({ y: s.y, draw: () => drawSecretItem(s, timeSec) });
   }
   for (const cat of pets) {
+    // Chừa chỗ cho bảng tên, tim và dấu tương tác.
+    if (cat.x + 32 < camX || cat.x - 32 > camX + camera.w ||
+        cat.y + 10 < camY || cat.y - 56 > camY + camera.h) continue;
     const isNearCat = Boolean(nearest && nearest.kind === "pet" && nearest.pet === cat);
     drawables.push({
       y: cat.y + 4,
@@ -246,12 +252,13 @@ export function renderGame(ts, timeSec) {
     }
     if (WINTER) {
       // Cold snow glints twinkling on the ground
+      ctx.fillStyle = "#fff";
       for (let i = 0; i < GLINTS.length; i++) {
         const gl = GLINTS[i];
         if (gl.x < camX - 4 || gl.x > camX + camera.w + 4 || gl.y < camY - 4 || gl.y > camY + camera.h + 4) continue;
         const tw = REDUCED_MOTION ? 0.5 : Math.sin(timeSec * 1.6 + gl.ph);
         if (tw < 0.25) continue;
-        ctx.fillStyle = `rgba(255, 255, 255, ${((tw - 0.25) * 1.2 * (1 - ts.nightFactor)).toFixed(2)})`;
+        ctx.globalAlpha = (tw - 0.25) * 1.2 * (1 - ts.nightFactor);
         ctx.fillRect(gl.x, gl.y, 2, 2);
         if (tw > 0.8) {
           ctx.fillRect(gl.x - 1, gl.y, 4, 1);
@@ -261,12 +268,13 @@ export function renderGame(ts, timeSec) {
     } else {
       // Subtle sunlit pollen motes floating slowly
       if (!REDUCED_MOTION) {
+        ctx.fillStyle = "#ffface";
         for (let i = 0; i < 14; i++) {
           const mx = ((i * 97 + timeSec * (5 + (i % 3) * 2)) % (WORLD_W - 24)) + 12;
           if (mx < camX - 4 || mx > camX + camera.w + 4) continue;
           const my = 32 + ((i * 53 + Math.sin(timeSec * 0.9 + i) * 14 + WORLD_H) % (WORLD_H - 56));
           const ma = (0.28 + 0.35 * Math.sin(timeSec * 2 + i * 1.3)) * (1 - ts.nightFactor);
-          ctx.fillStyle = `rgba(255, 250, 206, ${Math.max(0, ma).toFixed(2)})`;
+          ctx.globalAlpha = Math.max(0, ma);
           ctx.fillRect(Math.round(mx), Math.round(my), 2, 2);
         }
       }

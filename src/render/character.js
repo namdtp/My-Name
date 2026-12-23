@@ -1,3 +1,4 @@
+import { poseCache } from "./pose-cache.js";
 import { DEFAULT_APPEARANCE, APPEARANCE_OPTIONS } from "../data/content.js";
 import { INK_OUTLINE } from "./terrain.js";
 import { WINTER, WINTER_PALETTE as WP } from "../data/season.js";
@@ -12,6 +13,8 @@ export function getAppearancePalette(app) {
   };
 }
 
+const pose = poseCache(32, 52, 80);
+
 export function drawCharacterSprite(g, x, y, {
   dir = "down",
   bob = 0,
@@ -21,6 +24,15 @@ export function drawCharacterSprite(g, x, y, {
   shadowColor = "rgba(18, 36, 18, 0.36)",
   seated = false
 } = {}) {
+  const a = appearance || DEFAULT_APPEARANCE;
+  const key = [a.hat, a.hair, a.skin, a.outfit, dir, bob, legSwing, armSwing, seated, shadowColor].join("|");
+  const image = pose(key, layer => {
+    paintCharacter(layer, 16, 40, dir, bob, legSwing, armSwing, a, shadowColor, seated);
+  });
+  g.drawImage(image, x - 16, y - 40);
+}
+
+function paintCharacter(g, x, y, dir, bob, legSwing, armSwing, appearance, shadowColor, seated) {
   const pal = getAppearancePalette(appearance);
   const hat = pal.hat;
   const hair = pal.hair;

@@ -1588,6 +1588,7 @@ export const SNOWMAN_COPY = !WINTER ? null : {
   resume: "Toi giữ phần của sốp đây nè.",
   // Lăn tuyết
   exit: "Về vườn",
+  chosen: "Ơ, nó chọn sốp rồi :v",
   yardIntro: "Toi lo phần kiếm cành cây. Sốp lăn phụ toi cục này một đoạn nhá nhá nhá.",
   parts: ["Quả lớn làm đế", "Quả vừa làm thân", "Quả nhỏ làm đầu"],
   ready: ["Ê ê ê, phanh lại sốp ơi :))", "Tay trái dài hơn tay phải xíu. Chắc khum ai để ý đâu.", "Cục này nhẹ mà. Để toi… ờ, sốp đỡ bên kia với."],

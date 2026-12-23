@@ -10,8 +10,9 @@ import { drawDrink, drawBar } from "./bar.js";
 import { drawPond } from "./pond.js";
 import { drawOldBox } from "./old-box.js";
 import { plant } from "./garden.js";
-import { getTimeState } from "./sky.js";
-import { drawFriendSmall, drawSnowScene, yardBackdrop, YARD_ORIGIN } from "./snowman.js";
+import { getTimeState, nightFactorAt } from "./sky.js";
+import { drawYardBackdrop } from "./snow-sky.js";
+import { drawFriendSmall, drawSnowScene } from "./snowman.js";
 
 const FONT = "'IBM Plex Mono', ui-monospace, monospace";
 const W = 120, H = 80; // một khung phim, tính theo pixel của bản đồ
@@ -163,7 +164,7 @@ const SCENES = {
   },
   fish(g, m, me, time) {
     indoors(g, 200, 124, time);
-    inRoom(g, 200, 124, () => drawTankLive(g, time, [], true));
+    inRoom(g, 200, 124, () => drawTankLive(g, time, [], time * 1.8, 1));
     hero(g, me, 66, 70, "right");
   },
   book(g, m, me) {
@@ -190,7 +191,12 @@ const SCENES = {
     for (let i = 0; i < 6; i++) px(g, "#ffe9b0", 14 + i * 17, Math.round(12 + ((i * 11) % 22) + Math.sin((time || 0) + i) * 3), 3, 2);
   },
   snowman(g, m, me, time) {
-    crop(g, yardBackdrop(), YARD_ORIGIN.x + 100, YARD_ORIGIN.y + 82);
+    g.save();
+    g.translate(W / 2, 36);
+    g.scale(0.4, 0.4);
+    g.translate(-320, -144);
+    drawYardBackdrop(g, time);
+    g.restore();
     hero(g, me, 28, 66, "right");
     drawFriendSmall(g, 60, 70, m.look, { lean: m.lean, time });
     hero(g, NAM_APPEARANCE, 92, 66, "left");
@@ -278,7 +284,7 @@ export function makeSnowmanPhoto({ friend, guest, name }) {
   g.save();
   g.translate(40, 98);
   g.scale(4 / 3, 4 / 3);
-  drawSnowScene(g, 210, 285, { friend: { ...friend, heart: 1 }, me: friend.me, together: 1 });
+  drawSnowScene(g, 210, 285, { night: nightFactorAt(friend.at), friend: { ...friend, heart: 1 }, me: friend.me, together: 1 });
   g.restore();
   g.font = `bold 17px ${FONT}`;
   let y = 522;

@@ -22,7 +22,7 @@ function drawLiveProp(kind, ts, timeSec) {
   if (kind === "tv") drawTvLive(ctx, roomState.tvChannel, timeSec);
   else if (kind === "desk") drawDeskLive(ctx, timeSec, ts.nightFactor > 0.55);
   else if (kind === "arcade") drawArcadeLive(ctx, timeSec);
-  else if (kind === "aquarium") drawTankLive(ctx, timeSec, roomState.aquariumPellets, performance.now() - roomState.aquariumFeedAt < 4200);
+  else if (kind === "aquarium") drawTankLive(ctx, timeSec, roomState.aquariumPellets, roomState.swimTime, roomState.feeding);
   else if (kind === "hearth") drawHearthLive(ctx, timeSec);
 }
 
@@ -214,27 +214,11 @@ export function renderRoomHome(ts, timeSec, nearest) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   const night = ts.nightFactor;
-  const roomLamps = [
-    { ...glowAt("desk", 0.78, 0.2), r: 40, a: 0.2 + night * 0.36 },
-    { ...glowAt("aquarium", 0.5, 0.3), r: 38, a: 0.12 + night * 0.24, rgb: "102, 232, 242" },
-    { ...glowAt("arcade", 0.5, 0.35), r: 34, a: 0.1 + night * 0.24, rgb: "136, 178, 255" },
-    { ...glowAt("tv", 0.5, 0.32), r: 48, a: 0.08 + night * 0.24, rgb: tvRgb() },
-    ...(WINTER ? [
-      { ...glowAt("hearth", 0.5, 0.75), r: 54, a: 0.26 + night * 0.34, rgb: "255, 150, 70", quick: true },
-      { ...glowAt("tree", 0.5, 0.5), r: 42, a: 0.1 + night * 0.24, rgb: "255, 214, 140" }
-    ] : [{ x: 160, y: 236, r: 70, a: night * 0.12 }])
-  ];
   for (const lp of roomLamps) {
     const fl = REDUCED_MOTION ? 1 : 0.94 + 0.06 * Math.sin(timeSec * (lp.quick ? 9 : 4.2) + lp.x);
-    const col = lp.rgb || "255, 212, 128";
-    const g = ctx.createRadialGradient(lp.x, lp.y, 2, lp.x, lp.y, lp.r);
-    g.addColorStop(0, `rgba(${col}, ${(lp.a * fl).toFixed(3)})`);
-    g.addColorStop(0.55, `rgba(${col}, ${(lp.a * 0.35 * fl).toFixed(3)})`);
-    g.addColorStop(1, `rgba(${col}, 0)`);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(lp.x, lp.y, lp.r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha = (lp.day + night * lp.night) * fl;
+    ctx.fillStyle = lp.tv ? tvLight().halo : lp.halo;
+    ctx.fillRect(lp.x - lp.r, lp.y - lp.r, lp.r * 2, lp.r * 2);
   }
   ctx.restore();
 
@@ -270,14 +254,50 @@ function glowAt(kind, fx, fy) {
 }
 const tvRgb = () => TV_CHANNELS[roomState.tvChannel % TV_CHANNELS.length].glowRgb || "126, 212, 245";
 
+// Tọa độ trong phòng cố định. Chỉ độ sáng và màu của kênh TV thay đổi.
+function halo(x, y, r, color) {
+  const light = ctx.createRadialGradient(x, y, 2, x, y, r);
+  light.addColorStop(0, `rgb(${color})`);
+  light.addColorStop(0.55, `rgba(${color}, 0.35)`);
+  light.addColorStop(1, `rgba(${color}, 0)`);
+  return light;
+}
+
+function lamp({ x, y }, r, day, night, color = "255, 212, 128", quick = false) {
+  return { x, y, r, day, night, quick, halo: halo(x, y, r, color) };
+}
+
+const tvLamp = { ...glowAt("tv", 0.5, 0.32), r: 48, day: 0.08, night: 0.24, tv: true };
+const roomLamps = [
+  lamp(glowAt("desk", 0.78, 0.2), 40, 0.2, 0.36),
+  lamp(glowAt("aquarium", 0.5, 0.3), 38, 0.12, 0.24, "102, 232, 242"),
+  lamp(glowAt("arcade", 0.5, 0.35), 34, 0.1, 0.24, "136, 178, 255"),
+  tvLamp,
+  ...(WINTER ? [
+    lamp(glowAt("hearth", 0.5, 0.75), 54, 0.26, 0.34, "255, 150, 70", true),
+    lamp(glowAt("tree", 0.5, 0.5), 42, 0.1, 0.24, "255, 214, 140")
+  ] : [lamp({ x: 160, y: 236 }, 70, 0, 0.12)])
+];
+
+let channelLight;
+function tvLight() {
+  const rgb = tvRgb();
+  if (channelLight?.rgb !== rgb) {
+    const { y } = ROOM_LAYOUT.tv;
+    const beam = ctx.createLinearGradient(0, y, 0, y + 40);
+    beam.addColorStop(0, `rgb(${rgb})`);
+    beam.addColorStop(1, `rgba(${rgb}, 0)`);
+    channelLight = { rgb, beam, halo: halo(tvLamp.x, tvLamp.y, tvLamp.r, rgb) };
+  }
+  return channelLight;
+}
+
 function drawTvGlow(timeSec) {
   const { x, y } = ROOM_LAYOUT.tv, flicker = REDUCED_MOTION ? 1 : 0.86 + 0.14 * Math.sin(timeSec * 6.5);
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  const grad = ctx.createLinearGradient(0, y, 0, y + 40);
-  grad.addColorStop(0, `rgba(${tvRgb()}, ${(0.26 * flicker).toFixed(3)})`);
-  grad.addColorStop(1, `rgba(${tvRgb()}, 0)`);
-  ctx.fillStyle = grad;
+  ctx.globalAlpha = 0.26 * flicker;
+  ctx.fillStyle = tvLight().beam;
   ctx.beginPath();
   ctx.moveTo(x - 22, y); ctx.lineTo(x + 22, y); ctx.lineTo(x + 38, y + 40); ctx.lineTo(x - 38, y + 40);
   ctx.closePath();

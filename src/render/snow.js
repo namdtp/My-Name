@@ -49,7 +49,7 @@ export function drawSnowfall(ctx, camera, dt, timeSec) {
   const h = camera.h;
   const step = Math.min(0.05, Math.max(0, dt || 0));
   const count = REDUCED_MOTION ? REDUCED_FLAKES : (w <= 320 ? MOBILE_FLAKES : MAX_FLAKES);
-  const speedScale = REDUCED_MOTION ? 0.18 : 1;
+  const speedScale = REDUCED_MOTION ? 0 : 1;
   const camX = Math.round(camera.x);
   const camY = Math.round(camera.y);
 

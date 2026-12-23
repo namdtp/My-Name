@@ -31,6 +31,15 @@ function fullDraft(look = {}) {
   return draft;
 }
 
+test("snow yard follows the garden's local dawn and dusk", async () => {
+  const { nightFactorAt } = await import("../src/render/sky.js");
+  const night = (h, m = 0) => nightFactorAt(new Date(2026, 11, 20, h, m));
+  assert.deepEqual(
+    [night(5, 30), night(6, 15), night(7), night(13), night(17, 30), night(18, 30), night(19, 30), night(23)],
+    [1, 0.5, 0, 0, 0, 0.5, 1, 1]
+  );
+});
+
 test("rolling grows the ball only by distance really travelled", () => {
   snowman.draft = null;
   const draft = startDraft(), { field } = SNOW_YARD;
@@ -135,4 +144,34 @@ test("in the garden the snowman stands before cats, blocks only its base, and le
   pets.forEach((cat) => Object.assign(cat, { x: friend.standX, y: friend.standY + 1 }));
   Object.assign(player, { x: friend.standX, y: friend.standY });
   assert.equal(findNearestInteractive().kind, "snowman");
+});
+
+test("the first visit adds six seconds after the curtain, skipping and resuming preserve the ball", async () => {
+  const { sceneFade, setCurrentScene } = await import("../src/game/scene-state.js");
+  const { enterYard } = await import("../src/game/snow-yard.js");
+  const { updateGame } = await import("../src/game/update.js");
+  const { skipTransition } = await import("../src/game/scene.js");
+  for (const hz of [30, 60, 120]) {
+    setCurrentScene("outdoor_farm");
+    snowman.draft = snowman.done = null;
+    enterYard();
+    for (let i = 0; i < 4 * hz && sceneFade.phase !== "intro"; i++) updateGame(1 / hz);
+    assert.equal(sceneFade.phase, "intro");
+    assert.equal(sceneFade.alpha, 0);
+    const draft = snowman.draft;
+    for (let i = 0; i < 6 * hz - 1; i++) updateGame(1 / hz);
+    assert.ok(sceneFade.active);
+    if (hz === 60) skipTransition();
+    else { updateGame(1 / hz); updateGame(1 / hz); }
+    assert.equal(sceneFade.active, false);
+    assert.deepEqual(draft.ball, SNOW_YARD.ballStart);
+    assert.deepEqual(draft.rolled, [0, 0, 0]);
+
+    draft.rolled[0] = 12;
+    setCurrentScene("outdoor_farm");
+    enterYard(true);
+    for (let i = 0; i < 2 * hz && sceneFade.active; i++) updateGame(1 / hz);
+    assert.equal(sceneFade.active, false);
+    assert.equal(snowman.draft.rolled[0], 12);
+  }
 });

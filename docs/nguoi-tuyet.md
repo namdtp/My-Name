@@ -11,7 +11,7 @@ Chỉ mở vào mùa đông. Không tính vào 5 góc hay 3 bí mật. Mọi th�
 | Bước | Khách làm gì | Ghi chú |
 |---|---|---|
 | 1. Dưới cây thông | Tới gần thì đèn sáng dần, Nam ló ra: "Sốp ơi, né xíu!", rồi chính Nam bị tuyết rơi trúng | Khách vẫn đi được. Chỉ bấm A, E hoặc chạm cây mới mở lời mời |
-| 2. Vào sân | Tuyết khép dần về phía cây rồi mở ra sân tuyết | Có nút Bỏ qua, Esc cũng được |
+| 2. Vào sân | Tuyết khép về phía cây rồi mở ra sân. Một quả cầu nhỏ tự lăn tới chỗ sốp | Bỏ qua hoặc Esc để lăn ngay |
 | 3. Lăn ba quả cầu | Đẩy tới khi đủ cỡ, bấm A cho Nam đưa về giữa sân | Đẩy vào mép sân thì quả không lớn thêm. Có Đặt lại vị trí |
 | 4. Dựng | Canh giữa rồi thả. Cân thì xong, nghiêng thì hỏi "Giữ dáng này", lệch nhiều thì trượt | Trượt hai lần thì hiện "Nam đỡ giùm" |
 | 5. Trang trí | Mũ, mắt, mũi, khăn, tay, đồ cầm. Ngẫu nhiên, Hoàn tác | Chạm nền không đóng, chỉ nút hoặc Esc |
@@ -22,6 +22,21 @@ Chỉ mở vào mùa đông. Không tính vào 5 góc hay 3 bí mật. Mọi th�
 | 10. Về vườn | Bạn tuyết đứng cạnh cây, Nam vẫy tay rồi vào nhà | Bấm A để trò chuyện, xem lại ảnh |
 
 Rời sân lúc nào cũng được. Nam giữ phần đang nặn, quay lại cây thông thì làm tiếp đúng bước đó.
+
+## Mở đầu · Ơ, nó chọn sốp rồi :v
+
+Trời trong sân tuyết theo giờ trên thiết bị của khách. Ban ngày có nắng và mây trắng. Đêm xuống, cực quang xanh tím lượn qua dải sao trên đỉnh núi. Trời sáng dần từ 05:30 đến 07:00 và tối dần từ 17:30 đến 19:30. Ảnh kỷ niệm giữ ánh sáng lúc khách trao tim xong.
+
+Cảnh dài 6 giây, tính từ khi màn tuyết mở hết. Lần đầu từ lúc bấm **Chơi luôn** tới khi cầm cần gạt mất khoảng 9 giây. Ai bật giảm chuyển động hoặc quay lại nặn tiếp sẽ vào thẳng phần đang chơi sau nhịp chuyển cảnh ngắn.
+
+| Thời gian | Hình và tiếng |
+|---|---|
+| 0–1 giây | Sốp bước vào từ bên trái, để lại dấu chân. Một ngôi sao vàng bừng lên trên rặng thông. |
+| 1–2,35 giây | Ngôi sao lượn một vòng trên trời, kéo theo vệt sáng rồi sà xuống ngay trước mặt Nam. |
+| 2,35–4,05 giây | Bụp! Tuyết bắn lên, một quả cầu nhỏ nảy ra. Nam chạy theo, quả cầu lăn về phía sốp rồi dừng lại giữa hai người. |
+| 4,05–6 giây | Đốm sáng bay lên đậu trên mũ sốp. Một tiếng chuông khẽ vang lên. Nam nói “Ơ, nó chọn sốp rồi :v”. Ánh sáng tan dần. |
+
+Quả cầu nằm nguyên ở đó khi mũi tên hiện lên. Nam đi tìm cành cây, còn sốp bắt đầu lăn. Đoạn quả cầu tự lăn không tính vào tiến độ của sốp.
 
 ## Khoảng lặng dưới tuyết
 

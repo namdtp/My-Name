@@ -2,7 +2,7 @@
 
 [Kiến trúc toàn hệ thống](../docs/architecture.md) mô tả frontend, API dự kiến, mô hình Firestore và chính sách IP. Tài liệu này tập trung vào mã game hiện tại và tọa độ tương tác.
 
-[`index.html`](../index.html) tải CSS từ `styles/` và khởi chạy [`src/main.js`](../src/main.js). Mỗi khung hình gọi `updateGame` trong `src/game/update.js` rồi `renderGame` trong `src/render/render.js`. Xem [bảng tra cứu tệp theo chức năng](../README.md#chỉnh-sửa-theo-chức-năng).
+[`index.html`](../index.html) tải CSS từ `styles/` và khởi chạy [`src/main.js`](../src/main.js). Khi đang chơi, mỗi nhịp màn hình gọi `updateGame` trong `src/game/update.js`. Hàm `activeMotion()` cho phép `renderGame` vẽ theo nhịp màn hình khi di chuyển, chuyển cảnh hoặc tương tác ngắn. Khi đứng nghỉ, bản đồ vẽ tối đa 30 lần/giây (15 nếu bật giảm chuyển động). Quầy bar, Vườn đam mê và Cuộn phim dùng `animateView` trong `src/core/frame-rate.js` để ngừng vẽ khi ẩn khung cảnh. Xem [bảng tra cứu tệp theo chức năng](../README.md#chỉnh-sửa-theo-chức-năng).
 
 ## 1. Cấu trúc các lớp hiển thị & Đa màn hình (`currentScene`)
 
@@ -110,12 +110,14 @@ Kịch bản: [`docs/nguoi-tuyet.md`](../docs/nguoi-tuyet.md). Mùa thường `S
 | `src/game/snow-yard.js` | Phần chạy theo khung hình: vào, rời sân, đẩy quả cầu, thả quả; Nam ló ra và Nam đi về |
 | `src/ui/yard-hud.js` | Lớp chữ, nút trên sân (`#yard-hud` trong `index.html`), gồm nút Bỏ qua lúc chuyển cảnh |
 | `src/ui/snowman.js` | Lời mời, khung trang trí → tên → tim → chuyện → ảnh (một `openMemoryRoom` duy nhất), trò chuyện |
-| `src/render/snowman.js` | Hình người tuyết hai cỡ (`drawFriend`, `drawFriendSmall`), phông sân, cảnh gần `drawSnowScene` |
+| `src/render/snowman.js` | Hình người tuyết hai cỡ (`drawFriend`, `drawFriendSmall`), cảnh gần `drawSnowScene` |
+| `src/render/snow-sky.js` | Vẽ phông ngày và đêm, dải sao và cực quang. Sân dùng giờ của vườn, ảnh kỷ niệm dùng `nightFactorAt(friend.at)` từ `sky.js` |
 | `src/render/snow-yard.js` | Vẽ sân theo từng bước, màn tuyết `drawSnowCurtain`, phần quanh cây thông |
+| `src/render/snow-intro.js` | Vẽ sao bay, dấu chân, tuyết bật lên, quả cầu và hai người trong đoạn mở đầu |
 
 - **Các bước của bản nháp:** `roll → stack → decorate → name → heart`. Tim đầy thì `completeSnowman()` chuyển `draft` thành `done` đúng một lần và phát `garden:snowman-complete` với `{ look, lean }`. **Tên bạn tuyết không bao giờ nằm trong sự kiện.**
 - **Cảnh `snow_yard`:** khung chơi `320×320` (`SNOW_YARD`) nằm giữa ở mọi máy, máy tính vẽ thêm cảnh hai bên. Mèo, ao, hộp đồ cũ, phím `1–5`, ảnh đại diện và nút tiến độ đều nghỉ trong lúc này. Đang ở cảnh khác vườn thì so với `"outdoor_farm"`, đừng so với `"room_home"`.
-- **Màn tuyết:** truyền `snow: { out, in }` cho `transitionToScene`. Giảm chuyển động thì tự đổi thành mờ ngắn.
+- **Màn tuyết** dùng `sceneFade` để khóa thao tác trong lúc chuyển cảnh. Lần vào đầu có thêm `snow.intro` đếm giây ở pha `intro` sau `out → in`. `updateSnowIntro` phát tiếng và hiện lời theo các mốc `SNOW_TUNE.intro`. Bỏ qua, Esc và kết thúc tự nhiên đều gọi `endTransition()`. Nặn tiếp bỏ qua pha này. Giảm chuyển động chỉ dùng một nhịp mờ ngắn.
 - **Trong vườn** (`SNOW_SPOT`): đứng trong 22 điểm quanh `(240,122)` hoặc `(274,128)` thì nút A chọn cây hoặc bạn tuyết trước mèo. Vùng chạm cũng xét trước Quầy bar và mèo. Đế bạn tuyết chỉ chặn đường khi đã nặn xong.
 - **Khung `openMemoryRoom`** có thêm `exitOnly` (chỉ đóng bằng nút hoặc Esc) và `exitLabel`.
 

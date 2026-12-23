@@ -1,3 +1,4 @@
+import { smoothStep } from "../core/frame-rate.js";
 import { POND, TILE, REDUCED_MOTION } from "../data/world.js";
 import { makeOffscreen, INK_OUTLINE } from "./terrain.js";
 import { pondTosses, flightTime } from "../game/pond.js";
@@ -350,6 +351,7 @@ function paintPatio(g) {
 }
 paintPatio(patio.getContext("2d"));
 
+const feedOffsets = [[-11, -3], [11, -4], [3, 9]];
 function drawKoi(g, time) {
   const t = REDUCED_MOTION ? 0 : time;
   // Blend consecutive feeding spots so a new handful does not teleport the fish.
@@ -359,13 +361,15 @@ function drawKoi(g, time) {
     let y = POND.cy + Math.sin(a) * 20;
     let facing = Math.sin(a) > 0 ? -1 : 1;
     let diving = false;
+    const [dx, dy] = feedOffsets[i];
+    const wobble = t * 2 + i;
     for (const toss of pondTosses) {
       const { age } = toss;
       if (age < 0) continue;
       if (toss.action === "feed") {
-        const approach = REDUCED_MOTION ? 1 : Math.min(1, age / 0.8, (3 - age) / 0.9);
-        x = lerp(x, toss.x + [-11, 11, 3][i] + Math.cos(t * 2 + i) * 2, approach);
-        y = lerp(y, toss.y + [-3, -4, 9][i] + Math.sin(t * 2 + i) * 2, approach);
+        const approach = REDUCED_MOTION ? 1 : smoothStep(Math.min(1, age / 0.8, (3 - age) / 0.9));
+        x = lerp(x, toss.x + dx + Math.cos(wobble) * 2, approach);
+        y = lerp(y, toss.y + dy + Math.sin(wobble) * 2, approach);
         if (approach > 0.5) facing = i ? -1 : 1;
       } else if (!REDUCED_MOTION && age < 0.65 && Math.hypot(x - toss.x, y - toss.y) < 18) {
         diving = true;
@@ -397,7 +401,7 @@ export function drawPondTosses(g) {
     const food = action === "feed";
     const t = age < 0 ? 1 + age / flightTime : 1;
     const px = Math.round(lerp(sx, x, t));
-    const py = Math.round(lerp(sy, y, t) - Math.sin(t * Math.PI) * 28);
+    const py = Math.round(lerp(sy, y, t) - 4 * t * (1 - t) * 28);
     if (food) {
       for (let i = 0; i < 6 && age < 2.1 - i * 0.2; i++) {
         g.fillStyle = i % 2 ? "#ffe680" : "#a8551a";

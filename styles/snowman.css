@@ -34,6 +34,30 @@
   font-weight: 600;
   line-height: 1.4;
 }
+/* Con trỏ thoại nằm ngay trên Nam, trong vùng 320 × 320 ở cả hai bố cục. */
+.snow-intro :is(.mobile-controls, .scene-exit-btn) { visibility: hidden; }
+.snow-intro #yard-line {
+  top: auto;
+  bottom: calc(50% - 9px);
+  left: calc(50% + 12px);
+  transform: translateX(-50%);
+  max-width: calc(100% - 40px);
+  width: max-content;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #19254933;
+}
+.snow-intro #yard-line::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 5px);
+  bottom: -7px;
+  width: 9px;
+  height: 9px;
+  background: #fff9e4;
+  border: solid #12213d;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
 .yard-meter {
   position: absolute;
   right: 8px;
@@ -49,7 +73,15 @@
   line-height: 1.4;
 }
 .yard-meter span { display: block; }
-.yard-meter i { display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: linear-gradient(90deg, #ffd247 calc(var(--ratio, 0) * 100%), #ffffff33 0); }
+.yard-meter i { display: block; height: 6px; margin-top: 4px; border-radius: 3px; overflow: hidden; background: #ffffff33; }
+.yard-meter i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: #ffd247;
+  transform-origin: left;
+  transform: scaleX(var(--ratio, 0));
+}
 
 @media (max-width: 359px) { .yard-meter { min-width: 0; width: 130px; white-space: normal; } }
 
@@ -95,6 +127,7 @@
 #memories.typing { margin: var(--seen-top, 0px) auto auto; max-height: var(--seen, 100dvh); }
 #memories.typing .memories-view { display: none; }
 @media (prefers-reduced-motion: no-preference) {
+  .yard-meter i::before { transition: transform 70ms linear; }
   .snow-photo canvas { animation: snowPhoto 0.45s ease-out; }
 }
 @keyframes snowPhoto { from { transform: translateY(-28px); opacity: 0; } }

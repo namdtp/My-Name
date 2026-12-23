@@ -384,6 +384,49 @@ const BAR_CAT_COATS = {
   xam:   { tail: "#9a8b76", stripe: "#3f362e", body: "#a3957f", ear: "#8a7a66", inner: "#e3a8a0", belly: "#efe8da", nose: "#b9786c", eye: "#3b3024", rim: null }
 };
 
+// Mặt quầy và ba ghế chỉ thay đổi khi khách ngồi xuống hoặc đứng lên.
+let counter, counterSeated;
+function counterLayer(seated) {
+  if (counter && counterSeated === seated) return counter;
+  if (!counter) {
+    counter = document.createElement("canvas");
+    counter.width = 320;
+    counter.height = 62;
+  }
+  counterSeated = seated;
+  const g = counter.getContext("2d");
+  const box = (color, x, y, w, h) => rect(g, color, x, y - 98, w, h);
+  // Polished walnut counter, brass rail and stools.
+  box(ink, 0, 99, 320, 61);
+  box("#a45635", 0, 101, 320, 28);
+  for (let i = 0; i < 28; i++) box("#c6724088", (i*47)%310, 102+(i*7)%26, 9+i%20, 1);
+  box("#ffbc65", 0, 128, 320, 3);
+  for (let x = 0; x < 320; x += 16) box("#67302b", x, 134, 14, 26);
+  box("#b97239", 0, 151, 320, 2);
+  if (WINTER) {
+    // Vòng lá thông và quả holly dọc mép quầy
+    box(P.pine[1], 0, 99, 320, 3);
+    box(P.pine[2], 0, 99, 320, 1);
+    for (let x = 2; x < 320; x += 8) {
+      box(P.pine[3], x, 98, 3, 1);
+      box(P.pine[0], x + 3, 101, 3, 1);
+    }
+    for (let x = 12; x < 320; x += 28) {
+      box(P.green, x - 3, 99, 3, 2);
+      box(P.red, x, 100, 2, 2);
+      box(P.red, x + 3, 101, 2, 2);
+      box("#ffffff", x, 100, 1, 1);
+    }
+  }
+  for (const x of [62, 160, 258]) {
+    if (seated && x === 160) continue;
+    box(ink, x-18, 142, 36, 18);
+    box("#b4463d", x-16, 144, 32, 9);
+    box("#ff9961", x-13, 144, 26, 2);
+  }
+  return counter;
+}
+
 export function drawBar(g, { drink, fill, time, playing, petting, seated, pouring, cat = "sua" }) {
   const minute = Math.floor(getTimeState().second / 60);
   if (minute !== backdropMinute) {
@@ -422,40 +465,13 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   g.scale(2, 2);
   drawCharacterSprite(g, 0, 0, { appearance: NAM_APPEARANCE, bob: Math.round(Math.sin(time*2)), armSwing: pouring ? Math.round(3*Math.sin(time*12)) : 0 });
   g.restore();
-  // Polished walnut counter, brass rail and stools.
-  box(ink, 0, 99, 320, 61);
-  box("#a45635", 0, 101, 320, 28);
-  for (let i = 0; i < 28; i++) box("#c6724088", (i*47)%310, 102+(i*7)%26, 9+i%20, 1);
-  box("#ffbc65", 0, 128, 320, 3);
-  for (let x = 0; x < 320; x += 16) box("#67302b", x, 134, 14, 26);
-  box("#b97239", 0, 151, 320, 2);
-  if (WINTER) {
-    // Vòng lá thông và quả holly dọc mép quầy
-    box(P.pine[1], 0, 99, 320, 3);
-    box(P.pine[2], 0, 99, 320, 1);
-    for (let x = 2; x < 320; x += 8) {
-      box(P.pine[3], x, 98, 3, 1);
-      box(P.pine[0], x + 3, 101, 3, 1);
-    }
-    for (let x = 12; x < 320; x += 28) {
-      box(P.green, x - 3, 99, 3, 2);
-      box(P.red, x, 100, 2, 2);
-      box(P.red, x + 3, 101, 2, 2);
-      box("#ffffff", x, 100, 1, 1);
-    }
-  }
-  for (const x of [62, 160, 258]) {
-    if (seated && x === 160) continue;
-    box(ink, x-18, 142, 36, 18);
-    box("#b4463d", x-16, 144, 32, 9);
-    box("#ff9961", x-13, 144, 26, 2);
-  }
+  g.drawImage(counterLayer(seated), 0, 98);
   // Record player, open notebook and sleeping tabby.
   box(ink, 13, 99, 47, 22);
   box("#c97d40", 15, 101, 43, 16);
   disc(g, "#201e30", 34, 104, 13);
   disc(g, "#ba4845", 34, 104, 5);
-  box("#fff1b8", 34 + Math.cos(time * 4)*8, 104 + Math.sin(time * 4)*8, 2, 2);
+  box("#fff1b8", 34 + Math.cos(playing ? time * 4 : 0)*8, 104 + Math.sin(playing ? time * 4 : 0)*8, 2, 2);
   box("#f7d297", 48, 98, 3, 12);
   if (playing) {
     g.fillStyle = "#fff2aa";

@@ -1,3 +1,4 @@
+import { poseCache } from "./pose-cache.js";
 import { REDUCED_MOTION } from "../data/world.js";
 import { ctx as gameCtx } from "../core/canvas.js";
 import { INK_OUTLINE } from "./terrain.js";
@@ -85,17 +86,9 @@ const CAT_PALETTES = {
   }
 };
 
-export function drawPet(cat, timeSec, nearPet, nightFactor = 0, ctx = gameCtx) {
-  const pal = CAT_PALETTES[cat.coat] || CAT_PALETTES.tabby;
-  const x = Math.round(cat.x);
-  const y = Math.round(cat.y);
-  const phaseOff = cat.id === "muc" ? 1.8 : cat.id === "husky" ? 3.5 : cat.id === "xam" ? 5.1 : 0;
-  const isNapping = cat.state === "nap";
-  const isHappy = cat.heartTimer > 0;
-  const step = cat.state === "walk" && !REDUCED_MOTION ? Math.round(Math.sin(cat.walkPhase * 12) * 1.5) : 0;
-  const wagSpeed = isHappy ? 12 : isNapping ? 1.8 : 6;
-  const tailWag = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * wagSpeed + phaseOff) * (isNapping ? 1 : 2));
-  const breath = isNapping && !REDUCED_MOTION ? Math.round(Math.sin(timeSec * 2.4 + phaseOff) * 0.6) : 0;
+const petPose = poseCache(36, 32, 120);
+function paintPet(ctx, cat, pal, isNapping, isHappy, step, tailWag, breath, nightFactor) {
+  const x = 18, y = 24;
   const hy = isNapping ? y + 3 + breath : y;
   const hx = x + cat.dir * (isNapping ? 4 : 5);
 
@@ -275,6 +268,27 @@ export function drawPet(cat, timeSec, nearPet, nightFactor = 0, ctx = gameCtx) {
     ctx.fillRect(hx - 4, hy - 16, 8, 2);
     ctx.fillRect(hx - cat.dir * 5 - 1, hy - 16, 3, 2);
   }
+}
+
+export function drawPet(cat, timeSec, nearPet, nightFactor = 0, ctx = gameCtx) {
+  const pal = CAT_PALETTES[cat.coat] || CAT_PALETTES.tabby;
+  const x = Math.round(cat.x);
+  const y = Math.round(cat.y);
+  const phaseOff = cat.id === "muc" ? 1.8 : cat.id === "husky" ? 3.5 : cat.id === "xam" ? 5.1 : 0;
+  const isNapping = cat.state === "nap";
+  const isHappy = cat.heartTimer > 0;
+  const step = cat.state === "walk" && !REDUCED_MOTION ? Math.round(Math.sin(cat.walkPhase * 12) * 1.5) : 0;
+  const wagSpeed = isHappy ? 12 : isNapping ? 1.8 : 6;
+  const tailWag = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * wagSpeed + phaseOff) * (isNapping ? 1 : 2));
+  const breath = isNapping && !REDUCED_MOTION ? Math.round(Math.sin(timeSec * 2.4 + phaseOff) * 0.6) : 0;
+  const hy = isNapping ? y + 3 + breath : y;
+  const hx = x + cat.dir * (isNapping ? 4 : 5);
+
+  const key = [cat.coat, cat.dir, isNapping, isHappy, step, tailWag, breath, nightFactor > 0.45].join("|");
+  const image = petPose(key, layer => {
+    paintPet(layer, cat, pal, isNapping, isHappy, step, tailWag, breath, nightFactor);
+  });
+  ctx.drawImage(image, x - 18, y - 24);
 
   // Floating pixel 'z' with dark shadow when napping
   if (isNapping && !REDUCED_MOTION) {
@@ -326,16 +340,30 @@ export function drawPet(cat, timeSec, nearPet, nightFactor = 0, ctx = gameCtx) {
   }
 }
 
+const secretPose = poseCache(20, 20, 3);
 export function drawSecretItem(s, timeSec) {
   if (progress.secrets.includes(s.id)) return;
   const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 3.8 + s.x) * 2);
-  const pulse = 0.55 + 0.45 * Math.sin(timeSec * 5 + s.y);
+  const pulse = REDUCED_MOTION ? 0.8 : 0.55 + 0.45 * Math.sin(timeSec * 5 + s.y);
   const sx = Math.round(s.x);
   const sy = Math.round(s.y + bob);
 
   // Soft warm aura
-  ctx.fillStyle = WINTER ? `rgba(255, 236, 150, ${(pulse * 0.38).toFixed(2)})` : `rgba(255, 244, 150, ${(pulse * 0.38).toFixed(2)})`;
+  ctx.fillStyle = WINTER ? "#ffec96" : "#fff496";
+  ctx.globalAlpha = pulse * 0.38;
   ctx.fillRect(sx - 8, sy - 8, 16, 16);
+  ctx.globalAlpha = 1;
+  const icon = secretPose(s.id, layer => paintSecret(layer, s, 10, 10));
+  ctx.drawImage(icon, sx - 10, sy - 10);
+
+  // Twinkling sparkle dot
+  if (pulse > 0.72) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(sx + 5, sy - 7, 2, 2);
+  }
+}
+
+function paintSecret(ctx, s, sx, sy) {
   if (WINTER) {
     if (s.id === "clover") {
       // Candy cane: red/white striped stick with hooked top
@@ -443,11 +471,5 @@ export function drawSecretItem(s, timeSec) {
       ctx.fillStyle = INK_OUTLINE;
       ctx.fillRect(sx - 3, sy - 3, 2, 2);
     }
-  }
-
-  // Twinkling sparkle dot
-  if (pulse > 0.72) {
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(sx + 5, sy - 7, 2, 2);
   }
 }

@@ -1,6 +1,6 @@
 import { keepPrivate } from "../core/journey.js";
 import { WINTER } from "../data/season.js";
-import { frameLimiter } from "../core/frame-rate.js";
+import { animateView } from "../core/frame-rate.js";
 import {
   D,
   christmasRecords,
@@ -73,8 +73,6 @@ export function openBar(onLeave, nextId) {
   const catButton = view.querySelector('[data-object="cat"]');
   if (catButton) catButton.setAttribute("aria-label", barCat.objectLabel);
   let resume = welcome;
-  let animation;
-  const shouldDraw = frameLimiter(30);
   let stopMusic;
   let started;
   let receipt;
@@ -109,9 +107,6 @@ export function openBar(onLeave, nextId) {
   }
 
   function render(now) {
-    if (!barRoom.open) return;
-    animation = requestAnimationFrame(render);
-    if (view.hidden || !shouldDraw(now)) return;
     if (state.pouring) {
       state.fill = Math.min(1, (now - started) / 1800);
       if (state.fill >= 1) serve();
@@ -576,7 +571,7 @@ export function openBar(onLeave, nextId) {
     unbindSwipe?.();
     unbindSwipe = null;
     barRoom.close();
-    cancelAnimationFrame(animation);
+    stopDrawing();
     panel.replaceChildren();
     for (const button of barRoom.querySelectorAll("button")) button.onclick = null;
     barRoom.onclick = null;
@@ -595,5 +590,5 @@ export function openBar(onLeave, nextId) {
   stopAmbience = SFX.barAmbience(() => state.pouring);
   barRoom.showModal();
   welcome();
-  render(performance.now());
+  const stopDrawing = animateView(barRoom, view, 30, render);
 }

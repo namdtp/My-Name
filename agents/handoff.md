@@ -2,7 +2,28 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-22 (Claude Code, Một người bạn mùa đông: nặn người tuyết cùng Nam, giai đoạn 0–4)
+## Trạng thái mới nhất — 2026-12-23 (Codex, mở đầu Một người bạn mùa đông)
+
+Trên `feat/memories`, lần bấm **Chơi luôn** đầu tiên có thêm 6 giây sau khi màn tuyết mở hết. Tổng thời gian vào sân khoảng 9 giây. Xem [kịch bản](../docs/nguoi-tuyet.md) và [phần vẽ](../src/render/snow-intro.js).
+
+- Sao lượn trên sân, rơi xuống tuyết, quả cầu nảy rồi lăn về phía khách. Khi sao đậu trên mũ, Nam nói “Ơ, nó chọn sốp rồi :v”. Câu nằm ở `SNOWMAN_COPY.chosen`, thời lượng và hai mốc âm thanh ở `SNOW_TUNE.intro`.
+- Nút Bỏ qua và Esc vào thẳng lượt lăn. Nặn tiếp và giảm chuyển động đều bỏ cảnh mới. Hình vẽ trong đoạn này không thay đổi tiến độ hoặc vị trí quả cầu thật.
+- Sân dùng giờ địa phương như ngoài vườn. Ban ngày có nắng, mây và trời xanh. Ban đêm có dải sao và cực quang. Ảnh giữ ánh sáng lúc trao tim. Đã kiểm tra ở 13:00, 18:00 và 23:00 trên Chromium, mở lại ảnh sau khi đổi giờ cho cùng kết quả điểm ảnh.
+- Đã thử nhịp 30, 60 và 120 Hz bằng Node. Khi kiểm tra trên điện thoại thật, chú ý vị trí thoại và nhịp âm thanh lúc quả cầu chạm tuyết.
+
+## Bản trước — 2026-12-23 (Codex, tối ưu hoạt ảnh)
+
+Đã kéo `feat/memories` về `3dcf3de`. Đợt này chỉ chỉnh cục bộ trên nhánh đó. Giữ nguyên lời thoại, các bước chơi và âm thanh.
+
+- `src/main.js` vẫn nhận điều khiển theo từng nhịp màn hình khi chơi. `activeMotion()` trong `src/game/update.js` phân biệt lúc cần vẽ liên tục với lúc đứng nghỉ (30 khung/giây, 15 khi giảm chuyển động). `src/core/frame-rate.js` quản lý nhịp vẽ và dừng các cảnh phụ bị ẩn.
+- Camera theo thời gian thực, bước chân khách theo quãng đường. Điều chỉnh nhịp cá bơi, ném sỏi, Nam ló ra, màn tuyết, lăn và đặt cầu. Chữ chạy giữ trọn dấu tiếng Việt và emoji. Máy xếp hình chỉ vẽ lại khi có thay đổi.
+- `src/render/pose-cache.js` giữ số lượng hình có giới hạn cho khách, Nam, mèo và ba món bí mật. Dùng lại các lớp hình của cửa sổ, đèn, cực quang, kính thiên văn và mặt quầy. Nếu thêm trang phục hay tư thế, kiểm tra cả khóa lưu hình và biên của khung vẽ.
+- Kiểm tra bằng `node --test tests/*.test.mjs` đạt 42/42. Trên Chromium, các bộ kiểm thử Cuộn phim (5 lượt), trong nhà (10 lượt), Instagram mô phỏng (10 lượt) và người tuyết (6 cỡ màn hình, thêm mùa xanh và hộp đồ cũ) đều đạt. So sánh 1.168 tư thế nhân vật và mèo trên nền trong suốt, không thấy điểm ảnh khác bản gốc.
+- Đo 60 khung cảnh đêm sau 30 khung làm nóng, tại 390×680. Số lệnh vẽ Canvas trung bình mỗi lần gọi `renderGame` giảm từ 684 xuống 420 ngoài vườn, 636 xuống 385 trong nhà và 777 xuống 238 ở sân tuyết. Phép đếm gồm cả các lớp vẽ tạm. FPS và chi phí ghép lớp trên thiết bị thật vẫn cần đo riêng.
+- Đo lại riêng bằng `tests/bench/frame-cost.js` trên Chromium với mùa đông, 120 khung sau 30 khung làm nóng cho mỗi cảnh, ngày và đêm, 390×680 và 1280×800. So với `3dcf3de`, thời gian CPU trung bình của 12 trường hợp từ 1,56 xuống 1,11 ms/khung. Một số lượt gần như ngang nhau, phòng ban đêm tăng khoảng 0,03–0,04 ms.
+- Bước tiếp theo là thử trên điện thoại thật trong Instagram, nhất là khi mở bàn phím đặt tên, giữ nút trao tim và chuyển ứng dụng rồi quay lại. Chưa nghe thử âm thanh trên thiết bị.
+
+## Bản trước — 2026-12-22 (Claude Code, Một người bạn mùa đông: nặn người tuyết cùng Nam, giai đoạn 0–4)
 
 **Nhánh:** chỉ `feat/memories`. Theo yêu cầu chủ dự án, **chưa gộp và không đụng** `feat/winter`, `work`, `main`, `feat/firebase-v2`. Chưa tạo PR.
 

@@ -94,9 +94,23 @@ const only = process.argv[4]; // ví dụ 390x680, để chạy riêng một c�
       await page.waitForTimeout(400);
       ok("skip button", await page.locator("#yard-skip").isVisible());
       await shot("curtain");
-      if (i % 2) await page.locator("#yard-skip").click(); else await page.keyboard.press("Escape");
-      ok("skip lands at once", await look(`({ scene, fade }) => scene === "snow_yard" && !fade.active`));
+      if (i === 0 || i === 1 || i === 5) {
+        await until("star in the sky", `({ fade }) => fade.active && fade.phase === "intro" && fade.snow.intro > 0.3`);
+        await page.keyboard.press("1");
+        ok("intro locks input", !(await page.locator("dialog[open], #scene-exit-btn:visible").count()));
+        await shot("star");
+        if (i !== 1) {
+          await until("ball chooses visitor", `({ fade }) => fade.snow?.intro >= 4.2`);
+          ok("Nam speaks", (await page.locator("#yard-line").innerText()).includes("chọn sốp"));
+          await shot("chosen");
+        }
+      }
+      if (i === 0) await settled("snow_yard");
+      else if (i % 2) await page.locator("#yard-skip").click();
+      else await page.keyboard.press("Escape");
+      ok("ready to roll", await look(`({ scene, fade, snowman }) => scene === "snow_yard" && !fade.active && snowman.draft.rolled[0] === 0`));
     } else await settled("snow_yard");
+    ok("skip gone", await page.locator("#yard-skip").isHidden());
     ok("guide speaks", (await page.locator("#yard-line").textContent()).includes("cành cây"));
     ok("garden HUD off", await page.locator("#btn-avatar").isDisabled());
     await page.keyboard.press("1");

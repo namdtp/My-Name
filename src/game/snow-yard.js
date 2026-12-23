@@ -9,6 +9,7 @@ import { player, pets, particles, spawnBurst } from "./entities.js";
 import { readMove } from "./controls.js";
 import { isBlocked } from "./collision.js";
 import { isUiBlocking } from "../ui/overlays.js";
+import { followFactor, smoothStep } from "../core/frame-rate.js";
 import { showToast, vibrate } from "../ui/hud.js";
 import { setYardLine, setYardHelp, setYardMeter } from "../ui/yard-hud.js";
 import { openSnowStudio } from "../ui/snowman.js";
@@ -58,7 +59,22 @@ export function enterYard(quick = false) {
       SFX.snowCrunch();
     } else if (draft.step === "stack") startAim();
     else openSnowStudio();
-  }, quick ? { out: 1.6, in: 1.6 } : { out: 0.5, in: 0.95 });
+  }, quick ? { out: 1.6, in: 1.6 } : { out: 0.5, in: 0.95, intro: first ? 0 : null });
+}
+
+// Dùng đồng hồ của game để dừng cùng tab và bỏ qua được cả cảnh lẫn tiếng động.
+export function updateSnowIntro(dt) {
+  const snow = sceneFade.snow;
+  const before = snow.intro;
+  const now = before + dt;
+  snow.intro = now;
+  const { impact, chosen, seconds } = SNOW_TUNE.intro;
+  if (before < impact && now >= impact) SFX.snowThud();
+  if (before < chosen && now >= chosen) {
+    SFX.wish();
+    setYardLine(COPY.chosen);
+  }
+  return now >= seconds;
 }
 
 export function leaveYard() {
@@ -137,8 +153,10 @@ function updateRoll(dt) {
   if (yard.carry) {
     const c = yard.carry, to = wait[draft.part];
     c.t = Math.min(1, c.t + dt / 1.1);
-    draft.ball = { x: c.from.x + (to.x - c.from.x) * c.t, y: c.from.y + (to.y - c.from.y) * c.t };
-    yard.spin += dt * 5;
+    const t = smoothStep(c.t);
+    const x = c.from.x + (to.x - c.from.x) * t, y = c.from.y + (to.y - c.from.y) * t;
+    yard.spin += Math.hypot(x - draft.ball.x, y - draft.ball.y) / ballRadius(draft);
+    draft.ball = { x, y };
     walkTo(yard.nam, draft.ball.x + 26, draft.ball.y + 6, 170, dt);
     yard.nam.dir = "left";
     player.moving = false;
@@ -173,7 +191,7 @@ function updateRoll(dt) {
       const step = pushSpeed(draft) * pace * dt;
       const moved = rollBall(draft, ux * step, uy * step, field);
       yard.spin += moved / radius;
-      const follow = Math.min(1, dt * 10);
+      const follow = followFactor(11, dt);
       player.x += (draft.ball.x - ux * gap - player.x) * follow;
       player.y += (draft.ball.y - uy * gap - player.y) * follow;
       if (moved > 0.05) {
@@ -189,10 +207,13 @@ function updateRoll(dt) {
     player.x = Math.max(walk.x0, Math.min(walk.x1, player.x));
     player.y = Math.max(walk.y0, Math.min(walk.y1, player.y));
     player.dir = Math.abs(ux) > Math.abs(uy) ? (ux < 0 ? "left" : "right") : uy < 0 ? "up" : "down";
-    if (Math.hypot(player.x - fromX, player.y - fromY) > 0.1) {
-      player.walkPhase += dt;
+    const distance = Math.hypot(player.x - fromX, player.y - fromY);
+    player.moving = distance > 0.01;
+    if (player.moving) {
+      const previous = player.walkPhase;
+      player.walkPhase += distance / SNOW_TUNE.walk;
       SFX.step();
-      if (Math.floor(player.walkPhase * 5) !== Math.floor((player.walkPhase - dt) * 5)) yard.tracks.push([player.x, player.y, 0]);
+      if (Math.floor(player.walkPhase * 5) !== Math.floor(previous * 5)) yard.tracks.push([player.x, player.y, 0]);
     }
   }
   const ratio = ballRatio(draft);
