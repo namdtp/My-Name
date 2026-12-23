@@ -15,6 +15,7 @@ import {
   undoCaroMove,
   pickNamCaroMove
 } from "../game/caro.js";
+import { pieceSvg } from "./chess-pieces.js";
 import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
 import { ROOM_ACTORS } from "../data/world.js";
@@ -76,71 +77,6 @@ let caroState = createCaroState();
 let aiThinking = false;
 let aiTimer = null;
 let focusBeforeOpen = null;
-
-// Crisp 16x16 pixel-art SVG chess piece renderer (matches 16-bit aesthetic cleanly)
-function pieceSvg(piece) {
-  const isW = piece === piece.toUpperCase();
-  const k = piece.toLowerCase();
-  const fill = isW ? "#fff8e4" : "#3a3548";
-  const hi = isW ? "#ffffff" : "#6b6382";
-  const shade = isW ? "#d9c293" : "#211d2b";
-  const ink = "#1a1118";
-
-  const shapes = {
-    p: `
-      <rect x="6" y="3" width="4" height="4" fill="${fill}"/>
-      <rect x="7" y="4" width="1" height="1" fill="${hi}"/>
-      <rect x="5" y="7" width="6" height="2" fill="${shade}"/>
-      <rect x="6" y="9" width="4" height="3" fill="${fill}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `,
-    r: `
-      <rect x="3" y="2" width="2" height="3" fill="${fill}"/>
-      <rect x="7" y="2" width="2" height="3" fill="${fill}"/>
-      <rect x="11" y="2" width="2" height="3" fill="${fill}"/>
-      <rect x="3" y="4" width="10" height="2" fill="${fill}"/>
-      <rect x="5" y="6" width="6" height="6" fill="${fill}"/>
-      <rect x="6" y="6" width="2" height="5" fill="${hi}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `,
-    n: `
-      <rect x="6" y="2" width="4" height="2" fill="${fill}"/>
-      <rect x="4" y="4" width="7" height="3" fill="${fill}"/>
-      <rect x="3" y="5" width="3" height="3" fill="${shade}"/>
-      <rect x="6" y="5" width="1" height="1" fill="${ink}"/>
-      <rect x="6" y="7" width="5" height="5" fill="${fill}"/>
-      <rect x="8" y="4" width="2" height="4" fill="${hi}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `,
-    b: `
-      <rect x="7" y="1" width="2" height="2" fill="${hi}"/>
-      <rect x="5" y="3" width="6" height="4" fill="${fill}"/>
-      <rect x="7" y="4" width="2" height="2" fill="${shade}"/>
-      <rect x="6" y="7" width="4" height="5" fill="${fill}"/>
-      <rect x="5" y="9" width="6" height="1" fill="${shade}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `,
-    q: `
-      <rect x="2" y="3" width="2" height="2" fill="${hi}"/>
-      <rect x="7" y="2" width="2" height="2" fill="${hi}"/>
-      <rect x="12" y="3" width="2" height="2" fill="${hi}"/>
-      <rect x="3" y="5" width="10" height="3" fill="${fill}"/>
-      <rect x="5" y="8" width="6" height="4" fill="${fill}"/>
-      <rect x="6" y="6" width="4" height="2" fill="${hi}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `,
-    k: `
-      <rect x="7" y="1" width="2" height="4" fill="${hi}"/>
-      <rect x="5" y="2" width="6" height="2" fill="${hi}"/>
-      <rect x="4" y="5" width="8" height="4" fill="${fill}"/>
-      <rect x="5" y="9" width="6" height="3" fill="${fill}"/>
-      <rect x="6" y="6" width="2" height="3" fill="${hi}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `
-  };
-
-  return `<svg class="chess-svg ${isW ? "is-w" : "is-b"}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${shapes[k] || ""}</svg>`;
-}
 
 const PIECE_NAMES_VI = BOARDGAME_COPY.pieceNames;
 const NAM_CHESS_REPLY_LINES = BOARDGAME_COPY.chessReplies;
