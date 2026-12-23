@@ -350,7 +350,7 @@ export function openBar(onLeave, nextId) {
     const card = tarotCards[cardIdx];
     const message = card.messages[Math.floor(Math.random() * card.messages.length)];
     drawnTarot = { card, message, print: null };
-    emitGardenEvent("garden:tarot-draw");
+    emitGardenEvent("garden:tarot-draw", { card: card.art });
     keepPrivate("tarot", card.name);
     showTarotResult(drawnTarot);
   }

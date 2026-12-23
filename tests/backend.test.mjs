@@ -505,7 +505,7 @@ test("Activity: one document per session, retries never duplicate, forgetting er
 
     // Private things and anything off the list are refused
     for (const event of [
-      { ...pet, action: "tarot-draw", detail: "the-fool" }, { ...pet, action: "bar-mood", detail: "tired" }, { ...pet, action: "seed-sown", detail: "love" }, { ...pet, action: "mail-open" }, { ...pet, action: "constructor" }, { ...pet, detail: "chữ tự do" }, { ...pet, count: 0 }, { ...pet, ago: -1 }, { ...pet, note: "x" }
+      { ...pet, action: "tarot-draw", detail: "Kẻ Khờ" }, { ...pet, action: "bar-mood", detail: "tired" }, { ...pet, action: "seed-sown", detail: "love" }, { ...pet, action: "mail-open" }, { ...pet, action: "constructor" }, { ...pet, detail: "chữ tự do" }, { ...pet, count: 0 }, { ...pet, ago: -1 }, { ...pet, note: "x" }
     ]) assert.equal((await post("/api/activity", batch([event]))).status, 400, JSON.stringify(event));
     assert.equal((await post("/api/activity", batch([]))).status, 400);
 

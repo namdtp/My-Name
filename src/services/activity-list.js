@@ -1,8 +1,8 @@
 // Những hành động được lưu vào lịch sử, dùng chung cho trình duyệt và máy chủ (api/activity.js).
 // Tên là sự kiện "garden:…" bỏ tiền tố; hàm lấy phần chi tiết ngắn đi kèm, null là không có chi tiết.
 //
-// CỐ Ý KHÔNG LƯU NỘI DUNG RIÊNG: có ghi là khách đã rút Tarot, trả lời Nam hay gieo hạt, nhưng không ghi
-// lá bài, tâm trạng, câu trả lời, điều ước hay loại hạt. Máy chủ từ chối chi tiết đi kèm các mục null.
+// CỐ Ý KHÔNG LƯU NỘI DUNG RIÊNG: có ghi là khách đã trả lời Nam hay gieo hạt, nhưng không ghi
+// tâm trạng, câu trả lời, điều ước hay loại hạt. Máy chủ từ chối chi tiết đi kèm các mục null.
 // Việc gửi thư kèm mã thư để biết thư thuộc phiên nào. Chỉ ghi khi khung thư đã báo là kèm hồ sơ khách.
 // Kết quả một lượt máy game: "tetris:1200:lines-12:level-2" hoặc "mole:320:hits-28", thêm ":best" khi phá kỷ lục
 const arcadeRound = (e) => [e.game, e.score, ...(e.game === "tetris" ? [`lines-${e.lines ?? 0}`, `level-${e.level ?? 1}`] : [`hits-${e.hits ?? 0}`]), ...(e.isNewBest ? ["best"] : [])].join(":");
@@ -40,7 +40,7 @@ export const ACTIVITY = {
   "bar-story": (e) => e.topic,
   "bar-object": (e) => e.object,
   "bar-record": (e) => e.record,
-  "tarot-draw": null,
+  "tarot-draw": (e) => e.card,
   "bar-bill": null,
   // Vườn đam mê: luống, nụ và chỗ dạo ghi theo số thứ tự trong content.js
   "garden-plant": (e) => e.plant,

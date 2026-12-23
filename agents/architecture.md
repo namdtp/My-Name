@@ -95,7 +95,7 @@ Sàn lục giác `ROOM_HEX`: `(84,98) (236,98) (310,194) (236,290) (84,290) (10,
 ## Kỷ niệm: Chiếc hộp đồ cũ, Cuộn phim, Căn phòng của những suy nghĩ
 
 - **Khung chung:** `<dialog id="memories">` + `src/ui/memory-room.js` (cảnh canvas, vùng chạm là `<button>` thật, bảng chữ). Mỗi lúc chỉ mở được một tính năng.
-- **Nhật ký chuyến ghé:** `src/core/journey.js` nghe sự kiện `garden:*`, chỉ nằm trong RAM. Điều riêng tư (lá Tarot, điều ước) đi qua `keepPrivate()`, **không bao giờ** đặt vào sự kiện.
+- **Nhật ký chuyến ghé:** `src/core/journey.js` nghe sự kiện `garden:*`, chỉ nằm trong RAM. Điều ước đi qua `keepPrivate()`, **không bao giờ** đặt vào sự kiện. Lá Tarot cũng qua đó để làm cuộn phim, và từ `feat/activity` thì sự kiện `tarot-draw` kèm mã lá để lưu lịch sử.
 - **Chiếc hộp:** `src/game/old-box.js` (`BOX_TRIGGERS`), vị trí ở `OLD_BOX_SPOTS` trong `world.js`. Thêm vị trí thì thêm câu chỉ chỗ trong `OLD_BOX_COPY.places`. Không tính vào 3 bí mật.
 - **Cuộn phim:** `src/ui/farewell.js`, `src/render/farewell.js` (`SCENES`, `makeKeepsakePhoto`). Thêm một loại việc: nghe sự kiện trong `journey.js`, thêm vào `PRIORITY`, thêm câu ở `FAREWELL_COPY.moments` và một cảnh trong `SCENES`.
 - **Cảnh phim theo đúng việc khách làm:** mục `corners` giữ thêm `corner` (góc ghé gần nhất), mục `secret` giữ `items` (mã món theo thứ tự nhặt). Thêm một công trình thì thêm khung nhìn ở `CORNER_VIEW` trong `src/render/farewell.js`.

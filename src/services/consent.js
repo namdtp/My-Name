@@ -2,7 +2,8 @@
 // khách qua cookie HttpOnly đã ký (`nam_guest`), không dùng localStorage hay địa chỉ IP.
 // v2: khách thấy lời báo và nút "Không lưu" trước khi lưu. v3: bấm OK là lưu, không báo trước.
 // v4: lưu thêm lịch sử hành động trong vườn (services/activity.js).
-export const CONSENT_VERSION = "v4";
+// v5: lịch sử có thêm lá Tarot đã rút; thư gửi đi kèm hồ sơ khách.
+export const CONSENT_VERSION = "v5";
 
 const state = { analytics: false, guestToken: null, lastVisitCount: 0 };
 const listeners = new Set();
