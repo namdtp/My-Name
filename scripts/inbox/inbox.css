@@ -62,3 +62,15 @@ article, .visitor {
 dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 4px 0 10px; font-size: 15px; }
 dt { color: var(--soft); }
 dd { margin: 0; overflow-wrap: anywhere; }
+h3 { margin: 14px 0 0; font-size: 16px; }
+.session { margin-top: 8px; border-top: 1px solid var(--line); }
+.session summary { min-height: 44px; align-items: center; cursor: pointer; list-style: none; }
+.session summary::-webkit-details-marker { display: none; }
+.visitor[open] .session:not([open]) .sender::before { content: "▸ "; }
+.session .sender { font-size: 15px; font-weight: 600; }
+.sent { color: var(--green); font-weight: 600; }
+.letter { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--green); background: var(--ground); white-space: pre-wrap; overflow-wrap: anywhere; }
+.steps { margin: 0 0 12px; padding: 0; list-style: none; font-size: 15px; }
+.steps li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 10px; padding: 3px 0; }
+.steps .time { line-height: 1.7; }
+.history button { margin-top: 8px; }

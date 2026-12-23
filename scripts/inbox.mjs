@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { loadLocalEnv } from "../server/env.js";
 import { getDb } from "../server/firebase-admin.js";
 import { APPEARANCE_OPTIONS } from "../src/data/content.js";
+import { describeAction } from "./inbox-history.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -34,7 +35,7 @@ function toLetter(doc) {
     body: d.body || "",
     sentAt: millis(d.createdAt)
   };
-  // Chỉ có ở thư cũ mà khách đã tự tick ô đính kèm. Thư không có thì để nguyên, không đoán người gửi.
+  // Có khi khung thư đã báo là kèm hồ sơ khách. Thư không có thì để nguyên, không đoán người gửi.
   if (typeof d.visitorUid === "string") letter.visitorId = d.visitorUid;
   if (typeof d.visitorVisitCount === "number") letter.visitCount = d.visitorVisitCount;
   const place = [d.visitorRegion, d.visitorCountry].filter(Boolean).join(", ");
@@ -64,6 +65,26 @@ function toVisitor(doc) {
     } : null,
     consentVersion: d.consentVersion || ""
   };
+}
+
+// Một phiên = một tài liệu trong `activities`
+function toSession(doc) {
+  const d = doc.data();
+  const events = Array.isArray(d.events) ? d.events : [];
+  return {
+    id: doc.id,
+    startedAt: millis(d.startedAt),
+    lastAt: millis(d.lastAt),
+    letterIds: [...new Set(events.filter((e) => e.action === "mail-sent" && e.detail).map((e) => e.detail))],
+    events: events.map((e) => ({ at: millis(e.at), text: describeAction(e.action, e.detail), count: Number(e.count) || 1 }))
+  };
+}
+
+// Chỉ đọc lịch sử của khách đang được mở, để không tốn lượt đọc Firestore
+async function readHistory(db, uid) {
+  const found = await db.collection("activities").where("uid", "==", uid).limit(PAGE_SIZE + 1).get();
+  const sessions = found.docs.map(toSession).sort((a, b) => b.lastAt - a.lastAt);
+  return { ok: true, sessions: sessions.slice(0, PAGE_SIZE), more: sessions.length > PAGE_SIZE };
 }
 
 const newest = (db, name, field) => db.collection(name).orderBy(field, "desc").limit(PAGE_SIZE + 1).get();
@@ -106,8 +127,10 @@ export function createInboxServer(deps = {}) {
     }
     if (req.method !== "GET") return sendJson(res, 405, { ok: false, error: "Trang này chỉ để xem" });
 
-    const { pathname } = new URL(req.url || "/", "http://localhost");
-    if (pathname === "/data") {
+    const { pathname, searchParams } = new URL(req.url || "/", "http://localhost");
+    if (pathname === "/data" || pathname === "/history") {
+      const uid = searchParams.get("id") || "";
+      if (pathname === "/history" && !/^[\w-]{1,128}$/.test(uid)) return sendJson(res, 400, { ok: false, error: "Mã khách không hợp lệ" });
       let db;
       try {
         db = openDb();
@@ -115,7 +138,7 @@ export function createInboxServer(deps = {}) {
         return sendJson(res, 503, { ok: false, error: "Chưa đọc được khóa Firebase. Kiểm tra tệp .env.local rồi chạy lại npm run inbox." });
       }
       try {
-        return sendJson(res, 200, await readAll(db));
+        return sendJson(res, 200, pathname === "/data" ? await readAll(db) : await readHistory(db, uid));
       } catch (err) {
         console.error("Không đọc được dữ liệu:", err?.code ?? "", err?.message ?? err);
         return sendJson(res, 502, { ok: false, error: "Firebase không trả lời. Xem lỗi trong cửa sổ lệnh, thường do khóa đã bị xóa, sai dự án hoặc mất mạng." });

@@ -9,7 +9,8 @@ Nhánh `feat/inbox` tách từ `feat/firebase-v2` (`0e29c25`), thêm `npm run in
 - **Mã:** `scripts/inbox.mjs` (máy chủ) và `scripts/inbox/` (trang). Chỉ đọc, 200 thư mới nhất.
 - **Riêng tư:** chỉ nghe ở `127.0.0.1`, chặn `Host` lạ, thư chỉ hiện dạng chữ, không trả `deleteTokenHash`. **Đừng chuyển trang này vào `api/`, `src/` hay `styles/`**: những thư mục đó lên Vercel công khai.
 - **Tab Khách:** 200 khách ghé gần nhất, bấm vào thì mở hết thông tin lưu trong `visitors`. Thư cũ có `visitorUid` thì bấm được "Xem khách này".
-- **Người gửi** là tên khách tự điền, để trống thì "Ẩn danh". Thư mới không gắn với hồ sơ khách và trang cố ý không đoán theo tên.
+- **Lịch sử theo phiên:** mở một khách thì đọc `activities` của riêng khách đó (`GET /history?id=`), hiện từng phiên, số việc, số thư và nội dung thư. Câu chữ nằm ở `scripts/inbox-history.mjs`; thêm hành động ở `src/services/activity-list.js` (nhánh `feat/activity`) thì thêm một câu ở đây.
+- **Người gửi** là biệt danh khách điền. Thư gửi từ game của nhánh `feat/activity` có kèm hồ sơ khách (khung thư đã báo) nên biết ai gửi và thuộc phiên nào. Thư cũ không kèm thì để nguyên, trang cố ý không đoán.
 - **Production:** chủ dự án đã đưa game có Firebase lên `namthugian.vercel.app`; `/api/profile` trả `ok:true` và lượt ghé đã ghi vào Firestore. Cookie trong Instagram trên điện thoại thật chưa thử.
 
 ## Bản trước — 2026-12-23 (Claude Code, màn tạo nhân vật chỉ còn nút OK, bỏ ô tick trong thư, `feat/firebase-v2`)

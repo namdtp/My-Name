@@ -3,6 +3,7 @@ const status = document.querySelector("#status");
 const search = document.querySelector("#search");
 const reload = document.querySelector("#reload");
 const tabs = [...document.querySelectorAll("[data-view]")];
+const clock = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", timeStyle: "short" });
 const time = new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
 
 let view = "letters";
@@ -34,11 +35,54 @@ function card(letter) {
     letter.visitCount !== undefined && `Đã ghé ${letter.visitCount} lần`,
     letter.place && `Vùng ${letter.place}`
   ].filter(Boolean).join(" · ");
-  if (extra) article.append(el("p", "extra", extra));
+  if (extra && !letter.visitorId) article.append(el("p", "extra", extra));
   const visitor = letter.visitorId && data.visitors.find((v) => v.id === letter.visitorId);
-  if (visitor) article.append(visitorCard(visitor, "Xem khách này"));
+  if (visitor) article.append(visitorCard(visitor, `Khách: ${nameOf(visitor)} · đã gửi ${lettersOf(visitor).length} thư`));
   else if (letter.visitorId) article.append(el("p", "extra", "Hồ sơ khách này đã bị xóa."));
   return article;
+}
+
+const lettersOf = (visitor) => data.letters.filter((letter) => letter.visitorId === visitor.id);
+
+function sessionCard(session) {
+  const card = el("details", "session", "");
+  const summary = el("summary", "head", "");
+  const total = session.events.reduce((sum, event) => sum + event.count, 0);
+  const letters = session.letterIds.length;
+  summary.append(
+    el("span", "sender", `Phiên ${when(session.startedAt)} – ${clock.format(session.lastAt)}`),
+    el("span", letters ? "time sent" : "time", `${total} việc · ${letters} thư`)
+  );
+  card.append(summary);
+  for (const id of session.letterIds) {
+    const letter = data.letters.find((item) => item.id === id);
+    card.append(el("p", "letter", letter ? `💌 ${senderOf(letter)}: ${letter.body}` : "💌 Thư này nằm ngoài 200 thư mới nhất hoặc đã bị xóa."));
+  }
+  const steps = el("ol", "steps", "");
+  for (const event of session.events) {
+    const step = el("li", "", "");
+    step.append(el("time", "time", clock.format(event.at)), el("span", "", event.count > 1 ? `${event.text} (${event.count} lần)` : event.text));
+    steps.append(step);
+  }
+  card.append(steps);
+  return card;
+}
+
+// Đọc khi khách được mở lần đầu
+async function loadHistory(visitor, box) {
+  box.replaceChildren(el("p", "extra", "Đang tải lịch sử…"));
+  try {
+    const answer = await (await fetch(`/history?id=${encodeURIComponent(visitor.id)}`)).json();
+    if (!answer.ok) throw new Error(answer.error);
+    const list = answer.sessions;
+    box.replaceChildren(el("h3", "", `Lịch sử · ${list.length}${answer.more ? "+" : ""} phiên`), ...list.map(sessionCard));
+    if (!list.length) box.append(el("p", "extra", "Chưa có lịch sử nào của khách này."));
+  } catch (err) {
+    const retry = el("button", "", "Thử lại");
+    retry.type = "button";
+    retry.addEventListener("click", () => loadHistory(visitor, box));
+    box.replaceChildren(el("p", "extra", err instanceof TypeError ? "Chưa tải được lịch sử." : err.message), retry);
+  }
 }
 
 // Bấm vào một khách thì mở ra mọi thông tin đang lưu.
@@ -46,11 +90,12 @@ function visitorCard(visitor, title) {
   const card = el("details", title ? "visitor inside" : "visitor", "");
   const summary = el("summary", "head", "");
   summary.append(el("span", visitor.name || title ? "sender" : "sender anonymous", title || nameOf(visitor)));
-  if (!title) summary.append(el("span", "time", `${visitor.visitCount} lần ghé · ${when(visitor.lastActiveAt)}`));
+  if (!title) summary.append(el("span", "time", `${visitor.visitCount} lần ghé · ${lettersOf(visitor).length} thư · ${when(visitor.lastActiveAt)}`));
   const look = visitor.look;
   const rows = [
     ["Tên", nameOf(visitor)],
     ["Số lần ghé", String(visitor.visitCount)],
+    ["Thư đã gửi", String(lettersOf(visitor).length)],
     ["Lần đầu", when(visitor.firstSeenAt)],
     ["Lần gần nhất", when(visitor.lastActiveAt)],
     ["Lưu tên lúc", visitor.profileSavedAt ? when(visitor.profileSavedAt) : "Chưa lưu tên"],
@@ -66,7 +111,11 @@ function visitorCard(visitor, title) {
   ];
   const info = el("dl", "", "");
   for (const [label, value] of rows) info.append(el("dt", "", label), el("dd", "", value));
-  card.append(summary, info);
+  const history = el("section", "history", "");
+  card.append(summary, info, history);
+  card.addEventListener("toggle", () => {
+    if (card.open && !history.childElementCount) loadHistory(visitor, history);
+  });
   return card;
 }
 
