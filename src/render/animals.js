@@ -355,6 +355,11 @@ export function drawPet(cat, timeSec, nearPet, nightFactor = 0, ctx = gameCtx) {
 }
 
 const secretPose = poseCache(20, 20, 3);
+// Chỉ hình món bí mật, tâm tại (x, y), dùng cho cuộn phim.
+export function drawSecretIcon(g, id, x, y) {
+  g.drawImage(secretPose(id, (layer) => paintSecret(layer, { id }, 10, 10)), Math.round(x) - 10, Math.round(y) - 10);
+}
+
 export function drawSecretItem(s, timeSec) {
   if (progress.secrets.includes(s.id)) return;
   const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 3.8 + s.x) * 2);

@@ -179,7 +179,23 @@ const TRIGGERS = ["muc", "book", "fish", "stone", "cheer"];
     ok("letter opens the film", await open());
     await page.keyboard.press("Escape");
 
-    // 5. Vườn đam mê: chụp, chụp lại, khung ngắm vẫn phải chạy theo tay
+    // 5. Quầy bar: chạm bốn món là thấy cận cảnh, quay lại thì về cảnh quầy
+    await page.evaluate(async () => (await import("/src/ui/bar.js")).openBar(() => {}, null));
+    const view = page.locator("#room_shop .bar-view"), drawn = () => view.locator("canvas").evaluate((c) => { const d = c.getContext("2d").getImageData(0, 0, 640, 320).data; let n = 0; for (let k = 0; k < d.length; k += 404) n = (n * 31 + d[k]) % 1e9; return n; });
+    const looks = new Set();
+    for (const kind of ["photo", "journal", "window", "radio"]) {
+      await view.locator(`[data-object="${kind}"]`).click();
+      await page.waitForTimeout(500);
+      ok(kind + " close-up", await view.evaluate((v) => v.classList.contains("closeup")));
+      looks.add(await drawn());
+      await shot("bar-" + kind);
+      await page.locator("#bar-panel button").click();
+      ok(kind + " goes back", !(await view.evaluate((v) => v.classList.contains("closeup"))) && await view.locator('[data-object="nam"]').isVisible());
+    }
+    ok("four different pictures", looks.size === 4);
+    await page.locator("#bar-exit").click();
+
+    // 6. Vườn đam mê: chụp, chụp lại, khung ngắm vẫn phải chạy theo tay
     await page.evaluate(async () => (await import("/src/ui/garden.js")).openGarden(() => {}, null));
     await page.locator('dialog[open] [data-bed="0"]').first().evaluate((el) => el.click());
     await page.getByRole("button", { name: "Tưới cây" }).click();

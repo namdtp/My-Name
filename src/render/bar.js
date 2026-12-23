@@ -338,15 +338,15 @@ function paintBackdrop(g) {
     drawGarland(g);
     drawTree(g);
   }
-  // Gilded landscape photograph and tabletop radio.
+  // Tấm ảnh cuối phố và chiếc radio.
   box(ink, 251, 18, 56, 38);
   box(honey, 254, 21, 50, 32);
   box("#e88964", 257, 24, 44, 26);
-  disc(g, "#ffe7a2", 287, 34, 6);
-  for (let i = 0; i < 11; i++) {
-    const h = 6 + Math.round(4 * Math.sin(i * .85));
-    box("#385054", 257 + i * 4, 50 - h, 4, h);
-  }
+  disc(g, "#ffe7a2", 279, 36, 4);
+  for (const [x, w, h, c] of [[257, 8, 20, "#7a4655"], [265, 6, 14, "#96606a"], [292, 9, 22, "#6d3e4c"], [286, 6, 15, "#8a5360"]]) box(c, x, 46 - h, w, h);
+  for (const [x, y] of [[259, 31], [260, 38], [294, 29], [297, 36]]) box("#ffe08a", x, y, 2, 3);
+  box("#b06a5e", 257, 45, 44, 5);
+  box("#5b3040", 288, 47, 13, 2);
   box(ink, 255, 64, 48, 29);
   box("#cb7541", 257, 66, 44, 24);
   for (let i = 0; i < 7; i++) box("#582b30", 260 + i*3, 70, 2, 16);
@@ -563,7 +563,7 @@ export function drawBar(g, { drink, fill, time, playing, petting, seated, pourin
   }
   box(c.nose, 283, y + 3, 3, 2);
   if (WINTER && cat === "husky") {
-    drawAntlers(g, 275, y - 28, 2, null);
+    drawAntlers(g, 275, y - 28, 2, ink);
   } else if (WINTER) {
     // Mũ ông già Noel, giống ngoài vườn; riêng Husky đội sừng tuần lộc
     box(P.red, 277, y - 23, 15, 5);

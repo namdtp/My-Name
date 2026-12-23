@@ -167,6 +167,8 @@
 :where([data-season="green"]) .bar-view button:is(:hover,:focus-visible) {
   outline: 2px dashed #ffdb84;
 }
+/* Đang nhìn gần một món thì giấu các chỗ bấm của cảnh quầy. */
+#room_shop .bar-view.closeup button { display: none; }
 .bar-view [data-object="nam"] { inset: 15% 39% 3%; }
 .bar-view [data-object="window"] { inset: 10% 77% 46% 2%; }
 .bar-view [data-object="vinyl"] { inset: 56% 79% 19% 2%; }

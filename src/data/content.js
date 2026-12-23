@@ -899,6 +899,8 @@ export const BAR_COPY = {
   topicsPrompt: "Sốp muốn nghe chuyện nào? Dấu ✓ là chuyện toi đã kể.",
   exploreTitle: "Ngó quanh quầy",
   explorePrompt: "Sốp chạm thử một món trên quầy đi. Cái radio với cuốn sổ đều có chuyện riêng đấy.",
+  viewLabel: "Nam đứng sau quầy gỗ trong ánh đèn vàng",
+  journalHeading: "Cho ngày mai",
   radioTitle: "Radio · Tần số của Nam",
   windowTitle: "Ngoài cửa sổ",
   savePngBtn: "💾 Lưu PNG",

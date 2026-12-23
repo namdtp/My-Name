@@ -44,8 +44,9 @@ export function drawSleigh(g, x, y, timeSec = 0) {
   // Bụi vàng rơi phía sau
   g.fillStyle = "#ffe9a0";
   for (let i = 0; i < 9; i++) {
-    g.globalAlpha = (1 - i / 9) * (0.5 + 0.5 * Math.sin(timeSec * 7 + i * 2));
-    if (g.globalAlpha > 0.12) g.fillRect(x - 25 - i * 4, y + 4 + ((i * 5) % 7) - 2, 1, 1);
+    const glow = (1 - i / 9) * (0.5 + 0.5 * Math.sin(timeSec * 7 + i * 2));
+    g.globalAlpha = glow;
+    if (glow > 0.12) g.fillRect(x - 25 - i * 4, y + 4 + ((i * 5) % 7) - 2, 1, 1);
   }
   g.globalAlpha = 1;
 }

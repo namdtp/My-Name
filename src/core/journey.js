@@ -21,7 +21,7 @@ export function getJourney() {
 
 const OUTCOME_RANK = { lose: 1, draw: 2, win: 3 };
 
-onGardenEvent("garden:corner-visit", (e) => remember("corners", { count: e.visitedCount }));
+onGardenEvent("garden:corner-visit", (e) => remember("corners", { count: e.visitedCount, corner: e.id }));
 onGardenEvent("garden:bar-served", (e) => remember("drink", { drinkId: e.drinkId, name: e.drinkName }));
 onGardenEvent("garden:pet-cat", (e) => {
   cats.add(e.catId);
@@ -37,7 +37,7 @@ onGardenEvent("garden:arcade-score", (e) => {
   if (!best || e.score > best.score) remember("arcade", { game: e.game, score: e.score });
 });
 onGardenEvent("garden:pond-action", (e) => remember("pond", { [e.action]: true }));
-onGardenEvent("garden:secret-collect", (e) => remember("secret", { count: e.secretsCount }));
+onGardenEvent("garden:secret-collect", (e) => remember("secret", { count: e.secretsCount, items: [...(moments.get("secret")?.items ?? []), e.secretId] }));
 onGardenEvent("garden:seed-sown", (e) => remember("seed", { type: e.seedType, name: e.seedName }));
 onGardenEvent("garden:sky-watch", (e) => remember("sky", { night: e.night }));
 onGardenEvent("garden:tarot-draw", () => remember("tarot"));

@@ -834,37 +834,52 @@ function paintBuilding(ctx, b, ts, timeSec, isNearby, isQuestTarget) {
 // highlights and progress markers live. Only the latest lighting/door variant is retained.
 const facades = new Map();
 
-function drawSwayingCrops(x, y, timeSec) {
+function drawSwayingCrops(x, y, timeSec, g = ctx) {
   const rySun = y + 16;
   const ryCar = y + 64;
   for (let c = 0; c < 6; c++) {
     const cxp = x + 21 + c * 21;
     const swaySun = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 2 + c) * 1);
-    ctx.fillStyle = INK_OUTLINE;
-    ctx.fillRect(cxp - 1 + swaySun, rySun - 4, 12, 11);
-    ctx.fillStyle = "#ffca2b";
-    ctx.fillRect(cxp + swaySun, rySun - 3, 10, 9);
-    ctx.fillStyle = "#ffe875";
-    ctx.fillRect(cxp + 1 + swaySun, rySun - 3, 8, 3);
-    ctx.fillStyle = "#5c2e14";
-    ctx.fillRect(cxp + 3 + swaySun, rySun, 4, 4);
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(cxp - 1 + swaySun, rySun - 4, 12, 11);
+    g.fillStyle = "#ffca2b";
+    g.fillRect(cxp + swaySun, rySun - 3, 10, 9);
+    g.fillStyle = "#ffe875";
+    g.fillRect(cxp + 1 + swaySun, rySun - 3, 8, 3);
+    g.fillStyle = "#5c2e14";
+    g.fillRect(cxp + 3 + swaySun, rySun, 4, 4);
     if (WINTER) {
-      ctx.fillStyle = SNOW[0];
-      ctx.fillRect(cxp + 1 + swaySun, rySun - 5, 8, 2);
+      g.fillStyle = SNOW[0];
+      g.fillRect(cxp + 1 + swaySun, rySun - 5, 8, 2);
     }
 
     const swayCar = REDUCED_MOTION ? 0 : Math.round(Math.sin(timeSec * 2 + c + 2) * 1);
-    ctx.fillStyle = "#1f5425";
-    ctx.fillRect(cxp + 1 + swayCar, ryCar - 2, 9, 7);
-    ctx.fillStyle = "#52ba45";
-    ctx.fillRect(cxp + 2 + swayCar, ryCar - 1, 7, 5);
-    ctx.fillStyle = WINTER ? SNOW[1] : "#8ee060";
+    g.fillStyle = "#1f5425";
+    g.fillRect(cxp + 1 + swayCar, ryCar - 2, 9, 7);
+    g.fillStyle = "#52ba45";
+    g.fillRect(cxp + 2 + swayCar, ryCar - 1, 7, 5);
+    g.fillStyle = WINTER ? SNOW[1] : "#8ee060";
     if (WINTER) {
-      ctx.fillRect(cxp + 2 + swayCar, ryCar - 2, 7, 2);
+      g.fillRect(cxp + 2 + swayCar, ryCar - 2, 7, 2);
     } else {
-      ctx.fillRect(cxp + 3 + swayCar, ryCar - 1, 3, 2);
+      g.fillRect(cxp + 3 + swayCar, ryCar - 1, 3, 2);
     }
   }
+}
+
+// Chỉ hình công trình, không dấu nhiệm vụ hay khung chọn, theo tọa độ bản đồ. Dùng cho cuộn phim.
+const filmFacades = new Map();
+export function drawFacade(g, b, ts, timeSec) {
+  const x = b.tx * TILE, y = b.ty * TILE, pad = 16, variant = ts.nightFactor > 0.28;
+  let item = filmFacades.get(b.id);
+  if (item?.variant !== variant) {
+    const image = makeOffscreen(b.tw * TILE + pad * 2, b.th * TILE + pad * 2), layer = image.getContext("2d");
+    layer.translate(pad - x, pad - y);
+    paintBuilding(layer, b, ts, timeSec, false, false);
+    filmFacades.set(b.id, item = { image, variant });
+  }
+  g.drawImage(item.image, x - pad, y - pad);
+  if (b.id === "crops") drawSwayingCrops(x, y, timeSec, g);
 }
 
 export function drawBuilding(b, ts, timeSec, isNearby, isQuestTarget) {

@@ -65,6 +65,21 @@ test("film keeps at most six moments, in the order they happened, and can descri
   }
 });
 
+test("the film knows which corner and which treasures, and has a scene for each", async () => {
+  const { drawFilmScene } = await import("../src/render/farewell.js");
+  emitGardenEvent("garden:corner-visit", { id: "shop", visitedCount: 1 });
+  emitGardenEvent("garden:corner-visit", { id: "mail", visitedCount: 2 });
+  emitGardenEvent("garden:secret-collect", { secretId: "star", secretsCount: 1 });
+  emitGardenEvent("garden:secret-collect", { secretId: "key", secretsCount: 2 });
+  const { moments } = getJourney(), of = (id) => moments.find((m) => m.id === id);
+  assert.deepEqual([of("corners").corner, of("corners").count], ["mail", 2]);
+  assert.deepEqual(of("secret").items, ["star", "key"]);
+  const g = document.createElement("canvas").getContext("2d");
+  for (const corner of content.QUEST_ORDER) drawFilmScene(g, { id: "corners", corner }, {}, [], 1);
+  for (const { id } of content.SECRETS) drawFilmScene(g, { id: "secret", items: [id] }, {}, [], 1);
+  for (const id of Object.keys(content.FAREWELL_COPY.moments)) if (id !== "snowman") drawFilmScene(g, { id, type: 0, night: true }, {}, ["sua"], 1);
+});
+
 // Đi bằng lưới 4 px từ chỗ khách đứng, để chắc chắn tới được mọi chỗ mới.
 function reach(startX, startY) {
   const seen = new Set([`${startX},${startY}`]), queue = [[startX, startY]];
