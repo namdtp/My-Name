@@ -463,9 +463,9 @@ export const BOARDGAME_COPY = {
     undo: "Rồi, sốp đi lại nước vừa rồi nha.",
     reset: "Bàn mới rồi nè. Sốp cầm Trắng, đi trước nha.",
     // Bí mật nhỏ: Nam kể sau khi hai người đánh xong ván cờ vua thứ `taleAfter`
-    taleAfter: 3,
+    taleAfter: 2,
     tale: [
-      "Ba ván rồi, kể sốp nghe cái này nha. Thật ra toi nghỉ chơi cờ lâu lắm rồi.",
+      "Hai ván rồi, kể sốp nghe cái này nha. Thật ra toi nghỉ chơi cờ lâu lắm rồi.",
       "Nhưng vì thích một cô gái, toi dành hẳn một tháng học chơi lại từ đầu :))",
       "Khai cuộc toi thích thì thường đi Mã bên trái trước."
     ],

@@ -1,4 +1,4 @@
-// Đánh xong ba ván cờ vua thì Nam kể chuyện. Chạy: node tests/e2e/chess-tale-check.cjs http://127.0.0.1:8791 [thư-mục-ảnh]
+// Đánh xong hai ván cờ vua thì Nam kể chuyện. Chạy: node tests/e2e/chess-tale-check.cjs http://127.0.0.1:8791 [thư-mục-ảnh]
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -37,10 +37,8 @@ async function run(browser, w, h, season) {
   await p.click("#bg-btn-undo"); // đi lại rồi thắng lần nữa không tính thêm ván
   await p.waitForTimeout(100);
   await move(MATE[3]);
-  await p.click("#bg-btn-reset");
-  await play();
   await p.waitForTimeout(2000);
-  assert.equal(await tale.count(), 0, "mới hai ván thì chưa kể");
+  assert.equal(await tale.count(), 0, "mới một ván thì chưa kể");
   await p.click("#bg-btn-reset");
   await play();
   await tale.waitFor();
