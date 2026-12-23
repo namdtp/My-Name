@@ -26,6 +26,7 @@
   font-size: 13.5px;
   line-height: 1.65;
   font-weight: 600;
+  white-space: pre-line;
 }
 :where([data-season="winter"]) .quote-text {
   color: #12213d;
@@ -39,6 +40,12 @@
   font-weight: 700;
   color: var(--ink-soft);
   text-align: right;
+}
+.quote-author cite {
+  display: block;
+  font-size: 13px;
+  font-style: normal;
+  color: #8a4b16;
 }
 
 .todo-summary {

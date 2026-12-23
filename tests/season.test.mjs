@@ -13,6 +13,8 @@ const { greenContent, GREEN_PAGE } = await import("../src/data/content-green.js"
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 // Có sẵn trong bản mùa thường gốc: kệ đĩa Giáng sinh khách tự chọn, và phim We Bare Bears.
 const ALLOWED = /recordsXmasTitle|recordsToXmas|(TV_CHANNELS|tvChannels)\.1\.desc/;
+// Tên một cuốn sách có thật trong tủ, không phải ông già Noel.
+const BOOK_TITLE = /^Ông già và biển cả$/;
 const WINTRY = /noel|giáng sinh|tuyết|mùa đông|tầm gửi|trạng nguyên|ông già|tuần lộc|🎄|🎅|❄|⛄/i;
 
 function* strings(value, path) {
@@ -24,7 +26,7 @@ function* strings(value, path) {
 test("green season reaches every text the visitor can read", () => {
   assert.equal(WINTER, false);
   const left = [];
-  for (const [name, value] of Object.entries(content)) for (const [path, text] of strings(value, name)) if (WINTRY.test(text) && !ALLOWED.test(path)) left.push(`${path}: ${text.slice(0, 90)}`);
+  for (const [name, value] of Object.entries(content)) for (const [path, text] of strings(value, name)) if (WINTRY.test(text) && !ALLOWED.test(path) && !BOOK_TITLE.test(text)) left.push(`${path}: ${text.slice(0, 90)}`);
   assert.deepEqual(left, []);
   for (const [selector, , text] of GREEN_PAGE) assert.doesNotMatch(text, WINTRY, selector);
 });
@@ -47,7 +49,7 @@ test("green overlay leaves no holes in the shared content", () => {
 test("Nam never slips back to calling the visitor \"bạn\"", async () => {
   // Những chữ "bạn" này chỉ người khác hoặc là tên gọi, không gọi khách.
   const other = /[Bb]ạn (mới|tuyết|ấy|mèo|đứng trông|này|gọi toi|mùa đông)|Bạn Tuyết/g;
-  const source = readFileSync(new URL("../src/data/content.js", import.meta.url), "utf8").replace(/export const BAR_TAROT_CARDS = [\s\S]*?\n\];/, "");
+  const source = readFileSync(new URL("../src/data/content.js", import.meta.url), "utf8").replace(/export const (?:BOOK_QUOTES|BAR_TAROT_CARDS) = [\s\S]*?\n\];/g, "");
   const green = readFileSync(new URL("../src/data/content-green.js", import.meta.url), "utf8");
   const slips = `${source}\n${green}\n${html}`.split("\n").filter((line) => !line.trim().startsWith("//") && /\b[Bb]ạn(?=[\s,.!?"<])/.test(line.replace(other, "")));
   assert.deepEqual(slips.map((line) => line.trim().slice(0, 120)), []);

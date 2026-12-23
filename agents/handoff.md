@@ -2,14 +2,23 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, chuyện thật của Nam và phần hình còn thiếu)
+## Trạng thái mới nhất — 2026-12-23 (Claude Code, tủ sách trích từ sách thật)
+
+Theo yêu cầu chủ dự án, tủ sách không còn là mẩu Nam kể mà là 52 câu trích từ 41 cuốn sách có thật (`BOOK_QUOTES` trong `src/data/content.js`), kèm tên sách, tác giả, người nói. Các mẩu cũ của Nam còn ở [`docs/ux-writing-v1.md`](../docs/ux-writing-v1.md).
+
+- **Đối chiếu bằng tìm kiếm web**, chưa so với sách in. 40 câu của sách nước ngoài là bản tự dịch, thẻ ghi rõ "dịch từ tiếng…". Bốn câu (Andersen, Collodi, Tolstoy, Coelho) dịch qua bản tiếng Anh, thẻ ghi "dịch từ bản tiếng Anh".
+- **Nên so lại với sách in tiếng Việt:** hai câu *Chuyện con mèo dạy hải âu bay* (lấy từ trang trích dẫn Goodreads) và câu *Totto-chan bên cửa sổ* (lấy từ một bài cảm nhận), câu *Vừa nhắm mắt vừa mở cửa sổ* (trang trích dẫn), câu *Lão Hạc* (các bản chép khác dấu câu), và tên tiếng Việt của *Anh chàng Hobbit*, *Sư tử, Phù thủy và Tủ quần áo*, *Phù thủy, phù thủy*, *Chuyện rừng xanh, tập hai*.
+- **Đã bỏ vì không chắc chữ:** *Momo*, *Thỏ nhung*, *Mắt biếc*, *Cây cam ngọt của tôi*, *Thép đã tôi thế đấy*.
+- **Đừng thêm câu trôi nổi trên mạng.** Ví dụ "cả thế giới là một khu vườn" là lời trong phim *The Secret Garden*, không có trong sách.
+
+## Bản trước — 2026-12-23 (Claude Code, chuyện thật của Nam và phần hình còn thiếu)
 
 Có trên cả `feat/memories` và `feat/winter`. `work`, `main`, `feat/firebase-v2` giữ nguyên.
 
 ### Đã làm
 
 1. **Lời thoại.** Commit `dee79e8` (16/12) từng thay lời thật của Nam bằng lời kể mẫu. Giờ chuyện của Nam lấy lại từ [`docs/ux-writing-v1.md`](../docs/ux-writing-v1.md), cộng ba câu Nam sửa ngày 23/12 (cờ vua, bóng rổ, bản đồ Việt Nam). Giữ trang trí Giáng sinh, Tarot không đổi.
-   - **Xưng hô:** Nam nói "toi – sốp". Tâm sự, trang sách, lá thư dùng "mình – cậu". Nút và hướng dẫn trung tính. Có bài kiểm thử chặn Nam gọi khách là "bạn".
+   - **Xưng hô:** Nam nói "toi – sốp". Tâm sự và lá thư dùng "mình – cậu". Nút và hướng dẫn trung tính. Có bài kiểm thử chặn Nam gọi khách là "bạn".
    - **Hai chuyện riêng nhất** (người từng đi cùng, "từng thấy mình là người xấu") cố ý không đưa vào.
 2. **Chữ khớp hình, đồ trong nhà bấm được.** Xe tuần lộc bay ngang trăng, sừng của Husky, quả châu trong bể cá. Lò sưởi, cây thông, ổ mèo, ba bức tranh đều phản ứng khi chạm. Sửa **pha trăng bị ngược** (trăng tròn từng vẽ tối).
 3. **Cuộn phim và Quầy bar.** Phim vẽ đúng góc vừa ghé, đúng món bí mật đã nhặt. Chạm ảnh, sổ tay, cửa sổ, radio thì thấy cận cảnh.

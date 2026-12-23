@@ -165,9 +165,9 @@ export const DIALOG_COPY = {
   bookshelf: {
     kicker: "Tủ sách của Nam · Bên lò sưởi",
     title: "Mở đại một trang",
-    sign: "Nam",
-    meta: "Lật tiếp để đọc trang khác",
-    nextBtn: "📖 Lật trang khác"
+    meta: "Lật tiếp để đọc cuốn khác",
+    translated: (language) => `dịch từ ${language}`,
+    nextBtn: "📖 Lấy cuốn khác"
   },
   todolist: {
     kicker: "Mảnh giấy ghim trên bảng",
@@ -291,18 +291,62 @@ export const SECRETS = [
 // 4. PHÒNG KHÁCH CỦA NAM (TỦ SÁCH, TODOLIST, TV, BỂ CÁ, KÍNH THIÊN VĂN, CỜ)
 // ============================================================================
 
-// Tủ sách của Nam — mỗi lần mở là một mẩu do Nam kể, không phải câu trích từ sách nào
+// Tủ sách của Nam: câu trích từ sách có thật. Thêm câu mới thì chỉ thêm câu đã đối chiếu được nguồn.
+// text: câu trích, xuống dòng bằng \n · book, author: sách và tác giả · at: chỗ trong sách, người nói.
+// from: có khi câu do tụi mình tự dịch từ bản tiếng nước ngoài, nên có thể khác chữ với sách tiếng Việt đã in.
 export const BOOK_QUOTES = [
-  "Mình lật trúng trang 83. Chưa biết hai người này là ai mà đã muốn biết họ có gặp lại nhau không.",
-  "Có hôm mình muốn đi xa. Có hôm chỉ cần đổi bên đường lúc đi bộ về nhà.",
-  "Mình từng nghĩ phải có chuyện gì hay lắm mới nhắn. Rồi có người gửi đúng một câu “Ăn gì chưa?” mà mình kể hết cả ngày.",
-  "Thử nhớ lại lần gần nhất cậu làm một chuyện lần đầu. Hôm ấy có vui không?",
-  "Mình thích ngồi ở chỗ có thể nhìn thấy người ta đi qua. Ai cũng có một nơi để đến. Hôm ấy mình chọn ngồi đây.",
-  "Có những điều lúc bé mình tưởng ai cũng thế. Ví dụ như tự ngồi đánh cờ với chính mình.",
-  "Nếu được giữ lại mười phút của hôm nay, cậu sẽ chọn đoạn nào?",
-  "Cậu cứ đọc tiếp đi. Mình ngồi cùng một lát, đến đoạn hay thì kể mình nghe.",
-  "Mình muốn có hôm hai đứa đi chợ, mỗi đứa nhớ mua một nửa nguyên liệu. Về tới nhà mới phát hiện cả hai cùng mua hành.",
-  "Chắc mình cũng giống cuốn sách cũ. Cậu ghé đúng một trang nào đó, thấy tò mò thì lật thêm."
+  { text: "Chỉ những kẻ thực sự dám thì mới có thể bay.", book: "Chuyện con mèo dạy hải âu bay", author: "Luis Sepúlveda" },
+  { text: "Thật dễ dàng để chấp nhận và yêu thương một kẻ nào đó giống mình, nhưng để yêu thương ai đó khác mình thực sự rất khó khăn…", book: "Chuyện con mèo dạy hải âu bay", author: "Luis Sepúlveda" },
+  { text: "Người ta chỉ nhìn rõ bằng trái tim. Điều cốt yếu thì mắt không thấy được.", book: "Hoàng tử bé", author: "Antoine de Saint-Exupéry", at: "lời con cáo", from: "tiếng Pháp" },
+  { text: "Điều làm sa mạc đẹp là nó giấu một cái giếng ở đâu đó…", book: "Hoàng tử bé", author: "Antoine de Saint-Exupéry", at: "lời hoàng tử bé", from: "tiếng Pháp" },
+  { text: "Quay về ngày hôm qua cũng chẳng ích gì, vì lúc đó mình là một người khác rồi.", book: "Alice ở xứ sở thần tiên", author: "Lewis Carroll", at: "chương 10, lời Alice", from: "tiếng Anh" },
+  { text: "Hãy bắt đầu từ chỗ bắt đầu, rồi đi tiếp cho tới khi hết. Tới đó thì dừng.", book: "Alice ở xứ sở thần tiên", author: "Lewis Carroll", at: "lời Vua Cơ", from: "tiếng Anh" },
+  { text: "“Pooh này, sáng ngủ dậy câu đầu tiên cậu tự hỏi mình là gì?”\n“Sáng nay ăn gì?” Pooh nói. “Còn cậu, Piglet?”\n“Mình thì hỏi: hôm nay sẽ có chuyện gì hay ho đây?”\nPooh gật gù. “Thì cũng như nhau mà.”", book: "Winnie-the-Pooh", author: "A. A. Milne", from: "tiếng Anh" },
+  { text: "Cháu mừng vì được sống trong một thế giới có những tháng Mười.", book: "Anne tóc đỏ dưới chái nhà xanh", author: "L. M. Montgomery", at: "chương 16, lời Anne", from: "tiếng Anh" },
+  { text: "Nghĩ tới ngày mai là một ngày mới tinh, chưa có lỗi lầm nào trong đó, chẳng phải thích lắm sao?", book: "Anne tóc đỏ dưới chái nhà xanh", author: "L. M. Montgomery", at: "lời Anne", from: "tiếng Anh" },
+  { text: "Chẳng có gì, tuyệt đối chẳng có gì, đáng làm bằng một nửa việc cứ thế loay hoay chơi với mấy con thuyền.", book: "Gió qua rặng liễu", author: "Kenneth Grahame", at: "chương 1, lời Chuột Nước", from: "tiếng Anh" },
+  { text: "Nơi cháu chăm một đóa hồng, cháu ơi,\nthì cây gai chẳng mọc lên được.", book: "Khu vườn bí mật", author: "Frances Hodgson Burnett", at: "chương 27", from: "tiếng Anh" },
+  { text: "Chẳng nơi nào bằng nhà mình.", book: "Phù thủy xứ Oz", author: "L. Frank Baum", at: "chương 4, lời Dorothy", from: "tiếng Anh" },
+  { text: "Cậu đã là bạn của tớ. Riêng điều đó thôi đã là một điều lớn lao rồi.", book: "Charlotte và Wilbur", author: "E. B. White", at: "chương 21, lời Charlotte", from: "tiếng Anh" },
+  { text: "Em thật là một cô bé ngoan.", book: "Totto-chan bên cửa sổ", author: "Kuroyanagi Tetsuko", at: "lời thầy hiệu trưởng Kobayashi" },
+  { text: "Ở đời mà có thói hung hăng bậy bạ, có óc mà không biết nghĩ, sớm muộn rồi cũng mang vạ vào mình đấy!", book: "Dế Mèn phiêu lưu ký", author: "Tô Hoài", at: "lời Dế Choắt" },
+  { text: "Có hai con mèo ngồi bên cửa sổ\nMột con ngồi yên, một con đổi chỗ…", book: "Có hai con mèo ngồi bên cửa sổ", author: "Nguyễn Nhật Ánh" },
+  { text: "Tôi viết cuốn sách này không dành cho trẻ em. Tôi viết cho những ai từng là trẻ em.", book: "Cho tôi xin một vé đi tuổi thơ", author: "Nguyễn Nhật Ánh", at: "bìa sau" },
+  { text: "Chính thời gian cậu đã bỏ ra cho bông hồng của cậu làm cho nó quan trọng đến thế.", book: "Hoàng tử bé", author: "Antoine de Saint-Exupéry", at: "chương 21, lời con cáo", from: "tiếng Pháp" },
+  { text: "Cậu mãi mãi có trách nhiệm với những gì cậu đã thuần hóa.", book: "Hoàng tử bé", author: "Antoine de Saint-Exupéry", at: "chương 21, lời con cáo", from: "tiếng Pháp" },
+  { text: "Nếu cậu đến lúc bốn giờ chiều chẳng hạn, thì từ ba giờ mình đã bắt đầu thấy vui rồi.", book: "Hoàng tử bé", author: "Antoine de Saint-Exupéry", at: "chương 21, lời con cáo", from: "tiếng Pháp" },
+  { text: "Người lớn nào lúc đầu cũng từng là trẻ con. Nhưng ít ai trong số họ còn nhớ điều đó.", book: "Hoàng tử bé", author: "Antoine de Saint-Exupéry", at: "lời đề tặng", from: "tiếng Pháp" },
+  { text: "Riêng chú, chú sẽ có những ngôi sao biết cười.", book: "Hoàng tử bé", author: "Antoine de Saint-Exupéry", at: "chương 26, lời hoàng tử bé", from: "tiếng Pháp" },
+  { text: "Tôi là một đứa trẻ người ta nhặt được.", book: "Không gia đình", author: "Hector Malot", at: "câu mở đầu" },
+  { text: "Chao ôi! Đối với những người ở quanh ta, nếu ta không cố tìm mà hiểu họ, thì ta chỉ thấy họ gàn dở, ngu ngốc, bần tiện, xấu xa, bỉ ổi…", book: "Lão Hạc", author: "Nam Cao", at: "lời ông giáo" },
+  { text: "Con đường này tôi đã quen đi lại lắm lần, nhưng lần này tự nhiên thấy lạ.", book: "Quê mẹ", author: "Thanh Tịnh", at: "truyện Tôi đi học" },
+  { text: "Thiện căn ở tại lòng ta\nChữ tâm kia mới bằng ba chữ tài.", book: "Truyện Kiều", author: "Nguyễn Du", at: "câu 3251–3252" },
+  { text: "Góc sân nho nhỏ mới xây\nChiều chiều em đứng nơi này em trông", book: "Góc sân và khoảng trời", author: "Trần Đăng Khoa" },
+  { text: "Mỗi bông hoa là một món quà nhỏ, một vườn hoa là một món quà lớn.", book: "Vừa nhắm mắt vừa mở cửa sổ", author: "Nguyễn Ngọc Thuần" },
+  { text: "Sách là vũ khí của con, lớp học là đội quân của con, chiến trường là cả trái đất.", book: "Những tấm lòng cao cả", author: "Edmondo De Amicis", at: "thư của bố", from: "tiếng Ý" },
+  { text: "Đừng mải đắm trong những giấc mơ mà quên mất phải sống.", book: "Harry Potter và Hòn đá Phù thủy", author: "J. K. Rowling", at: "chương 12, lời cụ Dumbledore", from: "tiếng Anh" },
+  { text: "Đứng lên chống lại kẻ thù cần rất nhiều can đảm, nhưng đứng lên trước bạn bè mình cũng cần can đảm chẳng kém.", book: "Harry Potter và Hòn đá Phù thủy", author: "J. K. Rowling", at: "chương 17, lời cụ Dumbledore", from: "tiếng Anh" },
+  { text: "Chính những lựa chọn cho thấy ta thật sự là ai, Harry à, hơn hẳn những gì ta có thể làm.", book: "Harry Potter và Phòng chứa Bí mật", author: "J. K. Rowling", at: "chương 18, lời cụ Dumbledore", from: "tiếng Anh" },
+  { text: "Người ta sinh ra là gì không quan trọng, quan trọng là họ lớn lên thành người thế nào.", book: "Harry Potter và Chiếc cốc lửa", author: "J. K. Rowling", at: "chương 36, lời cụ Dumbledore", from: "tiếng Anh" },
+  { text: "Dĩ nhiên là nó đang diễn ra trong đầu con, Harry à, nhưng cớ gì điều đó lại có nghĩa là nó không thật?", book: "Harry Potter và Bảo bối Tử thần", author: "J. K. Rowling", at: "chương 35, lời cụ Dumbledore", from: "tiếng Anh" },
+  { text: "Mọi đứa trẻ, trừ một đứa, đều lớn lên.", book: "Peter Pan", author: "J. M. Barrie", at: "câu mở đầu", from: "tiếng Anh" },
+  { text: "Nếu nhiều người trong chúng ta quý miếng ăn, niềm vui và tiếng hát hơn vàng cất trong kho, thế giới này hẳn đã vui hơn.", book: "Anh chàng Hobbit", author: "J. R. R. Tolkien", at: "chương 18, lời Thorin", from: "tiếng Anh" },
+  { text: "Không phải ai lang thang cũng là kẻ lạc đường.", book: "Chúa tể những chiếc nhẫn", author: "J. R. R. Tolkien", at: "quyển 1, chương 10", from: "tiếng Anh" },
+  { text: "Điều duy nhất ta phải quyết định là làm gì với quãng thời gian được trao cho mình.", book: "Chúa tể những chiếc nhẫn", author: "J. R. R. Tolkien", at: "quyển 1, chương 2, lời Gandalf", from: "tiếng Anh" },
+  { text: "Nhưng rồi một ngày con sẽ đủ lớn để lại bắt đầu đọc truyện cổ tích.", book: "Sư tử, Phù thủy và Tủ quần áo", author: "C. S. Lewis", at: "lời đề tặng", from: "tiếng Anh" },
+  { text: "Mình là ai hay trông ra sao cũng chẳng quan trọng, miễn là có người thương mình.", book: "Phù thủy, phù thủy", author: "Roald Dahl", at: "lời cậu bé", from: "tiếng Anh" },
+  { text: "Con không sợ bão, vì con đang học cách lái con thuyền của mình.", book: "Những người phụ nữ nhỏ bé", author: "Louisa May Alcott", at: "chương 44, lời Amy", from: "tiếng Anh" },
+  { text: "Công việc là bất cứ thứ gì ta buộc phải làm, còn trò chơi là bất cứ thứ gì ta không buộc phải làm.", book: "Những cuộc phiêu lưu của Tom Sawyer", author: "Mark Twain", at: "chương 2", from: "tiếng Anh" },
+  { text: "Con người có thể bị hủy diệt, nhưng không thể bị đánh bại.", book: "Ông già và biển cả", author: "Ernest Hemingway", at: "lời ông lão Santiago", from: "tiếng Anh" },
+  { text: "Con sẽ chẳng bao giờ thật sự hiểu một người cho tới khi con nhìn mọi chuyện từ phía người đó.", book: "Giết con chim nhại", author: "Harper Lee", at: "chương 3, lời bố Atticus", from: "tiếng Anh" },
+  { text: "Sinh ra trong ổ vịt cũng chẳng sao, miễn là nở ra từ một quả trứng thiên nga.", book: "Vịt con xấu xí", author: "Hans Christian Andersen", from: "bản tiếng Anh" },
+  { text: "Sức mạnh của Bầy là con Sói, và sức mạnh của Sói là cả Bầy.", book: "Chuyện rừng xanh, tập hai", author: "Rudyard Kipling", at: "bài Luật Rừng", from: "tiếng Anh" },
+  { text: "Biển là tất cả! Nó phủ bảy phần mười địa cầu.", book: "Hai vạn dặm dưới biển", author: "Jules Verne", at: "lời thuyền trưởng Nemo", from: "tiếng Pháp" },
+  { text: "Nếu mình là công chúa trong bộ đồ rách rưới, thì mình vẫn có thể là công chúa ở bên trong.", book: "Công chúa nhỏ", author: "Frances Hodgson Burnett", at: "chương 11, lời Sara", from: "tiếng Anh" },
+  { text: "Hồi còn là con rối, mình buồn cười thật! Và giờ mình vui biết bao, vì đã thành một cậu bé thật sự!", book: "Pinocchio", author: "Carlo Collodi", at: "chương 36", from: "bản tiếng Anh" },
+  { text: "Em không phải là chim, và chẳng tấm lưới nào giăng bẫy được em.", book: "Jane Eyre", author: "Charlotte Brontë", at: "chương 23, lời Jane", from: "tiếng Anh" },
+  { text: "Trong mọi chiến binh, mạnh nhất là hai vị này: Thời gian và Kiên nhẫn.", book: "Chiến tranh và hòa bình", author: "Lev Tolstoy", at: "lời Kutuzov", from: "bản tiếng Anh" },
+  { text: "Khi cậu muốn một điều gì, cả vũ trụ sẽ hợp sức giúp cậu đạt được nó.", book: "Nhà giả kim", author: "Paulo Coelho", from: "bản tiếng Anh" }
 ];
 
 // Tấm bảng Todolist Giáng sinh của Nam treo tường trong phòng khách
@@ -1539,7 +1583,7 @@ export const FAREWELL_COPY = {
     tarot: () => ["🔮", "Bốc một lá Tarot."],
     secret: (m) => ["✨", `Nhặt được ${m.count} món bí mật.`],
     fish: () => ["🐠", "Cho cá trong bể ăn."],
-    book: () => ["📖", "Đọc một trang sách cũ."],
+    book: () => ["📖", "Đọc một trang sách trong tủ của Nam."],
     cheer: () => ["💛", "Cổ vũ Nam một câu."],
     oldbox: () => ["📦", "Mở chiếc hộp đồ cũ."],
     thoughts: (m) => ["💭", `Đọc ${m.count} suy nghĩ của Nam.`],

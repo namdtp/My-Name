@@ -42,7 +42,6 @@ export let dialogOpen = false;
 let lastFocusEl = null;
 let pendingEndingAfterClose = false;
 let endingTimer = null;
-let lastBookQuoteIdx = -1;
 
 function clearPendingEndingTimer() {
   if (endingTimer) {
@@ -252,17 +251,20 @@ export function openBuildingDialog(id) {
   }
 }
 
-// ---- Tủ sách: Rút câu châm ngôn ngẫu nhiên ----
-function pickRandomBookQuote() {
-  if (BOOK_QUOTES.length <= 1) return BOOK_QUOTES[0];
-  let idx = Math.floor(Math.random() * BOOK_QUOTES.length);
-  if (idx === lastBookQuoteIdx) idx = (idx + 1) % BOOK_QUOTES.length;
-  lastBookQuoteIdx = idx;
-  return BOOK_QUOTES[idx];
+// ---- Tủ sách: rút lần lượt cho hết cả tủ rồi mới xáo lại, không gặp lại ngay câu vừa đọc ----
+let shelf = [];
+let lastBook = null;
+export function nextBookQuote() {
+  if (!shelf.length) {
+    shelf = BOOK_QUOTES.map((quote) => [Math.random(), quote]).sort((a, b) => a[0] - b[0]).map(([, quote]) => quote);
+    if (shelf[0] === lastBook) shelf.push(shelf.shift());
+  }
+  return (lastBook = shelf.shift());
 }
 
 export function openBookshelfDialog() {
-  const q = pickRandomBookQuote();
+  const q = nextBookQuote();
+  const source = [q.author, q.at, q.from && DIALOG_COPY.bookshelf.translated(q.from)].filter(Boolean).join(" · ");
   emitGardenEvent("garden:book-read");
   SFX.page();
   vibrate(12);
@@ -276,8 +278,8 @@ export function openBookshelfDialog() {
     html: `
       <div class="quote-card">
         <div class="quote-mark" aria-hidden="true">“</div>
-        <p class="quote-text tw">${escapeHtml(q)}</p>
-        <div class="quote-author">— ${DIALOG_COPY.bookshelf.sign}</div>
+        <p class="quote-text tw">${escapeHtml(q.text)}</p>
+        <div class="quote-author"><cite>${escapeHtml(q.book)}</cite>${escapeHtml(source)}</div>
       </div>
       <div class="row">
         <button type="button" class="btn btn-primary" id="btn-next-quote">${DIALOG_COPY.bookshelf.nextBtn}</button>
