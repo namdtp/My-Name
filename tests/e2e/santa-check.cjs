@@ -38,7 +38,7 @@ const CASES = {
     const p = await garden(b);
     await viaHouse(p);
     assert.ok((await flying(p)).wish);
-    await p.waitForSelector("#santa-wish.show", { timeout: 14000 });
+    await p.waitForSelector("#santa-wish.show", { timeout: 24000 });
     await p.evaluate(() => T.scene.enterNamHouse());
     await inScene(p, "room_home");
     assert.ok(await idle(p));
@@ -70,20 +70,22 @@ const CASES = {
     await viaHouse(p);
     assert.equal((await flying(p)).wish, "");
     // Mạch dẫn: nghe tiếng từ xa → thấy xe → bay khuất
-    for (const line of ["Hình như có gì đó đang tới", "Ông già Noel kìa", "Ông bay mất rồi"]) await p.waitForFunction((x) => document.getElementById("toast").textContent.includes(x), line, { timeout: 12000 });
+    for (const line of ["Hình như có gì đó đang tới", "Ông già Noel kìa", "Ông bay mất rồi"]) await p.waitForFunction((x) => document.getElementById("toast").textContent.includes(x), line, { timeout: 20000 });
     await p.waitForFunction(() => T.santa.santa.t === null, null, { timeout: 20000 });
+    assert.equal(await p.locator("html.santa-show").count(), 0);
     assert.equal(await p.locator("#santa-wish").count(), 0);
     return p;
   },
   async "ngẫu nhiên: hụt hai lần thì lần ba chắc chắn gặp"(b) {
     const p = await garden(b, { random: 0.99 });
+    assert.deepEqual(await p.evaluate(() => [1, 6, 11].map((t) => T.santa.passAt(t).dir * T.santa.santa.dir)), [1, -1, 1]); // bay qua, bay lại, bay qua
     assert.deepEqual(await p.evaluate(() => [1, 2, 3].map(() => { T.santa.onBackToGarden(); return T.santa.santa.wait > 0; })), [false, false, true]);
     return p;
   },
   async "giảm chuyển động: xe đứng yên, có lời chúc"(b) {
     const p = await garden(b, { reduced: true });
     await viaHouse(p);
-    await p.waitForSelector("#santa-wish.show", { timeout: 14000 });
+    await p.waitForSelector("#santa-wish.show", { timeout: 24000 });
     if (shots) await p.screenshot({ path: `${shots}/santa-reduced.png` });
     return p;
   },
@@ -99,7 +101,7 @@ const CASES = {
         const { t } = T.santa.santa;
         if (t === null || t < 0) return;
         meter.getFloatTimeDomainData(data);
-        T.heard.push([t / T.santa.SANTA_TUNE.flight, Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length)]);
+        T.heard.push([t / T.santa.FLIGHT, Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length)]);
       }, 60);
     });
     const icon = () => p.locator("#sound-icon").textContent();
@@ -109,10 +111,10 @@ const CASES = {
     await p.waitForFunction(() => T.MUSIC.playing);
     assert.equal(await icon(), "🔊");
     assert.equal(await p.evaluate(() => T.SFX.enabled), false);
-    await p.waitForTimeout(7000);
+    await p.waitForFunction(() => T.santa.santa.t > 6.8, null, { timeout: 15000 });
     if (shots) await p.screenshot({ path: `${shots}/santa-magic-390.png` });
     await p.waitForFunction(() => T.santa.santa.t === null, null, { timeout: 20000 });
-    const [start, middle, end] = await p.evaluate(() => [[0, 0.15], [0.4, 0.6], [0.88, 1]].map(([a, c]) => {
+    const [start, middle, end] = await p.evaluate(() => [[0, 0.06], [0.45, 0.55], [0.93, 1]].map(([a, c]) => {
       const part = T.heard.filter(([q]) => q >= a && q <= c).map(([, v]) => v);
       return part.reduce((x, v) => x + v, 0) / part.length;
     }));
@@ -139,7 +141,11 @@ const CASES = {
     await flying(p);
     await p.waitForTimeout(400);
     assert.deepEqual(await bgm(), [false, true]);
-    await p.waitForTimeout(7200);
+    if (shots) for (const [i, t] of [[1, 2.3], [2, 7.4]]) {
+      await p.waitForFunction((x) => T.santa.santa.t > x, t, { timeout: 15000 });
+      await p.screenshot({ path: `${shots}/santa-pass-${i}.png` });
+    }
+    await p.waitForFunction(() => T.santa.santa.gift > 0.6, null, { timeout: 20000 });
     if (shots) await p.screenshot({ path: `${shots}/santa-magic-1280.png` });
     // Mở quầy bar giữa chừng: nhạc chuyến bay im, nhạc nền về lại
     await p.evaluate(() => T.dialogs.openBuildingDialog("shop"));
@@ -187,7 +193,7 @@ for (const [w, h] of [[1280, 800], [390, 844], [390, 680], [375, 667], [360, 740
   const browser = await chromium.launch();
   const jobs = Object.entries(CASES);
   let failed = 0;
-  await Promise.all([0, 1, 2].map(async () => {
+  await Promise.all([0, 1, 2, 3].map(async () => {
     for (let job; (job = jobs.shift());) {
       try {
         const page = await job[1](browser);

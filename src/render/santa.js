@@ -101,13 +101,47 @@ export function drawFallingGift(g, x, y, time) {
 const DUST = ["#ffb52e", "#ffffff", "#e8486a", "#ffd247", "#3fa9e8"];
 const NOTE = ["..##", "..#.#", "..#..", "###..", "###.."];
 
+let shade = null;
+/** Phủ tối cả khung nhìn, chừa các vùng sáng; beam là chỗ luồng đèn từ trên trời rọi xuống. */
+export function drawSpotlight(g, w, h, dark, lights, beam) {
+  if (dark <= 0.01) return;
+  if (shade?.width !== w || shade?.height !== h) shade = makeOffscreen(w, h);
+  const s = shade.getContext("2d");
+  s.globalCompositeOperation = "copy";
+  s.fillStyle = `rgba(4, 7, 24, ${0.78 * dark})`;
+  s.fillRect(0, 0, w, h);
+  s.globalCompositeOperation = "destination-out";
+  for (const { x, y, r } of lights) {
+    const hole = s.createRadialGradient(x, y, r * 0.45, x, y, r);
+    hole.addColorStop(0, "rgba(0, 0, 0, 1)");
+    hole.addColorStop(0.55, "rgba(0, 0, 0, 0.7)");
+    hole.addColorStop(1, "rgba(0, 0, 0, 0)");
+    s.fillStyle = hole;
+    s.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  g.drawImage(shade, 0, 0);
+  if (!beam) return;
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  const { x, y } = beam, top = x + (w / 2 - x) * 0.35, ray = g.createLinearGradient(0, 0, 0, y + 40);
+  ray.addColorStop(0, `rgba(255, 240, 190, ${0.17 * dark})`);
+  ray.addColorStop(1, "rgba(255, 240, 190, 0)");
+  g.fillStyle = ray;
+  for (const [a, b] of [[8, 78], [4, 52]]) {
+    g.beginPath();
+    g.moveTo(top - a, 0); g.lineTo(top + a, 0); g.lineTo(x + b, y + 40); g.lineTo(x - b, y + 40);
+    g.fill();
+  }
+  g.restore();
+}
+
 /** Quầng sáng ấm quanh xe, bụi sao rơi dọc đường bay và nốt nhạc bay lên khi đang có nhạc. at(t) là chỗ của xe lúc t. */
-export function drawSantaMagic(g, at, t, dir, flight, music) {
+export function drawSantaMagic(g, at, t, flight, music) {
   const fade = Math.min(1, (flight - t) / 0.6), { x, y } = at(t);
   g.save();
   g.globalCompositeOperation = "lighter";
   const glow = g.createRadialGradient(x, y, 6, x, y, 92);
-  glow.addColorStop(0, `rgba(255, 206, 120, ${0.34 + 0.06 * Math.sin(t * 7)})`);
+  glow.addColorStop(0, `rgba(255, 206, 120, ${0.24 + 0.05 * Math.sin(t * 7)})`);
   glow.addColorStop(1, "rgba(255, 190, 110, 0)");
   g.fillStyle = glow;
   g.fillRect(x - 92, y - 92, 184, 184);
@@ -116,13 +150,13 @@ export function drawSantaMagic(g, at, t, dir, flight, music) {
     const age = t - i * 0.045, from = at(i * 0.045), r = (i * 37) % 23;
     g.globalAlpha = Math.max(0, (1 - age / 2.4) * fade * (0.6 + 0.4 * Math.sin(t * 9 + i)));
     g.fillStyle = DUST[i % DUST.length];
-    const px = Math.round(from.x - dir * 48 + r - 11 + Math.sin(age * 3 + i) * 3), py = Math.round(from.y + 10 + r / 3 + age * age * 12);
+    const px = Math.round(from.x - from.dir * 48 + r - 11 + Math.sin(age * 3 + i) * 3), py = Math.round(from.y + 10 + r / 3 + age * age * 12);
     if (i % 6) g.fillRect(px, py, i % 3 ? 2 : 3, i % 3 ? 2 : 3);
     else { g.fillRect(px - 3, py, 8, 2); g.fillRect(px, py - 3, 2, 8); }
   }
   if (music) for (let i = Math.max(1, Math.ceil((t - 1.7) / 0.55)); i * 0.55 < t; i++) {
     const age = t - i * 0.55, from = at(i * 0.55);
-    const nx = Math.round(from.x - dir * 30 + Math.sin(age * 4 + i) * 5), ny = Math.round(from.y - 26 - age * 15);
+    const nx = Math.round(from.x - from.dir * 30 + Math.sin(age * 4 + i) * 5), ny = Math.round(from.y - 26 - age * 15);
     g.globalAlpha = Math.max(0, (1 - age / 1.7) * fade);
     for (const [color, d] of [["#23140b", 1], [i % 2 ? "#ffd247" : "#ffffff", 0]]) {
       g.fillStyle = color;

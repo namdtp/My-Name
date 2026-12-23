@@ -15,9 +15,9 @@ import { player, pets, particles } from "../game/entities.js";
 import { BUILDINGS, TILE, TREES, WORLD_W, WORLD_H, REDUCED_MOTION, GATE } from "../data/world.js";
 import { drawBuilding, drawTree, STRING_LIGHTS } from "./buildings.js";
 import { drawSnowfall } from "./snow.js";
-import { drawFallingGift, drawSanta, drawSantaMagic, SANTA_W } from "./santa.js";
+import { drawFallingGift, drawSanta, drawSantaMagic, drawSpotlight, SANTA_W } from "./santa.js";
 import { SANTA_MUSIC } from "../core/santa-music.js";
-import { santa, SANTA_TUNE, GIFT_LANDS } from "../game/santa.js";
+import { santa, SANTA_TUNE, GIFT_LANDS, FLIGHT, DROP, darkness, passAt } from "../game/santa.js";
 import { WINTER, WINTER_PALETTE, lightColor } from "../data/season.js";
 import { SECRETS, POND_COPY } from "../data/content.js";
 import { drawSecretItem, drawPet } from "./animals.js";
@@ -110,22 +110,29 @@ function visible(b) {
 }
 
 // Vẽ theo khung nhìn chứ không theo bản đồ, để trên điện thoại lúc nào cũng thấy.
+const PASS_HEIGHT = [0.3, 0.42, 0.27]; // mỗi lượt bay một tầm cao
 function drawFlyby() {
-  const { t, dir, gift } = santa, half = camera.w / 2;
+  const { t, gift } = santa, half = camera.w / 2, dark = darkness(t);
   const at = (time) => {
-    const p = time / SANTA_TUNE.flight;
-    const sway = Math.sin(time * 2.2) * 4;
-    return { x: half + dir * (p * 2 - 1) * (half + SANTA_W), y: camera.h * 0.3 - Math.sin(p * Math.PI) * 26 + sway };
+    if (REDUCED_MOTION) return { x: half, y: camera.h * 0.26, dir: santa.dir };
+    const { turn, p, dir } = passAt(time);
+    return { x: half + dir * (p * 2 - 1) * (half + SANTA_W), y: camera.h * PASS_HEIGHT[turn % 3] - Math.sin(p * Math.PI) * 18 + Math.sin(time * 2.2) * 4, dir };
   };
-  const ground = Math.round(camera.h * 0.62);
-  if (REDUCED_MOTION) return drawSanta(ctx, half, camera.h * 0.24, dir, 0, ground);
-  drawSantaMagic(ctx, at, t, dir, SANTA_TUNE.flight, SANTA_MUSIC.playing);
+  const flying = t >= 0, sleigh = at(Math.max(0, t));
+  const lights = flying ? [{ ...sleigh, r: 112 }] : [];
+  let box = null;
   if (gift !== null) {
-    const from = at(SANTA_TUNE.flight * SANTA_TUNE.dropAt), p = gift / SANTA_TUNE.fall;
-    drawFallingGift(ctx, from.x + (half - from.x) * p, from.y + 14 + (camera.h * GIFT_LANDS - from.y - 14) * p, gift);
+    const from = at(DROP), p = gift / SANTA_TUNE.fall;
+    box = { x: from.x + (half - from.x) * p, y: from.y + 14 + (camera.h * GIFT_LANDS - from.y - 14) * p };
   }
-  const { x, y } = at(t);
-  drawSanta(ctx, x, y, dir, t, ground);
+  // Quà vừa mở thì chỗ đó vẫn sáng cho tới khi vườn sáng lại
+  if (box) lights.push({ ...box, r: 46 });
+  else if (santa.wish && !REDUCED_MOTION && t > DROP + SANTA_TUNE.fall) lights.push({ x: half, y: camera.h * GIFT_LANDS, r: 70 });
+  drawSpotlight(ctx, camera.w, camera.h, dark, lights, flying ? sleigh : null);
+  if (!flying) return;
+  if (!REDUCED_MOTION) drawSantaMagic(ctx, at, t, FLIGHT, SANTA_MUSIC.playing);
+  if (box) drawFallingGift(ctx, box.x, box.y, gift);
+  drawSanta(ctx, sleigh.x, sleigh.y, sleigh.dir, REDUCED_MOTION ? 0 : t, Math.round(camera.h * 0.62));
 }
 
 export function renderGame(ts, timeSec) {
@@ -346,7 +353,7 @@ export function renderGame(ts, timeSec) {
 
   ctx.restore();
 
-  if (santa.t !== null && santa.t >= 0) drawFlyby();
+  if (santa.t !== null) drawFlyby();
 
   // 7b. Cached subtle edge vignette inside the game viewport
   ctx.drawImage(getVignetteCache(camera.w, camera.h), 0, 0);

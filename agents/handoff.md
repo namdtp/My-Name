@@ -6,7 +6,7 @@
 
 Theo yêu cầu chủ dự án: từ nhà Nam, sân tuyết, quầy bar hay Vườn đam mê ra lại vườn thì ngẫu nhiên có ông già Noel lái xe tuần lộc bay ngang.
 
-- **Mạch:** "Hình như có gì đó đang tới…" → nhạc to dần, xe vào khung → thả quà, hiện một trong 30 lời chúc → xe khuất, nhạc nhỏ dần. Có hộp thoại che thì chuyến bay đứng chờ.
+- **Mạch:** "Hình như có gì đó đang tới…" → vườn và trời tối dần, nhạc nổi lên → xe bay qua bay lại 3 lượt dưới luồng đèn → lượt cuối thả quà, hiện một trong 30 lời chúc → xe khuất, nhạc nhỏ dần, vườn sáng lại. Cả màn khoảng 17 giây. Giảm chuyển động thì xe đứng yên một lượt. Có hộp thoại che thì chuyến bay đứng chờ.
 - **Tần suất:** 40% mỗi lần ra vườn, hụt hai lần liền thì lần sau chắc chắn gặp (`SANTA_TUNE`).
 - **Lời chúc chỉ có từ 22:00 24/12 tới 22:00 26/12**, giờ Việt Nam, năm nào cũng vậy, tính theo đồng hồ máy khách. Ngoài khung này xe vẫn bay nhưng không thả quà. Mùa thường (`green`) không có gì.
 - **Nhạc tự phát** (chủ dự án chọn, ngoại lệ của quy tắc mặc định tắt tiếng): câu đầu Jingle Bells kèm lục lạc. Nhạc nền đang bật thì nhường rồi phát lại. Bấm loa lúc đang bay là tắt, và lượt đó không tự phát nữa (`SFX.mutedByUser`, chỉ nhớ trong một lượt mở trang).

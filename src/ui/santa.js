@@ -7,6 +7,14 @@ const SHOW_MS = 11_000;
 let card = null;
 let timer = 0;
 
+// Bầu trời quanh khung vườn cũng tối theo màn bay (styles/santa.css)
+let dimmed = false;
+export function dimSky(on) {
+  if (dimmed === on) return;
+  dimmed = on;
+  document.documentElement.classList.toggle("santa-show", on);
+}
+
 // Thiệp chúc nằm trong khung vườn, không chặn chạm và tự tắt.
 export function showWish(wish) {
   if (!card) {

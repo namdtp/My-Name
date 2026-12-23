@@ -9,10 +9,10 @@ import { WINTER } from "../data/season.js";
 const PEAK = 7;
 const BARS = 4; // một câu nhạc khoảng 8,6 giây, lặp lại cho tới khi xe bay khuất
 
-/** Độ to tại chừng p của đường bay (0–1; âm là chưa thấy xe, lùi tới -lead): to nhất ở giữa, 0 ở hai đầu. */
-export function loudness(p, lead = 0) {
-  const x = p < 0.5 ? (p + lead) / (0.5 + lead) / 2 : p;
-  return Math.sin(Math.PI * Math.min(1, Math.max(0, x))) ** 1.6;
+/** Độ to: cả màn (all, 0–1) nổi lên rồi lịm dần, trong mỗi lượt (p, 0–1) lại to nhất lúc xe ở giữa khung. */
+export function loudness(all, p) {
+  const swell = (x) => Math.sin(Math.PI * Math.min(1, Math.max(0, x)));
+  return Math.min(1, swell(all) * 1.25) ** 1.4 * (0.5 + 0.5 * swell(p));
 }
 
 let buffer = null;
@@ -75,9 +75,9 @@ export const SANTA_MUSIC = (() => {
       } catch (_) { nodes = null; }
     },
     /** Gọi ở mỗi khung hình. Ngừng gọi (mở hộp thoại, ẩn tab) thì tiếng tự lịm đi. */
-    follow(p, dir, lead) {
+    follow({ all, p, dir }) {
       if (!nodes) return;
-      const now = SFX.getCtx().currentTime, near = loudness(p, lead), { gain, far, pan } = nodes;
+      const now = SFX.getCtx().currentTime, near = loudness(all, p), { gain, far, pan } = nodes;
       gain.gain.cancelScheduledValues(now);
       gain.gain.setTargetAtTime(PEAK * near, now, 0.06);
       gain.gain.setTargetAtTime(0, now + 0.35, 0.12);

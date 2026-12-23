@@ -1,4 +1,7 @@
-/* Thiệp chúc của ông già Noel (src/ui/santa.js) */
+/* Màn bay của ông già Noel (src/ui/santa.js): trời quanh khung tối đi, rồi tới thiệp chúc */
+html.santa-show, html.santa-show body { background: #050816; }
+#bg-canvas { transition: opacity 1.6s ease; }
+html.santa-show #bg-canvas { opacity: 0.35; }
 #santa-wish {
   position: absolute;
   left: 50%;
