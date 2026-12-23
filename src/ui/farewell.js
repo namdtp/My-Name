@@ -3,6 +3,7 @@ import { REDUCED_MOTION } from "../data/world.js";
 import { getJourney, pickMoments } from "../core/journey.js";
 import { progress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
+import { emitGardenEvent } from "../core/hooks.js";
 import { drawFilmFrame, describeMoment, makeKeepsakePhoto } from "../render/farewell.js";
 import { openMemoryRoom, makeButton } from "./memory-room.js";
 import { pngActions } from "./png.js";
@@ -25,6 +26,7 @@ export function openFarewell() {
     onClose: () => clearTimeout(timer)
   });
   if (!room) return;
+  emitGardenEvent("garden:farewell-open");
 
   function play() {
     clearTimeout(timer);

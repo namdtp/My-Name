@@ -4,6 +4,7 @@ import { progress, hydrateProgress } from "../core/profile.js";
 import { isAnalyticsEnabled } from "../services/consent.js";
 import { fetchRememberedVisitor, rememberVisitor, forgetVisitor } from "../services/profile.js";
 import { initVisitsService } from "../services/visits.js";
+import { initActivityService } from "../services/activity.js";
 import { renderHudAvatar } from "../render/avatars.js";
 import { refreshHud, showToast } from "./hud.js";
 import { mountMailboxComposer } from "./mailbox.js";
@@ -56,6 +57,7 @@ export function initRemember() {
     if (!saved) showToast(PRIVACY_COPY.saveFailedToast, 3600);
   });
   initVisitsService();
+  initActivityService();
 
   return fetchRememberedVisitor().then((data) => {
     backendReady = Boolean(data);

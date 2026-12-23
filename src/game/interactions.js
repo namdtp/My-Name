@@ -48,6 +48,7 @@ export function interactTv() {
   // Đổi kênh trước rồi mới đọc tên, để lời báo khớp với hình đang hiện trên màn hình.
   roomState.tvChannel = (roomState.tvChannel + 1) % TV_CHANNELS.length;
   const ch = TV_CHANNELS[roomState.tvChannel];
+  emitGardenEvent("garden:tv-channel", { channel: roomState.tvChannel + 1 });
   SFX.pick();
   vibrate(8);
   spawnBurst(ROOM_ACTORS.tv.x, ROOM_ACTORS.tv.y - 24, ["#99d2ff", "#ffe26a", "#ff8fa3"], 8);
@@ -68,6 +69,7 @@ function playToy(kind) {
   const count = roomState.toys[kind]?.count || 0, lines = ROOM_TOY_LINES[kind];
   roomState.toys[kind] = { at: performance.now() / 1000, count: count + 1 };
   setNamRoomSpeech(lines[count % lines.length], 3.4);
+  emitGardenEvent("garden:room-toy", { toy: kind });
   vibrate(8);
   if (kind === "tree") SFX.wish();
   else SFX.pick();

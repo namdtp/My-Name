@@ -167,6 +167,7 @@ Các mốc bên dưới là đề xuất để chốt trước phát hành. Lưu
 | Tài liệu | Trường chính | Vòng đời đề xuất |
 | --- | --- | --- |
 | `visitors/{uid}` | `firstSeenAt`, `lastActiveAt`, `visitCount`, `lastCountry`, `lastRegion`, `consentVersion` | Xóa sau 90 ngày không hoạt động hoặc theo yêu cầu |
+| `activities/{uid_sessionId}` | `uid`, `startedAt`, `lastAt`, `events[]` (`seq`, `action`, `detail`, `count`, `at`), `consentVersion`, `expiresAt` | Tối đa 500 mục mỗi lượt chơi. Xóa sau 90 ngày hoặc theo yêu cầu |
 | `visitStarts/{uid_requestId}` | `uid`, `createdAt`, `expiresAt`, `newSession`, `visitCount` | Chống trùng trong 24 giờ. Không phát lại yêu cầu cũ quá thời hạn |
 | `dailyRegions/{date_country_region}` | `date`, `country`, `region`, `sessions`, `firstSessions`, `returnSessions` | Tổng hợp 12 tháng, không UID. Gộp nhóm quá ít mẫu khi hiển thị |
 | `accessLogs/{randomId}` | `ipAddress`, `createdAt`, `expiresAt`, `purpose` | Nhật ký tùy chọn, 7 ngày. Không ghi khi thiếu IP hoặc chưa có quyền |

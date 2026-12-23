@@ -1,9 +1,13 @@
+import { ACTIVITY } from "../src/services/activity-list.js";
+
 const REQUEST_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const MESSAGE_ID_RE = /^[A-Za-z0-9_-]{12,64}$/;
 const CONSENT_VER_RE = /^[A-Za-z0-9._-]{1,16}$/;
 const APPEARANCE_ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 const APPEARANCE_KEYS = ["hat", "hair", "skin", "outfit"];
 const SHA256_HEX_RE = /^[a-f0-9]{64}$/;
+const ACTIVITY_DETAIL_RE = /^[\w:-]{1,40}$/;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function badRequest(message) {
   const err = new Error(message);
@@ -71,6 +75,37 @@ export function validateProfilePayload(body) {
     appearance[key] = value;
   }
   return { visitorName, appearance, consentVersion: body.consentVersion };
+}
+
+const isCount = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+
+export function validateActivityPayload(body) {
+  assertPlainObject(body);
+  assertAllowedKeys(body, new Set(["consentVersion", "sessionId", "events"]));
+  if (typeof body.consentVersion !== "string" || !CONSENT_VER_RE.test(body.consentVersion)) {
+    throw badRequest("Invalid consentVersion");
+  }
+  if (typeof body.sessionId !== "string" || !REQUEST_ID_RE.test(body.sessionId)) throw badRequest("Invalid sessionId");
+  if (!Array.isArray(body.events) || !isCount(body.events.length, 1, 50)) throw badRequest("events must hold 1 to 50 items");
+
+  const events = body.events.map((event) => {
+    assertPlainObject(event);
+    assertAllowedKeys(event, new Set(["seq", "action", "detail", "count", "ago"]));
+    if (!Object.hasOwn(ACTIVITY, event.action)) throw badRequest("Unknown action");
+    if (!isCount(event.seq, 0, 100_000) || !isCount(event.count, 1, 999)) throw badRequest("Invalid seq or count");
+    if (!Number.isInteger(event.ago) || event.ago < 0) throw badRequest("Invalid ago");
+    if (event.detail !== undefined && (typeof event.detail !== "string" || !ACTIVITY_DETAIL_RE.test(event.detail))) {
+      throw badRequest("Invalid detail");
+    }
+    return {
+      seq: event.seq,
+      action: event.action,
+      ...(event.detail ? { detail: event.detail } : {}),
+      count: event.count,
+      ago: Math.min(event.ago, DAY_MS)
+    };
+  });
+  return { consentVersion: body.consentVersion, sessionId: body.sessionId, events };
 }
 
 export function validateMessageCreatePayload(body) {

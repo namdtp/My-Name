@@ -7,6 +7,7 @@ import { camera, isMobileView } from "../core/layout.js";
 import { WORLD_W, WORLD_H, REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js";
 import { UI_TOASTS } from "../data/content.js";
 import { AMBIENT, SFX } from "../core/audio.js";
+import { emitGardenEvent } from "../core/hooks.js";
 import { resetControls } from "./controls.js";
 
 // ---- Scene Transition Helpers (outdoor_farm <-> room_home) ----
@@ -89,6 +90,7 @@ export function endTransition() {
 
 export function enterNamHouse(afterEnter = null) {
   transitionToScene("room_home", ROOM_ACTORS.enter.x, ROOM_ACTORS.enter.y, "up", () => {
+    emitGardenEvent("garden:house-enter");
     if (afterEnter) {
       afterEnter();
     } else {

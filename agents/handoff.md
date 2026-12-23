@@ -2,7 +2,17 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, khung người tuyết và rà soát giao diện, `feat/firebase-v2`)
+## Trạng thái mới nhất — 2026-12-23 (Claude Code, lịch sử hành động của khách, `feat/activity`)
+
+Nhánh `feat/activity` tách từ `feat/firebase-v2`, lưu những việc khách đã được nhớ làm trong vườn vào bộ sưu tập `activities`.
+
+- **Luồng:** `src/services/activity.js` nghe sự kiện `garden:*`, gom trong RAM, gửi mỗi 30 giây và khi khách rời trang tới `api/activity.js`. Mỗi lượt chơi một tài liệu, tối đa 500 mục, gửi lại không trùng nhờ `seq`.
+- **Danh sách hành động** nằm ở `src/services/activity-list.js`, dùng chung cho trình duyệt và máy chủ. Thêm hành động mới thì thêm một dòng ở đó và phát `emitGardenEvent("garden:…")`.
+- **Cố ý không lưu:** Tarot, tâm trạng ở quầy, điều ước, loại hạt (chuyện riêng), và việc mở hộp thư hay gửi thư (so giờ là lần ra người viết thư ẩn danh). Không lưu IP.
+- **Quyền riêng tư:** thẻ "đang nhớ" đã nói thêm về lịch sử; "Quên mình đi" xóa cả `activities`. Giữ 90 ngày rồi `purge` dọn. `CONSENT_VERSION` lên `v4`.
+- **Chưa làm:** chưa hiện lịch sử trong trang `npm run inbox` (nhánh `feat/inbox`). Chưa thử với Firestore thật. `firestore.indexes.json` có thêm mục bỏ chỉ mục cho `events`, cần `npm run deploy:firestore` để áp dụng; chưa chạy thì tính năng vẫn hoạt động.
+
+## Bản trước — 2026-12-23 (Claude Code, khung người tuyết và rà soát giao diện, `feat/firebase-v2`)
 
 Theo yêu cầu chủ dự án, sửa khung hình bị cắt khi chơi với người tuyết rồi rà lại toàn bộ hộp thoại.
 
