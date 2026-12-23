@@ -14,7 +14,7 @@ import { dialogOpen, closeModal, openBuildingDialog, openEndingDialog, dlgBody }
 import { keys, bindJoystick, bindTouchAction } from "./controls.js";
 import { player, pets, namNpc } from "./entities.js";
 import { interactNearby, collectSecret } from "./interactions.js";
-import { QUEST_ORDER, SECRETS, D, POND_QUOTES, UI_TOASTS } from "../data/content.js";
+import { QUEST_ORDER, SECRETS, D, UI_TOASTS } from "../data/content.js";
 import {
   walkToNamInside,
   buildRoomWaypoints,
@@ -39,8 +39,7 @@ import { gameCanvas } from "../core/canvas.js";
 import { camera } from "../core/layout.js";
 import { getRoomDrawOffset } from "../render/interior.js";
 import { bindPondActions } from "../ui/pond.js";
-import { isNearPond, sitByPond } from "./pond.js";
-import { getTimeState } from "../render/sky.js";
+import { isNearPond, seatNear } from "./pond.js";
 import { atParasol, pondDistance, POND, ROOM_LAYOUT, ROOM_TOYS, GATE, SNOW_SPOT, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
 import { memoryRoom } from "../ui/memory-room.js";
 import { oldBox } from "./old-box.js";
@@ -61,6 +60,12 @@ function openShortcut(id) {
   } else {
     openBuildingDialog(id);
   }
+}
+
+// Nút A và phím E cạnh ao: có ghế trống ngay bên thì ngồi xuống, đang ngồi hoặc đứng trên bờ thì ném sỏi.
+function sitOrToss() {
+  const seat = seatNear();
+  interactNearby(seat < 0 ? { kind: "pond", action: "stone" } : { kind: "seat", seat });
 }
 
 export function bindInput() {
@@ -152,7 +157,8 @@ export function bindInput() {
       player.target = null;
     } else if ((k === "f" || k === "e") && isNearPond() && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      interactNearby({ kind: "pond", action: k === "f" ? "feed" : "stone" });
+      if (k === "f") interactNearby({ kind: "pond", action: "feed" });
+      else sitOrToss();
     } else if (k === "e" || k === "enter" || k === " ") {
       if (k !== "e" && e.target.closest?.("#btn-feed, #btn-action, .yard-hud button")) return;
       e.preventDefault();
@@ -171,7 +177,7 @@ export function bindInput() {
 
   // Action A button (supports multi-touch alongside joystick!)
   bindTouchAction(btnAction, () => {
-    if (isNearPond()) interactNearby({ kind: "pond", action: "stone" });
+    if (isNearPond()) sitOrToss();
     else interactNearby();
   });
 
@@ -290,8 +296,7 @@ export function bindInput() {
       const ty = chair ? POND.seatY : POND.doorY;
       const arrive = () => {
         if (!chair) return interactNearby({ kind: "pond", aim: { x: wx, y: wy } });
-        sitByPond(seat);
-        showToast(POND_QUOTES[getTimeState().period], 2200);
+        interactNearby({ kind: "seat", seat });
       };
       if (chair ? Math.hypot(player.x - tx, player.y - ty) < 6 : isNearPond()) arrive();
       else setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, tx, ty, "pond"), arrive);

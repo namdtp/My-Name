@@ -172,7 +172,10 @@ export function openBuildingDialog(id) {
   if (!info) return;
   clearPendingEndingTimer();
   vibrate(15);
-  SFX.open();
+  // Quầy bar có chuông cửa, Vườn đam mê phải rẽ lối mà vào
+  if (id === "shop") SFX.door();
+  else if (id === "crops") SFX.rustle();
+  else SFX.open();
 
   const wasComplete = progress.visited.length >= QUEST_ORDER.length;
   const isNew = !progress.visited.includes(id);

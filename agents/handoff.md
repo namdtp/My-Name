@@ -2,14 +2,27 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, ông già Noel bay ngang vườn, `feat/firebase-v2`)
+## Trạng thái mới nhất — 2026-12-23 (Claude Code, làm lại âm thanh, `feat/firebase-v2`)
+
+Theo yêu cầu chủ dự án. Mọi tiếng vẫn tổng hợp bằng Web Audio, không có tệp âm thanh.
+
+- **Loa bật sẵn** từ cú chạm đầu tiên (trước đây mặc định tắt). Vào vườn, sau lời chào có câu nhắc bật tiếng (`UI_TOASTS.soundTip`), một lần mỗi lượt ghé. Tắt loa chỉ được nhớ trong lượt đó.
+- **Luật riêng:** nhạc ông già Noel, bước chân, mèo không phụ thuộc loa bật hay chưa, chỉ im khi khách tự tay tắt loa.
+- **Làm lại:** tiếng mèo (có khuôn miệng, thỉnh thoảng chỉ "meo" cụt, vuốt thì gừ gừ), sỏi rơi xuống ao, cho cá ăn, bước chân theo tuyết/cỏ/gỗ, đặt quân cờ.
+- **Thêm:** leng keng khi mở cửa nhà và quầy bar, sột soạt khi vào vườn, bút viết rồi gói thư lúc đang gửi (khoảng 2 giây, lời báo đã gửi chờ hết tiếng; tắt loa thì không chờ), TV rè theo khoảng cách, tiếng "tách" ở mọi nút chưa có tiếng riêng, cá quẫy, cú đêm, chim ngày, đồ trang trí cây thông.
+- **Tiếng nền mới:** suối và tuyết (bật sẵn), gió hàng thông và tiếng ù êm (tắt sẵn). Mùa thường đổi tên thành suối, mưa, gió tán cây.
+- **Hiệu năng:** nhạc nền dựng dần ở nền (`renderRecordSoftly`); khung hình lâu nhất lúc mở tiếng trên máy chậm 4 lần giảm từ 933 ms xuống khoảng 200 ms.
+- **Ngồi ghế cạnh ao:** lại gần ghế dưới dù thì nút A (và phím E) là "Ngồi"; ngồi rồi thì thành "Ném sỏi". Trước đây chỉ ngồi được bằng cách chạm vào ghế.
+- **Kiểm thử:** `tests/e2e/sound-check.cjs`. **Chưa ai nghe bằng tai**, mới đo độ to, độ dài và dải tần; chưa thử trên iPhone và Instagram thật.
+
+## Bản trước — 2026-12-23 (Claude Code, ông già Noel bay ngang vườn, `feat/firebase-v2`)
 
 Theo yêu cầu chủ dự án: từ nhà Nam, sân tuyết, quầy bar hay Vườn đam mê ra lại vườn thì ngẫu nhiên có ông già Noel lái xe tuần lộc bay ngang.
 
 - **Mạch:** "Hình như có gì đó đang tới…" → vườn và trời tối dần, nhạc nổi lên → xe bay qua bay lại 3 lượt dưới luồng đèn → lượt cuối thả quà, hiện một trong 30 lời chúc → xe khuất, nhạc nhỏ dần, vườn sáng lại. Cả màn khoảng 17 giây. Giảm chuyển động thì xe đứng yên một lượt. Có hộp thoại che thì chuyến bay đứng chờ.
 - **Tần suất:** 40% mỗi lần ra vườn, hụt hai lần liền thì lần sau chắc chắn gặp (`SANTA_TUNE`).
 - **Lời chúc chỉ có từ 22:00 24/12 tới 22:00 26/12**, giờ Việt Nam, năm nào cũng vậy, tính theo đồng hồ máy khách. Ngoài khung này xe vẫn bay nhưng không thả quà. Mùa thường (`green`) không có gì.
-- **Nhạc tự phát** (chủ dự án chọn, ngoại lệ của quy tắc mặc định tắt tiếng): câu đầu Jingle Bells kèm lục lạc. Nhạc nền đang bật thì nhường rồi phát lại. Bấm loa lúc đang bay là tắt, và lượt đó không tự phát nữa (`SFX.mutedByUser`, chỉ nhớ trong một lượt mở trang).
+- **Nhạc tự phát:** câu đầu Jingle Bells kèm lục lạc. Nhạc nền đang bật thì nhường rồi phát lại. Khách tự tắt loa thì im.
 - **Xem thử trước ngày 24:** thêm `?santa=1` vào đường dẫn, lần nào ra vườn cũng bay và có lời chúc.
 - **Kiểm thử:** `tests/santa.test.mjs`, `tests/e2e/santa-check.cjs`.
 - **Chưa kiểm:** tiếng trên iPhone và trong Instagram thật.

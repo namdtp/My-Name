@@ -6,6 +6,8 @@ import { currentScene } from "./scene-state.js";
 export const pondTosses = [];
 export const flightTime = REDUCED_MOTION ? 0 : 0.42;
 
+const land = (action) => (action === "feed" ? SFX.nibble() : SFX.splash());
+
 export function pondRange() {
   if (currentScene !== "outdoor_farm") return Infinity;
   const shore = pondDistance(player.x, player.y) + 8;
@@ -20,6 +22,14 @@ export function pondRange() {
 
 export function isNearPond() {
   return pondRange() < 32;
+}
+
+/** Ghế trống ngay cạnh khách (0 hoặc 1), hoặc -1 khi không có hay đang ngồi rồi. */
+export function seatNear() {
+  if (currentScene !== "outdoor_farm" || player.seatedByPond) return -1;
+  const far = POND.seats.map((x) => Math.hypot(x - player.x, POND.seatY - player.y));
+  const seat = far[0] <= far[1] ? 0 : 1;
+  return far[seat] <= 24 ? seat : -1;
 }
 
 export function sitByPond(seat) {
@@ -45,7 +55,8 @@ export function tossToPond(action, aim) {
   // Negative age means airborne. Every throw keeps its own launch position.
   if (pondTosses.length >= 32) pondTosses.shift();
   pondTosses.push({ action, sx: player.x + side * 8, sy: player.y - 8, x, y, age: -flightTime });
-  if (!flightTime) SFX.plop();
+  if (flightTime) SFX.toss();
+  else land(action);
 }
 
 export function updatePond(dt) {
@@ -53,7 +64,7 @@ export function updatePond(dt) {
     const toss = pondTosses[i];
     const flying = toss.age < 0;
     toss.age += dt;
-    if (flying && toss.age >= 0) SFX.plop();
+    if (flying && toss.age >= 0) land(toss.action);
     if (toss.age >= 3) pondTosses.splice(i, 1);
   }
 }

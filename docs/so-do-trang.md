@@ -38,7 +38,7 @@ flowchart TD
     Edit -->|Hủy| Map
 ```
 
-Tên dài tối đa 24 ký tự. Nếu để trống, lời thoại gọi người chơi là “bạn”. Loa mặc định tắt. Nút tiến độ gợi ý góc chưa ghé và mở lại thư sau khi đủ 5/5.
+Tên dài tối đa 24 ký tự. Nếu để trống, lời thoại gọi người chơi là “bạn”. Loa bật sẵn, kêu từ cú chạm đầu tiên. Nút tiến độ gợi ý góc chưa ghé và mở lại thư sau khi đủ 5/5.
 
 Nguồn · [Tạo nhân vật](../src/ui/customizer.js) · [Hồ sơ](../src/core/profile.js) · [Điều khiển](../src/game/input.js)
 

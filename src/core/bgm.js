@@ -1,5 +1,5 @@
 import { SFX } from "./audio.js";
-import { renderRecord } from "./chiptune.js";
+import { renderRecordSoftly } from "./chiptune.js";
 import * as christmas from "../data/christmas.js";
 import { WINTER } from "../data/season.js";
 
@@ -21,13 +21,19 @@ export const BGM = (() => {
   let current = null; // { source, gain }
   const cache = new WeakMap();
 
+  let rendering = false;
+
+  // Dựng bản nhạc ở nền rồi mới phát. Trả null khi chưa xong.
   function bufferFor(ac, song) {
-    let buf = cache.get(song);
-    if (!buf) {
-      buf = renderRecord(ac, song);
-      cache.set(song, buf);
+    if (cache.has(song)) return cache.get(song);
+    if (!rendering) {
+      rendering = true;
+      renderRecordSoftly(ac, song).then((buf) => cache.set(song, buf), () => {}).finally(() => {
+        rendering = false;
+        if (cache.has(song)) playNext();
+      });
     }
-    return buf;
+    return null;
   }
 
   function halt() {
@@ -52,8 +58,10 @@ export const BGM = (() => {
     if (!ac) return;
     try {
       index %= list.length;
+      const buffer = bufferFor(ac, list[index]);
+      if (!buffer) return;
       const source = ac.createBufferSource();
-      source.buffer = bufferFor(ac, list[index]);
+      source.buffer = buffer;
       const gain = ac.createGain();
       gain.gain.setValueAtTime(0.0001, ac.currentTime);
       gain.gain.linearRampToValueAtTime(BGM_LEVEL, ac.currentTime + 1.5);

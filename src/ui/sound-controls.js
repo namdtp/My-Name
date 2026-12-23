@@ -3,6 +3,7 @@ import { BGM } from "../core/bgm.js";
 import { SANTA_MUSIC } from "../core/santa-music.js";
 import { showToast } from "./hud.js";
 import { loadingActive } from "./customizer.js";
+import { isUiBlocking } from "./overlays.js";
 import { AMBIENT_LABELS as AMB_LABELS, UI_TOASTS } from "../data/content.js";
 
 const btnAmbient = document.getElementById("btn-ambient");
@@ -21,9 +22,8 @@ export let ambientPopOpen = false;
 
 export function syncAudioUi() {
   const on = SFX.enabled;
-  const heard = on || SANTA_MUSIC.playing; // nhạc chuyến bay có thể kêu khi loa chưa bật
-  soundIcon.textContent = heard ? "🔊" : "🔇";
-  btnSound.setAttribute("aria-pressed", String(heard));
+  soundIcon.textContent = on ? "🔊" : "🔇";
+  btnSound.setAttribute("aria-pressed", String(on));
   for (const btn of [btnArcSound, btnBgSound, btnBarSound, btnPassionSound, btnMemoriesSound]) {
     if (!btn) continue;
     btn.textContent = on ? "🔊" : "🔇";
@@ -57,16 +57,7 @@ export function setAmbientPopOpen(nextOpen) {
   if (btnAmbient) btnAmbient.setAttribute("aria-expanded", String(ambientPopOpen));
 }
 
-SANTA_MUSIC.onChange = syncAudioUi;
-
 export function toggleSound(announce = true) {
-  // Loa chưa bật mà nhạc chuyến bay đang kêu: bấm loa là để tắt nhạc đó.
-  if (!SFX.enabled && SANTA_MUSIC.playing) {
-    SFX.mute();
-    SANTA_MUSIC.stop();
-    if (announce) showToast(UI_TOASTS.soundOff, 1800);
-    return syncAudioUi();
-  }
   const on = SFX.toggle();
   if (on) {
     AMBIENT.start();
@@ -82,6 +73,17 @@ export function toggleSound(announce = true) {
 }
 
 btnSound.addEventListener("click", () => toggleSound());
+
+// Loa bật sẵn, nhưng trình duyệt chặn tiếng tới cú chạm đầu tiên: mở đường tiếng ngay trong cú chạm đó.
+// Giữ lại cả sau đó, vì iOS có thể ngắt tiếng khi khách rời trang rồi quay lại.
+function unlockSound() {
+  if (!SFX.unlock() || !SFX.enabled) return;
+  AMBIENT.start();
+  BGM.start();
+  syncAudioUi();
+}
+for (const type of ["pointerup", "touchend", "keydown"]) document.addEventListener(type, unlockSound, { capture: true, passive: true });
+syncAudioUi();
 
 if (btnAmbient) {
   btnAmbient.addEventListener("click", (e) => {
@@ -110,3 +112,22 @@ document.addEventListener("pointerdown", (e) => {
     setAmbientPopOpen(false);
   }
 });
+
+// Bấm nút hay lựa chọn nào cũng có tiếng "tách", trừ khi nút đó vừa kêu tiếng riêng của nó.
+const CHOICES = "button, a[href], summary, select, [role='button'], [role='option'], input[type='checkbox'], input[type='radio']";
+let heardBefore = 0;
+for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, () => { heardBefore = SFX.played; }, { capture: true, passive: true });
+document.addEventListener("click", (e) => {
+  const choice = e.target.closest?.(CHOICES);
+  if (!choice || choice.disabled) return;
+  setTimeout(() => { if (SFX.played === heardBefore) SFX.tap(); }, 0);
+}, { capture: true });
+
+// Vừa vào vườn: đợi lời chào biến mất rồi nhắc bật tiếng, một lần mỗi lượt ghé.
+const toast = document.getElementById("toast");
+const tipTimer = setInterval(() => {
+  if (isUiBlocking() || toast.classList.contains("show")) return;
+  clearInterval(tipTimer);
+  if (!SFX.mutedByUser) showToast(UI_TOASTS.soundTip, 4200);
+}, 700);
+tipTimer.unref?.(); // chạy thử bằng Node thì đừng giữ tiến trình

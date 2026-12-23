@@ -100,6 +100,8 @@ export function mountMailboxComposer(container) {
     submitBtn.disabled = true;
     submitBtn.textContent = MAILBOX_COPY.sendingBtn;
     setStatus("", "");
+    const pen = SFX.writeLetter();
+    const sealed = new Promise((done) => setTimeout(done, pen.ms)); // chờ nghe gói xong thư rồi mới báo
 
     try {
       await sendPrivateMessage({
@@ -108,6 +110,7 @@ export function mountMailboxComposer(container) {
         body: cleanBody,
         website: hpInput.value
       });
+      await sealed;
       // Reset draft and rotate messageId only AFTER server confirms storage!
       bodyInput.value = "";
       updateCounter();
@@ -117,6 +120,7 @@ export function mountMailboxComposer(container) {
       vibrate(18);
       showToast(MAILBOX_COPY.sentTitle, 3200);
     } catch (err) {
+      pen.stop();
       // Keep draft untouched so user can retry!
       const msg = err.status === 429 || (err.status === 400 && err.message)
         ? err.message

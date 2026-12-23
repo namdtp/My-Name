@@ -14,6 +14,7 @@ import { onBackToGarden, stopSanta } from "./santa.js";
 export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
   if (targetScene !== "outdoor_farm") stopSanta();
   else if (currentScene !== targetScene) onBackToGarden();
+  if (targetScene === "outdoor_farm" && currentScene !== targetScene) SFX.rustle();
   setCurrentScene(targetScene);
   player.x = spawnX;
   player.y = spawnY;

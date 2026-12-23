@@ -89,7 +89,7 @@ const CASES = {
     if (shots) await p.screenshot({ path: `${shots}/santa-reduced.png` });
     return p;
   },
-  async "nhạc: tự phát, to dần rồi nhỏ dần, bấm loa là tắt và không tự phát lại"(b) {
+  async "nhạc: tự phát kể cả khi loa chưa bật, to dần rồi nhỏ dần, bấm loa là tắt và không tự phát lại"(b) {
     const p = await garden(b);
     // Gắn máy đo vào ngõ ra nhạc để nghe đúng thứ khách nghe
     await p.evaluate(async () => {
@@ -104,12 +104,11 @@ const CASES = {
         T.heard.push([t / T.santa.FLIGHT, Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length)]);
       }, 60);
     });
-    const icon = () => p.locator("#sound-icon").textContent();
-    assert.equal(await icon(), "🔇");
+    // Luật riêng: loa chưa bật (không phải khách tắt) thì nhạc chuyến bay vẫn kêu
+    await p.evaluate(async () => { (await import("/src/core/bgm.js")).BGM.stop(); T.SFX.setEnabled(false); });
     await viaHouse(p);
     await flying(p);
     await p.waitForFunction(() => T.MUSIC.playing);
-    assert.equal(await icon(), "🔊");
     assert.equal(await p.evaluate(() => T.SFX.enabled), false);
     await p.waitForFunction(() => T.santa.santa.t > 6.8, null, { timeout: 15000 });
     if (shots) await p.screenshot({ path: `${shots}/santa-magic-390.png` });
@@ -120,7 +119,7 @@ const CASES = {
     }));
     console.log("      mức tiếng đầu/giữa/cuối:", ...[start, middle, end].map((v) => v.toFixed(4)));
     assert.ok(middle > 0.01 && middle > start * 1.5 && middle > end * 3, [start, middle, end].join(" "));
-    assert.equal(await icon(), "🔇");
+    await p.evaluate(() => T.SFX.setEnabled(true));
     await viaHouse(p);
     await p.waitForFunction(() => T.MUSIC.playing, null, { timeout: 9000 });
     await p.click("#btn-sound");
@@ -134,9 +133,8 @@ const CASES = {
   },
   async "nhạc nền đang bật thì nhường, bay xong phát lại"(b) {
     const p = await garden(b, { w: 1280, h: 800 });
-    await p.click("#btn-sound");
     const bgm = () => p.evaluate(() => import("/src/core/bgm.js").then(({ BGM }) => [BGM.playing, BGM.held]));
-    assert.deepEqual(await bgm(), [true, false]);
+    await p.waitForFunction(() => import("/src/core/bgm.js").then(({ BGM }) => BGM.playing), null, { timeout: 8000 });
     await viaHouse(p);
     await flying(p);
     await p.waitForTimeout(400);

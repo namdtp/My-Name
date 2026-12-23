@@ -1,12 +1,19 @@
+import { makeFoley } from "./foley.js";
+import { NOISE_LAYERS, makeNoiseLayers } from "./noise-layers.js";
 import { currentScene } from "../game/scene-state.js";
 import { WINTER } from "../data/season.js";
 import { greenAmbience } from "./ambience-green.js";
 
 export const SFX = (() => {
   let ctx = null;
-  let enabled = false;
-  let mutedByUser = false;
-  let lastStepAt = 0;
+  let enabled = true;    // loa bật sẵn, chủ dự án chọn
+  let mutedByUser = false; // khách tự tay tắt loa
+  let unlocked = false;  // trình duyệt chỉ cho kêu sau cú chạm đầu tiên
+  let played = 0;        // đếm tiếng đã kêu, để nút có tiếng riêng thì không kêu thêm tiếng "tách"
+  // Luật riêng của nhạc ông già Noel, bước chân và mèo: không phụ thuộc loa bật hay chưa,
+  // chỉ im khi khách tự tay tắt loa.
+  let ownRule = false;
+  const own = (play) => (...args) => { ownRule = true; try { return play(...args); } finally { ownRule = false; } };
   let lastTypeAt = 0;
   // Mix buses: effects/ambient go through sfxBus, bar records through musicBus.
   // While a record plays (music focus) sfxBus is ducked and musicBus boosted.
@@ -23,6 +30,13 @@ export const SFX = (() => {
     sfxBus.gain.setTargetAtTime(musicFocus ? SFX_DUCK : 1, t, 0.12);
     musicBus.gain.setTargetAtTime(musicFocus ? MUSIC_BOOST : 1, t, 0.12);
   }
+
+  // Trước cú chạm đầu tiên thì bỏ qua, để tiếng không dồn lại rồi kêu cùng lúc.
+  const live = () => {
+    if (!unlocked || !(enabled || ownRule && !mutedByUser)) return null;
+    if (!ownRule) played += 1;
+    return ensureCtx();
+  };
 
   function out(ac) { return (toMusic ? musicBus : sfxBus) || ac.destination; }
 
@@ -56,8 +70,7 @@ export const SFX = (() => {
   }
 
   function tone(freq, dur, type = "square", gain = 0.045, delay = 0, slideTo = null) {
-    if (!enabled) return;
-    const ac = ensureCtx();
+    const ac = live();
     if (!ac) return;
     try {
       const now = ac.currentTime + delay;
@@ -82,7 +95,7 @@ export const SFX = (() => {
       try {
         if (!ctx) return;
         if (document.hidden) ctx.suspend().catch(() => {});
-        else if (enabled) ctx.resume().catch(() => {});
+        else if (!mutedByUser) ctx.resume().catch(() => {});
       } catch (_) {}
     });
   }
@@ -211,7 +224,7 @@ export const SFX = (() => {
   // Một tràng tiếng động ngắn; im lặng khi loa đang tắt.
   let lastCrunchAt = 0;
   function noise(play, ms) {
-    const ac = enabled ? ensureCtx() : null;
+    const ac = live();
     if (!ac) return;
     try {
       const bus = makeBrewBus(ac);
@@ -269,15 +282,26 @@ export const SFX = (() => {
     tea:      (b) => { teaPour(b, 0.1); }
   };
 
+  const foley = makeFoley({ tone, noise, burst: brewNoiseBurst, ping: brewTone, live, quietly: () => (enabled && unlocked ? ensureCtx() : null), out });
+  for (const name of ["step", "meow", "purr"]) foley[name] = own(foley[name]);
+
   return {
+    ...foley,
     get enabled() { return enabled; },
-    get running() { return ctx?.state === "running"; },
-    // Khách đã tự tay tắt loa trong lượt này: không gì được tự phát nữa.
     get mutedByUser() { return mutedByUser; },
-    mute() { enabled = false; mutedByUser = true; },
+    get played() { return played; },
+    get running() { return ctx?.state === "running"; },
+    /** Gọi ngay trong cú chạm của khách. Trả về true ở lần đầu. */
+    unlock() {
+      const first = !unlocked;
+      unlocked = true;
+      if (!mutedByUser && ctx?.state !== "running") ensureCtx();
+      return first;
+    },
     getCtx() { return ensureCtx(); },
     setEnabled(nextVal) {
       enabled = Boolean(nextVal);
+      if (enabled) mutedByUser = false;
       if (enabled) ensureCtx();
       return enabled;
     },
@@ -301,16 +325,6 @@ export const SFX = (() => {
     wish() {
       [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.14, "sine", 0.036, i * 0.055));
     },
-    door() {
-      tone(330, 0.07, "triangle", 0.055, 0, 440);
-      tone(494, 0.09, "triangle", 0.05, 0.06);
-    },
-    step() {
-      const now = performance.now();
-      if (!enabled || now - lastStepAt < 230) return;
-      lastStepAt = now;
-      tone(145 + Math.random() * 35, 0.035, "triangle", 0.028);
-    },
     type() {
       const now = performance.now();
       if (!enabled || now - lastTypeAt < 58) return;
@@ -323,10 +337,6 @@ export const SFX = (() => {
     },
     close() {
       tone(420, 0.06, "triangle", 0.045, 0, 280);
-    },
-    meow(pitch = 1) {
-      tone(620 * pitch, 0.12, "triangle", 0.065, 0, 880 * pitch);
-      tone(880 * pitch, 0.16, "triangle", 0.055, 0.1, 520 * pitch);
     },
     // Barista sequence for a drink type; returns { stop() } (or null when muted).
     brew(kind = "milk") {
@@ -467,14 +477,6 @@ export const SFX = (() => {
         tone(f, 0.26, "triangle", 0.048, i * 0.09);
       });
     },
-    pieceMove(capture = false) {
-      if (capture) {
-        tone(280, 0.055, "triangle", 0.06, 0, 170);
-        tone(520, 0.05, "sine", 0.032, 0.03, 410);
-      } else {
-        tone(340, 0.045, "triangle", 0.05, 0, 240);
-      }
-    },
     hammerThud(hit = true) {
       if (!enabled) return;
       const ac = ensureCtx();
@@ -560,7 +562,7 @@ export const SFX = (() => {
 // because index.html chips use them: wind, sleigh bells, hearth fire, distant church bell.
 export const AMBIENT = (() => {
   let running = false;
-  const layers = { leaves: true, crickets: true, frogs: true, cat: true };
+  const layers = { leaves: true, crickets: true, frogs: true, cat: true, stream: true, flakes: true, pines: false, hush: false };
   let windNodes = null;
   let noiseBuf = null;
   const timers = { crickets: null, frogs: null, cat: null };
@@ -756,6 +758,8 @@ export const AMBIENT = (() => {
     gaps: { crickets: [3000, 6500], frogs: [500, 1900], cat: [9000, 17000] }
   };
   const VOICES = WINTER ? winter : greenAmbience({ getCtx: () => SFX.getCtx(), out, indoors });
+  const NOISE = makeNoiseLayers({ getCtx: () => SFX.getCtx(), out, indoors });
+  const steady = (name) => NOISE_LAYERS.includes(name);
   const PLAY = VOICES.play;
   const GAPS = VOICES.gaps;
 
@@ -792,6 +796,8 @@ export const AMBIENT = (() => {
     start() {
       running = true;
       if (layers.leaves) VOICES.start();
+      // Mỗi lớp dựng ở một nhịp riêng để khung hình không khựng
+      NOISE_LAYERS.forEach((name, i) => { if (layers[name]) setTimeout(() => { if (running && layers[name]) NOISE.start(name); }, 120 * (i + 1)); });
       for (const name of Object.keys(PLAY)) {
         if (layers[name]) scheduleLayer(name, ...GAPS[name], PLAY[name]);
       }
@@ -799,10 +805,13 @@ export const AMBIENT = (() => {
     stop() {
       running = false;
       clearAllTimers();
+      NOISE_LAYERS.forEach((name) => NOISE.stop(name));
       VOICES.stop();
     },
     updateSceneMood() {
-      if (running) VOICES.refresh();
+      if (!running) return;
+      VOICES.refresh();
+      NOISE.refresh();
     },
     toggleLayer(name) {
       if (!(name in layers)) return { active: false, wokeMaster: false };
@@ -821,12 +830,16 @@ export const AMBIENT = (() => {
       if (layers[name]) {
         if (!running) {
           this.start();
+        } else if (steady(name)) {
+          NOISE.start(name);
         } else if (name === "leaves") {
           VOICES.start();
         } else {
           scheduleLayer(name, ...GAPS[name], PLAY[name]);
         }
         PLAY[name]?.();
+      } else if (steady(name)) {
+        NOISE.stop(name);
       } else if (name === "leaves") {
         VOICES.stop();
       } else {

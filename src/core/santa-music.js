@@ -1,11 +1,11 @@
 import { SFX } from "./audio.js";
 import { BGM } from "./bgm.js";
-import { renderRecord } from "./chiptune.js";
+import { renderRecord, renderRecordSoftly } from "./chiptune.js";
 import { christmasRecords } from "../data/christmas.js";
 import { WINTER } from "../data/season.js";
 
 // Nhạc đi theo chuyến bay của ông già Noel: câu đầu Jingle Bells kèm lục lạc, to dần khi xe tới gần
-// và nhỏ dần khi bay xa. Tự phát cả khi khách chưa bật loa; ai đã tự tay tắt loa thì vẫn im lặng.
+// và nhỏ dần khi bay xa.
 const PEAK = 7;
 const BARS = 4; // một câu nhạc khoảng 8,6 giây, lặp lại cho tới khi xe bay khuất
 
@@ -16,12 +16,13 @@ export function loudness(all, p) {
 }
 
 let buffer = null;
-function tune(ac) {
-  if (buffer) return buffer;
+const excerpt = () => {
   const song = christmasRecords.find(({ title }) => title === "Jingle Bells");
-  buffer = renderRecord(ac, { ...song, bars: song.bars.slice(0, BARS) });
+  return { ...song, bars: song.bars.slice(0, BARS) };
+};
+function addBells(tune, { beats }) {
   // Lục lạc lắc theo từng nửa phách, rung thẳng vào bản nhạc cho đúng nhịp
-  const data = buffer.getChannelData(0), rate = buffer.sampleRate, shakes = BARS * song.beats * 2;
+  const data = tune.getChannelData(0), rate = tune.sampleRate, shakes = BARS * beats * 2;
   for (let n = 0; n < shakes; n++) {
     const from = Math.floor(n * data.length / shakes), level = n % 2 ? 0.0022 : 0.0042;
     for (let i = 0; i < rate * 0.16 && from + i < data.length; i++) {
@@ -29,15 +30,15 @@ function tune(ac) {
       data[from + i] += level * ring * (Math.sin(t * 19500) + 0.7 * Math.sin(t * 29300 + n) + 0.5 * Math.sin(t * 41200));
     }
   }
-  return buffer;
+  return tune;
 }
+const tune = (ac) => (buffer ??= addBells(renderRecord(ac, excerpt()), excerpt()));
 
 export const SANTA_MUSIC = (() => {
   let nodes = null;
   let live = false;
   let watch = 0;
-  let onChange = () => {};
-  const allowed = () => WINTER && !SFX.mutedByUser;
+  const allowed = () => WINTER && SFX.running && !SFX.mutedByUser; // luật riêng, xem ownRule trong audio.js
 
   function setLive(next) {
     clearTimeout(watch);
@@ -45,16 +46,15 @@ export const SANTA_MUSIC = (() => {
     live = next;
     // Nhạc nền nhường chỗ trong lúc xe bay
     if (live) BGM.hold("santa"); else BGM.release("santa");
-    onChange();
   }
 
   return {
     get playing() { return live && SFX.running; },
-    set onChange(fn) { onChange = fn; },
     /** Soạn trước lúc chờ, để khung hình đầu của chuyến bay không bị khựng. */
     prepare() {
       if (!allowed()) return;
-      try { const ac = SFX.getCtx(); if (ac) tune(ac); } catch (_) {}
+      const ac = SFX.getCtx();
+      if (ac && !buffer) renderRecordSoftly(ac, excerpt()).then((done) => { buffer ??= addBells(done, excerpt()); }, () => {});
     },
     start() {
       this.stop();
@@ -100,9 +100,3 @@ export const SANTA_MUSIC = (() => {
     }
   };
 })();
-
-// Trình duyệt chỉ cho phát tiếng sau một cú chạm, nên mở sẵn đường tiếng ngay trong cú chạm của khách.
-if (WINTER && typeof document !== "undefined" && document.addEventListener) {
-  const unlock = () => { if (!SFX.running && !SFX.mutedByUser) SFX.getCtx(); };
-  for (const type of ["pointerup", "touchend", "keydown"]) document.addEventListener(type, unlock, { capture: true, passive: true });
-}

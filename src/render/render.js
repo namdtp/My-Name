@@ -1,4 +1,4 @@
-import { isNearPond } from "../game/pond.js";
+import { isNearPond, seatNear } from "../game/pond.js";
 import { syncPondActions } from "../ui/pond.js";
 import { drawPondTosses } from "./pond.js";
 import { drawFireflies } from "./sky.js";
@@ -143,9 +143,10 @@ export function renderGame(ts, timeSec) {
   const blocked = isUiBlocking();
   const atPond = nearest?.kind === "pond";
   const pondControls = !blocked && isNearPond();
-  syncPondActions(pondControls, atPond ? null : nearest);
+  const pondAct = seatNear() < 0 ? POND_COPY.stone : POND_COPY.sit;
+  syncPondActions(pondControls, atPond ? null : nearest, pondAct);
   const ready = Boolean(nearest && !blocked);
-  const action = pondControls ? POND_COPY.stone : nearest?.btnSub ?? "Khám phá";
+  const action = pondControls ? pondAct : nearest?.btnSub ?? "Khám phá";
   if (btnActionSub.textContent !== action) btnActionSub.textContent = action;
   btnAction.classList.toggle("ready", ready);
 

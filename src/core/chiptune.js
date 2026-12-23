@@ -11,8 +11,8 @@ const chords = {
 const recordGain = 0.05 * 10 ** (3 / 20); // +3 dB above the ambient mix
 const tempoScale = 0.85;
 
-// Render one mono loop. The audio clock keeps time even when animation stalls.
-export function renderRecord(ctx, song) {
+// Render one mono loop, pausing after each bar. The audio clock keeps time even when animation stalls.
+function* renderBars(ctx, song) {
   const rate = 22050;
   const beat = rate * 60 / (song.bpm * tempoScale);
   const buffer = ctx.createBuffer(1, Math.round(song.bars.length * song.beats * beat), rate);
@@ -45,7 +45,7 @@ export function renderRecord(ctx, song) {
     }
   }
 
-  song.bars.forEach(([harmony, ...melody], index) => {
+  for (const [index, [harmony, ...melody]] of song.bars.entries()) {
     const start = index * song.beats;
     const [first, second = first] = harmony.split(" ");
     let tick = 0;
@@ -74,8 +74,29 @@ export function renderRecord(ctx, song) {
         note(chord[4] + 12, at + 2 / 3, 0.25, 0.027, "bell");
       });
     }
-  });
+    yield;
+  }
   return buffer;
+}
+
+export function renderRecord(ctx, song) {
+  const bars = renderBars(ctx, song);
+  let step = bars.next();
+  while (!step.done) step = bars.next();
+  return step.value;
+}
+
+// Dựng dần từng ô nhịp, nghỉ giữa chừng để khung hình không khựng.
+export async function renderRecordSoftly(ctx, song) {
+  const bars = renderBars(ctx, song);
+  for (;;) {
+    const until = performance.now() + 5;
+    while (performance.now() < until) {
+      const step = bars.next();
+      if (step.done) return step.value;
+    }
+    await new Promise((next) => setTimeout(next, 12));
+  }
 }
 
 export function playRecord(ctx, song, destination = ctx.destination) {

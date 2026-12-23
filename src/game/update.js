@@ -5,6 +5,8 @@ import { applySceneSwitch, endTransition, exitHouseToGarden } from "./scene.js";
 import { yard, spot, updateYard, updateSnowSpot, updateSnowIntro } from "./snow-yard.js";
 import { snowman } from "./snowman.js";
 import { santa, updateSanta } from "./santa.js";
+import { updateGardenSounds } from "./garden-sounds.js";
+import { WINTER } from "../data/season.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { readMove } from "./controls.js";
 import { player, spawnDust, pets, namNpc, roomState, particles } from "./entities.js";
@@ -286,7 +288,7 @@ export function updateGame(dt) {
           emitGardenEvent("garden:first-move", { x: Math.round(player.x), y: Math.round(player.y) });
         }
         player.walkPhase += distance / player.speed;
-        SFX.step();
+        SFX.step(currentScene === "room_home" ? "wood" : WINTER ? "snow" : "grass");
         dustCooldown -= dt;
         if (dustCooldown <= 0) {
           spawnDust(player.x, player.y);
@@ -304,6 +306,7 @@ export function updateGame(dt) {
       }
     } else {
       updateSanta(dt);
+      updateGardenSounds(dt);
       // Auto-collect outdoor secret items if player walks right over them
       for (const s of SECRETS) {
         if (!progress.secrets.includes(s.id) && Math.hypot(player.x - s.x, player.y - s.y) <= 18) {
@@ -318,6 +321,7 @@ export function updateGame(dt) {
   // Update Nam follower, speech timer & sinking aquarium fish pellets inside room_home
   if (currentScene === "room_home") {
     updateNamFollower(dt);
+    SFX.tvHum(1 - Math.hypot(player.x - ROOM_ACTORS.tv.x, player.y - ROOM_ACTORS.tv.y) / 150);
     // Tăng tốc khi cho ăn mà không đổi đột ngột vị trí đàn cá.
     const fed = performance.now() - roomState.aquariumFeedAt < 4200;
     roomState.feeding += (Number(fed) - roomState.feeding) * followFactor(5, dt);

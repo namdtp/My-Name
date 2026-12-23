@@ -127,6 +127,7 @@ Kịch bản: [`docs/nguoi-tuyet.md`](../docs/nguoi-tuyet.md). Mùa thường `S
 ## Nhìn gần ở Quầy bar, xe tuần lộc, đồ nhỏ trong nhà
 
 - **Cận cảnh quầy:** `src/render/bar-closeups.js` vẽ ảnh, sổ tay, cửa sổ, radio trên chính canvas của quầy. `look()` trong `src/ui/bar.js` bật, `screen()` tự tắt. Cửa sổ theo giờ thật, mùa và pha trăng.
+- **Âm thanh:** `src/core/audio.js` (bộ trộn, `SFX`, `AMBIENT`), `foley.js` (từng tiếng động), `noise-layers.js` (4 lớp tiếng nền đều: suối, tuyết/mưa, gió hàng cây, tiếng ù), `src/game/garden-sounds.js` (mèo, cá, cú/chim, cây thông theo chỗ khách đứng; giãn cách ở `GAPS`). Nút nào không có tiếng riêng thì tự kêu `SFX.tap` (`src/ui/sound-controls.js`).
 - **Ông già Noel bay ngang vườn:** `src/game/santa.js` (khi nào bay, từng nhịp; số chỉnh ở `SANTA_TUNE`), `santa-wishes.js` (khung giờ và rút lời chúc, hàm thuần), `src/render/santa.js`, `src/ui/santa.js` (thiệp), `src/core/santa-music.js`. Chữ ở `SANTA_COPY`. Xem thử: `?santa=1`.
 - **Xe tuần lộc:** `src/render/sleigh.js`, dùng ở kính thiên văn (`callSleigh`) và Cuộn phim. Câu nhắc tới xe nằm ở vị trí `SLEIGH_LINE` trong `content.js`.
 - **Đồ nhỏ trong nhà:** `ROOM_TOYS` (`world.js`), `ROOM_TOY_LINES` (`content.js`), `playToy()` (`interactions.js`). Ba bức tranh chỉ chạm hoặc bấm chuột, không giành nút A.

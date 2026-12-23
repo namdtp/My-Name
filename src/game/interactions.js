@@ -6,14 +6,14 @@ import { player, spawnBurst, pets, spawnHearts, roomState, setNamRoomSpeech } fr
 import { isUiBlocking } from "../ui/overlays.js";
 import { findNearestInteractive, getNextQuestId } from "./collision.js";
 import { currentScene } from "./scene-state.js";
-import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, ROOM_TOY_LINES, UI_TOASTS, THOUGHTS_COPY, POND_COPY } from "../data/content.js";
+import { D, PET_LINES, PET_DIALOGS, TV_CHANNELS, AQUARIUM_LINES, NAM_ROOM_REACTIONS, ROOM_TOY_LINES, UI_TOASTS, THOUGHTS_COPY, POND_COPY, POND_QUOTES } from "../data/content.js";
 import { ROOM_ACTORS, ROOM_TANK, ROOM_TOYS } from "../data/world.js";
 import { openBuildingDialog, openTodolistDialog, openBookshelfDialog } from "../ui/dialogs.js";
 import { openTelescopeViewer } from "../ui/telescope.js";
 import { openSofaBoardGame } from "../ui/board-games.js";
 import { openArcadeCabinet } from "../ui/arcade.js";
 import { exitHouseToGarden, enterNamHouse } from "./scene.js";
-import { isNearPond, tossToPond } from "./pond.js";
+import { isNearPond, sitByPond, tossToPond } from "./pond.js";
 import { getTimeState } from "../render/sky.js";
 import { openFarewell } from "../ui/farewell.js";
 import { openOldBox } from "../ui/old-box.js";
@@ -36,7 +36,7 @@ export function interactAquarium() {
       life: 2.2 + Math.random() * 0.8
     });
   }
-  SFX.plop();
+  SFX.nibble();
   vibrate(10);
   spawnBurst(ROOM_ACTORS.aquarium.x, ROOM_ACTORS.aquarium.y - 34, ["#7ce8ff", "#ffffff", "#ffe159", "#ff8c42"], 12);
   setNamRoomSpeech(NAM_ROOM_REACTIONS.aquarium, 3.2);
@@ -48,7 +48,7 @@ export function interactTv() {
   // Đổi kênh trước rồi mới đọc tên, để lời báo khớp với hình đang hiện trên màn hình.
   roomState.tvChannel = (roomState.tvChannel + 1) % TV_CHANNELS.length;
   const ch = TV_CHANNELS[roomState.tvChannel];
-  SFX.pick();
+  SFX.tvSwitch();
   vibrate(8);
   spawnBurst(ROOM_ACTORS.tv.x, ROOM_ACTORS.tv.y - 24, ["#99d2ff", "#ffe26a", "#ff8fa3"], 8);
   setNamRoomSpeech(NAM_ROOM_REACTIONS.tv, 3.0);
@@ -166,6 +166,7 @@ export function interactNearby(target = findNearestInteractive()) {
       petCount: progress.petCount
     });
     SFX.meow(cat.pitch || 1);
+    SFX.purr();
     vibrate(15);
     spawnHearts(cat.x, cat.y);
     if (cat.id === "muc" && Math.random() < 0.3) {
@@ -175,6 +176,11 @@ export function interactNearby(target = findNearestInteractive()) {
     } else {
       showToast(line, 4000);
     }
+  } else if (target.kind === "seat") {
+    sitByPond(target.seat);
+    SFX.step("wood");
+    vibrate(10);
+    showToast(POND_QUOTES[getTimeState().period], 2200);
   } else if (target.kind === "pond") {
     if (!isNearPond()) return;
     const action = target.action ?? "stone";

@@ -695,7 +695,7 @@ function tick(now) {
       SFX.secret();
       vibrate(14);
     } else if (res.locked) {
-      SFX.pieceMove(false);
+      SFX.blockLock();
     }
     if (res.over) handleTetrisOver();
     renderTetris();
@@ -794,7 +794,7 @@ function doTetrisAction(action) {
     SFX.secret();
     vibrate(14);
   } else if (res.locked) {
-    SFX.pieceMove(false);
+    SFX.blockLock();
   }
   if (res.over) handleTetrisOver();
   renderTetris();

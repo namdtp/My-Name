@@ -195,6 +195,7 @@ export const UI_TOASTS = {
   secretFound: (icon, name, count, note) => `${icon} Nhặt được ${name} · ${count}/3. ${note}`,
   soundOn: "🔊 Đã bật nhạc Giáng sinh 8-bit & tiếng gió đông!",
   soundOff: "🔇 Đã tắt toàn bộ âm thanh",
+  soundTip: "🎧 Sốp bật tiếng lên nha, đi dạo có tiếng mới trọn vẹn!",
   ambientToggle: (on, label) => `${on ? "Đã bật" : "Đã tắt"} ${label}`,
   ambientWoke: (label) => `🔊 Đã bật loa & ${label}`,
   ambientNoteMuted: "🔇 Loa đang tắt — chạm bất kỳ âm thanh nào bên trên để bật ngay!",
@@ -275,6 +276,7 @@ export const POND_COPY = {
   action: "Ném sỏi",
   feed: "Cho cá ăn",
   stone: "Ném sỏi",
+  sit: "Ngồi",
   // Mỗi câu chỉ hiện một lần trong lượt ghé; sau đó để yên cho tiếng nước.
   firstVisit: "Hồi bé, ra ao của bà thì toi có ba việc để làm. Cho cá ăn, câu cá hoặc ném sỏi.",
   firstFeed: "Ê, cả đám kéo tới ăn kìa!",
@@ -1457,7 +1459,11 @@ export const AMBIENT_LABELS = {
   leaves:   "❄️ Gió tuyết",
   crickets: "🔔 Chuông xe tuyết",
   frogs:    "🔥 Lửa lách tách",
-  cat:      "⛪ Chuông nhà thờ xa"
+  cat:      "⛪ Chuông nhà thờ xa",
+  stream:   "💧 Suối dưới băng",
+  flakes:   "🌨️ Tuyết rơi lất phất",
+  pines:    "🌲 Gió qua hàng thông",
+  hush:     "🌙 Tiếng ù êm"
 };
 
 // Lời nhắc cạnh nút A khi khách đứng gần một món trong phòng: [câu nhắc, chữ trên nút].

@@ -6,7 +6,10 @@ export const greenContent = () => ({
     leaves: "🍃 Tiếng lá xào xạc",
     crickets: "🦗 Tiếng dế kêu",
     frogs: "🐸 Tiếng ếch kêu",
-    cat: "🐱 Tiếng mèo kêu"
+    cat: "🐱 Tiếng mèo kêu",
+    stream: "💧 Suối róc rách",
+    flakes: "🌧️ Mưa lất phất",
+    pines: "🌳 Gió qua tán cây"
   },
   AQUARIUM_LINES: {
     2: "🐟 Bên ngoài còn cả một ao nữa đấy."
@@ -339,5 +342,8 @@ export const GREEN_PAGE = [
   ['[data-amb="leaves"]', "", "🍃 Lá xào xạc"],
   ['[data-amb="crickets"]', "", "🦗 Tiếng dế"],
   ['[data-amb="frogs"]', "", "🐸 Tiếng ếch"],
-  ['[data-amb="cat"]', "", "🐱 Mèo kêu"]
+  ['[data-amb="cat"]', "", "🐱 Mèo kêu"],
+  ['[data-amb="stream"]', "", "💧 Suối róc rách"],
+  ['[data-amb="flakes"]', "", "🌧️ Mưa lất phất"],
+  ['[data-amb="pines"]', "", "🌳 Gió tán cây"]
 ];

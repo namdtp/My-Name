@@ -212,7 +212,7 @@ function updateRoll(dt) {
     if (player.moving) {
       const previous = player.walkPhase;
       player.walkPhase += distance / SNOW_TUNE.walk;
-      SFX.step();
+      SFX.step("snow");
       if (Math.floor(player.walkPhase * 5) !== Math.floor(previous * 5)) yard.tracks.push([player.x, player.y, 0]);
     }
   }
