@@ -9,6 +9,7 @@ Theo yêu cầu chủ dự án, bỏ lời báo 🍪 và nút "Không lưu" ở 
 - **Chủ dự án đã được báo và vẫn chọn:** khách không còn được báo hay từ chối trước khi lưu. Thông tin này chỉ còn ở thẻ "đang nhớ" khi chạm ảnh đại diện, kèm nút "Quên mình đi". `CONSENT_VERSION` lên `v3` để phân biệt với khách từng thấy lời báo.
 - **Quên mình đi:** sau khi xóa, bấm OK trong cùng phiên không lưu lại (`forgotten` trong `src/ui/remember.js`). Lần ghé sau hỏi tên lại.
 - **Thư riêng:** bỏ ô "Cho Nam xem số lần mình ghé…". Thư chỉ gồm tên khách tự điền và lời nhắn, không kèm lượt ghé hay vùng. API vẫn nhận `attachProfile` nhưng game không gửi nữa.
+- **Bỏ nút "Thu hồi thư vừa gửi":** khách không tự xóa được thư đã gửi. Thư vẫn tự xóa sau 180 ngày (`MESSAGE_TTL_MS`). API `DELETE /api/messages` còn đó, nhưng game không tạo mã xóa nữa nên thư mới không thu hồi được.
 - **Firebase thật:** chủ dự án đã nối được máy cá nhân với dự án `nam-port`. Vercel và Instagram trên điện thoại thật chưa thử.
 
 ## Bản trước — 2026-12-23 (Claude Code, đưa `feat/winter` vào `feat/firebase-v2`)

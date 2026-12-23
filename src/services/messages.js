@@ -1,6 +1,3 @@
-// Giữ trong RAM phiên hiện tại (game không lưu gì vào localStorage)
-let lastReceipt = null;
-
 export function generateRandomId(prefix = "msg") {
   try {
     const bytes = new Uint8Array(12);
@@ -12,33 +9,12 @@ export function generateRandomId(prefix = "msg") {
   }
 }
 
-export async function sha256HexClient(text) {
-  try {
-    if (!crypto?.subtle) return null;
-    const enc = new TextEncoder().encode(String(text));
-    const buf = await crypto.subtle.digest("SHA-256", enc);
-    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
-  } catch {
-    return null;
-  }
-}
-
-export function getLastSentReceipt() {
-  return lastReceipt;
-}
-
-export function saveLastSentReceipt(receipt) {
-  lastReceipt = receipt || null;
-}
-
 /**
  * Sends a private message to POST /api/messages.
  * Thư chỉ gồm tên khách tự điền và lời nhắn, không kèm số lần ghé hay vùng truy cập.
  */
 export async function sendPrivateMessage({ messageId, alias, body, website = "" }) {
   const id = messageId || generateRandomId("msg");
-  const deleteToken = generateRandomId("del");
-  const deleteTokenHash = await sha256HexClient(deleteToken);
 
   const payload = {
     messageId: id,
@@ -46,7 +22,6 @@ export async function sendPrivateMessage({ messageId, alias, body, website = "" 
     website
   };
   if (alias && alias.trim()) payload.alias = alias.trim();
-  if (deleteTokenHash) payload.deleteTokenHash = deleteTokenHash;
 
   const res = await fetch("/api/messages", {
     method: "POST",
@@ -68,33 +43,5 @@ export async function sendPrivateMessage({ messageId, alias, body, website = "" 
     throw err;
   }
 
-  const receipt = {
-    messageId: data.messageId || id,
-    deleteToken: deleteTokenHash ? deleteToken : null,
-    sentAt: Date.now()
-  };
-  saveLastSentReceipt(receipt);
-  return { ok: true, ...receipt };
-}
-
-export async function recallPrivateMessage({ messageId, deleteToken }) {
-  const res = await fetch("/api/messages", {
-    method: "DELETE",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messageId, deleteToken })
-  });
-  let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    data = null;
-  }
-  if (!res.ok || !data || !data.ok) {
-    const err = new Error(data?.error || "Không thể thu hồi thư lúc này.");
-    err.status = res.status;
-    throw err;
-  }
-  saveLastSentReceipt(null);
-  return { ok: true };
+  return { ok: true, messageId: data.messageId || id };
 }

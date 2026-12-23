@@ -1646,8 +1646,6 @@ export const MAILBOX_COPY = {
   sendingBtn: "⏳ Đang gửi...",
   sentTitle: "✅ Đã gửi thư tới hộp thư riêng của Nam!",
   sentNote: "Cảm ơn sốp đã để lại lời nhắn.",
-  recallBtn: "🗑️ Thu hồi thư vừa gửi",
-  recalledMsg: "🧹 Đã thu hồi và xóa thư vừa gửi khỏi hộp thư.",
   emptyErr: "Sốp viết vài chữ (tối đa 500 ký tự) rồi hẵng gửi nha.",
   offlineErr: "Chưa kết nối được hộp thư lúc này. Lời nhắn vẫn còn nguyên, sốp thử lại sau hoặc nhắn qua Instagram ở trên nha."
 };

@@ -129,15 +129,13 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.mb-submit,
-.mb-recall {
+.mb-submit {
   min-height: 40px;
   font-size: 12px;
 }
-.mb-recall[hidden] { display: none; }
 
 @media (max-width: 355px) {
   .privacy-card { padding: 7px 8px; }
   .mailbox-card { padding: 8px 9px; }
-  .mb-submit, .mb-recall { width: 100%; }
+  .mb-submit { width: 100%; }
 }

@@ -2,9 +2,7 @@ import { MAILBOX_COPY } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import {
   generateRandomId,
-  sendPrivateMessage,
-  recallPrivateMessage,
-  getLastSentReceipt
+  sendPrivateMessage
 } from "../services/messages.js";
 import { SFX } from "../core/audio.js";
 import { vibrate, showToast } from "./hud.js";
@@ -25,7 +23,6 @@ export function mountMailboxComposer(container) {
   if (!container) return;
 
   const defaultAlias = progress.visitorName ? progress.visitorName.slice(0, 40) : "";
-  const existingReceipt = getLastSentReceipt();
 
   const card = document.createElement("section");
   card.className = "mailbox-card";
@@ -54,7 +51,6 @@ export function mountMailboxComposer(container) {
       <div id="mb-status" class="mb-status" role="status" aria-live="polite" hidden></div>
       <div class="mb-actions">
         <button id="mb-submit" type="submit" class="btn btn-primary mb-submit">${MAILBOX_COPY.submitBtn}</button>
-        <button id="mb-recall" type="button" class="btn mb-recall" ${existingReceipt?.deleteToken ? "" : "hidden"}>${MAILBOX_COPY.recallBtn}</button>
       </div>
     </form>
   `;
@@ -71,7 +67,6 @@ export function mountMailboxComposer(container) {
   const hpInput = card.querySelector("#mb-hp");
   const statusEl = card.querySelector("#mb-status");
   const submitBtn = card.querySelector("#mb-submit");
-  const recallBtn = card.querySelector("#mb-recall");
 
   // Reuse the same messageId across retries of the same unsent draft so duplicate network retries never create 2 docs
   let pendingMessageId = generateRandomId("msg");
@@ -107,7 +102,7 @@ export function mountMailboxComposer(container) {
     setStatus("", "");
 
     try {
-      const res = await sendPrivateMessage({
+      await sendPrivateMessage({
         messageId: pendingMessageId,
         alias: aliasInput.value,
         body: cleanBody,
@@ -117,7 +112,6 @@ export function mountMailboxComposer(container) {
       bodyInput.value = "";
       updateCounter();
       pendingMessageId = generateRandomId("msg");
-      if (res.deleteToken) recallBtn.hidden = false;
       setStatus("ok", `${MAILBOX_COPY.sentTitle} ${MAILBOX_COPY.sentNote}`);
       SFX.secret();
       vibrate(18);
@@ -132,26 +126,6 @@ export function mountMailboxComposer(container) {
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = MAILBOX_COPY.submitBtn;
-    }
-  });
-
-  recallBtn.addEventListener("click", async () => {
-    const receipt = getLastSentReceipt();
-    if (!receipt || !receipt.deleteToken) {
-      recallBtn.hidden = true;
-      return;
-    }
-    recallBtn.disabled = true;
-    try {
-      await recallPrivateMessage(receipt);
-      recallBtn.hidden = true;
-      setStatus("ok", MAILBOX_COPY.recalledMsg);
-      SFX.pick();
-      showToast(MAILBOX_COPY.recalledMsg, 2800);
-    } catch (err) {
-      setStatus("error", err.message || "Không thể thu hồi thư lúc này.");
-    } finally {
-      recallBtn.disabled = false;
     }
   });
 }
