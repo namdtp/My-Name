@@ -68,12 +68,14 @@ npm run dev:emulator
    ```bash
    npm run dev
    ```
-   Mở `http://127.0.0.1:8765/`, nhập tên rồi bấm **OK, nhớ mình**, tải lại trang (phải vào thẳng vườn, không hỏi tên) và gửi 1 lá thư thử trong **Hộp thư (phím `5`)** — sau đó mở **Firebase Console → Firestore Database** để xem ngay 3 collection `visitors`, `dailyRegions`, và `messages`.
+   Mở `http://127.0.0.1:8765/`, nhập tên rồi bấm **OK**, tải lại trang (phải vào thẳng vườn, không hỏi tên) và gửi 1 lá thư thử trong **Hộp thư (phím `5`)** — sau đó mở **Firebase Console → Firestore Database** để xem ngay 3 collection `visitors`, `dailyRegions`, và `messages`.
 
    Thử trên điện thoại cùng Wi-Fi: chạy `npm run dev:lan` rồi mở IPv4 của máy tính ở cổng 8765. **Không dùng `python -m http.server`** khi đã có `.env.local`, vì nó cho người cùng mạng tải tệp khóa.
+
+   Kiểm tra nhanh máy chủ đã nối chưa: mở `/api/profile`. Có `"ok":true` là được; báo `Profile service unavailable` là khóa trong `.env.local` sai hoặc thiếu.
 
 ## 4. Khi nào muốn đưa lên Vercel sau này
 
 - Các tệp `api/profile.js`, `api/visits.js`, `api/messages.js`, `api/privacy.js`, `api/maintenance/purge.js` đã đúng chuẩn Vercel Node.js Functions (chỉ dùng **5/12** hàm của gói Hobby).
 - Chỉ cần cấu hình các biến môi trường từ `.env.local` vào **Vercel Project Settings → Environment Variables**, **chỉ chọn Production** để bản Preview không ghi vào dữ liệu thật, rồi deploy lại. `vercel.json` đã đặt sẵn lệnh build ra `dist` (không lộ tài liệu/mã server) và lịch dọn dữ liệu quá hạn mỗi ngày (cần `CRON_SECRET`, chỉ chạy trên Production).
-- Khi chưa có biến môi trường, API trả 503 và game tự chạy như bản tĩnh: không có nút "nhớ mình", không có ô viết thư.
+- Khi chưa có biến môi trường, API trả 503 và game tự chạy như bản tĩnh: không nhớ tên, không có ô viết thư.

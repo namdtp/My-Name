@@ -1627,11 +1627,7 @@ export const THOUGHTS_COPY = {
 };
 
 export const PRIVACY_COPY = {
-  note: "🍪 Bấm “OK, nhớ mình”, Nam sẽ lưu tên, nhân vật, lượt ghé và tỉnh/thành gần đúng để lần sau khỏi điền lại. Không lưu IP, tự xóa sau 90 ngày không ghé.",
   rememberedNote: "🍪 Khu vườn đang nhớ sốp trên trình duyệt này: tên, nhân vật, số lượt ghé và tỉnh/thành gần đúng.",
-  rememberBtn: "OK, nhớ mình ▶",
-  okBtn: "OK ▶",
-  declineBtn: "Không lưu",
   deleteBtn: "🗑️ Quên mình đi",
   deleteConfirm: "Xóa tên, nhân vật và lượt ghé đã lưu trên máy chủ? Thư đã gửi vẫn còn nhưng sẽ gỡ liên kết với sốp.",
   deletedToast: "🧹 Đã xóa dữ liệu của sốp. Lần sau ghé, khu vườn sẽ hỏi tên lại nha.",
@@ -1646,7 +1642,6 @@ export const MAILBOX_COPY = {
   aliasPlaceholder: "Để trống nếu muốn ẩn danh...",
   bodyLabel: "Lời nhắn (1–500 ký tự)",
   bodyPlaceholder: "Chào Nam, mình vừa ghé khu vườn...",
-  attachProfileLabel: "Cho Nam xem số lần mình ghé và vùng truy cập gần nhất cùng thư này",
   submitBtn: "📨 Gửi thư riêng",
   sendingBtn: "⏳ Đang gửi...",
   sentTitle: "✅ Đã gửi thư tới hộp thư riêng của Nam!",

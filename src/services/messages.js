@@ -1,5 +1,3 @@
-import { isAnalyticsEnabled, getGuestToken } from "./consent.js";
-
 // Giữ trong RAM phiên hiện tại (game không lưu gì vào localStorage)
 let lastReceipt = null;
 
@@ -35,21 +33,16 @@ export function saveLastSentReceipt(receipt) {
 
 /**
  * Sends a private message to POST /api/messages.
- * Works regardless of analytics consent; attaches profile ONLY if user explicitly checks attachProfile.
+ * Thư chỉ gồm tên khách tự điền và lời nhắn, không kèm số lần ghé hay vùng truy cập.
  */
-export async function sendPrivateMessage({ messageId, alias, body, attachProfile = false, website = "" }) {
+export async function sendPrivateMessage({ messageId, alias, body, website = "" }) {
   const id = messageId || generateRandomId("msg");
   const deleteToken = generateRandomId("del");
   const deleteTokenHash = await sha256HexClient(deleteToken);
 
-  const canAttach = Boolean(attachProfile && isAnalyticsEnabled());
-  const headers = { "Content-Type": "application/json" };
-  if (canAttach && getGuestToken()) headers["X-Guest-Token"] = getGuestToken();
-
   const payload = {
     messageId: id,
     body,
-    attachProfile: canAttach,
     website
   };
   if (alias && alias.trim()) payload.alias = alias.trim();
@@ -58,7 +51,7 @@ export async function sendPrivateMessage({ messageId, alias, body, attachProfile
   const res = await fetch("/api/messages", {
     method: "POST",
     credentials: "same-origin",
-    headers,
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   });
 

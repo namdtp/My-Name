@@ -1,6 +1,5 @@
 import { MAILBOX_COPY } from "../data/content.js";
 import { progress } from "../core/profile.js";
-import { isAnalyticsEnabled } from "../services/consent.js";
 import {
   generateRandomId,
   sendPrivateMessage,
@@ -25,7 +24,6 @@ function escapeAttr(str) {
 export function mountMailboxComposer(container) {
   if (!container) return;
 
-  const showAttachOpt = isAnalyticsEnabled();
   const defaultAlias = progress.visitorName ? progress.visitorName.slice(0, 40) : "";
   const existingReceipt = getLastSentReceipt();
 
@@ -53,12 +51,6 @@ export function mountMailboxComposer(container) {
           placeholder="${escapeAttr(MAILBOX_COPY.bodyPlaceholder)}"></textarea>
       </div>
       <input id="mb-hp" name="website" type="text" class="mb-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-      ${showAttachOpt ? `
-        <label class="mb-check">
-          <input id="mb-attach" type="checkbox" />
-          <span>${MAILBOX_COPY.attachProfileLabel}</span>
-        </label>
-      ` : ""}
       <div id="mb-status" class="mb-status" role="status" aria-live="polite" hidden></div>
       <div class="mb-actions">
         <button id="mb-submit" type="submit" class="btn btn-primary mb-submit">${MAILBOX_COPY.submitBtn}</button>
@@ -77,7 +69,6 @@ export function mountMailboxComposer(container) {
   const bodyInput = card.querySelector("#mb-body");
   const counterEl = card.querySelector("#mb-counter");
   const hpInput = card.querySelector("#mb-hp");
-  const attachInput = card.querySelector("#mb-attach");
   const statusEl = card.querySelector("#mb-status");
   const submitBtn = card.querySelector("#mb-submit");
   const recallBtn = card.querySelector("#mb-recall");
@@ -120,7 +111,6 @@ export function mountMailboxComposer(container) {
         messageId: pendingMessageId,
         alias: aliasInput.value,
         body: cleanBody,
-        attachProfile: Boolean(attachInput && attachInput.checked),
         website: hpInput.value
       });
       // Reset draft and rotate messageId only AFTER server confirms storage!

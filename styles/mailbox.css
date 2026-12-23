@@ -1,4 +1,4 @@
-/* Thẻ "nhớ mình" trong màn tạo nhân vật (gắn vào #setup-ext-slot) */
+/* Thẻ "đang nhớ" trong màn sửa nhân vật (gắn vào #setup-ext-slot) */
 .remember-card {
   padding: 7px 10px;
   background: rgba(255, 250, 232, 0.72);
@@ -24,13 +24,7 @@
   text-decoration: underline;
   cursor: pointer;
 }
-.asks-remember .setup-foot { flex-direction: column; align-items: stretch; gap: 6px; }
-.asks-remember .setup-foot-note { display: none; }
-.asks-remember .setup-foot-actions { justify-content: flex-end; }
-/* Màn hình thấp: đưa ô tên lên đầu để không bị chân form đẩy khuất */
-@media (max-height: 760px), (max-width: 360px) {
-  .asks-remember .name-card { order: -1; }
-}
+.remember-card[hidden] { display: none; }
 
 /* Private Mailbox Composer inside Hộp thư (phím 5) */
 .mailbox-card {
@@ -112,22 +106,6 @@
   height: 1px;
   opacity: 0;
   pointer-events: none;
-}
-.mb-check {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  font-size: 11px;
-  line-height: 1.35;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-.mb-check input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  margin-top: 1px;
-  flex-shrink: 0;
-  accent-color: #3f8a42;
 }
 .mb-status {
   padding: 7px 9px;

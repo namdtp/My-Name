@@ -2,7 +2,16 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, đưa `feat/winter` vào `feat/firebase-v2`)
+## Trạng thái mới nhất — 2026-12-23 (Claude Code, màn tạo nhân vật chỉ còn nút OK, bỏ ô tick trong thư, `feat/firebase-v2`)
+
+Theo yêu cầu chủ dự án, bỏ lời báo 🍪 và nút "Không lưu" ở màn tạo nhân vật. Bấm **OK** là lưu tên, nhân vật, lượt ghé và tỉnh/thành gần đúng.
+
+- **Chủ dự án đã được báo và vẫn chọn:** khách không còn được báo hay từ chối trước khi lưu. Thông tin này chỉ còn ở thẻ "đang nhớ" khi chạm ảnh đại diện, kèm nút "Quên mình đi". `CONSENT_VERSION` lên `v3` để phân biệt với khách từng thấy lời báo.
+- **Quên mình đi:** sau khi xóa, bấm OK trong cùng phiên không lưu lại (`forgotten` trong `src/ui/remember.js`). Lần ghé sau hỏi tên lại.
+- **Thư riêng:** bỏ ô "Cho Nam xem số lần mình ghé…". Thư chỉ gồm tên khách tự điền và lời nhắn, không kèm lượt ghé hay vùng. API vẫn nhận `attachProfile` nhưng game không gửi nữa.
+- **Firebase thật:** chủ dự án đã nối được máy cá nhân với dự án `nam-port`. Vercel và Instagram trên điện thoại thật chưa thử.
+
+## Bản trước — 2026-12-23 (Claude Code, đưa `feat/winter` vào `feat/firebase-v2`)
 
 Theo yêu cầu chủ dự án, `feat/firebase-v2` giờ có toàn bộ game của `feat/winter` (tới `a822b4e`): phòng lục giác, Chiếc hộp đồ cũ, Cuộn phim, người tuyết, tủ sách 52 câu, cộng phần nhớ tên khách và hộp thư riêng. Chỉ xung đột ở tệp này. `feat/winter`, `feat/memories`, `work`, `main` giữ nguyên và **vẫn không có mã Firebase**.
 

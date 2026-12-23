@@ -1,6 +1,7 @@
-// Lựa chọn "nhớ mình" của phiên hiện tại. Chỉ giữ trong RAM: lần ghé sau, server nhận ra
+// Phiên hiện tại có đang được nhớ hay không. Chỉ giữ trong RAM: lần ghé sau, server nhận ra
 // khách qua cookie HttpOnly đã ký (`nam_guest`), không dùng localStorage hay địa chỉ IP.
-export const CONSENT_VERSION = "v2";
+// v2: khách thấy lời báo và nút "Không lưu" trước khi lưu. v3: bấm OK là lưu, không báo trước.
+export const CONSENT_VERSION = "v3";
 
 const state = { analytics: false, guestToken: null, lastVisitCount: 0 };
 const listeners = new Set();
