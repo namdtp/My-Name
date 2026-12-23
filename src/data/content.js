@@ -18,6 +18,7 @@ import { greenContent } from "./content-green.js";
 //   6. Vườn đam mê (GARDEN_CONTENT, GARDEN_PLANTS, GARDEN_DREAMS, GARDEN_WALKS, ...)
 //   7. Ngoại hình nhân vật, Nam & Nhãn âm thanh nền (APPEARANCE_OPTIONS, ...)
 //   8. Một người bạn mùa đông: nặn người tuyết (SNOWMAN_COPY)
+//   9. Ông già Noel bay ngang và 30 lời chúc (SANTA_COPY)
 // ============================================================================
 
 export { christmasRecords, christmasPlaylist } from "./christmas.js";
@@ -1855,6 +1856,50 @@ export const SNOWMAN_COPY = !WINTER ? null : {
   }
 };
 if (WINTER) FAREWELL_COPY.moments.snowman = () => ["⛄", "Nặn người tuyết cùng Nam."];
+
+// ============================================================================
+// ÔNG GIÀ NOEL BAY NGANG 🎅 (src/game/santa.js, chỉ có trong mùa đông)
+// ============================================================================
+// Lời chúc chỉ hiện từ 22:00 ngày 24/12 tới 22:00 ngày 26/12. Ông xưng "ông", gọi khách là "sốp".
+export const SANTA_COPY = !WINTER ? null : {
+  title: "🎅 Ông già Noel gửi sốp",
+  // Ba câu dẫn theo chuyến bay: nghe tiếng từ xa, thấy xe, rồi xe bay khuất
+  coming: "🔔 Hình như có gì đó đang tới…",
+  seen: "🦌 Ông già Noel kìa! Sốp ngước lên mau!",
+  gone: "✨ Ông bay mất rồi. Toi còn chưa kịp vẫy tay :v",
+  wishes: [
+    "Giáng sinh an lành nha sốp. Tối nay ngủ một giấc thật ngon nghen.",
+    "Chúc sốp có nhiều hôm được về nhà sớm, ăn cơm còn nóng.",
+    "Chúc sốp lúc mệt luôn có người hỏi: “Ăn gì chưa?”",
+    "Chúc sốp tìm lại được món đồ tưởng đã mất, ngay trong túi áo cũ.",
+    "Quà của sốp là một ngày không ai hối. Mở ra lúc nào cũng được.",
+    "Chúc sốp đủ can đảm để bắt đầu, và đủ dịu dàng để nghỉ giữa chừng.",
+    "Chúc người sốp đang nhớ cũng đang nhớ sốp.",
+    "Chúc tay sốp ấm, ly trà sốp nóng, lòng sốp nhẹ.",
+    "Ông coi sổ rồi. Năm nay sốp ngoan, chỉ hơi thức khuya thôi.",
+    "Chúc sốp đi đâu cũng gặp đèn xanh. Lỡ gặp đèn đỏ thì có bài hát hay.",
+    "Chúc sốp bớt lo chuyện chưa tới. Mấy chuyện đó để ông chở đi cho.",
+    "Chúc sốp cười nhiều tới mức chụp hình phải chụp lại vì nhòe.",
+    "Chúc cả nhà sốp mạnh khỏe, bữa cơm nào cũng đủ người.",
+    "Chúc sốp được ôm một cái thật lâu. Chưa có ai thì ôm đỡ con mèo.",
+    "Điều sốp mong cả năm nay, ông ghi vào sổ rồi. Ráng đợi chút nha.",
+    "Chúc sốp được làm việc mình thích mà vẫn đủ tiền uống trà sữa.",
+    "Chúc sốp gặp một người nói chuyện hợp tới quên giờ về.",
+    "Năm qua sốp cố gắng nhiều rồi. Ông thấy hết đó.",
+    "Chúc sốp ngủ đủ giấc, cuối tuần dậy khỏi cần báo thức.",
+    "Chúc những ngày buồn của sốp ngắn thôi, ngắn như ngày mùa đông.",
+    "Chúc sốp có một chuyến đi xa, và có người đợi lúc về.",
+    "Quà ông để dưới gốc thông rồi: một năm mới nhẹ hơn năm cũ.",
+    "Chúc sốp nói được câu muốn nói, với đúng người muốn nghe.",
+    "Chúc tin nhắn sốp chờ tới trước khi điện thoại hết pin.",
+    "Chúc sốp luôn nhớ đường về những nơi làm lòng mình yên.",
+    "Chúc sốp tha được cho mình vài chuyện cũ. Tuyết phủ lên hết rồi.",
+    "Chúc sốp bền bỉ như tuần lộc nhà ông. Bay cả đêm mà vẫn còn tếu.",
+    "Chúc sốp gặp may vào đúng hôm quên mang dù.",
+    "Nếu hôm nay sốp đang một mình, ông bay chậm lại một chút đây.",
+    "Merry Christmas sốp! Cười một cái rồi ông bay tiếp nha."
+  ]
+};
 
 // Mùa thường: đè những câu khác mùa đông lên chính các đối tượng ở trên (xem content-green.js).
 function overlay(target, patch) {

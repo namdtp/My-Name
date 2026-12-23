@@ -8,9 +8,12 @@ import { WORLD_W, WORLD_H, REDUCED_MOTION, ROOM_ACTORS } from "../data/world.js"
 import { UI_TOASTS } from "../data/content.js";
 import { AMBIENT, SFX } from "../core/audio.js";
 import { resetControls } from "./controls.js";
+import { onBackToGarden, stopSanta } from "./santa.js";
 
 // ---- Scene Transition Helpers (outdoor_farm <-> room_home) ----
 export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
+  if (targetScene !== "outdoor_farm") stopSanta();
+  else if (currentScene !== targetScene) onBackToGarden();
   setCurrentScene(targetScene);
   player.x = spawnX;
   player.y = spawnY;

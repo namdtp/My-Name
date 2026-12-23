@@ -1,5 +1,6 @@
 import { SFX, AMBIENT } from "../core/audio.js";
 import { BGM } from "../core/bgm.js";
+import { SANTA_MUSIC } from "../core/santa-music.js";
 import { showToast } from "./hud.js";
 import { loadingActive } from "./customizer.js";
 import { AMBIENT_LABELS as AMB_LABELS, UI_TOASTS } from "../data/content.js";
@@ -20,8 +21,9 @@ export let ambientPopOpen = false;
 
 export function syncAudioUi() {
   const on = SFX.enabled;
-  soundIcon.textContent = on ? "🔊" : "🔇";
-  btnSound.setAttribute("aria-pressed", String(on));
+  const heard = on || SANTA_MUSIC.playing; // nhạc chuyến bay có thể kêu khi loa chưa bật
+  soundIcon.textContent = heard ? "🔊" : "🔇";
+  btnSound.setAttribute("aria-pressed", String(heard));
   for (const btn of [btnArcSound, btnBgSound, btnBarSound, btnPassionSound, btnMemoriesSound]) {
     if (!btn) continue;
     btn.textContent = on ? "🔊" : "🔇";
@@ -55,7 +57,16 @@ export function setAmbientPopOpen(nextOpen) {
   if (btnAmbient) btnAmbient.setAttribute("aria-expanded", String(ambientPopOpen));
 }
 
+SANTA_MUSIC.onChange = syncAudioUi;
+
 export function toggleSound(announce = true) {
+  // Loa chưa bật mà nhạc chuyến bay đang kêu: bấm loa là để tắt nhạc đó.
+  if (!SFX.enabled && SANTA_MUSIC.playing) {
+    SFX.mute();
+    SANTA_MUSIC.stop();
+    if (announce) showToast(UI_TOASTS.soundOff, 1800);
+    return syncAudioUi();
+  }
   const on = SFX.toggle();
   if (on) {
     AMBIENT.start();
@@ -64,6 +75,7 @@ export function toggleSound(announce = true) {
   } else {
     AMBIENT.stop();
     BGM.stop();
+    SANTA_MUSIC.stop();
     if (announce) showToast(UI_TOASTS.soundOff, 1800);
   }
   syncAudioUi();

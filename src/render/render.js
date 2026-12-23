@@ -15,6 +15,9 @@ import { player, pets, particles } from "../game/entities.js";
 import { BUILDINGS, TILE, TREES, WORLD_W, WORLD_H, REDUCED_MOTION, GATE } from "../data/world.js";
 import { drawBuilding, drawTree, STRING_LIGHTS } from "./buildings.js";
 import { drawSnowfall } from "./snow.js";
+import { drawFallingGift, drawSanta, drawSantaMagic, SANTA_W } from "./santa.js";
+import { SANTA_MUSIC } from "../core/santa-music.js";
+import { santa, SANTA_TUNE, GIFT_LANDS } from "../game/santa.js";
 import { WINTER, WINTER_PALETTE, lightColor } from "../data/season.js";
 import { SECRETS, POND_COPY } from "../data/content.js";
 import { drawSecretItem, drawPet } from "./animals.js";
@@ -104,6 +107,25 @@ function visible(b) {
   const x = b.tx * TILE;
   const left = b.isPond ? x - 48 : x - 16;
   return left < camera.x + camera.w && x + b.tw * TILE + 16 > camera.x;
+}
+
+// Vẽ theo khung nhìn chứ không theo bản đồ, để trên điện thoại lúc nào cũng thấy.
+function drawFlyby() {
+  const { t, dir, gift } = santa, half = camera.w / 2;
+  const at = (time) => {
+    const p = time / SANTA_TUNE.flight;
+    const sway = Math.sin(time * 2.2) * 4;
+    return { x: half + dir * (p * 2 - 1) * (half + SANTA_W), y: camera.h * 0.3 - Math.sin(p * Math.PI) * 26 + sway };
+  };
+  const ground = Math.round(camera.h * 0.62);
+  if (REDUCED_MOTION) return drawSanta(ctx, half, camera.h * 0.24, dir, 0, ground);
+  drawSantaMagic(ctx, at, t, dir, SANTA_TUNE.flight, SANTA_MUSIC.playing);
+  if (gift !== null) {
+    const from = at(SANTA_TUNE.flight * SANTA_TUNE.dropAt), p = gift / SANTA_TUNE.fall;
+    drawFallingGift(ctx, from.x + (half - from.x) * p, from.y + 14 + (camera.h * GIFT_LANDS - from.y - 14) * p, gift);
+  }
+  const { x, y } = at(t);
+  drawSanta(ctx, x, y, dir, t, ground);
 }
 
 export function renderGame(ts, timeSec) {
@@ -323,6 +345,8 @@ export function renderGame(ts, timeSec) {
   if (WINTER) drawSnowSpotTop(nearest, timeSec);
 
   ctx.restore();
+
+  if (santa.t !== null && santa.t >= 0) drawFlyby();
 
   // 7b. Cached subtle edge vignette inside the game viewport
   ctx.drawImage(getVignetteCache(camera.w, camera.h), 0, 0);

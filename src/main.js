@@ -25,6 +25,7 @@ import { progress, hydrateProgress, getProgressSnapshot } from "./core/profile.j
 import { hydrateGarden } from "./core/garden.js";
 import { clearLocalGameCache, initNoLocalCacheGuard } from "./core/cache.js";
 import { initRemember } from "./ui/remember.js";
+import { onBackToGarden } from "./game/santa.js";
 import { exposeGardenBridge, emitGardenEvent } from "./core/hooks.js";
 
 // Tự động xóa sạch cache cục bộ ngay khi mở trang (mọi việc lưu bền vững thuộc bản Firebase)
@@ -90,6 +91,9 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
+
+// Đóng quầy bar hay vườn đam mê cũng là ra lại vườn (hai góc này là hộp thoại, không đổi cảnh).
+for (const room of [barRoom, gardenRoom]) room.addEventListener("close", onBackToGarden);
 
 // Boot
 exposeGardenBridge(

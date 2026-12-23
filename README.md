@@ -37,6 +37,7 @@ Từ thư mục chứa `index.html`, chạy `npm ci` một lần rồi `npm run 
 | Bản nhạc chiptune Giáng sinh 8-bit | [src/data/christmas.js](src/data/christmas.js) |
 | Đồ họa & điều khiển Quầy bar, bốc bài Tarot, hóa đơn 0đ | [src/render/bar.js](src/render/bar.js), [src/render/tarot.js](src/render/tarot.js), [src/ui/bar.js](src/ui/bar.js), [src/ui/receipt.js](src/ui/receipt.js) |
 | Đồ họa, mini-game & thẻ PNG Vườn đam mê | [src/render/garden.js](src/render/garden.js), [src/render/garden-cards.js](src/render/garden-cards.js), [src/ui/garden.js](src/ui/garden.js), [src/ui/garden-games.js](src/ui/garden-games.js), [src/core/garden.js](src/core/garden.js) |
+| Ông già Noel bay ngang: 30 lời chúc, tần suất, nhạc | `SANTA_COPY` trong [content.js](src/data/content.js), [src/game/santa.js](src/game/santa.js), [src/core/santa-music.js](src/core/santa-music.js). Xem thử bằng `?santa=1` |
 | Người tuyết: chữ, luật chơi, hình vẽ | `SNOWMAN_COPY` trong [content.js](src/data/content.js), [src/game/snowman.js](src/game/snowman.js) (mọi con số chỉnh cảm giác chơi), [src/render/snowman.js](src/render/snowman.js), [snow-sky.js](src/render/snow-sky.js) (trời sân tuyết), [snow-intro.js](src/render/snow-intro.js) (cảnh mở đầu), [kịch bản](docs/nguoi-tuyet.md) |
 | Bố cục và kiểu hiển thị | [index.html](index.html) và [styles/](styles/) |
 | Tạo nhân vật, HUD, hộp thoại, kính thiên văn, cờ sofa, máy game thùng | [src/ui/](src/ui/) · `customizer.js`, `hud.js`, `dialogs.js`, `telescope.js`, `board-games.js`, `arcade.js` |

@@ -25,7 +25,7 @@
 - **Desktop / màn hình ngang (`>= 720×520` hoặc ngang `>= 680px`):** Hiển thị toàn bộ bản đồ `640×384`, ẩn cụm điều khiển mobile, hỗ trợ phím số `1–5`, hộp thoại căn giữa cổ điển.
 
 ### 2.4. Trợ năng & Tôn trọng người dùng
-- Âm thanh 8-bit **luôn mặc định tắt** khi tải trang.
+- Âm thanh 8-bit **luôn mặc định tắt** khi tải trang. Ngoại lệ duy nhất: nhạc chuyến bay của ông già Noel, xem `src/core/santa-music.js`.
 - Khi `prefers-reduced-motion: reduce` bật: tắt hiệu ứng chữ chạy `.tw`, giảm/dừng chuyển động mây, hạt phấn, đom đóm, nhún nút, bụi bước chân.
 - Modal / Bottom Sheet có `role="dialog"`, `aria-modal="true"`, tự quản lý focus khi mở/đóng, đóng được bằng `Esc`, bấm nền tối hoặc vuốt xuống (mobile).
 

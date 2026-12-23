@@ -5,6 +5,7 @@ import { greenAmbience } from "./ambience-green.js";
 export const SFX = (() => {
   let ctx = null;
   let enabled = false;
+  let mutedByUser = false;
   let lastStepAt = 0;
   let lastTypeAt = 0;
   // Mix buses: effects/ambient go through sfxBus, bar records through musicBus.
@@ -270,6 +271,10 @@ export const SFX = (() => {
 
   return {
     get enabled() { return enabled; },
+    get running() { return ctx?.state === "running"; },
+    // Khách đã tự tay tắt loa trong lượt này: không gì được tự phát nữa.
+    get mutedByUser() { return mutedByUser; },
+    mute() { enabled = false; mutedByUser = true; },
     getCtx() { return ensureCtx(); },
     setEnabled(nextVal) {
       enabled = Boolean(nextVal);
@@ -278,6 +283,7 @@ export const SFX = (() => {
     },
     toggle() {
       enabled = !enabled;
+      mutedByUser = !enabled;
       if (enabled) {
         ensureCtx();
         tone(523, 0.08, "triangle", 0.06, 0);

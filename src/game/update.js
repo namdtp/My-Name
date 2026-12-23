@@ -4,6 +4,7 @@ import { sceneFade, currentScene } from "./scene-state.js";
 import { applySceneSwitch, endTransition, exitHouseToGarden } from "./scene.js";
 import { yard, spot, updateYard, updateSnowSpot, updateSnowIntro } from "./snow-yard.js";
 import { snowman } from "./snowman.js";
+import { santa, updateSanta } from "./santa.js";
 import { isUiBlocking } from "../ui/overlays.js";
 import { readMove } from "./controls.js";
 import { player, spawnDust, pets, namNpc, roomState, particles } from "./entities.js";
@@ -29,7 +30,7 @@ export function activeMotion() {
   if (currentScene === "snow_yard") {
     return yard.nam.moving || Boolean(yard.carry) || snowman.draft?.step === "stack";
   }
-  return pondTosses.length > 0 || Boolean(spot.nam) || (spot.peek > 0 && spot.peek < 1);
+  return (santa.t !== null && !isUiBlocking()) || pondTosses.length > 0 || Boolean(spot.nam) || (spot.peek > 0 && spot.peek < 1);
 }
 
 // Chỗ Nam đứng chờ: trong lối đi rộng quanh sofa, không chắn món nào.
@@ -302,6 +303,7 @@ export function updateGame(dt) {
         exitHouseToGarden();
       }
     } else {
+      updateSanta(dt);
       // Auto-collect outdoor secret items if player walks right over them
       for (const s of SECRETS) {
         if (!progress.secrets.includes(s.id) && Math.hypot(player.x - s.x, player.y - s.y) <= 18) {

@@ -1,0 +1,27 @@
+/* Thiệp chúc của ông già Noel (src/ui/santa.js) */
+#santa-wish {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 5;
+  width: max-content;
+  max-width: min(420px, calc(100% - 24px));
+  padding: 9px 14px 10px;
+  color: #2b180c;
+  background: linear-gradient(90deg, #c62f3a 0 5px, transparent 5px calc(100% - 5px), #c62f3a calc(100% - 5px)) #fff9e4;
+  border: 2px solid #12213d;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #12213d, 0 8px 18px rgba(0, 0, 0, 0.35);
+  font-family: var(--font);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 10px) scale(0.94);
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s 0.3s;
+  pointer-events: none;
+}
+#santa-wish.at-top { top: 12px; bottom: auto; }
+#santa-wish.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+#santa-wish strong { display: block; margin-bottom: 4px; color: #a3202c; font-size: 12px; line-height: 1.5; }
+#santa-wish p { margin: 0; padding: 0; font-size: 14px; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { #santa-wish { transition: none; transform: translate(-50%, 0); } }

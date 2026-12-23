@@ -39,7 +39,7 @@ My-Name/
 3. **Desktop / màn hình ngang:** Hiển thị toàn bộ bản đồ `640×384`, điều khiển bằng `WASD` / mũi tên, `E`/`Enter`/`Space`, phím nhanh `1–5`, hộp thoại căn giữa.
 4. **Dễ cá nhân hóa (1 module nội dung duy nhất):** Toàn bộ nội dung chữ, liên kết, thực đơn Quầy bar, câu chuyện Vườn đam mê, châm ngôn, Todolist, kênh TV và ngoại hình giữ gọn trong **`src/data/content.js`** (`CONTACT`, `D`, `BAR_CONTENT`, `GARDEN_CONTENT`, `BOOK_QUOTES`, `NAM_TODOS`, `TV_CHANNELS`, `SECRETS`, `APPEARANCE_OPTIONS`...).
 5. **Trải nghiệm & Trợ năng:**
-   - Âm thanh Web Audio API (`SFX`) **mặc định TẮT** (`muted`), chỉ bật khi người dùng bấm nút loa.
+   - Âm thanh Web Audio API (`SFX`) **mặc định TẮT** (`muted`), chỉ bật khi người dùng bấm nút loa. Ngoại lệ do chủ dự án yêu cầu: nhạc chuyến bay của ông già Noel (`src/core/santa-music.js`) tự phát rồi tự tắt, trừ khi khách đã tự tay tắt loa.
    - Tôn trọng `prefers-reduced-motion`, dùng `:focus-visible` để không hiện khung focus thô khi chạm cảm ứng, và bọc `localStorage` / `navigator.vibrate` trong `try/catch`.
    - Hộp thoại có `role="dialog"`, `aria-modal="true"`, đóng bằng `Esc`/nền tối/vuốt xuống (mobile), trả focus về đúng phần tử cũ.
 6. **Không động vào Firebase trên `main`:** Giữ nhánh `main` sạch phần backend cho đến khi chuyển sang Phase 2.
