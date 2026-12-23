@@ -27,26 +27,39 @@ export function makeButton(label, action, className = "") {
 }
 
 // width × height: kích thước cảnh theo pixel vẽ tay; scale: độ nét của canvas.
+// fluid: cảnh tự vẽ rộng thêm cho kín khung thay vì chừa dải trống; draw nhận bề ngang mới, spot vẫn tính theo width gốc.
 // exitOnly: chỉ đóng bằng nút hoặc Esc, để khách đang làm dở không lỡ tay chạm nền hay vuốt mà mất chỗ.
-export function openMemoryRoom({ kind, title, width, height, scale = 2, label, draw, onSound, onClose, exitLabel = MEMORY_COPY.exitBtn, exitOnly = false }) {
+export function openMemoryRoom({ kind, title, width, height, scale = 2, label, draw, onSound, onClose, exitLabel = MEMORY_COPY.exitBtn, exitOnly = false, fluid = false }) {
   if (memoryRoom.open) return null;
   setAmbientPopOpen(false);
   resetControls();
   memoryRoom.dataset.kind = kind;
   heading.textContent = title;
   exitButton.textContent = exitLabel;
+  let sceneW = width;
   canvas.width = width * scale;
   canvas.height = height * scale;
   canvas.setAttribute("aria-label", label);
-  view.style.setProperty("--ratio", `${width} / ${height}`);
+  view.style.setProperty("--ratio", width / height);
   view.hidden = false;
   const g = canvas.getContext("2d");
 
+  // Chỉ đổi khi khung đổi cỡ. Số chẵn để tâm cảnh rơi đúng điểm ảnh.
+  function fitScene() {
+    if (!fluid || !view.clientHeight) return;
+    const w = Math.max(width, Math.min(width * 2.5, 2 * Math.round(height * view.clientWidth / view.clientHeight / 2)));
+    if (w === sceneW) return;
+    sceneW = w;
+    canvas.width = w * scale;
+    for (const el of spots.children) placeSpot(el);
+  }
+
   function render(now) {
+    fitScene();
     g.setTransform(scale, 0, 0, scale, 0, 0);
     g.imageSmoothingEnabled = false;
     g.globalAlpha = 1;
-    draw(g, REDUCED_MOTION ? 0 : now / 1000);
+    draw(g, REDUCED_MOTION ? 0 : now / 1000, sceneW);
   }
 
   function screen(headline, message, options = []) {
@@ -64,10 +77,16 @@ export function openMemoryRoom({ kind, title, width, height, scale = 2, label, d
     return row;
   }
 
+  function placeSpot(el) {
+    const [x, y, w, h] = el.sceneBox;
+    Object.assign(el.style, { left: `${(x + (sceneW - width) / 2) / sceneW * 100}%`, top: `${y / height * 100}%`, width: `${w / sceneW * 100}%`, height: `${h / height * 100}%` });
+  }
+
   // Vùng chạm đặt theo tọa độ của cảnh, nên khớp hình ở mọi cỡ màn hình.
   function spot(x, y, w, h, text, action, className = "") {
     const el = makeButton(text, action, className);
-    el.style.cssText = `left:${x / width * 100}%;top:${y / height * 100}%;width:${w / width * 100}%;height:${h / height * 100}%`;
+    el.sceneBox = [x, y, w, h];
+    placeSpot(el);
     spots.append(el);
     return el;
   }

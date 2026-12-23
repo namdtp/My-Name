@@ -272,7 +272,7 @@
 }
 .bar-options small {
   display: block;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.25;
   opacity: 0.9;
@@ -323,7 +323,7 @@
   display: inline-block;
   padding: 2px 7px;
   color: #ffe9a8;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.3;
@@ -341,7 +341,7 @@
 .bar-secret-mood {
   display: inline-block;
   padding: 2px 7px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -448,7 +448,7 @@
   .bar-drink-btn.secret-slot .bar-drink-name::before { content: "✨ "; }
   .bar-drink-btn canvas { width: 24px; }
   #bar-panel button { padding: 4px 6px; line-height: 1.25; }
-  .bar-secret-badge, .bar-secret-mood { font-size: 10px; padding: 1px 6px; }
+  .bar-secret-badge, .bar-secret-mood { font-size: 11px; padding: 1px 6px; }
   .bar-secret-row { font-size: 11px; line-height: 1.34; }
 }
 
@@ -649,7 +649,7 @@
     max-width: 52px;
   }
   .bar-tarot-slot {
-    font-size: 10px;
+    font-size: 11px;
   }
   .bar-tarot-result {
     flex-direction: row;

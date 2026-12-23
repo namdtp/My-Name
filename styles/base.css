@@ -144,7 +144,7 @@ html:where([data-season="green"]), :where([data-season="green"]) body {
   border: 1px solid rgba(255, 224, 138, 0.42);
   color: #ffe28a;
   font-family: var(--font);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
 }
 @media (min-width: 720px) and (min-height: 520px), (orientation: landscape) and (min-width: 680px) {

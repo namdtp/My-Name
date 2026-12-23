@@ -20,7 +20,10 @@ export function resizeLayout() {
   camera.w = isMobileView ? 320 : WORLD_W;
   camera.h = isMobileView ? 320 : WORLD_H;
   if (!isMobileView) camera.x = camera.y = 0;
-  const scale = Math.min(availW / camera.w, availH / camera.h, isMobileView ? 420 / 320 : 1.35);
+  // Màn lớn được phóng tới 2 lần, nhưng quá 1,35 thì phải chừa 84px cho thông báo nằm phía trên khung.
+  const fit = Math.min(availW / camera.w, availH / camera.h);
+  const roomy = Math.min(fit, (wrapH - 84) / camera.h, 2);
+  const scale = isMobileView ? Math.min(fit, 420 / 320) : Math.max(Math.min(fit, 1.35), roomy);
   const width = Math.floor(camera.w * scale);
   const height = Math.floor(camera.h * scale);
 

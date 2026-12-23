@@ -108,7 +108,7 @@
   line-height: 1;
 }
 .action-btn .btn-sub {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -145,7 +145,7 @@
   .joy-knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
   .action-btn { width: 74px; height: 74px; }
   .action-btn .btn-key { font-size: 22px; }
-  .action-btn .btn-sub { font-size: 9.5px; white-space: nowrap; }
+  .action-btn .btn-sub { font-size: 10.5px; white-space: nowrap; }
 }
 
 /* Responsive layout switch: Desktop / Landscape vs Mobile Portrait */

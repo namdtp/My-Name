@@ -44,9 +44,12 @@
 #memories button:hover, #memories-panel a:hover { background: #ffffff26; }
 #memories :is(button, a):focus-visible { outline: 3px solid #ffd247; outline-offset: 2px; }
 #memories-panel:focus { outline: none; }
+/* Chỉ có một việc để bấm thì nút đó là nút chính */
+#memories-panel:not(:has(.memories-photo)) .memories-actions > button:only-child:not(.snow-quiet),
 #memories-panel button.primary { color: #2b180c; background: #ffd247; border-color: #8f5f1c; }
 
-.memories-view { position: relative; flex: 0 1 auto; min-height: 0; aspect-ratio: var(--ratio, 4 / 3); max-height: 56dvh; margin: 0 auto; max-width: 100%; width: 100%; }
+/* Khung luôn đúng tỉ lệ cảnh (--ratio), nên hình không méo và các vùng chạm không lệch. */
+.memories-view { position: relative; flex: none; width: min(100%, calc(56dvh * var(--ratio, 1.333))); aspect-ratio: var(--ratio, 1.333); margin: 0 auto; }
 .memories-view[hidden], .memories-spots[hidden] { display: none; }
 .memories-view canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .memories-spots { position: absolute; inset: 0; overflow: hidden; }
@@ -73,8 +76,25 @@
 .memories-choices button[aria-pressed="true"] { color: #2b180c; background: #ffe29a; border-color: #ffd247; }
 .memories-choices button[aria-pressed="true"]::before { content: "✓ "; }
 .memories-photo { display: grid; place-items: center; margin-top: 12px; }
-.memories-photo canvas { width: min(100%, 232px); height: auto; border: 3px solid #0d0c18; border-radius: 6px; }
+.memories-photo canvas { width: auto; max-width: min(100%, 232px); height: auto; max-height: max(230px, 46dvh); border: 3px solid #0d0c18; border-radius: 6px; }
 #memories-panel p[role="status"] { margin: 8px 0 0; min-height: 1.5em; }
+
+/* Màn rộng: cảnh bên trái, lời và nút bên phải. Nút nằm sát đáy nên không nhảy chỗ khi đổi câu. */
+@media (min-width: 720px) and (min-height: 520px), (orientation: landscape) and (min-width: 680px) {
+  #memories { width: fit-content; max-width: 94vw; }
+  #memories[open] { display: grid; grid-template: auto minmax(0, auto) / auto clamp(280px, 30vw, 340px); }
+  #memories header { grid-column: 1 / -1; }
+  #memories .memories-view { width: min(620px, calc(94vw - clamp(280px, 30vw, 340px) - 8px), calc((100dvh - 100px) * var(--ratio, 1.333))); max-height: none; }
+  #memories-panel { display: flex; flex-direction: column; height: 0; min-height: 100%; padding: 18px; }
+  #memories-panel > * { flex-shrink: 0; }
+  #memories-panel > .memories-actions:last-child { margin-top: auto; padding-top: 14px; }
+  .memories-view[hidden] + #memories-panel { grid-column: 1 / -1; width: min(620px, 90vw); height: auto; min-height: 0; }
+  /* Tấm ảnh: ảnh bên trái, lựa chọn bên phải */
+  #memories-panel:has(> .memories-photo) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-rows: max-content; column-gap: 20px; }
+  #memories-panel > .memories-photo { grid-area: 1 / 1 / span 12; align-self: start; margin: 0; }
+  #memories-panel:has(> .memories-photo) > :not(.memories-photo) { grid-column: 2; }
+  .memories-photo canvas { width: auto; max-width: 260px; max-height: calc(100dvh - 130px); }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   #memories .thought { animation: thoughtDrift 9s ease-in-out var(--drift, 0s) infinite; }

@@ -508,7 +508,7 @@ export const ARCADE_COPY = {
   },
   tetris: {
     intro: "Hôm nay toi rảnh. Mà đã đặt lịch chơi game thì toi cũng tập trung hết sức nhá nhá nhá :v Xoay và xếp khối cho kín hàng để ghi điểm nha.",
-    playing: "Phím mũi tên / WASD để xoay và di chuyển · Space thả nhanh · Hoặc vuốt trên màn hình",
+    playing: "Bấm nút bên dưới hoặc vuốt trên bàn chơi để di chuyển và xoay khối nha.",
     paused: "Đang tạm dừng. Nghỉ tay một nhịp rồi chơi tiếp nhé.",
     over: (score, best) =>
       score > 0 && score >= best

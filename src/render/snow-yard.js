@@ -214,15 +214,15 @@ export function drawSnowCurtain(timeSec) {
   ctx.restore();
 }
 
-// ---- Khung mời chơi và chân dung: góc cây thông trong vườn, phóng 2 lần ----
+// ---- Khung mời chơi và chân dung: góc cây thông trong vườn. Phóng 1,5 lần để thấy trọn ngọn cây ----
 export function drawTreeCorner(g, w, h, time, { friend = null, me = null, draw = null } = {}) {
-  const ox = 256 - w / 4, oy = 150 - h / 2;
+  const zoom = 1.5, ox = 256 - w / zoom / 2, oy = 150 - h / zoom;
   g.save();
-  g.scale(2, 2);
+  g.scale(zoom, zoom);
   g.translate(-ox, -oy);
   g.drawImage(mapCache, 0, 0);
   drawXmasTree(g, time);
-  if (getTimeState().nightFactor > 0.55) px(g, "rgba(16, 24, 64, 0.34)", ox, oy, w, h);
+  if (getTimeState().nightFactor > 0.55) px(g, "rgba(16, 24, 64, 0.34)", ox, oy, w / zoom, h / zoom);
   if (friend) drawFriend(g, 262, 144, friend.look, { ...friend, time, heart: 1 });
   draw?.(g);
   if (me) {

@@ -293,6 +293,10 @@
   .pill { gap: 3px; padding-inline: 5px; }
 }
 
+/* HUD giữ gọn hai hàng, nhưng vùng chạm rộng hơn nút 4px mỗi phía */
+.pill-btn, #btn-avatar { position: relative; }
+.pill-btn::after, #btn-avatar::after { content: ""; position: absolute; inset: -5px -3px; }
+
 /* ===== Winter layer: frosted HUD, snow caps, ornament pips ===== */
 :where([data-season="winter"]) .title-plate {
   position: relative;

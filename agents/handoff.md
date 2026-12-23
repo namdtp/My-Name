@@ -2,7 +2,17 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, màn tạo nhân vật chỉ còn nút OK, bỏ ô tick trong thư, `feat/firebase-v2`)
+## Trạng thái mới nhất — 2026-12-23 (Claude Code, khung người tuyết và rà soát giao diện, `feat/firebase-v2`)
+
+Theo yêu cầu chủ dự án, sửa khung hình bị cắt khi chơi với người tuyết rồi rà lại toàn bộ hộp thoại.
+
+- **Khung người tuyết:** `openMemoryRoom` có thêm `fluid`: cảnh tự vẽ rộng cho kín khung, không còn dải trống hai bên; `draw` nhận thêm bề ngang mới, vùng chạm (`spot`) tự dời theo. Góc cây thông (`drawTreeCorner`) phóng 1,5 lần nên thấy trọn ngọn cây.
+- **Máy tính:** Chiếc hộp đồ cũ, Căn phòng suy nghĩ, Cuộn phim và người tuyết hiện cảnh bên trái, lời và nút bên phải. Bản đồ phóng tới 2 lần trên màn lớn (trước tối đa 1,35), vẫn chừa 84px cho thông báo.
+- **Điện thoại:** nút "Căn lại" nằm dưới "Về vườn", không che nhân vật. Bàn Tetris co theo chiều cao (`--arc-rest` trong `styles/arcade.css`) để hàng nút không bị chân máy che. Bàn cờ cũng co theo ở máy thấp.
+- **Chữ và vùng chạm:** chữ 9–10,5px trong các hộp thoại lên 11px; nút ở bàn cờ, máy game và màn tạo nhân vật cao 40px (máy 320×568 giữ bản gọn). HUD giữ cỡ cũ nhưng vùng chạm rộng thêm.
+- **Chưa kiểm:** điện thoại thật và Instagram thật.
+
+## Bản trước — 2026-12-23 (Claude Code, màn tạo nhân vật chỉ còn nút OK, bỏ ô tick trong thư, `feat/firebase-v2`)
 
 Theo yêu cầu chủ dự án, bỏ lời báo 🍪 và nút "Không lưu" ở màn tạo nhân vật. Bấm **OK** là lưu tên, nhân vật, lượt ghé và tỉnh/thành gần đúng.
 

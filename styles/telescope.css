@@ -62,7 +62,7 @@
   color: #ffe7a8;
 }
 .sky-sub {
-  font-size: 10.5px;
+  font-size: 11px;
   color: #b7c4e6;
 }
 .sky-stage {
@@ -112,7 +112,7 @@
   border-top: 2px solid rgba(201, 146, 75, 0.38);
 }
 .sky-hint {
-  font-size: 10.5px;
+  font-size: 11px;
   color: #9cb0db;
   line-height: 1.35;
 }

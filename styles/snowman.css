@@ -23,6 +23,8 @@
 #yard-act { display: none; left: 50%; transform: translateX(-50%); min-height: 48px; padding: 8px 20px; background: #ffd247; font-size: 15px; white-space: nowrap; }
 /* Lúc dựng không có thanh tiến độ: nút sang góc phải để không che đế người tuyết. */
 .yard-meter[hidden] ~ #yard-act { left: auto; right: 8px; transform: none; }
+/* Nút phụ lúc dựng nằm trên nền trời, vì sát đáy là chỗ khách và Nam đứng. */
+.yard-meter[hidden] ~ #yard-help { top: 58px; bottom: auto; left: auto; right: 8px; }
 #yard-act:hover { background: #ffde73; }
 @media (min-width: 720px) and (min-height: 520px), (orientation: landscape) and (min-width: 680px) {
   #yard-act { display: block; }
@@ -98,8 +100,8 @@
 .app.in-yard .avatar-trigger { cursor: default; }
 
 #memories[data-kind="snowman"] { --m-back: #16264a; --m-head: #1f3565; --m-line: #cfe3ff; }
-#memories[data-kind="snowman"] .memories-view { max-height: 44dvh; background: #1b2150; }
-#memories[data-kind="snowman"] .memories-view canvas { object-fit: contain; }
+/* Cảnh người tuyết tự vẽ rộng cho kín khung (fluid), nên khung được thấp lại để chừa chỗ cho nút. */
+#memories[data-kind="snowman"] .memories-view { flex: 0 1000 auto; width: 100%; min-height: 110px; max-height: 44dvh; }
 #memories[data-kind="snowman"] #memories-panel p { white-space: pre-line; }
 #memories[data-kind="snowman"] #memories-panel button.primary { flex-grow: 1.4; }
 #memories button:disabled { opacity: 0.45; cursor: default; }
@@ -140,9 +142,9 @@
 }
 @keyframes snowPhoto { from { transform: translateY(-28px); opacity: 0; } }
 @media (max-height: 600px) {
-  #memories[data-kind="snowman"] .memories-view { max-height: 34dvh; }
   #memories[data-kind="snowman"] .memories-actions, #memories[data-kind="snowman"] .memories-choices { margin-top: 7px; gap: 6px; }
 }
-/* Lúc đặt tên, chừa chỗ để ô nhập và nút Chọn tên này luôn nằm trong màn hình */
-@media (max-height: 760px) { #memories:has(.snow-name) .memories-view { max-height: 24dvh; } }
-@media (max-height: 600px) { #memories:has(.snow-name) .memories-view { display: none; } }
+@media (min-width: 720px) and (min-height: 520px), (orientation: landscape) and (min-width: 680px) {
+  #memories[data-kind="snowman"] .memories-view { width: min(620px, calc(94vw - clamp(280px, 30vw, 340px) - 8px), calc((100dvh - 100px) * var(--ratio, 1.2))); max-height: none; }
+  #memories .snow-quiet { margin-block: auto; }
+}

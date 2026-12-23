@@ -31,8 +31,8 @@ export function openSnowInvite() {
   }
   snowman.peeked = true;
   const room = openMemoryRoom({
-    kind: "snowman", title: COPY.title, width: 240, height: 150, label: COPY.inviteLabel,
-    draw: (g, time) => drawTreeCorner(g, 240, 150, time, { me: progress.appearance })
+    kind: "snowman", title: COPY.title, width: 240, height: 200, fluid: true, label: COPY.inviteLabel,
+    draw: (g, time, w) => drawTreeCorner(g, w, 200, time, { me: progress.appearance })
   });
   if (!room) return;
   room.screen(COPY.guide, COPY.invite, [
@@ -100,14 +100,14 @@ export function openSnowStudio() {
   let timer = 0;
 
   const room = openMemoryRoom({
-    kind: "snowman", title: COPY.title, width: 240, height: 200, label: COPY.sceneLabel, exitLabel: COPY.exit, exitOnly: true,
-    draw(g, time) {
+    kind: "snowman", title: COPY.title, width: 240, height: 200, fluid: true, label: COPY.sceneLabel, exitLabel: COPY.exit, exitOnly: true,
+    draw(g, time, w) {
       const now = performance.now(), dt = Math.min(0.1, (now - view.last) / 1000);
       view.last = now;
       if (view.holding) fillHeart(dt / SNOW_TUNE.heartSeconds);
       if (view.near) view.together = REDUCED_MOTION ? 1 : Math.min(1, view.together + dt * 1.2);
       const friend = finished ? snowman.done : draft;
-      drawSnowScene(g, 240, 200, {
+      drawSnowScene(g, w, 200, {
         time, me: progress.appearance, together: view.together,
         friend: { look: friend.look, lean: friend.lean, bare: view.bare, heart: finished ? 1 : 0, awake: now < view.wakeUntil },
         draw(u) { // trái tim bay từ tay Nam vào ngực bạn tuyết
@@ -323,8 +323,8 @@ export function openSnowTalk() {
   let changed = false;
   const age = () => (!toss.since ? -1 : REDUCED_MOTION ? Infinity : (performance.now() - toss.since) / 1000);
   const room = openMemoryRoom({
-    kind: "snowman", title: COPY.title, width: 240, height: 200, label: done.name,
-    draw: (g, time) => drawTreeCorner(g, 240, 200, time, {
+    kind: "snowman", title: COPY.title, width: 240, height: 200, fluid: true, label: done.name,
+    draw: (g, time, w) => drawTreeCorner(g, w, 200, time, {
       friend: { ...done, ...(toss.since ? tossPose(age(), toss.side) : {}) },
       draw: (u) => { if (toss.since) drawToss(u, 262, 144, done, age(), toss.side); }
     }),
@@ -355,7 +355,7 @@ export function openSnowTalk() {
   // Ném tuyết: không điểm, không thua. Chạm thẳng vào bạn tuyết cũng ném.
   function aim(line, label) {
     room.spots.replaceChildren();
-    const target = room.spot(60, 30, 130, 160, "", fling);
+    const target = room.spot(70, 48, 118, 146, "", fling);
     target.setAttribute("aria-hidden", "true");
     target.tabIndex = -1;
     room.screen(done.name, line, [[label, fling], [COPY.back, play]]).firstElementChild.classList.add("primary");
