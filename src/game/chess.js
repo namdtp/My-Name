@@ -580,9 +580,9 @@ function alphaBeta(state, depth, alpha, beta, maximizing) {
 export function pickNamChessMove(state) {
   const moves = getAllLegalMoves(state, "b");
   if (!moves.length) return null;
-  // Khai cuộc quen của Nam: Mã g8, bên tay trái Nam và bên phải màn hình của khách
+  // Khai cuộc quen của Nam: Mã b8, bên tay phải Nam và bên trái màn hình của khách
   if (state.moveCount === 1) {
-    const knight = moves.find((m) => m.from.r === 0 && m.from.c === 6 && m.to.r === 2 && m.to.c === 5);
+    const knight = moves.find((m) => m.from.r === 0 && m.from.c === 1 && m.to.r === 2 && m.to.c === 2);
     if (knight) return knight;
   }
   moves.sort((a, b) => scoreMoveOrder(state, b) - scoreMoveOrder(state, a));
