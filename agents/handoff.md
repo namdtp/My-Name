@@ -2,7 +2,16 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, màn tạo nhân vật chỉ còn nút OK, bỏ ô tick trong thư, `feat/firebase-v2`)
+## Trạng thái mới nhất — 2026-12-24 (Claude Code, trang xem thư trên máy của Nam, `feat/inbox`)
+
+Nhánh `feat/inbox` tách từ `feat/firebase-v2` (`0e29c25`), thêm `npm run inbox` để đọc thư tại `http://localhost:8766/`. Không đổi game hay API.
+
+- **Mã:** `scripts/inbox.mjs` (máy chủ) và `scripts/inbox/` (trang). Chỉ đọc, 200 thư mới nhất.
+- **Riêng tư:** chỉ nghe ở `127.0.0.1`, chặn `Host` lạ, thư chỉ hiện dạng chữ, không trả `visitorUid`/`deleteTokenHash`. **Đừng chuyển trang này vào `api/`, `src/` hay `styles/`**: những thư mục đó lên Vercel công khai.
+- **Người gửi** là tên khách tự điền, để trống thì "Ẩn danh". Cố ý không ghép thư với hồ sơ khách.
+- **Production:** chủ dự án đã đưa game có Firebase lên `namthugian.vercel.app`; `/api/profile` trả `ok:true` và lượt ghé đã ghi vào Firestore. Cookie trong Instagram trên điện thoại thật chưa thử.
+
+## Bản trước — 2026-12-23 (Claude Code, màn tạo nhân vật chỉ còn nút OK, bỏ ô tick trong thư, `feat/firebase-v2`)
 
 Theo yêu cầu chủ dự án, bỏ lời báo 🍪 và nút "Không lưu" ở màn tạo nhân vật. Bấm **OK** là lưu tên, nhân vật, lượt ghé và tỉnh/thành gần đúng.
 

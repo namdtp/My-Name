@@ -52,6 +52,7 @@ Từ thư mục chứa `index.html`, chạy `npm ci` một lần rồi `npm run 
 - `work` — Nhánh phát triển và kiểm thử trước khi đưa vào `main`.
 - `feat/memories`, `feat/winter` — Bản game mới nhất, tĩnh, chưa có Firebase.
 - `feat/firebase-v2` — Game của `feat/winter` cộng phần nhớ tên khách, lượt ghé và hộp thư riêng ([hướng dẫn](docs/firebase-setup-spark.md)).
+- `feat/inbox` — `feat/firebase-v2` cộng trang xem thư riêng trên máy của Nam (`npm run inbox`).
 - `feat/firebase-analytics` — Bản thử nghiệm cũ, đã có `feat/firebase-v2` thay thế.
 
 ## Làm việc cùng các hệ thống AI khác

@@ -74,6 +74,10 @@ npm run dev:emulator
 
    Kiểm tra nhanh máy chủ đã nối chưa: mở `/api/profile`. Có `"ok":true` là được; báo `Profile service unavailable` là khóa trong `.env.local` sai hoặc thiếu.
 
+### Đọc thư khách gửi (nhánh `feat/inbox`)
+
+Chạy `npm run inbox` rồi mở `http://localhost:8766/`. Trang hiện tên người gửi, giờ gửi và lời nhắn của 200 thư mới nhất, có ô tìm kiếm. Trang chỉ xem, dùng khóa trong `.env.local`, chỉ mở được trên chính máy đang chạy và không lên Vercel. Muốn xóa thư thì xóa trong Firebase Console.
+
 ## 4. Khi nào muốn đưa lên Vercel sau này
 
 - Các tệp `api/profile.js`, `api/visits.js`, `api/messages.js`, `api/privacy.js`, `api/maintenance/purge.js` đã đúng chuẩn Vercel Node.js Functions (chỉ dùng **5/12** hàm của gói Hobby).

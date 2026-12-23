@@ -42,7 +42,7 @@ function applyTransforms(base, patch, merge) {
  * Minimal Firestore-compatible in-memory store for fast unit tests
  * when running `npm test` without Java/Emulator.
  * Supports serialized `runTransaction`, `.create()`, `.set({ merge })`, `.update()`,
- * `.delete()`, `.where('==' | '<=').limit()`, and `.batch()`.
+ * `.delete()`, `.where('==' | '<=').orderBy().limit()`, and `.batch()`.
  */
 export function createMemoryFirestore() {
   const collections = new Map();
@@ -95,13 +95,16 @@ export function createMemoryFirestore() {
     };
   }
 
-  function makeQuery(colName, filters = [], lim = Infinity) {
+  function makeQuery(colName, filters = [], lim = Infinity, order = null) {
     return {
       where(field, op, value) {
-        return makeQuery(colName, [...filters, { field, op, value }], lim);
+        return makeQuery(colName, [...filters, { field, op, value }], lim, order);
       },
       limit(n) {
-        return makeQuery(colName, filters, n);
+        return makeQuery(colName, filters, n, order);
+      },
+      orderBy(field, dir = "asc") {
+        return makeQuery(colName, filters, lim, { field, sign: dir === "desc" ? -1 : 1 });
       },
       async get() {
         const col = getCol(colName);
@@ -124,8 +127,13 @@ export function createMemoryFirestore() {
               exists: true,
               data: () => cloneVal(data)
             });
-            if (docs.length >= lim) break;
+            if (!order && docs.length >= lim) break;
           }
+        }
+        if (order) {
+          const key = (doc) => toComparable(doc.data()[order.field]);
+          docs.sort((a, b) => order.sign * (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+          docs.splice(lim);
         }
         return {
           empty: docs.length === 0,
@@ -142,6 +150,7 @@ export function createMemoryFirestore() {
         doc: (id) => makeDocRef(name, id),
         where: (field, op, value) => makeQuery(name, [{ field, op, value }]),
         limit: (n) => makeQuery(name, [], n),
+        orderBy: (field, dir) => makeQuery(name).orderBy(field, dir),
         get: () => makeQuery(name).get()
       };
     },
