@@ -60,6 +60,7 @@ function recordMatchOutcome(mode, outcome) {
     saveBoardScores();
     syncScoreBadge();
   }
+  if (mode === "chess") countChessGame();
   emitGardenEvent("garden:boardgame-finish", {
     game: mode,
     outcome,
@@ -78,6 +79,46 @@ let aiThinking = false;
 let aiTimer = null;
 let focusBeforeOpen = null;
 
+// Bí mật: đánh xong đủ số ván cờ vua thì Nam kể một chuyện, mỗi lượt ghé một lần.
+let chessFinished = 0;
+let gameCounted = false; // đi lại sau khi hết ván rồi thắng lần nữa vẫn chỉ tính một ván
+let taleTold = false;
+let taleTimer = null;
+
+function countChessGame() {
+  if (gameCounted) return;
+  gameCounted = true;
+  chessFinished += 1;
+  if (taleTold || chessFinished < BOARDGAME_COPY.chess.taleAfter) return;
+  taleTimer = setTimeout(showTale, 1800); // chừa lúc xem kết quả ván cờ
+}
+
+function showTale() {
+  taleTimer = null;
+  if (!boardGameOpen || activeMode !== "chess") return;
+  taleTold = true;
+  const card = document.createElement("div");
+  card.className = "bg-tale";
+  card.setAttribute("role", "status");
+  for (const line of BOARDGAME_COPY.chess.tale) {
+    const p = document.createElement("p");
+    p.textContent = line;
+    card.append(p);
+  }
+  const again = document.createElement("button");
+  again.type = "button";
+  again.className = "btn btn-primary";
+  again.textContent = BOARDGAME_COPY.chess.taleAgain;
+  again.addEventListener("click", (e) => {
+    e.stopPropagation();
+    btnReset.click();
+  });
+  card.append(again);
+  boardStage.append(card);
+  SFX.pick();
+  again.focus({ preventScroll: true });
+}
+
 const PIECE_NAMES_VI = BOARDGAME_COPY.pieceNames;
 const NAM_CHESS_REPLY_LINES = BOARDGAME_COPY.chessReplies;
 const NAM_CARO_REPLY_LINES = BOARDGAME_COPY.caroReplies;
@@ -93,6 +134,7 @@ function setStatusText(text, tone = "") {
 }
 
 function clearPendingAi() {
+  clearTimeout(taleTimer);
   if (aiTimer) {
     clearTimeout(aiTimer);
     aiTimer = null;
@@ -444,6 +486,7 @@ if (boardStage) {
 if (btnUndo) {
   btnUndo.addEventListener("click", () => {
     if (aiThinking) return;
+    clearPendingAi();
     SFX.pick();
     if (activeMode === "chess") {
       chessState = undoChessMove(chessState);
@@ -464,6 +507,7 @@ if (btnReset) {
     SFX.open();
     if (activeMode === "chess") {
       chessState = createChessState();
+      gameCounted = false;
       chessSelected = null;
       chessLegalTargets = [];
       setNamMessage(BOARDGAME_COPY.chess.reset);

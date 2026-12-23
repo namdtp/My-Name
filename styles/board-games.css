@@ -219,9 +219,47 @@
 }
 
 .bg-stage {
+  position: relative;
   width: 100%;
   display: flex;
   justify-content: center;
+}
+
+/* Chuyện Nam kể sau ván cờ vua thứ ba: tờ giấy nhỏ đặt lên bàn cờ */
+.bg-tale {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(92%, 300px);
+  height: fit-content;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 14px 16px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 3px solid var(--wood);
+  border-radius: 12px;
+  box-shadow: 0 6px 0 rgba(26, 17, 24, 0.45);
+  animation: bg-tale-in 0.35s ease-out;
+}
+.bg-tale p {
+  margin: 0 0 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bg-tale .btn {
+  min-height: 44px;
+}
+@media (max-width: 350px) {
+  .bg-tale { width: 100%; padding: 8px 10px; }
+  .bg-tale p { margin-bottom: 6px; font-size: 12px; line-height: 1.4; }
+}
+@keyframes bg-tale-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-tale { animation: none; }
 }
 
 /* ---- 8x8 Pixel Wooden Chessboard ---- */
