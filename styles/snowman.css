@@ -19,6 +19,14 @@
 .yard-hud button:focus-visible { outline: 3px solid #ffd247; outline-offset: 2px; }
 #yard-help { left: 8px; }
 #yard-skip { right: 8px; }
+/* Nút thay cho nút A: chỉ hiện đúng khi styles/controls.css ẩn .mobile-controls. */
+#yard-act { display: none; left: 50%; transform: translateX(-50%); min-height: 48px; padding: 8px 20px; background: #ffd247; font-size: 15px; white-space: nowrap; }
+/* Lúc dựng không có thanh tiến độ: nút sang góc phải để không che đế người tuyết. */
+.yard-meter[hidden] ~ #yard-act { left: auto; right: 8px; transform: none; }
+#yard-act:hover { background: #ffde73; }
+@media (min-width: 720px) and (min-height: 520px), (orientation: landscape) and (min-width: 680px) {
+  #yard-act { display: block; }
+}
 #yard-line {
   position: absolute;
   top: 8px;

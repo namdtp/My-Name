@@ -24,7 +24,7 @@ import {
 } from "./navigation.js";
 import { enterNamHouse, exitHouseToGarden, skipTransition } from "./scene.js";
 import { snowman } from "./snowman.js";
-import { leaveYard, tapYard, pressYardHelp } from "./snow-yard.js";
+import { leaveYard, tapYard, pressYard, pressYardHelp } from "./snow-yard.js";
 import { bindYardHud } from "../ui/yard-hud.js";
 import { WINTER } from "../data/season.js";
 import { isUiBlocking, trapFocusIn } from "../ui/overlays.js";
@@ -64,7 +64,7 @@ function openShortcut(id) {
 }
 
 export function bindInput() {
-  bindYardHud(pressYardHelp, skipTransition);
+  bindYardHud(pressYardHelp, skipTransition, () => { if (!isUiBlocking()) pressYard(); });
   bindPondActions(() => interactNearby({ kind: "pond", action: "feed" }));
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && sceneFade.active && sceneFade.snow) {

@@ -9,14 +9,16 @@ const line = document.getElementById("yard-line");
 const meter = document.getElementById("yard-meter");
 const meterText = document.getElementById("yard-meter-text");
 const help = document.getElementById("yard-help");
+const act = document.getElementById("yard-act"); // thay nút A trên màn hình không có cần gạt
 const skip = document.getElementById("yard-skip");
 const gardenExit = sceneExitBtn?.textContent;
 const gardenExitLabel = sceneExitBtn?.getAttribute?.("aria-label");
 
-export function bindYardHud(onHelp, onSkip) {
+export function bindYardHud(onHelp, onSkip, onAct) {
   if (!COPY) return;
   skip.textContent = COPY.skip;
   help.addEventListener("click", () => { onHelp(); help.blur(); });
+  act.addEventListener("click", () => { onAct(); act.blur(); });
   skip.addEventListener("click", () => { onSkip(); skip.blur(); });
 }
 
@@ -27,12 +29,13 @@ export function syncYardHud() {
   app.classList.toggle("snow-intro", intro);
   app.classList.toggle("in-yard", inYard || Boolean(sceneFade.snow));
   hud.hidden = !inYard && !sceneFade.snow;
-  line.hidden = meter.hidden = help.hidden = true;
+  line.hidden = meter.hidden = help.hidden = act.hidden = true;
   if (intro && sceneFade.phase === "intro") line.hidden = !line.textContent;
   if (inYard && !sceneFade.active) {
     line.hidden = !line.textContent;
     meter.hidden = !meterText.textContent;
     help.hidden = !help.textContent;
+    act.hidden = !act.textContent;
   }
   skip.hidden = !(sceneFade.active && sceneFade.snow);
   btnProgress.disabled = btnAvatar.disabled = inYard;
@@ -48,6 +51,11 @@ export function setYardLine(text) {
 export function setYardHelp(label) {
   if (help.textContent === label) return;
   help.textContent = label;
+  syncYardHud();
+}
+export function setYardAct(label) {
+  if (act.textContent === label) return;
+  act.textContent = label;
   syncYardHud();
 }
 export function setYardMeter(text, ratio = 0) {

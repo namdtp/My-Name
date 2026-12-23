@@ -152,6 +152,7 @@ const only = process.argv[4]; // ví dụ 390x680, để chạy riêng một c�
       if (honest) await push();
       else await steer("right", `({ snowman }) => { const d = snowman.draft; return d.rolled[d.part] >= [420, 300, 180][d.part]; }`);
       ok(`ball ${part} ready`, (await page.locator("#yard-meter-text").textContent()).includes("100%"));
+      ok(`action button only without the A button, ball ${part}`, (await page.locator("#yard-act").isVisible()) === !mobile);
       if (part === 1) await shot("ready");
       await press();
       await until(`ball ${part} brought`, `({ snowman, yard }) => !yard.carry && (snowman.draft.step === "stack" || snowman.draft.part === ${part + 1})`);
@@ -372,6 +373,83 @@ const only = process.argv[4]; // ví dụ 390x680, để chạy riêng một c�
     return good;
   }
 
+  // Máy tính bảng và máy tính không có nút A: lăn và dựng trọn vẹn chỉ bằng chuột hoặc ngón tay, không đụng bàn phím
+  async function pointerOnly(width, height, touch) {
+    const name = `pointer ${width}x${height}`, bad = [], errors = [];
+    const ok = (what, value) => { if (!value) bad.push(what); };
+    const page = await (await browser.newContext({ viewport: { width, height }, hasTouch: touch })).newPage();
+    seen[name] = { page, bad, errors };
+    page.setDefaultTimeout(6000);
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`${base}?season=winter`);
+    await page.waitForSelector("#loading-screen.hidden", { state: "attached" });
+    await page.waitForTimeout(300);
+    await page.fill("#visitor-name-input", "Bé Na");
+    await page.locator("#setup-screen .btn-primary").last().click();
+    await page.evaluate(async () => (await import("/src/game/snow-yard.js")).enterYard());
+    const act = page.locator("#yard-act"), hit = (el) => (touch ? el.tap() : el.click());
+    const look = (fn) => page.evaluate(`Promise.all([import("/src/game/snowman.js"), import("/src/game/snow-yard.js"), import("/src/game/entities.js")]).then(([{ snowman }, { yard }, { player }]) => (${fn})({ snowman, yard, player }))`);
+    const until = async (what, fn, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await page.waitForTimeout(60)) if (await look(fn)) return; throw new Error(`chờ mãi không thấy: ${what}`); };
+    const tapGame = async (x, y) => { // tọa độ trong sân 320 × 320
+      const at = await page.evaluate(async ([px, py]) => { const { camera } = await import("/src/core/layout.js"), r = document.getElementById("game").getBoundingClientRect(); return [r.left + (px + (camera.w - 320) / 2) * r.width / camera.w, r.top + (py + (camera.h - 320) / 2) * r.height / camera.h]; }, [x, y]);
+      if (touch) await page.touchscreen.tap(...at); else await page.mouse.click(...at);
+    };
+    const clear = async (what) => { // nút nằm trong khung, đủ to, không đè lên chữ, nút khác hay người tuyết đang dựng
+      if (shots) await page.screenshot({ path: join(shots, `act${width}x${height}-${what}.png`) });
+      ok(`layout: ${what}`, await page.evaluate((stacking) => {
+        const box = (id) => document.getElementById(id), r = box("yard-act").getBoundingClientRect(), f = box("game-frame").getBoundingClientRect();
+        const apart = ["yard-line", "yard-meter", "yard-help", "scene-exit-btn"].every((id) => { const o = box(id).getBoundingClientRect(); return !o.width || o.right <= r.left || o.left >= r.right || o.bottom <= r.top || o.top >= r.bottom; });
+        return r.height >= 44 && r.left >= f.left && r.right <= f.right && r.bottom <= f.bottom && apart && (!stacking || r.left > f.left + f.width * 0.7);
+      }, what !== "bring"));
+    };
+    await until("intro", `({ snowman }) => snowman.draft`);
+    ok("hidden during the curtain", await act.isHidden());
+    await hit(page.locator("#yard-skip"));
+    ok("no A button here", await page.locator("#btn-action").isHidden());
+
+    for (let part = 0; part < 3; part++) {
+      ok(`hidden at the start of ball ${part}`, await act.isHidden());
+      if (part) await look(`({ snowman }) => { const d = snowman.draft; d.rolled[d.part] = [420, 300, 180][d.part] - 40; }`); // quả đầu lăn đủ quãng
+      for (let turn = 0; turn < 12 && !(await act.isVisible()); turn++) {
+        const right = turn % 2 === 0;
+        await look(`({ snowman, player }) => { player.x = snowman.draft.ball.x ${right ? "-" : "+"} 34; player.y = snowman.draft.ball.y; player.target = null; }`);
+        await tapGame(right ? 304 : 16, await look(`({ snowman }) => snowman.draft.ball.y`));
+        await until("push ends", `({ snowman, player }) => !player.target || snowman.draft.rolled[snowman.draft.part] >= [420, 300, 180][snowman.draft.part]`);
+        const full = await look(`({ snowman }) => snowman.draft.rolled[snowman.draft.part] >= [420, 300, 180][snowman.draft.part]`);
+        await page.waitForTimeout(80);
+        ok(`shown only at 100%, ball ${part}`, (await act.isVisible()) === full);
+      }
+      ok(`bring label ${part}`, (await act.textContent()) === "Đưa về giữa sân");
+      if (part === 0) await clear("bring");
+      await hit(act);
+      await until("carrying", `({ yard }) => yard.carry`);
+      await page.waitForTimeout(80);
+      ok(`hidden while Nam pushes, ball ${part}`, await act.isHidden());
+      await until(`ball ${part} brought`, `({ snowman, yard }) => !yard.carry && (snowman.draft.step === "stack" || snowman.draft.part === ${part + 1})`);
+      await page.waitForTimeout(80);
+    }
+    ok("drop label", (await act.textContent()) === "Đặt xuống" && await act.isVisible());
+    await look(`({ yard, snowman }) => { yard.aim.x = 60; snowman.draft.slips[0] = 1; }`);
+    await hit(act);
+    await until("slipped", `({ snowman, yard }) => snowman.draft.slips[0] === 2 && !yard.fall`);
+    await page.locator("#yard-help").waitFor();
+    await clear("drop");
+    await look(`({ yard }) => { yard.aim.x = 0; yard.aim.t = 0; }`);
+    await hit(act);
+    await until("belly placed", `({ snowman, yard }) => snowman.draft.part === 2 && !yard.wait && !yard.fall`);
+    await look(`({ yard }) => { yard.aim.x = -7.8; yard.aim.t = 0; }`);
+    await hit(act);
+    await until("tilted", `({ yard }) => yard.tilt !== null`);
+    await page.waitForTimeout(80);
+    ok("keep label", (await act.textContent()) === "Giữ dáng này");
+    await clear("keep");
+    await hit(act);
+    await page.locator("#memories-panel button", { hasText: "Chọn đồ" }).waitFor();
+    console.log(`${name}: ${bad.length ? "FAIL " + bad.join("; ") : "ok"}${errors.length ? " | errors: " + errors.join(" | ") : ""}`);
+    await page.context().close();
+    return !bad.length && !errors.length;
+  }
+
   const crash = (name) => async (e) => {
     const { page, bad = [], errors = [] } = seen[name] ?? {};
     if (shots) await page?.screenshot({ path: join(shots, `crash-${name}.png`) }).catch(() => {});
@@ -379,6 +457,8 @@ const only = process.argv[4]; // ví dụ 390x680, để chạy riêng một c�
     return false;
   };
   const results = await Promise.all([...VIEWPORTS.map((v, i) => (only && only !== v.join("x") ? true : run(v, i).catch(crash(v.join("x"))))), green().catch(crash("green")), box().catch(crash("old box"))]);
+  // Chạy sau, để các lượt lăn đủ quãng ở trên không bị quá tải mà hết giờ
+  results.push(...await Promise.all([[1280, 800, false], [820, 1180, true]].map(([w, h, touch]) => (only && only !== `${w}x${h}` ? true : pointerOnly(w, h, touch).catch(crash(`pointer ${w}x${h}`))))));
   await browser.close();
   process.exit(results.every(Boolean) ? 0 : 1);
 })();
