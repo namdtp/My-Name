@@ -2,7 +2,7 @@
 // Tên món, tên luống… lấy từ content.js. Mã lạ thì hiện nguyên mã, không đoán.
 import {
   D, SECRETS, TV_CHANNELS, OLD_BOX_ITEMS, THOUGHT_GROUPS, christmasRecords,
-  BAR_DRINKS, BAR_SECRET_DRINKS, BAR_CONVERSATIONS, BAR_CLASSIC_RECORDS, BAR_CATS, BAR_OBJECTS,
+  BAR_DRINKS, BAR_SECRET_DRINKS, BAR_CONVERSATIONS, BAR_CLASSIC_RECORDS, BAR_CATS, BAR_OBJECTS, BAR_TAROT_CARDS,
   GARDEN_PLANTS, GARDEN_DREAMS, GARDEN_WALKS, GARDEN_DISCOVERIES
 } from "../src/data/content.js";
 
@@ -64,7 +64,7 @@ const TEXT = {
   "bar-story": (d) => `Nghe Nam kể: ${BAR_CONVERSATIONS[d.match(/^talk-(\d+)$/)?.[1]]?.title ?? drinks.find((item) => item.id === d)?.title ?? d}`,
   "bar-object": (d) => (d.startsWith("cat-") ? `Vuốt ${CATS[d.slice(4)] ?? d} ở quầy bar` : `Xem ở quầy bar: ${BAR_OBJECTS[d] ?? d}`),
   "bar-record": (d) => `Mở đĩa nhạc: ${record(d)}`,
-  "tarot-draw": () => "Rút một lá Tarot (không lưu lá nào)",
+  "tarot-draw": (d) => (d ? `Rút lá Tarot: ${BAR_TAROT_CARDS.find((card) => card.art === d)?.name ?? d}` : "Rút một lá Tarot (lúc đó chưa lưu tên lá)"),
   "bar-bill": () => "Lấy hóa đơn quầy bar",
   "garden-plant": (d) => `Ghé luống ${GARDEN_PLANTS[d]?.name ?? d}`,
   "garden-water": (d) => `Tưới ${GARDEN_PLANTS[d]?.name ?? d}`,

@@ -132,7 +132,7 @@ test("Inbox tells which session sent which letters, only for the visitor being o
   const start = Date.parse("2026-12-23T14:00:00Z");
   const session = (uid, from, events) => ({ uid, startedAt: Timestamp.fromMillis(from), lastAt: Timestamp.fromMillis(from + 60_000), consentVersion: "v4", events: events.map((e, seq) => ({ seq, count: 1, at: Timestamp.fromMillis(from + seq * 1000), ...e })) });
   await db.collection("activities").doc("g_na_1").set(session("g_na", start, [{ action: "pet-cat", detail: "muc", count: 3 }, { action: "mail-sent", detail: "msg_a" }, { action: "mail-sent", detail: "msg_b" }]));
-  await db.collection("activities").doc("g_na_2").set(session("g_na", start + 86_400_000, [{ action: "boardgame-finish", detail: "chess:lose:moves-12" }]));
+  await db.collection("activities").doc("g_na_2").set(session("g_na", start + 86_400_000, [{ action: "boardgame-finish", detail: "chess:lose:moves-12" }, { action: "tarot-draw", detail: "fool" }, { action: "tarot-draw" }]));
   await db.collection("activities").doc("g_bo_1").set(session("g_bo", start, [{ action: "cheer" }]));
   const inbox = await open({ getDb: () => db });
   try {
@@ -141,6 +141,7 @@ test("Inbox tells which session sent which letters, only for the visitor being o
     assert.deepEqual(sessions.map((s) => [s.id, s.letterIds]), [["g_na_2", []], ["g_na_1", ["msg_a", "msg_b"]]]);
     assert.deepEqual(sessions[1].events[0], { at: start, text: "Vuốt Mực", count: 3 });
     assert.equal(sessions[0].events[0].text, "Xong ván cờ vua: khách thua Nam, khách đi 12 nước");
+    assert.deepEqual(sessions[0].events.slice(1).map((e) => e.text), ["Rút lá Tarot: The Fool · Kẻ Khờ", "Rút một lá Tarot (lúc đó chưa lưu tên lá)"]);
     for (const id of ["", "a%2Fb", "x".repeat(129)]) assert.equal((await inbox.request(`/history?id=${id}`)).status, 400);
     assert.equal((await inbox.request("/history?id=g_na", { host: "evil.example" })).status, 403);
   } finally {
