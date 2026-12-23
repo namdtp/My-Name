@@ -201,3 +201,15 @@ if (!process.env.ROOM_SEASON) {
     assert.equal(run.status, 0, run.stdout);
   });
 }
+
+test("every shelf quote names its book and author, and the whole shelf passes before one repeats", async () => {
+  const { BOOK_QUOTES } = await import("../src/data/content.js"), { nextBookQuote } = await import("../src/ui/dialogs.js");
+  for (const q of BOOK_QUOTES) assert.ok(q.text && q.book && q.author, JSON.stringify(q));
+  assert.equal(new Set(BOOK_QUOTES.map((q) => q.text)).size, BOOK_QUOTES.length);
+  let last = null;
+  for (let round = 0; round < 5; round++) {
+    const seen = new Set();
+    for (let i = 0; i < BOOK_QUOTES.length; i++) { const q = nextBookQuote(); assert.notEqual(q, last); seen.add(last = q); }
+    assert.equal(seen.size, BOOK_QUOTES.length);
+  }
+});

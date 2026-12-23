@@ -165,9 +165,9 @@ export const DIALOG_COPY = {
   bookshelf: {
     kicker: "Tủ sách của Nam · Bên lò sưởi",
     title: "Mở đại một trang",
-    sign: "Nam",
-    meta: "Lật tiếp để đọc trang khác",
-    nextBtn: "📖 Lật trang khác"
+    meta: "Lật tiếp để đọc cuốn khác",
+    translated: (language) => `dịch từ ${language}`,
+    nextBtn: "📖 Lấy cuốn khác"
   },
   todolist: {
     kicker: "Mảnh giấy ghim trên bảng",
@@ -291,18 +291,27 @@ export const SECRETS = [
 // 4. PHÒNG KHÁCH CỦA NAM (TỦ SÁCH, TODOLIST, TV, BỂ CÁ, KÍNH THIÊN VĂN, CỜ)
 // ============================================================================
 
-// Tủ sách của Nam — mỗi lần mở là một mẩu do Nam kể, không phải câu trích từ sách nào
+// Tủ sách của Nam: câu trích từ sách có thật. Thêm câu mới thì chỉ thêm câu đã đối chiếu được nguồn.
+// text: câu trích, xuống dòng bằng \n · book, author: sách và tác giả · at: chỗ trong sách, người nói.
+// from: có khi câu do tụi mình tự dịch từ bản tiếng nước ngoài, nên có thể khác chữ với sách tiếng Việt đã in.
 export const BOOK_QUOTES = [
-  "Mình lật trúng trang 83. Chưa biết hai người này là ai mà đã muốn biết họ có gặp lại nhau không.",
-  "Có hôm mình muốn đi xa. Có hôm chỉ cần đổi bên đường lúc đi bộ về nhà.",
-  "Mình từng nghĩ phải có chuyện gì hay lắm mới nhắn. Rồi có người gửi đúng một câu “Ăn gì chưa?” mà mình kể hết cả ngày.",
-  "Thử nhớ lại lần gần nhất cậu làm một chuyện lần đầu. Hôm ấy có vui không?",
-  "Mình thích ngồi ở chỗ có thể nhìn thấy người ta đi qua. Ai cũng có một nơi để đến. Hôm ấy mình chọn ngồi đây.",
-  "Có những điều lúc bé mình tưởng ai cũng thế. Ví dụ như tự ngồi đánh cờ với chính mình.",
-  "Nếu được giữ lại mười phút của hôm nay, cậu sẽ chọn đoạn nào?",
-  "Cậu cứ đọc tiếp đi. Mình ngồi cùng một lát, đến đoạn hay thì kể mình nghe.",
-  "Mình muốn có hôm hai đứa đi chợ, mỗi đứa nhớ mua một nửa nguyên liệu. Về tới nhà mới phát hiện cả hai cùng mua hành.",
-  "Chắc mình cũng giống cuốn sách cũ. Cậu ghé đúng một trang nào đó, thấy tò mò thì lật thêm."
+  { text: "Chỉ những kẻ thực sự dám thì mới có thể bay.", book: "Chuyện con mèo dạy hải âu bay", author: "Luis Sepúlveda" },
+  { text: "Thật dễ dàng để chấp nhận và yêu thương một kẻ nào đó giống mình, nhưng để yêu thương ai đó khác mình thực sự rất khó khăn…", book: "Chuyện con mèo dạy hải âu bay", author: "Luis Sepúlveda" },
+  { text: "Người ta chỉ nhìn rõ bằng trái tim. Điều cốt yếu thì mắt không thấy được.", book: "Hoàng tử bé", author: "Antoine de Saint-Exupéry", at: "lời con cáo", from: "tiếng Pháp" },
+  { text: "Điều làm sa mạc đẹp là nó giấu một cái giếng ở đâu đó…", book: "Hoàng tử bé", author: "Antoine de Saint-Exupéry", at: "lời hoàng tử bé", from: "tiếng Pháp" },
+  { text: "Quay về ngày hôm qua cũng chẳng ích gì, vì lúc đó mình là một người khác rồi.", book: "Alice ở xứ sở thần tiên", author: "Lewis Carroll", at: "chương 10, lời Alice", from: "tiếng Anh" },
+  { text: "Hãy bắt đầu từ chỗ bắt đầu, rồi đi tiếp cho tới khi hết. Tới đó thì dừng.", book: "Alice ở xứ sở thần tiên", author: "Lewis Carroll", at: "lời Vua Cơ", from: "tiếng Anh" },
+  { text: "“Pooh này, sáng ngủ dậy câu đầu tiên cậu tự hỏi mình là gì?”\n“Sáng nay ăn gì?” Pooh nói. “Còn cậu, Piglet?”\n“Mình thì hỏi: hôm nay sẽ có chuyện gì hay ho đây?”\nPooh gật gù. “Thì cũng như nhau mà.”", book: "Winnie-the-Pooh", author: "A. A. Milne", from: "tiếng Anh" },
+  { text: "Cháu mừng vì được sống trong một thế giới có những tháng Mười.", book: "Anne tóc đỏ dưới chái nhà xanh", author: "L. M. Montgomery", at: "chương 16, lời Anne", from: "tiếng Anh" },
+  { text: "Nghĩ tới ngày mai là một ngày mới tinh, chưa có lỗi lầm nào trong đó, chẳng phải thích lắm sao?", book: "Anne tóc đỏ dưới chái nhà xanh", author: "L. M. Montgomery", at: "lời Anne", from: "tiếng Anh" },
+  { text: "Chẳng có gì, tuyệt đối chẳng có gì, đáng làm bằng một nửa việc cứ thế loay hoay chơi với mấy con thuyền.", book: "Gió qua rặng liễu", author: "Kenneth Grahame", at: "chương 1, lời Chuột Nước", from: "tiếng Anh" },
+  { text: "Nơi cháu chăm một đóa hồng, cháu ơi,\nthì cây gai chẳng mọc lên được.", book: "Khu vườn bí mật", author: "Frances Hodgson Burnett", at: "chương 27", from: "tiếng Anh" },
+  { text: "Chẳng nơi nào bằng nhà mình.", book: "Phù thủy xứ Oz", author: "L. Frank Baum", at: "chương 4, lời Dorothy", from: "tiếng Anh" },
+  { text: "Cậu đã là bạn của tớ. Riêng điều đó thôi đã là một điều lớn lao rồi.", book: "Charlotte và Wilbur", author: "E. B. White", at: "chương 21, lời Charlotte", from: "tiếng Anh" },
+  { text: "Em thật là một cô bé ngoan.", book: "Totto-chan bên cửa sổ", author: "Kuroyanagi Tetsuko", at: "lời thầy hiệu trưởng Kobayashi" },
+  { text: "Ở đời mà có thói hung hăng bậy bạ, có óc mà không biết nghĩ, sớm muộn rồi cũng mang vạ vào mình đấy!", book: "Dế Mèn phiêu lưu ký", author: "Tô Hoài", at: "lời Dế Choắt" },
+  { text: "Có hai con mèo ngồi bên cửa sổ\nMột con ngồi yên, một con đổi chỗ…", book: "Có hai con mèo ngồi bên cửa sổ", author: "Nguyễn Nhật Ánh" },
+  { text: "Tôi viết cuốn sách này không dành cho trẻ em. Tôi viết cho những ai từng là trẻ em.", book: "Cho tôi xin một vé đi tuổi thơ", author: "Nguyễn Nhật Ánh", at: "bìa sau" }
 ];
 
 // Tấm bảng Todolist Giáng sinh của Nam treo tường trong phòng khách
@@ -1539,7 +1548,7 @@ export const FAREWELL_COPY = {
     tarot: () => ["🔮", "Bốc một lá Tarot."],
     secret: (m) => ["✨", `Nhặt được ${m.count} món bí mật.`],
     fish: () => ["🐠", "Cho cá trong bể ăn."],
-    book: () => ["📖", "Đọc một trang sách cũ."],
+    book: () => ["📖", "Đọc một trang sách trong tủ của Nam."],
     cheer: () => ["💛", "Cổ vũ Nam một câu."],
     oldbox: () => ["📦", "Mở chiếc hộp đồ cũ."],
     thoughts: (m) => ["💭", `Đọc ${m.count} suy nghĩ của Nam.`],

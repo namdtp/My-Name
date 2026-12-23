@@ -129,6 +129,7 @@ Kịch bản: [`docs/nguoi-tuyet.md`](../docs/nguoi-tuyet.md). Mùa thường `S
 - **Cận cảnh quầy:** `src/render/bar-closeups.js` vẽ ảnh, sổ tay, cửa sổ, radio trên chính canvas của quầy. `look()` trong `src/ui/bar.js` bật, `screen()` tự tắt. Cửa sổ theo giờ thật, mùa và pha trăng.
 - **Xe tuần lộc:** `src/render/sleigh.js`, dùng ở kính thiên văn (`callSleigh`) và Cuộn phim. Câu nhắc tới xe nằm ở vị trí `SLEIGH_LINE` trong `content.js`.
 - **Đồ nhỏ trong nhà:** `ROOM_TOYS` (`world.js`), `ROOM_TOY_LINES` (`content.js`), `playToy()` (`interactions.js`). Ba bức tranh chỉ chạm hoặc bấm chuột, không giành nút A.
+- **Tủ sách:** `BOOK_QUOTES` là câu trích từ sách có thật `{ text, book, author, at, from }`. Chỉ thêm câu đã đối chiếu được nguồn; có `from` nghĩa là câu tự dịch, thẻ sẽ ghi "dịch từ tiếng…". `nextBookQuote()` đi hết tủ rồi mới xáo lại.
 - **Pha trăng:** `moonLit()` trong `sky.js` dùng chung cho trời ngoài vườn, kính thiên văn và cửa sổ quầy.
 
 ## Đổi mùa

@@ -47,7 +47,7 @@ test("green overlay leaves no holes in the shared content", () => {
 test("Nam never slips back to calling the visitor \"bạn\"", async () => {
   // Những chữ "bạn" này chỉ người khác hoặc là tên gọi, không gọi khách.
   const other = /[Bb]ạn (mới|tuyết|ấy|mèo|đứng trông|này|gọi toi|mùa đông)|Bạn Tuyết/g;
-  const source = readFileSync(new URL("../src/data/content.js", import.meta.url), "utf8").replace(/export const BAR_TAROT_CARDS = [\s\S]*?\n\];/, "");
+  const source = readFileSync(new URL("../src/data/content.js", import.meta.url), "utf8").replace(/export const (?:BOOK_QUOTES|BAR_TAROT_CARDS) = [\s\S]*?\n\];/g, "");
   const green = readFileSync(new URL("../src/data/content-green.js", import.meta.url), "utf8");
   const slips = `${source}\n${green}\n${html}`.split("\n").filter((line) => !line.trim().startsWith("//") && /\b[Bb]ạn(?=[\s,.!?"<])/.test(line.replace(other, "")));
   assert.deepEqual(slips.map((line) => line.trim().slice(0, 120)), []);
