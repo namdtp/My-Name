@@ -42,6 +42,7 @@ const TEXT = {
   "fish-feed": () => "Cho cá trong bể ăn",
   "tv-channel": (d) => `Xem TV: ${TV_CHANNELS[d - 1]?.name ?? d}`,
   "room-toy": (d) => `Chạm ${TOYS[d] ?? d}`,
+  "tree-gift": () => "Mở quà, được Nam ôm",
   "book-read": () => "Đọc một trang sách",
   "todolist-open": () => "Xem Todolist",
   cheer: () => "Cổ vũ Nam",
