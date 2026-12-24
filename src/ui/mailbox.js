@@ -24,8 +24,6 @@ function escapeAttr(str) {
 export function mountMailboxComposer(container) {
   if (!container) return;
 
-  // Thư chỉ kèm hồ sơ khách khi khách đã được báo (PRIVACY_COPY) và đang được nhớ
-  const linked = isAnalyticsEnabled();
   const defaultAlias = progress.visitorName ? progress.visitorName.slice(0, 40) : "";
 
   const card = document.createElement("section");
@@ -109,6 +107,11 @@ export function mountMailboxComposer(container) {
       return;
     }
 
+    // Hồ sơ có thể vừa lưu xong trong lúc khách đang mở hộp thư.
+    if (!isAnalyticsEnabled()) {
+      setStatus("error", MAILBOX_COPY.profileErr);
+      return;
+    }
     submitBtn.disabled = true;
     submitBtn.textContent = MAILBOX_COPY.sendingBtn;
     setStatus("", "");
@@ -116,14 +119,13 @@ export function mountMailboxComposer(container) {
     const sealed = new Promise((done) => setTimeout(done, pen.ms)); // chờ nghe gói xong thư rồi mới báo
 
     try {
-      await sendPrivateMessage({
+      const sent = await sendPrivateMessage({
         messageId: pendingMessageId,
         alias: aliasInput.value,
         body: cleanBody,
-        website: hpInput.value,
-        attachProfile: linked && isAnalyticsEnabled()
+        website: hpInput.value
       });
-      if (linked) emitGardenEvent("garden:mail-sent", { messageId: pendingMessageId });
+      emitGardenEvent("garden:mail-sent", { messageId: sent.messageId });
       await sealed;
       // Reset draft and rotate messageId only AFTER server confirms storage!
       bodyInput.value = "";
@@ -136,7 +138,9 @@ export function mountMailboxComposer(container) {
     } catch (err) {
       pen.stop();
       // Keep draft untouched so user can retry!
-      const msg = err.status === 429 || (err.status === 400 && err.message)
+      const msg = err.status === 401
+        ? MAILBOX_COPY.profileErr
+        : [400, 409, 429].includes(err.status) && err.message
         ? err.message
         : MAILBOX_COPY.offlineErr;
       setStatus("error", msg);

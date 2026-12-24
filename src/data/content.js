@@ -1649,17 +1649,16 @@ export const THOUGHTS_COPY = {
   leaveBtn: "Tắt đèn bàn, ra ngoài"
 };
 
-// Chỗ DUY NHẤT báo cho khách biết khu vườn lưu gì (màn tạo nhân vật, ngay trên nút OK).
-// Lưu thêm thứ gì mới thì sửa câu này và tăng CONSENT_VERSION để khách quen cũng thấy.
+// Lời báo lượt ghé trên nút OK và trong thông báo cho khách quay lại.
 export const PRIVACY_COPY = {
-  setupNote: "Bấm OK là khu vườn nhớ thông tin, những việc sốp làm và thư sốp gửi để lần sau quay lại. Nam xem được nha.",
-  returningNote: "Khu vườn nhớ thông tin, những việc sốp làm và thư sốp gửi để lần sau quay lại. Nam xem được nha.",
-  saveFailedToast: "Chưa lưu được tên của sốp, lần sau có thể phải điền lại nha."
+  setupNote: "Bấm OK để Nam biết sốp đã ghé nha.",
+  returningNote: "Nam biết sốp đã ghé lại nha.",
+  saveFailedToast: "Chưa lưu được hồ sơ và lượt ghé. Sốp bấm ảnh đại diện để thử lại nha."
 };
 
 export const MAILBOX_COPY = {
   heading: "💌 Viết thư riêng gửi Nam",
-  subtitle: "Thư chỉ Nam đọc được.",
+  subtitle: "Thư gửi kèm hồ sơ và chỉ Nam đọc được.",
   aliasLabel: "Tên hoặc biệt danh",
   aliasPlaceholder: "Tên gì cũng được, miễn sốp thích",
   aliasErr: "Sốp để lại một cái tên hay biệt danh nha, để toi biết gọi là gì.",
@@ -1670,6 +1669,7 @@ export const MAILBOX_COPY = {
   sentTitle: "✅ Đã gửi thư tới hộp thư riêng của Nam!",
   sentNote: "Cảm ơn sốp đã để lại lời nhắn.",
   emptyErr: "Sốp viết vài chữ (tối đa 500 ký tự) rồi hẵng gửi nha.",
+  profileErr: "Sốp bấm ảnh đại diện rồi chọn OK để xác nhận hồ sơ nha.",
   offlineErr: "Chưa kết nối được hộp thư lúc này. Lời nhắn vẫn còn nguyên, sốp thử lại sau hoặc nhắn qua Instagram ở trên nha."
 };
 
