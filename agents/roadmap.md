@@ -38,7 +38,7 @@ Xem chi tiết quy chuẩn tại [`visual-direction.md`](./visual-direction.md):
 - [x] **v1.4.3** — Máy đĩa, radio, sổ tay, ảnh, cửa sổ và Mướp. Âm thanh dùng Web Audio.
 - [x] **v1.4.4** — Hóa đơn 0 đồng có tên, đồ uống và lời nhắn. Lưu PNG 1080×1920 hoặc chia sẻ tệp qua Web Share trên trình duyệt hỗ trợ.
 
-### v1.4.5 · Khách quen — chờ Firebase lưu trữ
+### v2.0 · Khách quen — chờ Firebase lưu trữ
 
 Chỉ triển khai sau khi có lưu trữ Firebase cho từng khách. Hiện tại đơn nước, tâm trạng và hội thoại chỉ tồn tại trong lượt ghé quầy. Tiến trình khám phá 5 góc tiếp tục dùng cơ chế lưu hiện có.
 
@@ -46,20 +46,22 @@ Chỉ triển khai sau khi có lưu trữ Firebase cho từng khách. Hiện t�
 - [ ] Gắn mã ổn định cho đồ uống và câu chuyện. Lưu số lượt ghé, lần gần nhất, món lần trước, số lần gọi mỗi món, chuyện đã nghe và phần thưởng đã mở. Không cần lưu câu trả lời hay tâm trạng.
 - [ ] Tính một lượt khi Nam phục vụ xong ly đầu tiên. Dùng mã lượt duy nhất và giao dịch để không đếm trùng khi gửi lại, mở lại hóa đơn hoặc mạng chập chờn.
 - [ ] Lượt 1 chào khách mới. Lượt 2 hỏi có muốn dùng món cũ. Lượt 3 mở chuyện riêng. Lượt 5 mở đồ uống bí mật. Lượt 10 tặng thư khách quen. Khách vẫn tự chọn món khác.
-- [ ] Kiểm thử mất mạng, thử lại cùng mã lượt, hai tab, chuyển tài khoản, quyền đọc chéo và các mốc 1/2/3/5/10. Nếu Firebase chưa sẵn sàng, vẫn cho chơi trọn luồng v1.4.4.
+- [ ] Kiểm thử mất mạng, thử lại cùng mã lượt, hai tab, chuyển tài khoản, quyền đọc chéo và các mốc 1/2/3/5/10. Nếu Firebase chưa sẵn sàng, vẫn cho chơi trọn luồng v1.5.
 
 ### Các hạng mục tiếp theo
 
+- [x] **Kỷ niệm:** Chiếc hộp đồ cũ, Cuộn phim của chuyến ghé thăm, Căn phòng của những suy nghĩ.
+- [x] **Một người bạn mùa đông:** nặn người tuyết cùng Nam, giai đoạn 0–4 ([kịch bản](../docs/nguoi-tuyet.md)).
+- [x] Người tuyết giai đoạn 5: ném tuyết, đổi đồ, nặn bạn mới, mèo ghé chơi. Còn lại: nhớ bạn tuyết qua các lần ghé (cần Firebase).
+- [x] Chữ thật cho 6 món đồ và 6 nhóm suy nghĩ (lấy từ `docs/ux-writing-v1.md` và ba câu Nam sửa ngày 23/12).
 - [ ] `room_secret` — Tầng hầm / Xưởng bí mật trưng bày Easter eggs & Lá Thư Bí Mật.
 - [ ] **Cá nhân hóa nội dung thật:** Cập nhật đường dẫn Instagram/TikTok/Email thật và các cột mốc cá nhân của Nam trong `D`, `PET_LINES`, `SECRETS`.
 - [ ] **Mùa & thời tiết theo ngày thật + kiểm thử thiết bị thật:** Bật GitHub Pages để test trực tiếp trong trình duyệt tích hợp Instagram (iOS & Android).
 
 ---
 
-## Phase Backend — Đo lường & Firebase (Nhánh `feat/firebase-analytics` — Đã làm sẵn, tạm cất)
+## Phase Backend — Firebase và Vercel
 
-Đã hoàn thiện sẵn trên nhánh `feat/firebase-analytics` (commit `9e51f32`), chạy miễn phí hoàn toàn trên **Firebase Cloud Firestore gói Spark**:
-- Thu thập IP + vị trí gần đúng (fallback `ipwho.is` → `geojs.io` → `ipify`), thiết bị, nhận diện *Instagram In-App Browser*.
-- Đo phễu 5 stage (`0_page_open` → `1_first_move` → `2_exploring` → `3_completed_all` → `4_outbound_click`) + tổng hợp theo ngày `daily_funnel/{YYYY-MM-DD}`.
-- Đã có `firestore.rules` chặt chẽ (chỉ ghi, chặn đọc/xóa công khai), `firestore.indexes.json`, `firebase/tracker.js`, `firebase/demo.html`, 6/6 unit test pass và `docs/firebase-setup-guide.md`.
-- **Khi nào kích hoạt:** Sau khi chốt xong Phase 1 gameplay, chỉ cần merge nhánh `feat/firebase-analytics` vào `main` và gắn 4 hook `FarmTracker` vào `index.html` theo `docs/firebase-setup-guide.md`.
+Xem [kiến trúc tổng thể](../docs/architecture.md) và [lộ trình chi tiết](../docs/firebase-roadmap.md) từ v1.6 đến v2.1. Đề xuất theo thứ tự nền tảng và quyền riêng tư → phiên truy cập và vùng gần đúng → hộp thư riêng → quản trị → khách quen và đồng bộ tự chọn.
+
+Nhánh `feat/firebase-analytics` tại `9e51f32` là bản thử nghiệm. Có thể tham khảo cách đo 5 bước và kiểm thử. Bộ đếm cục bộ tăng mỗi lần khởi tạo, còn dữ liệu IP được lấy qua dịch vụ ngoài và ghi từ trình duyệt. Khi triển khai, tạo nhánh mới từ `main`, kiểm tra quyền phía máy chủ, chống trùng phiên và đánh giá chi phí trước khi phát hành.

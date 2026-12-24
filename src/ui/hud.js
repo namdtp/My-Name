@@ -22,6 +22,11 @@ export function showToast(msg, durationMs = 3400) {
   toastTimer = setTimeout(() => toastEl.classList.remove("show"), durationMs);
 }
 
+export function hideToast() {
+  clearTimeout(toastTimer);
+  toastEl.classList.remove("show");
+}
+
 export function vibrate(ms = 15) {
   try {
     if (navigator.vibrate) navigator.vibrate(ms);
@@ -39,7 +44,9 @@ export function refreshHud() {
     });
   }
   btnProgress.classList.toggle("complete", complete);
-  btnProgress.title = complete ? "Bấm để xem lại Lá Thư Bí Mật" : `Đã ghé ${count}/5 góc`;
+  btnProgress.title = complete
+    ? "Đủ 5 góc rồi! Bấm để xem lại lá thư cuối"
+    : `Đã ghé ${count}/5 góc · Tìm thấy ${progress.secrets.length}/3 bí mật`;
 }
 
 let lastClockMinute = -1;

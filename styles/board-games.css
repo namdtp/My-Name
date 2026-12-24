@@ -54,7 +54,7 @@
   min-width: 0;
 }
 .bg-kicker {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--ink-soft);
@@ -76,16 +76,21 @@
   display: inline-flex;
   gap: 3px;
   padding: 3px;
-  background: rgba(92, 51, 23, 0.14);
   border: 2px solid var(--wood-mid);
   border-radius: 10px;
+}
+:where([data-season="winter"]) .bg-tabs {
+  background: rgba(31, 58, 99, 0.14);
+}
+:where([data-season="green"]) .bg-tabs {
+  background: rgba(92, 51, 23, 0.14);
 }
 .bg-tab {
   font-family: var(--font);
   font-size: 11px;
   font-weight: 700;
-  padding: 5px 8px;
-  min-height: 32px;
+  padding: 5px 9px;
+  min-height: 40px;
   border: 2px solid transparent;
   border-radius: 7px;
   background: transparent;
@@ -135,12 +140,19 @@
 .bg-nam-badge {
   flex-shrink: 0;
   padding: 2px 6px;
-  background: #459641;
   color: #fffbe6;
+  font-size: 11px;
+  font-weight: 700;
+}
+:where([data-season="winter"]) .bg-nam-badge {
+  background: #1f7a4d;
+  border: 1.5px solid #12213d;
+  border-radius: 6px;
+}
+:where([data-season="green"]) .bg-nam-badge {
+  background: #459641;
   border: 1.5px solid #2b180c;
   border-radius: 6px;
-  font-size: 10px;
-  font-weight: 700;
 }
 .bg-nam-speech {
   margin: 0;
@@ -181,9 +193,14 @@
   white-space: nowrap;
 }
 .bg-status-pill.tone-win {
-  background: #d8f5c4;
   border-color: #367d39;
   color: #1f4f22;
+}
+:where([data-season="winter"]) .bg-status-pill.tone-win {
+  background: #e8f7ff;
+}
+:where([data-season="green"]) .bg-status-pill.tone-win {
+  background: #d8f5c4;
 }
 .bg-status-pill.tone-lose {
   background: #fae0d4;
@@ -202,9 +219,47 @@
 }
 
 .bg-stage {
+  position: relative;
   width: 100%;
   display: flex;
   justify-content: center;
+}
+
+/* Chuyện Nam kể sau ván cờ vua thứ hai: tờ giấy nhỏ đặt lên bàn cờ */
+.bg-tale {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(92%, 300px);
+  height: fit-content;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 14px 16px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 3px solid var(--wood);
+  border-radius: 12px;
+  box-shadow: 0 6px 0 rgba(26, 17, 24, 0.45);
+  animation: bg-tale-in 0.35s ease-out;
+}
+.bg-tale p {
+  margin: 0 0 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bg-tale .btn {
+  min-height: 44px;
+}
+@media (max-width: 350px) {
+  .bg-tale { width: 100%; padding: 8px 10px; }
+  .bg-tale p { margin-bottom: 6px; font-size: 12px; line-height: 1.4; }
+}
+@keyframes bg-tale-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-tale { animation: none; }
 }
 
 /* ---- 8x8 Pixel Wooden Chessboard ---- */
@@ -245,6 +300,11 @@
 }
 .chess-sq.is-selected {
   box-shadow: inset 0 0 0 3px #2e8a47;
+}
+:where([data-season="winter"]) .chess-sq.is-selected {
+  background: #e8f7ff !important;
+}
+:where([data-season="green"]) .chess-sq.is-selected {
   background: #d6ed95 !important;
 }
 .chess-sq.is-check {
@@ -252,14 +312,10 @@
   box-shadow: inset 0 0 0 3px #8c1b1b;
 }
 .chess-svg {
-  width: 82%;
-  height: 82%;
+  width: 94%;
+  height: 94%;
   display: block;
   pointer-events: none;
-  filter: drop-shadow(0 1px 0 rgba(26, 17, 24, 0.85)) drop-shadow(0 -1px 0 rgba(26, 17, 24, 0.55));
-}
-.chess-svg.is-b {
-  filter: drop-shadow(0 1px 0 rgba(12, 8, 16, 0.9)) drop-shadow(0 0 1px rgba(255, 244, 214, 0.4));
 }
 .chess-dot {
   position: absolute;
@@ -345,7 +401,7 @@
   gap: 6px;
 }
 .bg-foot .btn {
-  min-height: 38px;
+  min-height: 40px;
   padding: 7px 11px;
   font-size: 12px;
 }
@@ -382,17 +438,17 @@
   .bg-status-pill,
   .bg-score-badge {
     padding: 4px 7px;
-    font-size: 10.5px;
+    font-size: 11px;
   }
   .chess-board,
   .caro-board {
-    width: min(100%, 284px);
+    width: min(100%, 284px, calc(94dvh - 292px));
   }
   .bg-foot {
     padding: 7px 10px max(8px, env(safe-area-inset-bottom));
   }
   .bg-foot .btn {
-    min-height: 36px;
+    min-height: 40px;
     padding: 6px 9px;
     font-size: 11.5px;
   }
@@ -419,12 +475,12 @@
     gap: 4px;
   }
   .bg-foot .btn {
-    min-height: 34px;
+    min-height: 40px;
     padding: 5px 7px;
-    font-size: 10.5px;
+    font-size: 11px;
   }
   .bg-sound-btn {
-    min-width: 34px;
+    min-width: 40px;
     padding: 5px 6px !important;
     font-size: 13px !important;
   }

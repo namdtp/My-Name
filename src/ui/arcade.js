@@ -21,14 +21,14 @@ import { ARCADE_COPY, NAM_ROOM_REACTIONS } from "../data/content.js";
 import { ROOM_ACTORS, REDUCED_MOTION } from "../data/world.js";
 import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
-import { getVisitorName } from "../core/profile.js";
 import { spawnBurst, setNamRoomSpeech } from "../game/entities.js";
 import { emitGardenEvent } from "../core/hooks.js";
 import { setAmbientPopOpen, syncAudioUi, toggleSound } from "./sound-controls.js";
 
-const SCORE_KEY = "nam_arcade_scores_v1";
-
 const overlay = document.getElementById("arcade-overlay");
+const modalEl = document.getElementById("arcade-modal");
+const kickerEl = overlay ? overlay.querySelector(".arc-kicker") : null;
+const titleEl = document.getElementById("arc-title");
 const tabTetris = document.getElementById("arc-tab-tetris");
 const tabMole = document.getElementById("arc-tab-mole");
 const speechEl = document.getElementById("arc-speech");
@@ -54,33 +54,21 @@ const btnRestart = document.getElementById("arc-btn-restart");
 const btnClose = document.getElementById("arc-btn-close");
 const tetrisPad = document.getElementById("arc-tetris-pad");
 
+if (kickerEl && ARCADE_COPY.kicker) kickerEl.textContent = ARCADE_COPY.kicker;
+if (titleEl && ARCADE_COPY.title) titleEl.textContent = ARCADE_COPY.title;
+
 export let arcadeOpen = false;
 
 let activeMode = "tetris"; // "tetris" | "mole"
 const tetrisState = createTetrisState();
 const moleState = createMoleState();
-let bestScores = loadScores();
+// Giữ kỷ lục trong phiên hiện tại (không lưu localStorage; lưu bền vững qua sự kiện ở bản Firebase)
+const bestScores = { tetris: 0, mole: 0 };
 let rafId = null;
 let lastFrameMs = 0;
 let focusBeforeOpen = null;
 
-function loadScores() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SCORE_KEY) || "{}");
-    return {
-      tetris: Number.isFinite(raw.tetris) ? Math.max(0, Math.floor(raw.tetris)) : 0,
-      mole: Number.isFinite(raw.mole) ? Math.max(0, Math.floor(raw.mole)) : 0
-    };
-  } catch {
-    return { tetris: 0, mole: 0 };
-  }
-}
-
-function saveScores() {
-  try {
-    localStorage.setItem(SCORE_KEY, JSON.stringify(bestScores));
-  } catch {}
-}
+function saveScores() {}
 
 function updateBest(mode, score) {
   if (score > bestScores[mode]) {
@@ -102,6 +90,7 @@ function getActiveState() {
 let lastStats;
 function syncStatsAndOverlay() {
   const st = getActiveState();
+  const ov = ARCADE_COPY.overlay;
   const stats = [activeMode, st.status, st.score, st.lines, st.level, st.combo, st.hits,
     activeMode === "mole" ? Math.ceil(st.timeLeft) : 0, bestScores[activeMode]];
   if (lastStats && stats.every((value, i) => value === lastStats[i])) return;
@@ -126,7 +115,7 @@ function syncStatsAndOverlay() {
   if (btnPause) {
     const canToggle = st.status === "playing" || st.status === "paused";
     btnPause.disabled = !canToggle;
-    btnPause.textContent = st.status === "paused" ? "▶ Tiếp" : "⏸ Dừng";
+    btnPause.textContent = st.status === "paused" ? ov.resumeShortBtn : ov.pauseBtn;
   }
 
   if (stageOverlay) {
@@ -134,25 +123,25 @@ function syncStatsAndOverlay() {
     stageOverlay.hidden = !showOv;
     if (showOv) {
       if (st.status === "idle") {
-        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? "🧱 TETRIS" : "🐹 ĐẬP CHUỘT";
+        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? ov.tetrisIdleTitle : ov.moleIdleTitle;
         if (overlayDesc) {
           overlayDesc.textContent = activeMode === "tetris"
-            ? "Xếp kín hàng ngang để ghi điểm!"
-            : `Phản xạ ${MOLE_ROUND_SEC}s · Né bom đỏ!`;
+            ? ov.tetrisIdleDesc
+            : ov.moleIdleDesc(MOLE_ROUND_SEC);
         }
-        if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Bắt đầu";
+        if (btnOverlayPlay) btnOverlayPlay.textContent = ov.playBtn;
       } else if (st.status === "paused") {
-        if (overlayTitle) overlayTitle.textContent = "⏸ TẠM DỪNG";
-        if (overlayDesc) overlayDesc.textContent = "Nghỉ tay một nhịp rồi chơi tiếp nhé!";
-        if (btnOverlayPlay) btnOverlayPlay.textContent = "▶ Tiếp tục";
+        if (overlayTitle) overlayTitle.textContent = ov.pausedTitle;
+        if (overlayDesc) overlayDesc.textContent = ov.pausedDesc;
+        if (btnOverlayPlay) btnOverlayPlay.textContent = ov.resumeBtn;
       } else if (st.status === "over") {
-        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? "GAME OVER" : "HẾT GIỜ!";
+        if (overlayTitle) overlayTitle.textContent = activeMode === "tetris" ? ov.tetrisOverTitle : ov.moleOverTitle;
         if (overlayDesc) {
           overlayDesc.textContent = activeMode === "tetris"
             ? `Điểm: ${tetrisState.score} · Kỷ lục: ${bestScores.tetris}`
             : `Điểm: ${moleState.score} (${moleState.hits} trúng) · Kỷ lục: ${bestScores.mole}`;
         }
-        if (btnOverlayPlay) btnOverlayPlay.textContent = "🔄 Chơi lại";
+        if (btnOverlayPlay) btnOverlayPlay.textContent = ov.replayBtn;
       }
     }
   }
@@ -674,6 +663,22 @@ function renderMole(timeSec) {
   g.restore();
 }
 
+function handleTetrisOver() {
+  SFX.close();
+  vibrate(25);
+  const isNewBest = updateBest("tetris", tetrisState.score);
+  if (isNewBest && tetrisState.score > 0) setNamRoomSpeech(NAM_ROOM_REACTIONS.arcadeRecord, 4.2);
+  emitGardenEvent("garden:arcade-score", {
+    game: "tetris",
+    score: tetrisState.score,
+    lines: tetrisState.lines,
+    level: tetrisState.level,
+    best: bestScores.tetris,
+    isNewBest
+  });
+  setSpeech(ARCADE_COPY.tetris.over(tetrisState.score, bestScores.tetris));
+}
+
 // ---- Main Arcade Frame Loop ----
 function tick(now) {
   if (!arcadeOpen) return;
@@ -683,26 +688,18 @@ function tick(now) {
   if (getActiveState().status !== "playing") return;
 
   if (activeMode === "tetris") {
+    const row = tetrisState.current?.row;
+    const flashing = tetrisState.flashTimer > 0;
     const res = stepTetris(tetrisState, dtMs);
+    // Thao tác phím đã vẽ ngay. Giữa hai nhịp rơi chỉ hiệu ứng xóa hàng thay đổi.
+    if (!flashing && !res.locked && !res.over && row === tetrisState.current?.row) return;
     if (res.cleared > 0) {
       SFX.secret();
       vibrate(14);
     } else if (res.locked) {
-      SFX.pieceMove(false);
+      SFX.blockLock();
     }
-    if (res.over) {
-      SFX.close();
-      vibrate(25);
-      const isNewBest = updateBest("tetris", tetrisState.score);
-      if (isNewBest && tetrisState.score > 0) setNamRoomSpeech(NAM_ROOM_REACTIONS.arcadeRecord, 4.2);
-      emitGardenEvent("garden:arcade-score", {
-        game: "tetris",
-        score: tetrisState.score,
-        best: bestScores.tetris,
-        isNewBest
-      });
-      setSpeech(ARCADE_COPY.tetris.over(tetrisState.score, bestScores.tetris));
-    }
+    if (res.over) handleTetrisOver();
     renderTetris();
   } else {
     const res = stepMole(moleState, dtMs / 1000);
@@ -740,6 +737,11 @@ function startOrResumeActive() {
 }
 
 function restartActive() {
+  const old = getActiveState();
+  if (old.status === "playing" || old.status === "paused") {
+    emitGardenEvent("garden:arcade-quit", { game: activeMode, score: old.score, lines: old.lines, level: old.level, hits: old.hits });
+  }
+  emitGardenEvent("garden:arcade-start", { game: activeMode });
   SFX.open();
   vibrate(10);
   if (activeMode === "tetris") {
@@ -799,13 +801,9 @@ function doTetrisAction(action) {
     SFX.secret();
     vibrate(14);
   } else if (res.locked) {
-    SFX.pieceMove(false);
+    SFX.blockLock();
   }
-  if (res.over) {
-    SFX.close();
-    updateBest("tetris", tetrisState.score);
-    setSpeech(ARCADE_COPY.tetris.over(tetrisState.score, bestScores.tetris));
-  }
+  if (res.over) handleTetrisOver();
   renderTetris();
   syncStatsAndOverlay();
 }
@@ -851,9 +849,8 @@ export function switchArcadeMode(mode) {
   if (molePane) molePane.hidden = isTetris;
 
   const st = getActiveState();
-  const visitor = getVisitorName();
   if (st.status === "idle") {
-    setSpeech(isTetris ? ARCADE_COPY.tetris.intro(visitor) : ARCADE_COPY.mole.intro(visitor));
+    setSpeech(isTetris ? ARCADE_COPY.tetris.intro : ARCADE_COPY.mole.intro);
   } else if (st.status === "paused") {
     setSpeech(isTetris ? ARCADE_COPY.tetris.paused : ARCADE_COPY.mole.paused);
   }
@@ -929,8 +926,7 @@ export function openArcadeCabinet(initialMode = activeMode) {
 
   setTimeout(() => {
     try {
-      if (btnOverlayPlay && !stageOverlay.hidden) btnOverlayPlay.focus({ preventScroll: true });
-      else if (btnClose) btnClose.focus({ preventScroll: true });
+      (modalEl || btnClose)?.focus({ preventScroll: true });
     } catch {}
   }, 25);
 }

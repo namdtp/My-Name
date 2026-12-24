@@ -9,7 +9,7 @@ import {
 } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
 import { vibrate, refreshHud, showToast } from "./hud.js";
-import { APPEARANCE_OPTIONS, LOADING_STEPS } from "../data/content.js";
+import { APPEARANCE_OPTIONS, LOADING_STEPS, UI_TOASTS } from "../data/content.js";
 import { renderHudAvatar } from "../render/avatars.js";
 import { isMobileView } from "../core/layout.js";
 import { mountExtensions, emitGardenEvent } from "../core/hooks.js";
@@ -187,9 +187,9 @@ export function initCustomizerUi() {
 
       const name = getVisitorName();
       if (isEdit) {
-        showToast(`✨ Đã cập nhật nhân vật của ${name}!`, 2400);
+        showToast(UI_TOASTS.profileUpdated(name), 2400);
       } else {
-        showToast(`🌿 Chào ${name}! Ghé Nhà của Nam 🏡 để trò chuyện cùng Nam nhé!`, 3600);
+        showToast(UI_TOASTS.welcomeNew(name), 3600);
       }
     });
   }
@@ -215,7 +215,8 @@ export function openSetupScreen(allowCancel = false) {
   // Avoid auto-focusing text input on mobile so soft keyboard does not cover preview
   setTimeout(() => {
     try {
-      if (!isMobileView && btnSetupOk) btnSetupOk.focus({ preventScroll: true });
+      if (setupForm) setupForm.focus({ preventScroll: true });
+      else if (!isMobileView && btnSetupOk) btnSetupOk.focus({ preventScroll: true });
     } catch (_) {}
   }, 40);
 }
@@ -231,7 +232,8 @@ export function closeSetupScreen(saved = false) {
   }
 }
 
-export function runLoadingSplash() {
+// `ready` (tùy chọn): promise nhận diện khách quen, phải tự có giới hạn thời gian chờ
+export function runLoadingSplash(ready) {
   if (!loadingScreen) {
     loadingActive = false;
     if (!progress.profileSaved) openSetupScreen(false);
@@ -247,14 +249,15 @@ export function runLoadingSplash() {
   }
 
   const finishDelay = REDUCED_MOTION ? 140 : 940;
-  setTimeout(() => {
+  setTimeout(async () => {
+    await ready;
     loadingScreen.classList.add("hidden");
     loadingActive = false;
     if (!progress.profileSaved) {
       openSetupScreen(false);
     } else {
       emitProfileSavedHook("restore");
-      showToast(`🌿 Chào mừng ${getVisitorName()} quay lại khu vườn của Nam!`, 3000);
+      showToast(UI_TOASTS.welcomeBack(getVisitorName()), 3000);
     }
   }, finishDelay);
 }

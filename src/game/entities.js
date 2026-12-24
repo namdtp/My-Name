@@ -18,8 +18,13 @@ export const player = {
 export const roomState = {
   tvChannel: 0,
   aquariumFeedCount: 0,
-  aquariumFeedAt: 0,
-  aquariumPellets: []
+  aquariumFeedAt: -Infinity,
+  swimTime: 0,
+  feeding: 0,
+  aquariumPellets: [],
+  toys: {}, // món nhỏ -> { at: giây bấm gần nhất, count }
+  // Quà dưới cây thông (tree-gift.js). openedAt: giây mở nắp; step: "" | "wait" | "come" | "hold"
+  gift: { openedAt: Infinity, hugs: 0, step: "", t: 0, side: 1, x: 0, y: 0 }
 };
 
 export const namNpc = {
@@ -28,7 +33,6 @@ export const namNpc = {
   dir: "right",
   walkPhase: 0,
   moving: false,
-  trail: [],
   path: [],
   goal: null,
   speech: null,
@@ -47,7 +51,6 @@ export function resetNamFollower(x = 222, y = 196, dir = "right") {
   namNpc.dir = dir;
   namNpc.walkPhase = 0;
   namNpc.moving = false;
-  namNpc.trail.length = 0;
   namNpc.path.length = 0;
   namNpc.goal = null;
   namNpc.speech = null;
@@ -114,6 +117,26 @@ export const pets = [
     waypoints: [
       [274, 232], [312, 246], [341, 267], [332, 294], [282, 298]
     ]
+  },
+  {
+    id: "xam",
+    name: "Xám",
+    coat: "brown_tabby", // Mèo vằn nâu xám, ngực trắng, mắt hổ phách (theo ảnh mẫu)
+    pitch: 0.97,
+    x: 440,
+    y: 330,
+    dir: -1,
+    state: "idle",
+    timer: 1.4,
+    targetX: 470,
+    targetY: 340,
+    followTimer: 0,
+    walkPhase: 3.9,
+    heartTimer: 0,
+    lineIdx: 0,
+    waypoints: [
+      [384, 326], [430, 334], [486, 330], [452, 350], [410, 344]
+    ]
   }
 ];
 
@@ -146,22 +169,6 @@ export function spawnHearts(x, y) {
       color: "#ff5c7a",
       life: 0.95,
       maxLife: 0.95
-    });
-  }
-}
-
-export function spawnNotes(x, y, count = 4) {
-  const cols = ["#ffe26a", "#ff8fa3", "#7ce8ff", "#a7f28a"];
-  for (let i = 0; i < count; i++) {
-    particles.push({
-      x: x + (Math.random() - 0.5) * 26,
-      y: y - 14,
-      vx: (Math.random() - 0.5) * 14,
-      vy: -20 - Math.random() * 14,
-      kind: "note",
-      color: cols[i % cols.length],
-      life: 1.05,
-      maxLife: 1.05
     });
   }
 }

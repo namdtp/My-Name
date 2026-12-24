@@ -53,4 +53,25 @@ const christmas = {
   ]
 };
 
-export const christmasRecords = [silentNight, christmas];
+// Jingle Bells (public domain, James Lord Pierpont 1857). Two ticks per beat.
+const jbA = [
+  ["C", 64,2, 64,2, 64,4], ["C", 64,2, 64,2, 64,4],
+  ["C", 64,2, 67,2, 60,3, 62,1], ["C", 64,8]
+];
+const jbB = [
+  ["F", 65,2, 65,2, 65,3, 65,1], ["F", 65,2, 64,2, 64,2, 64,1, 64,1]
+];
+const jingleBells = {
+  title: "Jingle Bells", bpm: 132, beats: 4, ticks: 2,
+  bars: [
+    ...jbA, ...jbB,
+    ["G", 64,2, 62,2, 62,2, 64,2], ["G", 62,4, 67,4],
+    ...jbA, ...jbB,
+    ["G", 67,2, 67,2, 65,2, 62,2], ["C", 60,8]
+  ]
+};
+
+export const christmasRecords = [silentNight, jingleBells, christmas];
+
+// Danh sách phát lặp vô hạn cho nhạc nền Giáng sinh.
+export const christmasPlaylist = [silentNight, jingleBells, christmas];

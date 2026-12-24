@@ -15,18 +15,17 @@ import {
   undoCaroMove,
   pickNamCaroMove
 } from "../game/caro.js";
+import { pieceSvg } from "./chess-pieces.js";
 import { SFX } from "../core/audio.js";
 import { vibrate } from "./hud.js";
-import { getVisitorName } from "../core/profile.js";
 import { ROOM_ACTORS } from "../data/world.js";
 import { BOARDGAME_COPY, NAM_ROOM_REACTIONS } from "../data/content.js";
 import { player, spawnBurst, resetNamFollower, setNamRoomSpeech } from "../game/entities.js";
 import { emitGardenEvent } from "../core/hooks.js";
 import { syncAudioUi, toggleSound } from "./sound-controls.js";
 
-const BG_SCORE_KEY = "nam_board_scores_v1";
-
 const overlay = document.getElementById("boardgame-overlay");
+const modalEl = document.getElementById("boardgame-modal");
 const boardStage = document.getElementById("bg-stage");
 const namSpeech = document.getElementById("bg-nam-speech");
 const statusPill = document.getElementById("bg-status-pill");
@@ -40,32 +39,26 @@ const btnClose = document.getElementById("bg-btn-close");
 
 export let boardGameOpen = false;
 
-function loadBoardScores() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(BG_SCORE_KEY) || "{}");
-    const norm = (g) => ({
-      win: Number.isFinite(g?.win) ? Math.max(0, Math.floor(g.win)) : 0,
-      lose: Number.isFinite(g?.lose) ? Math.max(0, Math.floor(g.lose)) : 0,
-      draw: Number.isFinite(g?.draw) ? Math.max(0, Math.floor(g.draw)) : 0
-    });
-    return { chess: norm(raw.chess), caro: norm(raw.caro) };
-  } catch {
-    return { chess: { win: 0, lose: 0, draw: 0 }, caro: { win: 0, lose: 0, draw: 0 } };
-  }
-}
+// Giữ tỷ số trong phiên hiện tại (không lưu localStorage; lưu bền vững qua sự kiện ở bản Firebase)
+const boardScores = {
+  chess: { win: 0, lose: 0, draw: 0 },
+  caro: { win: 0, lose: 0, draw: 0 }
+};
 
-let boardScores = loadBoardScores();
-
-function saveBoardScores() {
-  try {
-    localStorage.setItem(BG_SCORE_KEY, JSON.stringify(boardScores));
-  } catch {}
-}
+function saveBoardScores() {}
 
 function syncScoreBadge() {
   if (!scoreBadge) return;
   const s = boardScores[activeMode] || { win: 0, lose: 0, draw: 0 };
-  scoreBadge.textContent = `Bạn ${s.win}–${s.lose} Nam`;
+  scoreBadge.textContent = BOARDGAME_COPY.score(s.win, s.lose);
+}
+
+// Cho lịch sử hành động: số lần xin đi lại trong ván, và số nước khách đã đi (hai bên đi xen kẽ, khách trước)
+const undos = { chess: 0, caro: 0 };
+const movesBy = (mode) => Math.ceil((mode === "chess" ? chessState : caroState).history.length / 2);
+
+function noteFirstMove(mode) {
+  if (movesBy(mode) === 1 && !undos[mode]) emitGardenEvent("garden:boardgame-start", { game: mode });
 }
 
 function recordMatchOutcome(mode, outcome) {
@@ -75,9 +68,12 @@ function recordMatchOutcome(mode, outcome) {
     saveBoardScores();
     syncScoreBadge();
   }
+  if (mode === "chess") countChessGame();
   emitGardenEvent("garden:boardgame-finish", {
     game: mode,
     outcome,
+    moves: movesBy(mode),
+    undos: undos[mode],
     scores: { ...boardScores[mode] }
   });
   const reactKey = outcome === "win" ? "boardWin" : outcome === "lose" ? "boardLose" : "boardDraw";
@@ -93,69 +89,44 @@ let aiThinking = false;
 let aiTimer = null;
 let focusBeforeOpen = null;
 
-// Crisp 16x16 pixel-art SVG chess piece renderer (matches 16-bit aesthetic cleanly)
-function pieceSvg(piece) {
-  const isW = piece === piece.toUpperCase();
-  const k = piece.toLowerCase();
-  const fill = isW ? "#fff8e4" : "#3a3548";
-  const hi = isW ? "#ffffff" : "#6b6382";
-  const shade = isW ? "#d9c293" : "#211d2b";
-  const ink = "#1a1118";
+// Bí mật: đánh xong đủ số ván cờ vua thì Nam kể một chuyện, mỗi lượt ghé một lần.
+let chessFinished = 0;
+let gameCounted = false; // đi lại sau khi hết ván rồi thắng lần nữa vẫn chỉ tính một ván
+let taleTold = false;
+let taleTimer = null;
 
-  const shapes = {
-    p: `
-      <rect x="6" y="3" width="4" height="4" fill="${fill}"/>
-      <rect x="7" y="4" width="1" height="1" fill="${hi}"/>
-      <rect x="5" y="7" width="6" height="2" fill="${shade}"/>
-      <rect x="6" y="9" width="4" height="3" fill="${fill}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `,
-    r: `
-      <rect x="3" y="2" width="2" height="3" fill="${fill}"/>
-      <rect x="7" y="2" width="2" height="3" fill="${fill}"/>
-      <rect x="11" y="2" width="2" height="3" fill="${fill}"/>
-      <rect x="3" y="4" width="10" height="2" fill="${fill}"/>
-      <rect x="5" y="6" width="6" height="6" fill="${fill}"/>
-      <rect x="6" y="6" width="2" height="5" fill="${hi}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `,
-    n: `
-      <rect x="6" y="2" width="4" height="2" fill="${fill}"/>
-      <rect x="4" y="4" width="7" height="3" fill="${fill}"/>
-      <rect x="3" y="5" width="3" height="3" fill="${shade}"/>
-      <rect x="6" y="5" width="1" height="1" fill="${ink}"/>
-      <rect x="6" y="7" width="5" height="5" fill="${fill}"/>
-      <rect x="8" y="4" width="2" height="4" fill="${hi}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `,
-    b: `
-      <rect x="7" y="1" width="2" height="2" fill="${hi}"/>
-      <rect x="5" y="3" width="6" height="4" fill="${fill}"/>
-      <rect x="7" y="4" width="2" height="2" fill="${shade}"/>
-      <rect x="6" y="7" width="4" height="5" fill="${fill}"/>
-      <rect x="5" y="9" width="6" height="1" fill="${shade}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `,
-    q: `
-      <rect x="2" y="3" width="2" height="2" fill="${hi}"/>
-      <rect x="7" y="2" width="2" height="2" fill="${hi}"/>
-      <rect x="12" y="3" width="2" height="2" fill="${hi}"/>
-      <rect x="3" y="5" width="10" height="3" fill="${fill}"/>
-      <rect x="5" y="8" width="6" height="4" fill="${fill}"/>
-      <rect x="6" y="6" width="4" height="2" fill="${hi}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `,
-    k: `
-      <rect x="7" y="1" width="2" height="4" fill="${hi}"/>
-      <rect x="5" y="2" width="6" height="2" fill="${hi}"/>
-      <rect x="4" y="5" width="8" height="4" fill="${fill}"/>
-      <rect x="5" y="9" width="6" height="3" fill="${fill}"/>
-      <rect x="6" y="6" width="2" height="3" fill="${hi}"/>
-      <rect x="4" y="12" width="8" height="2" fill="${shade}"/>
-    `
-  };
+function countChessGame() {
+  if (gameCounted) return;
+  gameCounted = true;
+  chessFinished += 1;
+  if (taleTold || chessFinished < BOARDGAME_COPY.chess.taleAfter) return;
+  taleTimer = setTimeout(showTale, 1800); // chừa lúc xem kết quả ván cờ
+}
 
-  return `<svg class="chess-svg ${isW ? "is-w" : "is-b"}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${shapes[k] || ""}</svg>`;
+function showTale() {
+  taleTimer = null;
+  if (!boardGameOpen || activeMode !== "chess") return;
+  taleTold = true;
+  const card = document.createElement("div");
+  card.className = "bg-tale";
+  card.setAttribute("role", "status");
+  for (const line of BOARDGAME_COPY.chess.tale) {
+    const p = document.createElement("p");
+    p.textContent = line;
+    card.append(p);
+  }
+  const again = document.createElement("button");
+  again.type = "button";
+  again.className = "btn btn-primary";
+  again.textContent = BOARDGAME_COPY.chess.taleAgain;
+  again.addEventListener("click", (e) => {
+    e.stopPropagation();
+    btnReset.click();
+  });
+  card.append(again);
+  boardStage.append(card);
+  SFX.pick();
+  again.focus({ preventScroll: true });
 }
 
 const PIECE_NAMES_VI = BOARDGAME_COPY.pieceNames;
@@ -173,6 +144,7 @@ function setStatusText(text, tone = "") {
 }
 
 function clearPendingAi() {
+  clearTimeout(taleTimer);
   if (aiTimer) {
     clearTimeout(aiTimer);
     aiTimer = null;
@@ -220,18 +192,19 @@ function renderChessBoard() {
   boardStage.innerHTML = html;
 
   // Update status badge
+  const cc = BOARDGAME_COPY.chess;
   if (chessState.status === "checkmate_w") {
-    setStatusText("🎉 Bạn thắng (Chiếu bí!)", "win");
+    setStatusText(cc.statusWin, "win");
   } else if (chessState.status === "checkmate_b") {
-    setStatusText("🏆 Nam thắng (Chiếu bí)", "lose");
+    setStatusText(cc.statusLose, "lose");
   } else if (chessState.status === "stalemate" || chessState.status === "draw") {
-    setStatusText("🤝 Hòa cờ", "draw");
+    setStatusText(cc.statusDraw, "draw");
   } else if (aiThinking) {
-    setStatusText("🤔 Nam đang nghĩ...", "wait");
+    setStatusText(cc.statusWait, "wait");
   } else if (chessState.status === "check") {
-    setStatusText(chessState.turn === "w" ? "⚠️ Bạn đang bị chiếu!" : "⚡ Chiếu vua Nam!", "warn");
+    setStatusText(chessState.turn === "w" ? cc.statusCheckPlayer : cc.statusCheckNam, "warn");
   } else {
-    setStatusText(chessState.turn === "w" ? "⬜ Lượt bạn (Trắng)" : "⬛ Lượt Nam (Đen)", "turn");
+    setStatusText(chessState.turn === "w" ? cc.statusTurnPlayer : cc.statusTurnNam, "turn");
   }
 
   if (btnUndo) btnUndo.disabled = aiThinking || chessState.history.length === 0;
@@ -246,7 +219,9 @@ function handleChessSquareClick(r, c) {
   // If clicking a legal target of the currently selected piece, execute the move!
   const chosenMove = chessLegalTargets.find((mv) => mv.to.r === r && mv.to.c === c);
   if (chosenMove) {
+    const cc = BOARDGAME_COPY.chess;
     chessState = applyChessMove(chessState, chosenMove);
+    noteFirstMove("chess");
     chessSelected = null;
     chessLegalTargets = [];
     SFX.pieceMove(Boolean(chosenMove.captured));
@@ -255,19 +230,19 @@ function handleChessSquareClick(r, c) {
     if (chessState.status === "checkmate_w") {
       SFX.fanfare();
       recordMatchOutcome("chess", "win");
-      setNamMessage(`Đỉnh quá ${getVisitorName()} ơi! Bạn chiếu bí Nam rồi 🎉 Làm ván phục thù không?`);
+      setNamMessage(cc.playerWin);
       renderChessBoard();
       return;
     }
     if (chessState.status === "stalemate" || chessState.status === "draw") {
       recordMatchOutcome("chess", "draw");
-      setNamMessage("Ván này cân tài cân sức quá — hòa cờ đẹp mắt luôn 🤝");
+      setNamMessage(cc.drawPlayer);
       renderChessBoard();
       return;
     }
 
     aiThinking = true;
-    setNamMessage(chessState.status === "check" ? "Ái chà, chiếu vua mình luôn rồi! Để Nam đỡ nha..." : "Hmm, để Nam tính nước đi tiếp theo chút...");
+    setNamMessage(chessState.status === "check" ? cc.playerChecksNam : cc.namThinking);
     renderChessBoard();
 
     aiTimer = setTimeout(() => {
@@ -280,14 +255,14 @@ function handleChessSquareClick(r, c) {
         SFX.pieceMove(Boolean(aiMove.captured));
         if (chessState.status === "checkmate_b") {
           recordMatchOutcome("chess", "lose");
-          setNamMessage("Khà khà, ván này Nam chiếu bí rồi nha 😄 Bấm 'Ván mới' phục thù đi!");
+          setNamMessage(cc.namWin);
         } else if (chessState.status === "stalemate" || chessState.status === "draw") {
           recordMatchOutcome("chess", "draw");
-          setNamMessage("Hòa cờ rồi! Cả hai bên giữ thế trận chặt ghê 🤝");
+          setNamMessage(cc.drawNam);
         } else if (chessState.status === "check") {
-          setNamMessage("Chiếu tướng rồi nha! Bạn cẩn thận giữ Vua nhé ⚡");
+          setNamMessage(cc.namChecksPlayer);
         } else if (aiMove.captured) {
-          setNamMessage(`Nam ăn quân ${PIECE_NAMES_VI[aiMove.captured.toLowerCase()]} này nhé 😄 Tới lượt bạn!`);
+          setNamMessage(cc.namCaptures(PIECE_NAMES_VI[aiMove.captured.toLowerCase()]));
         } else {
           setNamMessage(NAM_CHESS_REPLY_LINES[chessState.moveCount % NAM_CHESS_REPLY_LINES.length]);
         }
@@ -341,16 +316,17 @@ function renderCaroBoard() {
   html += "</div>";
   boardStage.innerHTML = html;
 
+  const cr = BOARDGAME_COPY.caro;
   if (caroState.winner === "X") {
-    setStatusText("🎉 Bạn thắng 5 liên tiếp!", "win");
+    setStatusText(cr.statusWin, "win");
   } else if (caroState.winner === "O") {
-    setStatusText("🏆 Nam thắng 5 liên tiếp", "lose");
+    setStatusText(cr.statusLose, "lose");
   } else if (caroState.winner === "draw") {
-    setStatusText("🤝 Bàn cờ đầy — Hòa!", "draw");
+    setStatusText(cr.statusDraw, "draw");
   } else if (aiThinking) {
-    setStatusText("🤔 Nam đang nhìn bàn...", "wait");
+    setStatusText(cr.statusWait, "wait");
   } else {
-    setStatusText("✕ Lượt bạn (X) · 5 quân thắng", "turn");
+    setStatusText(cr.statusTurnPlayer, "turn");
   }
 
   if (btnUndo) btnUndo.disabled = aiThinking || caroState.history.length === 0;
@@ -360,26 +336,28 @@ function handleCaroCellClick(r, c) {
   if (aiThinking || caroState.winner || caroState.turn !== "X") return;
   if (caroState.board[r][c] !== null) return;
 
+  const cr = BOARDGAME_COPY.caro;
   caroState = applyCaroMove(caroState, r, c);
+  noteFirstMove("caro");
   SFX.pieceMove(false);
   vibrate(8);
 
   if (caroState.winner === "X") {
     SFX.fanfare();
     recordMatchOutcome("caro", "win");
-    setNamMessage(`Hay quá ${getVisitorName()} ơi! Xếp đủ 5 quân X cực mượt luôn 🎉`);
+    setNamMessage(cr.playerWin);
     renderCaroBoard();
     return;
   }
   if (caroState.winner === "draw") {
     recordMatchOutcome("caro", "draw");
-    setNamMessage("Bàn cờ kín mít luôn rồi, hòa ván này nha 🤝");
+    setNamMessage(cr.drawPlayer);
     renderCaroBoard();
     return;
   }
 
   aiThinking = true;
-  setNamMessage("Để Nam xem nước này chặn ở đâu cho chắc...");
+  setNamMessage(cr.namThinking);
   renderCaroBoard();
 
   aiTimer = setTimeout(() => {
@@ -392,10 +370,10 @@ function handleCaroCellClick(r, c) {
       SFX.pieceMove(false);
       if (caroState.winner === "O") {
         recordMatchOutcome("caro", "lose");
-        setNamMessage("Haha, 5 quân O thẳng hàng rồi! Ván sau bạn phục thù nha 😄");
+        setNamMessage(cr.namWin);
       } else if (caroState.winner === "draw") {
         recordMatchOutcome("caro", "draw");
-        setNamMessage("Kín bàn rồi — hai đứa hòa đẹp nha 🤝");
+        setNamMessage(cr.drawNam);
       } else {
         setNamMessage(NAM_CARO_REPLY_LINES[caroState.history.length % NAM_CARO_REPLY_LINES.length]);
       }
@@ -428,9 +406,9 @@ export function switchBoardGameMode(mode) {
   chessLegalTargets = [];
   SFX.pick();
   if (mode === "chess") {
-    setNamMessage(`Chơi Cờ Vua nha ${getVisitorName()}! Bạn cầm quân Trắng đi trước ♟️`);
+    setNamMessage(BOARDGAME_COPY.chess.switchTo);
   } else {
-    setNamMessage(`Đổi qua Cờ Caro (5 quân liên tiếp) nha ${getVisitorName()}! Bạn đi X trước ✕`);
+    setNamMessage(BOARDGAME_COPY.caro.switchTo);
   }
   renderActiveGame();
 }
@@ -444,7 +422,7 @@ export function openSofaBoardGame(initialMode = activeMode) {
   player.seatedOnSofa = true;
   player.x = ROOM_ACTORS.sofa.seatPlayerX;
   player.y = ROOM_ACTORS.sofa.seatY;
-  player.dir = "down";
+  player.dir = "up";
   player.moving = false;
   player.target = null;
   spawnBurst(ROOM_ACTORS.sofa.x, ROOM_ACTORS.sofa.y - 8, ["#ffe26a", "#fff7d6", "#7cc2b5"], 12);
@@ -459,14 +437,14 @@ export function openSofaBoardGame(initialMode = activeMode) {
   if (activeMode === "chess") {
     setNamMessage(
       chessState.moveCount === 0
-        ? `Ngồi sofa làm ván Cờ Vua với Nam nha ${getVisitorName()}! Bạn cầm Trắng đi trước ♟️`
-        : "Tiếp tục ván Cờ Vua đang dở trên sofa nha ♟️"
+        ? BOARDGAME_COPY.chess.openNew
+        : BOARDGAME_COPY.chess.openResume
     );
   } else {
     setNamMessage(
       caroState.history.length === 0
-        ? `Làm ván Cờ Caro 5 quân với Nam nha ${getVisitorName()}! Bạn đi X trước ✕`
-        : "Tiếp tục ván Cờ Caro đang dở nha ✕"
+        ? BOARDGAME_COPY.caro.openNew
+        : BOARDGAME_COPY.caro.openResume
     );
   }
 
@@ -475,7 +453,7 @@ export function openSofaBoardGame(initialMode = activeMode) {
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden", "false");
   setTimeout(() => {
-    try { if (btnClose) btnClose.focus({ preventScroll: true }); } catch (_) {}
+    try { (modalEl || btnClose)?.focus({ preventScroll: true }); } catch (_) {}
   }, 25);
 }
 
@@ -494,7 +472,7 @@ export function closeSofaBoardGame() {
   player.dir = "down";
   player.moving = false;
   player.target = null;
-  resetNamFollower(ROOM_ACTORS.sofa.standX + 26, ROOM_ACTORS.sofa.standY, "left");
+  resetNamFollower(ROOM_ACTORS.sofa.standX + 28, ROOM_ACTORS.sofa.standY, "left");
 
   if (focusBeforeOpen && typeof focusBeforeOpen.focus === "function") {
     try { focusBeforeOpen.focus({ preventScroll: true }); } catch (_) {}
@@ -520,15 +498,17 @@ if (boardStage) {
 if (btnUndo) {
   btnUndo.addEventListener("click", () => {
     if (aiThinking) return;
+    clearPendingAi();
+    undos[activeMode] += 1;
     SFX.pick();
     if (activeMode === "chess") {
       chessState = undoChessMove(chessState);
       chessSelected = null;
       chessLegalTargets = [];
-      setNamMessage("Okii cho bạn đi lại nước vừa rồi đó 😉");
+      setNamMessage(BOARDGAME_COPY.chess.undo);
     } else {
       caroState = undoCaroMove(caroState);
-      setNamMessage("Okii rút lại nước cờ vừa rồi nha 😉");
+      setNamMessage(BOARDGAME_COPY.caro.undo);
     }
     renderActiveGame();
   });
@@ -538,14 +518,18 @@ if (btnReset) {
   btnReset.addEventListener("click", () => {
     clearPendingAi();
     SFX.open();
+    const over = activeMode === "chess" ? /mate|draw/.test(chessState.status) : caroState.winner;
+    if (!over && movesBy(activeMode)) emitGardenEvent("garden:boardgame-quit", { game: activeMode, moves: movesBy(activeMode) });
+    undos[activeMode] = 0;
     if (activeMode === "chess") {
       chessState = createChessState();
+      gameCounted = false;
       chessSelected = null;
       chessLegalTargets = [];
-      setNamMessage("Xếp bàn Cờ Vua mới rồi! Mời bạn đi trước ♟️");
+      setNamMessage(BOARDGAME_COPY.chess.reset);
     } else {
       caroState = createCaroState();
-      setNamMessage("Làm ván Cờ Caro mới nha! Mời bạn đặt quân X đầu tiên ✕");
+      setNamMessage(BOARDGAME_COPY.caro.reset);
     }
     renderActiveGame();
   });

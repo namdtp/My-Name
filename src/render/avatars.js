@@ -5,8 +5,15 @@ import { ctx } from "../core/canvas.js";
 import { progress, getVisitorName } from "../core/profile.js";
 import { currentScene } from "../game/scene-state.js";
 import { INK_OUTLINE } from "./terrain.js";
+import { WINTER, WINTER_PALETTE as WP } from "../data/season.js";
 
-export function drawPlayer(timeSec) {
+let cachedPlayerLabel = "";
+let cachedPlayerLabelW = 0;
+if (typeof document !== "undefined" && document.fonts?.ready) {
+  document.fonts.ready.then(() => { cachedPlayerLabel = ""; }).catch(() => {});
+}
+
+export function drawPlayer(timeSec, hug = false) {
   const x = Math.round(player.x);
   const y = Math.round(player.y);
   const seated = player.seatedOnSofa || player.seatedByPond;
@@ -14,22 +21,26 @@ export function drawPlayer(timeSec) {
   const legSwing = !seated && player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 2) : 0;
   const armSwing = !seated && player.moving && !REDUCED_MOTION ? Math.round(Math.sin(player.walkPhase * 10) * 1.5) : 0;
   drawCharacterSprite(ctx, x, y, {
-    dir: seated ? "down" : player.dir,
+    dir: player.seatedOnSofa ? "up" : seated ? "down" : player.dir,
     bob,
     legSwing,
     armSwing,
     appearance: progress.appearance,
     seated,
+    hug,
     shadowColor: seated ? null : (currentScene === "room_home" ? "rgba(18, 10, 22, 0.36)" : "rgba(18, 36, 18, 0.36)")
   });
 
-  if (player.seatedByPond) return;
+  if (player.seatedByPond || hug) return;
   // Crisp pixel nameplate pill showing the player's configured name
   const rawName = getVisitorName();
   const label = rawName.length > 12 ? rawName.slice(0, 11) + "…" : rawName;
   ctx.font = "bold 8px 'IBM Plex Mono', monospace";
-  const tw = Math.ceil(ctx.measureText(label).width);
-  const pw = tw + 8;
+  if (label !== cachedPlayerLabel) {
+    cachedPlayerLabel = label;
+    cachedPlayerLabelW = Math.ceil(ctx.measureText(label).width);
+  }
+  const pw = cachedPlayerLabelW + 8;
   const px = Math.round(x - pw / 2);
   const py = y - 42 - bob;
   ctx.fillStyle = "rgba(22, 14, 24, 0.85)";
@@ -52,9 +63,9 @@ export function renderHudAvatar() {
   const g = hudAvatarCtx;
   g.clearRect(0, 0, 20, 20);
   // Subtle sky-meadow mini badge background
-  g.fillStyle = "#b8e6fa";
+  g.fillStyle = WINTER ? WP.ice[1] : "#b8e6fa";
   g.fillRect(0, 0, 20, 14);
-  g.fillStyle = "#76ba54";
+  g.fillStyle = WINTER ? WP.snow[1] : "#76ba54";
   g.fillRect(0, 14, 20, 6);
 
   const pal = getAppearancePalette(progress.appearance);
@@ -65,6 +76,10 @@ export function renderHudAvatar() {
   g.fillRect(5, 16, 10, 4);
   g.fillStyle = pal.outfit.shirt;
   g.fillRect(7, 16, 6, 2);
+  if (WINTER) {
+    g.fillStyle = WP.red;
+    g.fillRect(5, 16, 10, 1);
+  }
 
   // Mini head outline + face
   g.fillStyle = INK_OUTLINE;
@@ -113,6 +128,32 @@ export function renderHudAvatar() {
     g.fillRect(5, 6, 10, 2);
     g.fillStyle = "#ffe169";
     g.fillRect(9, 6, 2, 2);
+  } else if (pal.hat === "santa") {
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(3, 3, 14, 5);
+    g.fillRect(11, 0, 8, 5);
+    g.fillStyle = WP.red;
+    g.fillRect(5, 3, 10, 3);
+    g.fillRect(12, 1, 5, 3);
+    g.fillStyle = WP.snow[0];
+    g.fillRect(4, 6, 12, 2);
+    g.fillRect(16, 0, 3, 3);
+  } else if (pal.hat === "reindeer") {
+    g.fillStyle = INK_OUTLINE;
+    g.fillRect(4, 4, 12, 4);
+    g.fillRect(3, 0, 4, 5);
+    g.fillRect(13, 0, 4, 5);
+    g.fillStyle = pal.hair.main;
+    g.fillRect(5, 5, 10, 3);
+    g.fillStyle = "#6b4226";
+    g.fillRect(5, 6, 10, 2);
+    g.fillStyle = "#8a5a33";
+    g.fillRect(4, 1, 2, 5);
+    g.fillRect(14, 1, 2, 5);
+    g.fillRect(3, 2, 1, 1);
+    g.fillRect(16, 2, 1, 1);
+    g.fillStyle = WP.red;
+    g.fillRect(9, 12, 2, 2);
   } else {
     g.fillStyle = INK_OUTLINE;
     g.fillRect(4, 4, 12, 4);

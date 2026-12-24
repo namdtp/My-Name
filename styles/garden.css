@@ -1,20 +1,33 @@
 #passion {
-  --pine: #16483d;
-  --leaf: #28604c;
-  --butter: #ffedb7;
   margin: auto;
   padding: 0;
   width: min(96vw, 552px, max(300px, 124dvh - 366px));
   max-width: 100vw;
   max-height: calc(100dvh - 20px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  overflow: hidden;
+  font: 500 15px/1.46 var(--font);
+  overscroll-behavior: contain;
+}
+:where([data-season="winter"]) #passion {
+  --pine: #1b2d5a;
+  --leaf: #1f7a4d;
+  --butter: #fff3d6;
+  --garden-panel: #f6f9fd;
+  color: #1c2440;
+  background: var(--garden-panel);
+  border: 4px solid #0c1530;
+  border-radius: 16px;
+  box-shadow: 0 0 0 2px #ffd247, 0 16px 42px #070f26a8;
+}
+:where([data-season="green"]) #passion {
+  --pine: #16483d;
+  --leaf: #28604c;
+  --butter: #ffedb7;
   color: #452f23;
   background: var(--paper-light);
   border: 4px solid #162f2b;
   border-radius: 16px;
   box-shadow: 0 0 0 2px #ffc27a, 0 16px 42px #10211fa8;
-  overflow: hidden;
-  font: 500 15px/1.46 var(--font);
-  overscroll-behavior: contain;
 }
 #passion[open] {
   display: flex;
@@ -22,8 +35,13 @@
   animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
 }
 #passion::backdrop {
-  background: #0a2421c2;
   animation: fadeIn 0.18s ease;
+}
+:where([data-season="winter"]) #passion::backdrop {
+  background: #070f26c2;
+}
+:where([data-season="green"]) #passion::backdrop {
+  background: #0a2421c2;
 }
 #passion header {
   display: flex;
@@ -33,36 +51,72 @@
   background: var(--pine);
   padding: 8px 12px;
   touch-action: none;
+}
+:where([data-season="winter"]) #passion header {
+  position: relative;
+  border-bottom: 2px solid #0a1430;
+}
+:where([data-season="green"]) #passion header {
   border-bottom: 2px solid #0e3028;
+}
+/* Dải kẹo gậy dưới tiêu đề */
+:where([data-season="winter"]) #passion header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: repeating-linear-gradient(135deg, #c62f3a 0 6px, #fff3d6 6px 12px);
+  pointer-events: none;
 }
 #passion h2 { font-size: clamp(15px, 4vw, 18.5px); margin: 0 auto 0 0; letter-spacing: -0.02em; }
 #passion button {
   font: bold 13.5px/1.25 var(--font);
   cursor: pointer;
-  color: #482a1e;
-  background: #ffdc8a;
-  border: 2px solid #95532c;
-  border-radius: 8px;
-  box-shadow: 0 3px #78442a;
   padding: 6px 8px;
   min-height: 44px;
   touch-action: manipulation;
   transition: transform 0.1s ease, filter 0.14s ease;
 }
+:where([data-season="winter"]) #passion button {
+  color: #3a1218;
+  background: #fff3d6;
+  border: 2px solid #8f1d2a;
+  border-radius: 8px;
+  box-shadow: 0 3px #8f1d2a;
+}
+:where([data-season="green"]) #passion button {
+  color: #482a1e;
+  background: #ffdc8a;
+  border: 2px solid #95532c;
+  border-radius: 8px;
+  box-shadow: 0 3px #78442a;
+}
 #passion header button {
-  border-color: #a6be7e;
-  background: #285745;
-  color: #fff4c7;
   min-width: 40px;
   min-height: 40px;
   box-shadow: none;
   font-size: 13px;
 }
+:where([data-season="winter"]) #passion header button {
+  border-color: #8fb4de;
+  background: #2a4378;
+  color: #fff3d6;
+}
+:where([data-season="green"]) #passion header button {
+  border-color: #a6be7e;
+  background: #285745;
+  color: #fff4c7;
+}
 #passion button:is(:hover,:focus-visible) { filter: brightness(1.07); }
 #passion button:active { transform: translateY(2px); }
-#passion button:focus-visible { outline: 3px solid #de6330; outline-offset: 1px; }
+:where([data-season="winter"]) #passion button:focus-visible { outline: 3px solid #c62f3a; outline-offset: 1px; }
+:where([data-season="green"]) #passion button:focus-visible { outline: 3px solid #de6330; outline-offset: 1px; }
 #passion canvas { display: block; image-rendering: pixelated; }
-#plots { position: relative; flex: none; background: #799f42; }
+#plots { position: relative; flex: none; }
+:where([data-season="winter"]) #plots { background: #c6dbee; }
+:where([data-season="green"]) #plots { background: #799f42; }
 #plots canvas { width: 100%; }
 #plots button {
   position: absolute;
@@ -83,34 +137,62 @@
 #plots button span {
   padding: 2px 5px;
   font-size: clamp(10px, 2.85vw, 13.5px);
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+:where([data-season="winter"]) #plots button span {
+  background: #fff3d6;
+  color: #3a1218;
+  border-radius: 5px;
+  border: 2px solid #8f1d2a;
+  box-shadow: 0 2px #5e1018;
+}
+:where([data-season="green"]) #plots button span {
   background: #ffe6a3;
   color: #50301f;
   border-radius: 5px;
   border: 2px solid #693e29;
   box-shadow: 0 2px #522f22;
-  white-space: nowrap;
-  transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
 }
-#plots button.watered span { background: #204f42; border-color: #16372b; color: #fff7c7; }
+:where([data-season="winter"]) #plots button.watered span { background: #1f7a4d; border-color: #14472e; color: #fff6d1; }
+:where([data-season="green"]) #plots button.watered span { background: #204f42; border-color: #16372b; color: #fff7c7; }
 #plots button.chosen span, #plots button:is(:hover,:focus-visible) span {
+  transform: translateY(-1px);
+}
+:where([data-season="winter"]) #plots button.chosen span, :where([data-season="winter"]) #plots button:is(:hover,:focus-visible) span {
+  color: #3a1218;
+  background: #ffd247;
+  outline: 2px solid #ffffff;
+}
+:where([data-season="green"]) #plots button.chosen span, :where([data-season="green"]) #plots button:is(:hover,:focus-visible) span {
   color: #482514;
   background: #ffbd4d;
   outline: 2px solid #fffbd4;
-  transform: translateY(-1px);
 }
 #garden-panel {
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-color: #94612e #f6dea1;
   scrollbar-width: thin;
   border-top: 3px solid var(--pine);
   padding: 14px 16px max(18px, env(safe-area-inset-bottom));
   outline: none;
   overflow-wrap: anywhere;
 }
+:where([data-season="winter"]) #garden-panel {
+  scrollbar-color: #6aa9d0 #e1eefa;
+}
+:where([data-season="green"]) #garden-panel {
+  scrollbar-color: #94612e #f6dea1;
+}
 #garden-panel::-webkit-scrollbar { width: 7px; }
-#garden-panel::-webkit-scrollbar-track { background: #f6dea1; }
-#garden-panel::-webkit-scrollbar-thumb {
+:where([data-season="winter"]) #garden-panel::-webkit-scrollbar-track { background: #e1eefa; }
+:where([data-season="green"]) #garden-panel::-webkit-scrollbar-track { background: #f6dea1; }
+:where([data-season="winter"]) #garden-panel::-webkit-scrollbar-thumb {
+  background: #6aa9d0;
+  border: 1px solid #e1eefa;
+  border-radius: 8px;
+}
+:where([data-season="green"]) #garden-panel::-webkit-scrollbar-thumb {
   background: #94612e;
   border: 1px solid #f6dea1;
   border-radius: 8px;
@@ -128,60 +210,102 @@
 #garden-buttons button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #garden-buttons button:first-child:not(.seed-choice) {
   background: var(--leaf);
+}
+:where([data-season="winter"]) #garden-buttons button:first-child:not(.seed-choice) {
+  color: #fff6d1;
+  border-color: #14472e;
+  box-shadow: 0 3px #14472e;
+}
+:where([data-season="green"]) #garden-buttons button:first-child:not(.seed-choice) {
   color: #ffefbd;
   border-color: #18392a;
   box-shadow: 0 3px #18392a;
 }
-#garden-buttons button.seed-choice { background: #fff6d6; }
+:where([data-season="winter"]) #garden-buttons button.seed-choice { background: #fffaf0; }
+:where([data-season="green"]) #garden-buttons button.seed-choice { background: #fff6d6; }
 #garden-buttons button.seed-choice::before {
   content: "";
   display: inline-block;
   width: 10px;
   height: 10px;
-  border: 1px solid #734d34;
   margin-right: 5px;
   background: var(--petal);
+}
+:where([data-season="winter"]) #garden-buttons button.seed-choice::before {
+  border: 1px solid #8f1d2a;
+  border-radius: 50%;
+}
+:where([data-season="green"]) #garden-buttons button.seed-choice::before {
+  border: 1px solid #734d34;
   border-radius: 50%;
 }
 #garden-tool textarea {
   margin-top: 12px;
   width: 100%;
   color: var(--pine);
-  background: #fffbee;
   font: 16px/1.45 var(--font);
-  border: 2px solid #976134;
-  border-radius: 8px;
   padding: 9px;
   resize: none;
   user-select: text;
   -webkit-user-select: text;
 }
+:where([data-season="winter"]) #garden-tool textarea {
+  background: #ffffff;
+  border: 2px solid #6aa9d0;
+  border-radius: 8px;
+}
+:where([data-season="green"]) #garden-tool textarea {
+  background: #fffbee;
+  border: 2px solid #976134;
+  border-radius: 8px;
+}
 #garden-tool canvas {
   width: min(100%, 60dvh);
   margin: 12px auto 0;
   touch-action: none;
-  box-shadow: 0 0 0 2px #78442a;
   border-radius: 6px;
+}
+:where([data-season="winter"]) #garden-tool canvas {
+  box-shadow: 0 0 0 2px #8f1d2a;
+}
+:where([data-season="green"]) #garden-tool canvas {
+  box-shadow: 0 0 0 2px #78442a;
 }
 #garden-tool canvas[tabindex] { cursor: crosshair; }
 #garden-tool canvas[height="240"] { width: min(100%, 39dvh, 328px); }
 #garden-tool canvas.garden-print { width: auto; max-width: 100%; max-height: 53dvh; }
 .garden-inks { display: flex; justify-content: center; gap: 6px; margin: 12px 0 4px; flex-wrap: wrap; }
-.garden-inks button { width: min(10%, 44px); }
+.garden-inks button { min-width: 36px; min-height: 36px; width: 38px; padding: 0; }
 .garden-inks button[aria-pressed="true"] { outline: 3px solid var(--leaf); outline-offset: 1px; }
 @media (max-width: 619px) {
-  #passion { margin: auto auto max(6px, env(safe-area-inset-bottom)); }
+  #passion { margin: auto auto max(6px, env(safe-area-inset-bottom)); will-change: transform; }
   #passion[open] { animation: sheetUp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1); }
   #passion header { padding-top: 13px; position: relative; }
   #passion header::before {
     content: "";
     position: absolute;
     top: 4px;
-    left: calc(50% - 18px);
-    width: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
     height: 4px;
-    background: #95b696;
     border-radius: 4px;
+    transition: width 0.14s ease, background-color 0.14s ease;
+  }
+  :where([data-season="winter"]) #passion header::before {
+    background: #8fb4de;
+  }
+  :where([data-season="green"]) #passion header::before {
+    background: #95b696;
+  }
+  #passion.is-dragging header::before {
+    width: 54px;
+  }
+  :where([data-season="winter"]) #passion.is-dragging header::before {
+    background: #e1eefa;
+  }
+  :where([data-season="green"]) #passion.is-dragging header::before {
+    background: #d5f2cb;
   }
 }
 @media (max-width: 410px), (max-height: 720px) {
@@ -204,7 +328,15 @@
 @media (max-height: 510px) {
   #plots { width: min(100%, 52dvh); align-self: center; }
   #passion:has(#plots:not([hidden])) { background: var(--pine); }
-  #garden-panel { background: var(--paper-light); }
+  :where([data-season="winter"]) #garden-panel { background: var(--garden-panel); }
+  :where([data-season="green"]) #garden-panel { background: var(--paper-light); }
   #plots button span { font-size: 9px; }
   #garden-tool canvas.garden-print { max-height: 42dvh; }
+}
+
+/* Giảm chuyển động: tắt hiệu ứng mở và nhún nút */
+@media (prefers-reduced-motion: reduce) {
+  #passion[open], #passion::backdrop { animation: none; }
+  #passion button, #passion header::before { transition: none; }
+  #passion button:active { transform: none; }
 }

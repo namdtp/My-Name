@@ -1,11 +1,13 @@
 import {
   GARDEN_INKS as inks,
   GARDEN_INK_LABELS as inkLabels,
-  GARDEN_WALKS as walks
+  GARDEN_WALKS as walks,
+  GARDEN_COPY as copy
 } from "../data/content.js";
 import { drawing, photo } from "../render/garden-cards.js";
 import { paintPixels, scenery } from "../render/garden.js";
 import { SFX } from "../core/audio.js";
+import { emitGardenEvent } from "../core/hooks.js";
 
 function pad(width, height, label, move, key) {
   const canvas = document.createElement("canvas");
@@ -35,16 +37,17 @@ function pad(width, height, label, move, key) {
 
 const clamp = (x, max) => Math.max(0, Math.min(max, Math.floor(x)));
 
-export function camera(ui) {
+export function camera(ui, retake) {
   const { screen, tool, scene, exportImage, name, back } = ui;
   let x = 66, y = 31;
   function snap() {
     SFX.pick();
-    exportImage(photo(scene,x,y,name), "khoanh-khac", "Một góc vườn", "Chụp lại", () => camera(ui));
+    emitGardenEvent("garden:garden-photo");
+    exportImage(photo(scene,x,y,name), "khoanh-khac", copy.photoTitle, copy.retakeBtn, retake);
   }
-  screen("Qua ống kính của bạn", "Kéo khung ngắm hoặc dùng phím mũi tên.", [
-    ["Chụp ảnh",snap],["Trở lại",back]
-  ],false);
+  screen(copy.cameraTitle, copy.cameraDesc, [
+    [copy.snapBtn, snap], [copy.backBtn, back]
+  ], false);
   const view = pad(240,184,"Khung ngắm", (a,b) => {
     x = clamp(a-54,132);
     y = clamp(b-42,100);
@@ -75,21 +78,23 @@ export function painter({ screen, tool, exportImage, back, data, save }) {
   let color = 1, cursor = 0;
   const pixels = [...data.pixels];
   const restore = () => {
-    screen("Biển nhỏ cho nhà kính", "Chọn màu rồi chạm hoặc kéo để vẽ.", [
-      ["Treo tranh", () => {
+    screen(copy.painterTitle, copy.painterDesc, [
+      [copy.hangBtn, () => {
         data.pixels = pixels;
+        emitGardenEvent("garden:garden-drawing");
         save();
         back();
       }],
-      ["Lưu PNG", () => exportImage(drawing(pixels),"tranh-pixel","Tranh của bạn","Vẽ tiếp",restore)],
-      ["Trở lại",back]
-    ],false);
+      [copy.savePngBtn, () => exportImage(drawing(pixels),"tranh-pixel",copy.drawingTitle,copy.keepDrawingBtn,restore)],
+      [copy.backBtn, back]
+    ], false);
     tool.append(canvas,palette);
   };
   const palette = document.createElement("div");
   palette.className = "garden-inks";
   [...inks,null].forEach((ink,i) => {
     const b = document.createElement("button");
+    b.type = "button";
     b.style.backgroundColor = ink || "#ffeed1";
     b.setAttribute("aria-label", inkLabels[i] || "");
     if (!ink) b.textContent = "×";
@@ -131,17 +136,18 @@ export function painter({ screen, tool, exportImage, back, data, save }) {
 
 export function stroll({ screen, tool, back }) {
   function choose() {
-    screen("Chiều nay đi đâu?", "Bạn chọn đường, Nam đi cùng.", [
+    screen(copy.strollTitle, copy.strollDesc, [
       ...walks.map(([label,title,text],i) => [label, () => {
         SFX.step();
-        screen(title,text,[["Đi nơi khác",choose],["Trở lại",back]],false);
+        emitGardenEvent("garden:garden-walk", { walk: i });
+        screen(title, text, [[copy.strollOtherBtn, choose], [copy.backBtn, back]], false);
         const canvas = document.createElement("canvas");
         canvas.width = 240;
         canvas.height = 184;
         canvas.setAttribute("aria-label",label);
         scenery(canvas.getContext("2d"),"day",i);
         tool.append(canvas);
-      }]),["Trở lại",back]
+      }]), [copy.backBtn, back]
     ]);
   }
   choose();

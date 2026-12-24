@@ -1,0 +1,113 @@
+/* Chiếc hộp đồ cũ, Cuộn phim ra về, Căn phòng của những suy nghĩ (src/ui/memory-room.js) */
+#memories {
+  --m-back: #1c1a2e;
+  --m-head: #2a2745;
+  --m-line: #d8a95c;
+  --m-text: #fbefd6;
+  width: min(560px, 96vw);
+  max-width: none;
+  max-height: calc(100dvh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
+  padding: 0;
+  overflow: hidden;
+  color: var(--m-text);
+  background: var(--m-back);
+  border: 4px solid #0d0c18;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px var(--m-line), 0 14px 40px #070812b8;
+  font: 500 15px/1.5 var(--font);
+  overscroll-behavior: contain;
+}
+#memories[open] { display: flex; flex-direction: column; animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+#memories::backdrop { background: #070812c4; animation: fadeIn 0.18s ease; }
+#memories[data-kind="oldbox"] { --m-back: #35231b; --m-head: #4a3024; }
+#memories header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+  background: var(--m-head);
+  border-bottom: 2px solid #0d0c18;
+  touch-action: none;
+}
+#memories h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.3; text-wrap: balance; }
+#memories button, #memories-panel a {
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--m-text);
+  background: #ffffff14;
+  border: 2px solid #ffffff3d;
+  border-radius: 8px;
+  font: 700 14px/1.3 var(--font);
+  cursor: pointer;
+}
+#memories button:hover, #memories-panel a:hover { background: #ffffff26; }
+#memories :is(button, a):focus-visible { outline: 3px solid #ffd247; outline-offset: 2px; }
+#memories-panel:focus { outline: none; }
+/* Chỉ có một việc để bấm thì nút đó là nút chính */
+#memories-panel:not(:has(.memories-photo)) .memories-actions > button:only-child:not(.snow-quiet),
+#memories-panel button.primary { color: #2b180c; background: #ffd247; border-color: #8f5f1c; }
+
+/* Khung luôn đúng tỉ lệ cảnh (--ratio), nên hình không méo và các vùng chạm không lệch. */
+.memories-view { position: relative; flex: none; width: min(100%, calc(56dvh * var(--ratio, 1.333))); aspect-ratio: var(--ratio, 1.333); margin: 0 auto; }
+.memories-view[hidden], .memories-spots[hidden] { display: none; }
+.memories-view canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.memories-spots { position: absolute; inset: 0; overflow: hidden; }
+#memories .memories-spots button { position: absolute; min-height: 0; padding: 0; background: none; border: 0; }
+#memories .memories-spots button:not(.thought):hover { background: #fff2c426; }
+#memories .memories-spots .film-next:hover { background: none; }
+#memories .memories-spots .thought {
+  padding: 2px 6px;
+  color: #2a2548;
+  background: #fdf4dcf0;
+  border: 2px solid #0d0c18;
+  border-radius: 14px;
+  box-shadow: 0 0 14px #ffe9b066;
+  font-size: clamp(12px, 3.1vw, 14px);
+}
+#memories .memories-spots .thought:hover { background: #ffffff; }
+#memories .memories-spots .thought.fading { opacity: 0; transition: opacity 1.6s ease; }
+
+#memories-panel { flex: 1 1 auto; min-height: 118px; padding: 12px 14px max(14px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+#memories-panel h3 { margin: 0 0 4px; color: #ffd98c; font-size: 16px; line-height: 1.35; }
+#memories-panel p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.memories-actions, .memories-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.memories-actions > * { flex: 1 1 140px; display: grid; place-items: center; text-align: center; text-decoration: none; }
+.memories-choices button[aria-pressed="true"] { color: #2b180c; background: #ffe29a; border-color: #ffd247; }
+.memories-choices button[aria-pressed="true"]::before { content: "✓ "; }
+.memories-photo { display: grid; place-items: center; margin-top: 12px; }
+.memories-photo canvas { width: auto; max-width: min(100%, 232px); height: auto; max-height: max(230px, 46dvh); border: 3px solid #0d0c18; border-radius: 6px; }
+#memories-panel p[role="status"] { margin: 8px 0 0; min-height: 1.5em; }
+
+/* Màn rộng: cảnh bên trái, lời và nút bên phải. Nút nằm sát đáy nên không nhảy chỗ khi đổi câu. */
+@media (min-width: 720px) and (min-height: 520px), (orientation: landscape) and (min-width: 680px) {
+  #memories { width: fit-content; max-width: 94vw; }
+  #memories[open] { display: grid; grid-template: auto minmax(0, auto) / auto clamp(280px, 30vw, 340px); }
+  #memories header { grid-column: 1 / -1; }
+  #memories .memories-view { width: min(620px, calc(94vw - clamp(280px, 30vw, 340px) - 8px), calc((100dvh - 100px) * var(--ratio, 1.333))); max-height: none; }
+  #memories-panel { display: flex; flex-direction: column; height: 0; min-height: 100%; padding: 18px; }
+  #memories-panel > * { flex-shrink: 0; }
+  #memories-panel > .memories-actions:last-child { margin-top: auto; padding-top: 14px; }
+  .memories-view[hidden] + #memories-panel { grid-column: 1 / -1; width: min(620px, 90vw); height: auto; min-height: 0; }
+  /* Tấm ảnh: ảnh bên trái, lựa chọn bên phải */
+  #memories-panel:has(> .memories-photo) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-rows: max-content; column-gap: 20px; }
+  #memories-panel > .memories-photo { grid-area: 1 / 1 / span 12; align-self: start; margin: 0; }
+  #memories-panel:has(> .memories-photo) > :not(.memories-photo) { grid-column: 2; }
+  .memories-photo canvas { width: auto; max-width: 260px; max-height: calc(100dvh - 130px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #memories .thought { animation: thoughtDrift 9s ease-in-out var(--drift, 0s) infinite; }
+}
+@keyframes thoughtDrift {
+  0%, 100% { translate: 0 0; }
+  30% { translate: 7px -5px; }
+  65% { translate: -5px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #memories[open], #memories::backdrop { animation: none; }
+}
+@media (max-width: 619px) {
+  #memories { width: 100%; margin: auto 0 0; border-width: 3px 0 0; border-radius: 18px 18px 0 0; }
+  #memories[open] { animation: sheetUp 0.22s ease-out; }
+}

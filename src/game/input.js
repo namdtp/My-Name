@@ -7,22 +7,14 @@ import {
 } from "../ui/customizer.js";
 import { sceneFade, currentScene } from "./scene-state.js";
 import { ambientPopOpen, setAmbientPopOpen } from "../ui/sound-controls.js";
-import { telescopeOpen, closeTelescopeViewer, openTelescopeViewer } from "../ui/telescope.js";
-import { boardGameOpen, closeSofaBoardGame, openSofaBoardGame } from "../ui/board-games.js";
-import { arcadeOpen, openArcadeCabinet, handleArcadeKeydown } from "../ui/arcade.js";
-import {
-  dialogOpen,
-  closeModal,
-  openBuildingDialog,
-  openTodolistDialog,
-  openBookshelfDialog,
-  openEndingDialog,
-  dlgBody
-} from "../ui/dialogs.js";
+import { telescopeOpen, closeTelescopeViewer } from "../ui/telescope.js";
+import { boardGameOpen, closeSofaBoardGame } from "../ui/board-games.js";
+import { arcadeOpen, handleArcadeKeydown } from "../ui/arcade.js";
+import { dialogOpen, closeModal, openBuildingDialog, openEndingDialog, dlgBody } from "../ui/dialogs.js";
 import { keys, bindJoystick, bindTouchAction } from "./controls.js";
 import { player, pets, namNpc } from "./entities.js";
-import { interactNearby, collectSecret, interactAquarium, interactTv } from "./interactions.js";
-import { QUEST_ORDER, SECRETS, D, POND_QUOTES } from "../data/content.js";
+import { interactNearby, collectSecret } from "./interactions.js";
+import { QUEST_ORDER, SECRETS, D, UI_TOASTS } from "../data/content.js";
 import {
   walkToNamInside,
   buildRoomWaypoints,
@@ -30,8 +22,12 @@ import {
   buildOutdoorWaypoints,
   walkToBuilding
 } from "./navigation.js";
-import { enterNamHouse, exitHouseToGarden } from "./scene.js";
-import { isUiBlocking } from "../ui/overlays.js";
+import { enterNamHouse, exitHouseToGarden, skipTransition } from "./scene.js";
+import { snowman } from "./snowman.js";
+import { leaveYard, tapYard, pressYard, pressYardHelp } from "./snow-yard.js";
+import { bindYardHud } from "../ui/yard-hud.js";
+import { WINTER } from "../data/season.js";
+import { isUiBlocking, trapFocusIn } from "../ui/overlays.js";
 import {
   btnAction,
   btnAvatar,
@@ -43,17 +39,18 @@ import { gameCanvas } from "../core/canvas.js";
 import { camera } from "../core/layout.js";
 import { getRoomDrawOffset } from "../render/interior.js";
 import { bindPondActions } from "../ui/pond.js";
-import { isNearPond, sitByPond } from "./pond.js";
-import { getTimeState } from "../render/sky.js";
-import { atParasol, pondDistance, POND, ROOM_ACTORS, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
+import { isNearPond, seatNear } from "./pond.js";
+import { atParasol, pondDistance, POND, ROOM_LAYOUT, ROOM_TOYS, GATE, SNOW_SPOT, WORLD_W, WORLD_H, BUILDINGS, TILE } from "../data/world.js";
+import { memoryRoom } from "../ui/memory-room.js";
+import { oldBox } from "./old-box.js";
+import { getNextQuestId, isBlocked, roomPropAt } from "./collision.js";
 import { gardenRoom } from "../ui/garden.js";
 import { barRoom } from "../ui/bar.js";
 import { progress } from "../core/profile.js";
 import { SFX } from "../core/audio.js";
-import { getNextQuestId } from "./collision.js";
 
 function openShortcut(id) {
-  if (!id) return;
+  if (!id || currentScene === "snow_yard") return;
   player.target = null;
   if (id === "home") {
     if (currentScene === "room_home") walkToNamInside();
@@ -65,10 +62,22 @@ function openShortcut(id) {
   }
 }
 
+// Nút A và phím E cạnh ao: có ghế trống ngay bên thì ngồi xuống, đang ngồi hoặc đứng trên bờ thì ném sỏi.
+function sitOrToss() {
+  const seat = seatNear();
+  interactNearby(seat < 0 ? { kind: "pond", action: "stone" } : { kind: "seat", seat });
+}
+
 export function bindInput() {
+  bindYardHud(pressYardHelp, skipTransition, () => { if (!isUiBlocking()) pressYard(); });
   bindPondActions(() => interactNearby({ kind: "pond", action: "feed" }));
   window.addEventListener("keydown", (e) => {
-    if (gardenRoom.open || barRoom.open || loadingActive || sceneFade.active) return;
+    if (e.key === "Escape" && sceneFade.active && sceneFade.snow) {
+      e.preventDefault();
+      skipTransition();
+      return;
+    }
+    if (gardenRoom.open || barRoom.open || memoryRoom.open || loadingActive || sceneFade.active) return;
 
     if (e.key === "Escape" && ambientPopOpen) {
       e.preventDefault();
@@ -77,11 +86,19 @@ export function bindInput() {
     }
 
     if (arcadeOpen) {
+      if (e.key === "Tab") {
+        trapFocusIn(document.getElementById("arcade-modal"), e);
+        return;
+      }
       handleArcadeKeydown(e);
       return;
     }
 
     if (boardGameOpen) {
+      if (e.key === "Tab") {
+        trapFocusIn(document.getElementById("boardgame-modal"), e);
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         closeSofaBoardGame();
@@ -90,6 +107,10 @@ export function bindInput() {
     }
 
     if (telescopeOpen) {
+      if (e.key === "Tab") {
+        trapFocusIn(document.getElementById("sky-modal"), e);
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         closeTelescopeViewer();
@@ -98,6 +119,10 @@ export function bindInput() {
     }
 
     if (setupOpen) {
+      if (e.key === "Tab") {
+        trapFocusIn(document.getElementById("setup-form"), e);
+        return;
+      }
       if (e.key === "Escape" && setupAllowCancel) {
         e.preventDefault();
         closeSetupScreen(false);
@@ -110,6 +135,10 @@ export function bindInput() {
     if (tag === "INPUT" || tag === "TEXTAREA") return;
 
     if (dialogOpen) {
+      if (e.key === "Tab") {
+        trapFocusIn(document.getElementById("dialog"), e);
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         closeModal();
@@ -117,15 +146,21 @@ export function bindInput() {
       return;
     }
 
+    if (e.key === "Escape" && currentScene === "snow_yard") {
+      e.preventDefault();
+      leaveYard();
+      return;
+    }
     const k = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) {
       keys[k] = true;
       player.target = null;
     } else if ((k === "f" || k === "e") && isNearPond() && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      interactNearby({ kind: "pond", action: k === "f" ? "feed" : "stone" });
+      if (k === "f") interactNearby({ kind: "pond", action: "feed" });
+      else sitOrToss();
     } else if (k === "e" || k === "enter" || k === " ") {
-      if (k !== "e" && e.target.closest?.("#btn-feed, #btn-action")) return;
+      if (k !== "e" && e.target.closest?.("#btn-feed, #btn-action, .yard-hud button")) return;
       e.preventDefault();
       interactNearby();
     } else if (["1", "2", "3", "4", "5"].includes(k)) {
@@ -142,7 +177,7 @@ export function bindInput() {
 
   // Action A button (supports multi-touch alongside joystick!)
   bindTouchAction(btnAction, () => {
-    if (isNearPond()) interactNearby({ kind: "pond", action: "stone" });
+    if (isNearPond()) sitOrToss();
     else interactNearby();
   });
 
@@ -152,6 +187,8 @@ export function bindInput() {
     const rect = gameCanvas.getBoundingClientRect();
     const sx = ((e.clientX - rect.left) / rect.width) * camera.w;
     const sy = ((e.clientY - rect.top) / rect.height) * camera.h;
+
+    if (currentScene === "snow_yard") return tapYard(sx, sy);
 
     if (currentScene === "room_home") {
       const { ox, oy } = getRoomDrawOffset();
@@ -169,54 +206,29 @@ export function bindInput() {
         player.tapPulse = { x: pulseX, y: pulseY, life: 0.45 };
       }
 
-      // 1. Tap on Tall Left Bookshelf (random wisdom quote)
-      if (rx >= 24 && rx <= 49 && ry >= 52 && ry <= 118) {
-        walkInRoomTo(ROOM_ACTORS.bookshelf.standX, ROOM_ACTORS.bookshelf.standY, () => openBookshelfDialog(), 36, 86);
+      const box = oldBox.spot;
+      if (box?.scene === "room_home" && Math.abs(rx - box.x) <= 16 && ry >= box.y - 20 && ry <= box.y + 8) {
+        walkInRoomTo(box.x, box.y, () => interactNearby({ kind: "oldbox" }));
         return;
       }
-      // 2. Tap on Window or Telescope placed right at window
-      if (rx >= 52 && rx <= 104 && ry >= 40 && ry <= 118) {
-        walkInRoomTo(ROOM_ACTORS.telescope.standX, ROOM_ACTORS.telescope.standY, () => openTelescopeViewer(), ROOM_ACTORS.telescope.x, ROOM_ACTORS.telescope.y - 10);
+      // Chạm vào đồ vật: đi tới trước món đó rồi dùng. Kiểm tra trước Nam để Nam không chắn chỗ chạm.
+      const kind = roomPropAt(rx, ry);
+      if (kind) {
+        const { stand: [standX, standY], box: [l, t, r, b] } = ROOM_LAYOUT[kind] || ROOM_TOYS[kind];
+        walkInRoomTo(standX, standY, () => interactNearby({ kind }), (l + r) / 2, (t + b) / 2);
         return;
       }
-      // 3. Tap on Nam's Todolist Board on sage wall above Sofa
-      if (rx >= 143 && rx <= 172 && ry >= 37 && ry <= 77) {
-        walkInRoomTo(ROOM_ACTORS.todolist.standX, ROOM_ACTORS.todolist.standY, () => openTodolistDialog(), 157, 56);
-        return;
-      }
-      // 4. Tap on Back-Wall Sofa or Center Chess Coffee Table -> sit on sofa & play Chess/Caro with Nam!
-      if ((rx >= 110 && rx <= 194 && ry >= 82 && ry <= 124) || (rx >= 122 && rx <= 184 && ry >= 156 && ry <= 190)) {
-        walkInRoomTo(ROOM_ACTORS.sofa.standX, ROOM_ACTORS.sofa.standY, () => openSofaBoardGame(), 152, 108);
-        return;
-      }
-      // 5. Tap on Illuminated Aquarium (feed the fish!)
-      if (rx >= 212 && rx <= 254 && ry >= 60 && ry <= 120) {
-        walkInRoomTo(ROOM_ACTORS.aquarium.standX, ROOM_ACTORS.aquarium.standY, () => interactAquarium(), 233, 82);
-        return;
-      }
-      // 6. Tap on Lower-Left Retro Arcade Cabinet -> play Tetris or Whack-a-Mole!
-      if (rx >= 24 && rx <= 70 && ry >= 206 && ry <= 270) {
-        walkInRoomTo(ROOM_ACTORS.arcade.standX, ROOM_ACTORS.arcade.standY, () => openArcadeCabinet(), 48, 236);
-        return;
-      }
-      // 7. Tap on Bottom Back-Facing TV -> switch between 3 channels
-      if (rx >= 120 && rx <= 186 && ry >= 218 && ry <= 276) {
-        walkInRoomTo(ROOM_ACTORS.tv.standX, ROOM_ACTORS.tv.standY, () => interactTv(), 153, 236);
-        return;
-      }
-      // 8. Tap on Right Entryway Vestibule welcome mat -> return to garden
-      if (rx >= 260 && rx <= 304 && ry >= 166 && ry <= 214) {
-        walkInRoomTo(ROOM_ACTORS.exit.standX, ROOM_ACTORS.exit.standY, () => exitHouseToGarden(), 286, 192);
-        return;
-      }
-      // 9. Tap directly on following NPC Nam (checked after furniture so Nam never blocks area taps)
+      // Chạm vào Nam
       if (Math.hypot(rx - namNpc.x, ry - (namNpc.y - 12)) <= 16) {
         walkToNamInside();
         return;
       }
-      // 10. Tap open floor inside living room (work desk is a decorative solid)
-      const tx = Math.max(30, Math.min(286, rx));
-      const ty = Math.max(122, Math.min(282, ry));
+      // Chạm sàn trống. Chạm lên tường hoặc giữa đồ vật thì tới chỗ đứng được gần nhất về phía giữa phòng.
+      let tx = rx, ty = ry;
+      for (let i = 0; i < 40 && isBlocked(tx, ty); i++) {
+        tx += (player.x - tx) * 0.08;
+        ty += (player.y - ty) * 0.08;
+      }
       const pts = buildRoomWaypoints(player.x, player.y, tx, ty);
       setTargetWaypoints(pts, null);
       player.tapPulse = { x: tx, y: ty, life: 0.45 };
@@ -226,6 +238,29 @@ export function bindInput() {
     const wx = Math.max(16, Math.min(WORLD_W - 16, camera.x + sx));
     const wy = Math.max(36, Math.min(WORLD_H - 14, camera.y + sy));
 
+    // 0. Tap on the old box or the farewell gate
+    const box = oldBox.spot;
+    if (box?.scene === "outdoor_farm" && Math.abs(wx - box.x) <= 18 && wy >= box.y - 22 && wy <= box.y + 10) {
+      setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, box.x, box.y + 4, "oldbox"), () => interactNearby({ kind: "oldbox" }));
+      return;
+    }
+    // Người tuyết (hoặc cây thông khi chưa nặn xong) đứng trước mèo và Quầy bar vì các vùng chạm hơi chồng nhau.
+    if (WINTER) {
+      const { friend, tree } = SNOW_SPOT, done = snowman.done;
+      const hit = done ? Math.abs(wx - friend.x) <= 22 && wy >= friend.y - 44 && wy <= friend.y + 6 : Math.abs(wx - tree.x) <= 30 && wy >= tree.y - 88 && wy <= tree.y - 14;
+      if (hit) {
+        const [tx, ty] = done ? [friend.standX, friend.standY] : [tree.x, tree.y];
+        const arrive = () => interactNearby({ kind: done ? "snowman" : "snowtree" });
+        if (Math.hypot(player.x - (done ? friend.x : tx), player.y - (done ? friend.y : ty)) <= SNOW_SPOT.reach) arrive();
+        else setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, tx, ty, "snow"), arrive);
+        return;
+      }
+    }
+    if (Math.abs(wx - GATE.x) <= 32 && wy >= GATE.y - 48) {
+      if (Math.hypot(player.x - GATE.doorX, player.y - GATE.doorY) <= 26) interactNearby({ kind: "gate" });
+      else setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, GATE.doorX, GATE.doorY, "gate"), () => interactNearby({ kind: "gate" }));
+      return;
+    }
     // 1. Tap on secret item
     for (const s of SECRETS) {
       if (!progress.secrets.includes(s.id) && Math.hypot(wx - s.x, wy - s.y) <= 22) {
@@ -261,8 +296,7 @@ export function bindInput() {
       const ty = chair ? POND.seatY : POND.doorY;
       const arrive = () => {
         if (!chair) return interactNearby({ kind: "pond", aim: { x: wx, y: wy } });
-        sitByPond(seat);
-        showToast(POND_QUOTES[getTimeState().period], 2200);
+        interactNearby({ kind: "seat", seat });
       };
       if (chair ? Math.hypot(player.x - tx, player.y - ty) < 6 : isNearPond()) arrive();
       else setTargetWaypoints(buildOutdoorWaypoints(player.x, player.y, tx, ty, "pond"), arrive);
@@ -288,7 +322,7 @@ export function bindInput() {
 
   if (btnAvatar) {
     btnAvatar.addEventListener("click", () => {
-      if (loadingActive || dialogOpen || telescopeOpen || boardGameOpen || arcadeOpen || sceneFade.active) return;
+      if (isUiBlocking() || currentScene === "snow_yard") return;
       SFX.pick();
       openSetupScreen(true);
     });
@@ -296,19 +330,21 @@ export function bindInput() {
 
   if (sceneExitBtn) {
     sceneExitBtn.addEventListener("click", () => {
-      if (isUiBlocking() || currentScene !== "room_home") return;
-      exitHouseToGarden();
+      if (isUiBlocking()) return;
+      if (currentScene === "room_home") exitHouseToGarden();
+      else if (currentScene === "snow_yard") leaveYard();
     });
   }
 
   btnProgress.addEventListener("click", () => {
-    if (loadingActive || setupOpen || gardenRoom.open || barRoom.open) return;
+    if (isUiBlocking() || currentScene === "snow_yard") return;
     if (progress.visited.length >= QUEST_ORDER.length) {
       openEndingDialog();
     } else {
       const nextId = getNextQuestId();
+      if (!nextId) return;
       const left = QUEST_ORDER.length - progress.visited.length;
-      showToast(`🧭 Đã ghé ${progress.visited.length}/5 góc (còn ${left}) · Gợi ý tiếp: ${D[nextId].name} ${D[nextId].por}`, 3000);
+      showToast(UI_TOASTS.progressHint(progress.visited.length, left, D[nextId].name, D[nextId].por), 3000);
     }
   });
 

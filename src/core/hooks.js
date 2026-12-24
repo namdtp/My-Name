@@ -60,15 +60,18 @@ export function getRecentGardenEvents() {
   return recentEvents.slice();
 }
 
-export function exposeGardenBridge(getSnapshot) {
+export function exposeGardenBridge(getSnapshot, extras = {}) {
   try {
     window.NamGardenBridge = Object.freeze({
-      version: "1.5-hooks",
+      version: "1.6-no-local-cache",
+      localCacheEnabled: false,
       on: onGardenEvent,
       emit: emitGardenEvent,
       registerExtension,
       getRecentEvents: getRecentGardenEvents,
-      getSnapshot: typeof getSnapshot === "function" ? getSnapshot : () => ({})
+      getSnapshot: typeof getSnapshot === "function" ? getSnapshot : () => ({}),
+      clearLocalCache: typeof extras.clearLocalCache === "function" ? extras.clearLocalCache : () => ({ local: [], session: [], total: 0 }),
+      hydrateState: typeof extras.hydrateState === "function" ? extras.hydrateState : () => ({})
     });
   } catch {}
 }

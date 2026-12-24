@@ -1,0 +1,22 @@
+{
+  "name": "khu-vuon-cua-nam-backend",
+  "version": "1.8.0",
+  "private": true,
+  "type": "module",
+  "description": "Firebase Spark backend (Node API + Firestore + Emulator) for Khu Vườn Của Nam",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "dev:lan": "node scripts/dev-server.mjs --lan",
+    "dev:emulator": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node scripts/dev-server.mjs",
+    "emulator": "npx firebase-tools emulators:start --only firestore",
+    "test": "node --test tests/*.test.mjs",
+    "test:emulator": "npx firebase-tools emulators:exec --only firestore --project demo-nam-port \"node --test tests/*.test.mjs\"",
+    "deploy:firestore": "npx firebase-tools deploy --only firestore:rules,firestore:indexes"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
