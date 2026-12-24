@@ -13,7 +13,7 @@ if (typeof document !== "undefined" && document.fonts?.ready) {
   document.fonts.ready.then(() => { cachedPlayerLabel = ""; }).catch(() => {});
 }
 
-export function drawPlayer(timeSec) {
+export function drawPlayer(timeSec, hug = false) {
   const x = Math.round(player.x);
   const y = Math.round(player.y);
   const seated = player.seatedOnSofa || player.seatedByPond;
@@ -27,10 +27,11 @@ export function drawPlayer(timeSec) {
     armSwing,
     appearance: progress.appearance,
     seated,
+    hug,
     shadowColor: seated ? null : (currentScene === "room_home" ? "rgba(18, 10, 22, 0.36)" : "rgba(18, 36, 18, 0.36)")
   });
 
-  if (player.seatedByPond) return;
+  if (player.seatedByPond || hug) return;
   // Crisp pixel nameplate pill showing the player's configured name
   const rawName = getVisitorName();
   const label = rawName.length > 12 ? rawName.slice(0, 11) + "…" : rawName;

@@ -22,7 +22,9 @@ export const roomState = {
   swimTime: 0,
   feeding: 0,
   aquariumPellets: [],
-  toys: {} // món nhỏ -> { at: giây bấm gần nhất, count }
+  toys: {}, // món nhỏ -> { at: giây bấm gần nhất, count }
+  // Quà dưới cây thông (tree-gift.js). openedAt: giây mở nắp; step: "" | "wait" | "come" | "hold"
+  gift: { openedAt: Infinity, hugs: 0, step: "", t: 0, side: 1, x: 0, y: 0 }
 };
 
 export const namNpc = {

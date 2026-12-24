@@ -13,6 +13,7 @@ import { onBackToGarden, stopSanta } from "./santa.js";
 
 // ---- Scene Transition Helpers (outdoor_farm <-> room_home) ----
 export function applySceneSwitch(targetScene, spawnX, spawnY, spawnDir) {
+  roomState.gift.step = "";
   if (targetScene !== "outdoor_farm") stopSanta();
   else if (currentScene !== targetScene) onBackToGarden();
   if (targetScene === "outdoor_farm" && currentScene !== targetScene) SFX.rustle();

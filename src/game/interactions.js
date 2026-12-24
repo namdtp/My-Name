@@ -13,6 +13,7 @@ import { openTelescopeViewer } from "../ui/telescope.js";
 import { openSofaBoardGame } from "../ui/board-games.js";
 import { openArcadeCabinet } from "../ui/arcade.js";
 import { exitHouseToGarden, enterNamHouse } from "./scene.js";
+import { openTreeGift } from "./tree-gift.js";
 import { isNearPond, sitByPond, tossToPond } from "./pond.js";
 import { getTimeState } from "../render/sky.js";
 import { openFarewell } from "../ui/farewell.js";
@@ -66,6 +67,7 @@ export function interactDesk() {
 
 // Món nhỏ trong phòng: hình tự cử động theo roomState.toys (render/room-props.js), Nam nói một câu.
 function playToy(kind) {
+  if (kind === "tree" && openTreeGift()) return;
   const count = roomState.toys[kind]?.count || 0, lines = ROOM_TOY_LINES[kind];
   roomState.toys[kind] = { at: performance.now() / 1000, count: count + 1 };
   setNamRoomSpeech(lines[count % lines.length], 3.4);

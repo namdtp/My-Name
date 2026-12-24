@@ -2,7 +2,19 @@
 
 > File này lưu trạng thái thực tế mới nhất của repo để bất kỳ hệ thống AI hoặc thành viên nào tiếp nhận cũng có thể làm tiếp ngay mà không phải đoán mò.
 
-## Trạng thái mới nhất — 2026-12-23 (Claude Code, đưa `feat/activity` vào `feat/firebase-v2`)
+## Trạng thái mới nhất — 2026-12-24 (Claude Code, mở quà dưới cây thông, `feat/firebase-v2`)
+
+Theo yêu cầu chủ dự án: chạm vào cây thông trong nhà Nam thì nắp hộp quà bật ra, có pháo giấy, tiếng chuông và một cái ôm từ Nam.
+
+- **Khung giờ** (`giftPhase` trong `src/game/santa-wishes.js`, giờ Việt Nam, năm nào cũng lặp lại): trước 23:00 ngày 24/12 hộp chỉ lắc và Nam hẹn giờ; từ đó tới 22:00 ngày 26/12 thì mở được; sau đó hộp nằm mở sẵn và Nam hẹn năm sau. Giờ bắt đầu do chủ dự án chốt, giờ kết thúc lấy trùng lời chúc của ông già Noel.
+- **Xem thử trước giờ:** thêm `?gift=1` vào đường dẫn.
+- **Diễn biến** (`src/game/tree-gift.js`, trạng thái ở `roomState.gift`): mở nắp → Nam đi tới cạnh khách → ôm khoảng 3 giây → Nam lùi ra. Khách bước đi, ngồi xuống hoặc mở hộp thoại thì dừng ngay. Chạm lại thì được ôm thêm. Hộp giữ trạng thái mở tới khi tải lại trang.
+- **Câu chữ:** `TREE_GIFT_COPY` và `ROOM_TOY_LINES.tree` trong `content.js`; bong bóng thoại chứa tối đa 38 ký tự.
+- **Giảm chuyển động:** không pháo giấy, không tim bay, hai người đứng ôm với một trái tim đứng yên. Mùa thường không có cây thông nên không đổi.
+- **Lịch sử:** `garden:tree-gift` có phát nhưng **chưa lưu** (không có trong `activity-list.js`), vì câu báo trên nút OK vừa được rút gọn và không còn nói có lưu việc khách làm. Chờ chủ dự án quyết định. Chạm cây vẫn ghi `room-toy:tree` như trước.
+- **Kiểm thử:** `tests/santa.test.mjs` (khung giờ) và `tests/e2e/tree-gift-check.cjs`. Chưa ai nghe tiếng chuông bằng tai, chưa thử trên iPhone và Instagram thật.
+
+## Bản trước — 2026-12-23 (Claude Code, đưa `feat/activity` vào `feat/firebase-v2`)
 
 Đã gộp theo yêu cầu chủ dự án, giữ nguyên ông già Noel, âm thanh và cờ vua mới. Phần gộp lưu những việc khách đã được nhớ làm trong vườn vào bộ sưu tập `activities`.
 

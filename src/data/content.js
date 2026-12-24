@@ -1521,8 +1521,18 @@ export const ROOM_TOY_LINES = {
   catBed:      ["Lăn đi đâu đó? À, nó tự về.", "Để yên là Sữa tới liền đó.", "Ổ này nằm theo lượt :v"],
   ...(WINTER ? {
     hearth:    ["Hơ tay đi sốp, ấm lắm.", "Đứng xa chút, coi chừng tia lửa.", "Ngồi đây là khỏi muốn đứng dậy."],
-    tree:      ["Khoan, chưa tới giờ mở quà!", "Lắc nghe thử thôi nha :))", "Đố sốp hộp nào rỗng."]
+    tree:      ["Khoan, 23 giờ đêm 24/12 mới mở nha!", "Lắc nghe thử thôi nha :))", "Đố sốp hộp nào rỗng."]
   } : {})
+};
+
+// Mở quà dưới cây thông, từ 23:00 ngày 24/12 tới 22:00 ngày 26/12 (giftPhase trong game/santa-wishes.js).
+export const TREE_GIFT_COPY = !WINTER ? null : {
+  openHint: ["Mở quà dưới cây thông 🎁", "Mở quà"],
+  againHint: ["Xin Nam thêm một cái ôm 🤗", "Ôm"],
+  come: "Lại đây toi ôm cái nào.",
+  again: "Ôm thêm cái nữa hả? Được luôn.",
+  hug: "Giáng sinh vui vẻ nha sốp!",
+  after: "Quà mở hết rồi, hẹn sốp năm sau nha."
 };
 
 export const MEMORY_COPY = {

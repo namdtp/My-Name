@@ -5,6 +5,7 @@ import { applySceneSwitch, endTransition, exitHouseToGarden } from "./scene.js";
 import { yard, spot, updateYard, updateSnowSpot, updateSnowIntro } from "./snow-yard.js";
 import { snowman } from "./snowman.js";
 import { santa, updateSanta } from "./santa.js";
+import { updateHug } from "./tree-gift.js";
 import { updateGardenSounds } from "./garden-sounds.js";
 import { WINTER } from "../data/season.js";
 import { isUiBlocking } from "../ui/overlays.js";
@@ -28,7 +29,7 @@ let firstMoveEmitted = false;
 // Khi chỉ còn chuyển động nền, vòng lặp vẫn cập nhật vật lý ở mỗi nhịp.
 export function activeMotion() {
   if (sceneFade.active || player.moving || player.target || player.tapPulse || particles.length) return true;
-  if (currentScene === "room_home") return namNpc.moving || roomState.aquariumPellets.length > 0 || Object.values(roomState.toys).some((toy) => performance.now() / 1000 - toy.at < 2.2);
+  if (currentScene === "room_home") return namNpc.moving || Boolean(roomState.gift.step) || roomState.aquariumPellets.length > 0 || Object.values(roomState.toys).some((toy) => performance.now() / 1000 - toy.at < 2.2);
   if (currentScene === "snow_yard") {
     return yard.nam.moving || Boolean(yard.carry) || snowman.draft?.step === "stack";
   }
@@ -106,6 +107,7 @@ function pickPoliteNamSpot(anchorX, anchorY, avoidTarget) {
 }
 
 function updateNamFollower(dt) {
+  if (updateHug(dt, isUiBlocking())) return;
   if (player.seatedOnSofa) {
     namNpc.x = ROOM_ACTORS.sofa.seatNamX;
     namNpc.y = ROOM_ACTORS.sofa.seatY;

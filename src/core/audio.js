@@ -439,6 +439,14 @@ export const SFX = (() => {
     },
     jingle,
     gift,
+    // Mở quà dưới cây thông: giấy sột soạt, nắp bật, rồi hai tiếng chuông ngân dài.
+    treeGift() {
+      gift();
+      tone(300, 0.1, "triangle", 0.05, 0, 620);
+      [[784, 0.35], [1046, 1.05]].forEach(([f, at]) => {
+        [[1, 0.045, 2.2], [2, 0.014, 1.3], [2.76, 0.008, 0.7]].forEach(([mult, gain, dur]) => tone(f * mult, dur, "sine", gain, at));
+      });
+    },
     // Sân tuyết: gió cuốn, tuyết lạo xạo khi lăn, quả cầu chạm đất, tiếng máy ảnh.
     gust() { noise((bus) => { brewNoiseBurst(bus, { dur: 2.2, freq: 420, sweep: 900, q: 0.8, gain: 0.05, attack: 0.9 }); }, 3200); tone(1568, 0.9, "sine", 0.014, 0.5); },
     snowCrunch() {

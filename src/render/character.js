@@ -22,17 +22,34 @@ export function drawCharacterSprite(g, x, y, {
   armSwing = 0,
   appearance = DEFAULT_APPEARANCE,
   shadowColor = "rgba(18, 36, 18, 0.36)",
-  seated = false
+  seated = false,
+  hug = false // hai tay đang ôm, vẽ sau bằng drawHugArms
 } = {}) {
   const a = appearance || DEFAULT_APPEARANCE;
-  const key = [a.hat, a.hair, a.skin, a.outfit, dir, bob, legSwing, armSwing, seated, shadowColor].join("|");
+  const key = [a.hat, a.hair, a.skin, a.outfit, dir, bob, legSwing, armSwing, seated, hug, shadowColor].join("|");
   const image = pose(key, layer => {
-    paintCharacter(layer, 16, 40, dir, bob, legSwing, armSwing, a, shadowColor, seated);
+    paintCharacter(layer, 16, 40, dir, bob, legSwing, armSwing, a, shadowColor, seated, hug);
   });
   g.drawImage(image, x - 16, y - 40);
 }
 
-function paintCharacter(g, x, y, dir, bob, legSwing, armSwing, appearance, shadowColor, seated) {
+// Hai người ôm nhau: khách ở (x, y), Nam ở namX, side = 1 khi Nam đứng bên phải khách.
+export function drawHugArms(g, x, y, namX, side, guest, nam) {
+  const mine = getAppearancePalette(guest), his = getAppearancePalette(nam);
+  const r = (c, from, to, top, h) => { g.fillStyle = c; g.fillRect(Math.min(from, to), y + top, Math.abs(to - from), h); };
+  // Tay Nam đi sau lưng khách, chỉ thấy khuỷu và bàn tay ở mép ngoài.
+  const back = x - side * 8;
+  r(INK_OUTLINE, back - side, back + side * 5, -9, 5);
+  r(his.outfit.shirt, back + side * 2, back + side * 4, -8, 3);
+  r(his.skin.main, back, back + side * 2, -8, 3);
+  // Tay khách vắt ngang trước ngực Nam ra tới lưng.
+  const reach = namX + side * 6;
+  r(INK_OUTLINE, x + side * 2, reach + side, -8, 6);
+  r(mine.outfit.shirt, x + side * 3, reach - side * 2, -7, 4);
+  r(mine.skin.main, reach - side * 2, reach, -7, 4);
+}
+
+function paintCharacter(g, x, y, dir, bob, legSwing, armSwing, appearance, shadowColor, seated, hug) {
   const pal = getAppearancePalette(appearance);
   const hat = pal.hat;
   const hair = pal.hair;
@@ -100,12 +117,14 @@ function paintCharacter(g, x, y, dir, bob, legSwing, armSwing, appearance, shado
   }
 
   // Swinging sleeves & hands
-  g.fillStyle = outfit.shirt;
-  g.fillRect(x - 8, y - 9 - bob + armSwing, 3, 5);
-  g.fillRect(x + 5, y - 9 - bob - armSwing, 3, 5);
-  g.fillStyle = skin.main;
-  g.fillRect(x - 8, y - 4 - bob + armSwing, 3, 2);
-  g.fillRect(x + 5, y - 4 - bob - armSwing, 3, 2);
+  if (!hug) {
+    g.fillStyle = outfit.shirt;
+    g.fillRect(x - 8, y - 9 - bob + armSwing, 3, 5);
+    g.fillRect(x + 5, y - 9 - bob - armSwing, 3, 5);
+    g.fillStyle = skin.main;
+    g.fillRect(x - 8, y - 4 - bob + armSwing, 3, 2);
+    g.fillRect(x + 5, y - 4 - bob - armSwing, 3, 2);
+  }
 
   // Overalls / cozy tunic & shirt with brass buttons
   g.fillStyle = outfit.main;

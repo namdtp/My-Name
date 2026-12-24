@@ -4,9 +4,10 @@ import { WINTER } from "../data/season.js";
 import { snowman } from "./snowman.js";
 import { yardAction } from "./snow-yard.js";
 import { currentScene } from "./scene-state.js";
-import { FAREWELL_COPY, OLD_BOX_COPY, OUTDOOR_HINTS, ROOM_HINTS, THOUGHTS_COPY, SNOWMAN_COPY, POND_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
+import { FAREWELL_COPY, OLD_BOX_COPY, OUTDOOR_HINTS, ROOM_HINTS, THOUGHTS_COPY, SNOWMAN_COPY, POND_COPY, TREE_GIFT_COPY, QUEST_ORDER, SECRETS, D } from "../data/content.js";
 import { progress } from "../core/profile.js";
-import { player, pets, namNpc } from "./entities.js";
+import { player, pets, namNpc, roomState } from "./entities.js";
+import { giftPhase } from "./santa-wishes.js";
 import { getTimeState } from "../render/sky.js";
 import { oldBox } from "./old-box.js";
 
@@ -148,6 +149,8 @@ export function findNearestInteractive() {
       telescope: isNight ? ROOM_HINTS.telescopeNight : ROOM_HINTS.telescope,
       desk: [isNight ? THOUGHTS_COPY.nightHint : THOUGHTS_COPY.dayHint, THOUGHTS_COPY.action]
     };
+    const { gift } = roomState;
+    if (WINTER && giftPhase() === "open") hints.tree = gift.hugs ? TREE_GIFT_COPY.againHint : TREE_GIFT_COPY.openHint;
     let best = null;
     let bestDist = Infinity;
     for (const [kind, { pt, r }] of Object.entries(ROOM_LAYOUT)) {
@@ -162,7 +165,7 @@ export function findNearestInteractive() {
     const namDist = Math.hypot(player.x - namNpc.x, player.y - namNpc.y);
     for (const [kind, { pt, r }] of Object.entries(ROOM_TOYS)) {
       const d = pt ? Math.hypot(player.x - pt[0], player.y - pt[1]) : Infinity;
-      if (d <= r && d < namDist) return hintFor(kind, hints[kind]);
+      if (d <= r && (d < namDist || (kind === "tree" && gift.step))) return hintFor(kind, hints[kind]);
     }
     // Tier 2: Only offer talking to Nam via E/Space/A when player is not next to any room area
     if (namDist <= 76) {

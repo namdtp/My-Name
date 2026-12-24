@@ -3,7 +3,8 @@ import { ctx } from "../core/canvas.js";
 import { REDUCED_MOTION, ROOM_ACTORS, ROOM_LAYOUT, ROOM_DECOR, ROOM_TOYS, propFloor, propColumn, ROOM_W, ROOM_H } from "../data/world.js";
 import { INK_OUTLINE } from "./terrain.js";
 import { player, namNpc, particles, roomState } from "../game/entities.js";
-import { drawCharacterSprite } from "./character.js";
+import { drawCharacterSprite, drawHugArms } from "./character.js";
+import { giftPhase } from "../game/santa-wishes.js";
 import { NAM_APPEARANCE, TV_CHANNELS } from "../data/content.js";
 import { progress } from "../core/profile.js";
 import { isMobileView, camera } from "../core/layout.js";
@@ -13,6 +14,7 @@ import { drawOldBox } from "./old-box.js";
 import { oldBox } from "../game/old-box.js";
 import { WINTER, lightColor } from "../data/season.js";
 import { drawPlayer } from "./avatars.js";
+import { pixelHeart } from "./snowman.js";
 
 // Đồ vật theo thứ tự trước sau, kèm phần chuyển động của từng món.
 const PROP_KINDS = Object.keys({ ...ROOM_LAYOUT, ...ROOM_DECOR }).filter((kind) => kind !== "exit");
@@ -30,7 +32,7 @@ function drawToys(timeSec) {
 }
 
 function drawLiveProp(kind, ts, timeSec) {
-  if (kind === "tree") return drawTreeLive(ctx, toyAge(kind, timeSec));
+  if (kind === "tree") return drawTreeLive(ctx, toyAge(kind, timeSec), giftPhase() === "after" ? Infinity : timeSec - roomState.gift.openedAt);
   drawProp(ctx, kind);
   if (kind === "tv") drawTvLive(ctx, roomState.tvChannel, timeSec);
   else if (kind === "desk") drawDeskLive(ctx, timeSec, ts.nightFactor > 0.55);
@@ -55,6 +57,41 @@ function drawRoomLights(night, timeSec) {
   });
 }
 
+// Bong bóng thoại trên đầu Nam. py là mép trên của bảng tên.
+function drawNamSpeech(x, py) {
+  if (!namNpc.speech || namNpc.speechTimer <= 0) return false;
+  ctx.font = "600 7.5px 'IBM Plex Mono', monospace";
+  const stw = Math.ceil(ctx.measureText(namNpc.speech).width);
+  const spw = Math.min(180, stw + 10);
+  const spx = Math.max(10, Math.min(ROOM_W - spw - 10, Math.round(x - spw / 2)));
+  const spy = Math.max(12, py - 18);
+  const fade = Math.min(1, namNpc.speechTimer * 2.2);
+  ctx.save();
+  ctx.globalAlpha = fade;
+  ctx.fillStyle = INK_OUTLINE;
+  ctx.fillRect(spx - 1, spy - 1, spw + 2, 15);
+  ctx.fillStyle = "#fff9e4";
+  ctx.fillRect(spx, spy, spw, 13);
+  ctx.fillStyle = "#3c2312";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(namNpc.speech, spx + spw / 2, spy + 7, spw - 6);
+  ctx.textAlign = "start";
+  ctx.textBaseline = "alphabetic";
+  ctx.restore();
+  return true;
+}
+
+const isHugging = () => roomState.gift.step === "hold";
+
+// Vẽ sau cả hai người: tay khách vòng qua lưng Nam, tay Nam vòng qua lưng khách.
+function drawHug() {
+  const { side } = roomState.gift, x = Math.round(player.x), y = Math.round(player.y);
+  drawHugArms(ctx, x, y, Math.round(namNpc.x), side, progress.appearance, NAM_APPEARANCE);
+  // Giảm chuyển động thì một trái tim đứng yên thay cho tim bay.
+  if (REDUCED_MOTION) pixelHeart(ctx, Math.round((x + namNpc.x) / 2), y - 38, "#ff5c7a");
+}
+
 function drawNamNpc(timeSec, isNearby) {
   const onSofa = Boolean(player.seatedOnSofa);
   const x = Math.round(onSofa ? ROOM_ACTORS.sofa.seatNamX : namNpc.x);
@@ -77,8 +114,10 @@ function drawNamNpc(timeSec, isNearby) {
     armSwing,
     appearance: NAM_APPEARANCE,
     shadowColor: onSofa ? null : "rgba(22, 12, 16, 0.34)",
-    seated: onSofa
+    seated: onSofa,
+    hug: isHugging()
   });
+  if (isHugging()) return drawNamSpeech(x, y - 42);
 
   // Crisp pixel nameplate pill "Nam"
   ctx.font = "bold 8px 'IBM Plex Mono', monospace";
@@ -99,28 +138,7 @@ function drawNamNpc(timeSec, isNearby) {
   ctx.textBaseline = "alphabetic";
 
   // Live cozy reaction bubble above Nam when player interacts with room furniture
-  if (!onSofa && namNpc.speech && namNpc.speechTimer > 0) {
-    ctx.font = "600 7.5px 'IBM Plex Mono', monospace";
-    const stw = Math.ceil(ctx.measureText(namNpc.speech).width);
-    const spw = Math.min(180, stw + 10);
-    const spx = Math.max(10, Math.min(ROOM_W - spw - 10, Math.round(x - spw / 2)));
-    const spy = Math.max(12, py - 18);
-    const fade = Math.min(1, namNpc.speechTimer * 2.2);
-    ctx.save();
-    ctx.globalAlpha = fade;
-    ctx.fillStyle = INK_OUTLINE;
-    ctx.fillRect(spx - 1, spy - 1, spw + 2, 15);
-    ctx.fillStyle = "#fff9e4";
-    ctx.fillRect(spx, spy, spw, 13);
-    ctx.fillStyle = "#3c2312";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(namNpc.speech, spx + spw / 2, spy + 7, spw - 6);
-    ctx.textAlign = "start";
-    ctx.textBaseline = "alphabetic";
-    ctx.restore();
-    return;
-  }
+  if (!onSofa && drawNamSpeech(x, py)) return;
 
   // Golden quest marker '!' if home is not visited yet, or chat bubble when nearby
   const needHome = !onSofa && !progress.visited.includes("home");
@@ -174,10 +192,11 @@ export function renderRoomHome(ts, timeSec, nearest) {
 
   // 3. Đồ vật, Nam và khách, xếp theo y để ai đứng trước thì che người đứng sau
   const near = nearest?.kind;
-  const actors = PROP_KINDS.map((kind) => ({ y: propAt(kind).y + 1, draw: () => drawLiveProp(kind, ts, timeSec) }));
+  // Lúc ôm thì giá treo áo cạnh cây thông lùi ra sau, để không che hai người.
+  const actors = PROP_KINDS.map((kind) => ({ y: kind === "coat" && isHugging() ? 0 : propAt(kind).y + 1, draw: () => drawLiveProp(kind, ts, timeSec) }));
   actors.push(
     { y: player.seatedOnSofa ? ROOM_ACTORS.sofa.seatY + 4 : namNpc.y + 4, draw: () => drawNamNpc(timeSec, near === "nam") },
-    { y: player.y + 5, draw: () => drawPlayer(timeSec) }
+    { y: player.y + 5, draw: () => { drawPlayer(timeSec, isHugging()); if (isHugging()) drawHug(); } }
   );
   const box = oldBox.spot;
   if (box?.scene === "room_home") {
@@ -246,7 +265,7 @@ export function renderRoomHome(ts, timeSec, nearest) {
       ctx.fillRect(Math.round(ROOM_LAYOUT.desk.x - 14 + i * 5 + Math.sin(rise * 0.3 + i) * 3), Math.round(propColumn(ROOM_LAYOUT.desk, 57 + i * 5)[0] - rise), 2, 2);
     }
   }
-  if (near && (ROOM_LAYOUT[near] || ROOM_TOYS[near]) && !player.seatedOnSofa) drawBadge(ctx, near, timeSec, night > 0.55);
+  if (near && (ROOM_LAYOUT[near] || ROOM_TOYS[near]) && !player.seatedOnSofa && !roomState.gift.step) drawBadge(ctx, near, timeSec, night > 0.55);
 
   // Mũi tên nhấp nhô trên thảm chỉ lối ra vườn
   if (near !== "exit") {

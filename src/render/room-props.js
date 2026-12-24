@@ -408,13 +408,34 @@ export function drawYarn(g, age) {
   g.drawImage(sprites.yarn, x, y);
 }
 
+// Mỗi hộp mở lần lượt: nắp bật lên, rơi xuống sàn trước cây; trong hộp có giấy lót và ánh vàng.
+const LID_FLIGHT = 0.75;
+function drawOpenGifts(g, l, t, age) {
+  const r = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(l + Math.round(x), t + Math.round(y), w, h); };
+  // [x, y, rộng, màu giấy, ruy băng, chỗ nắp rơi x, y]
+  const boxes = [[4, 49, 10, WP.red, WP.gold, 0, 61], [22, 50, 9, "#3f78c4", WP.cream, 23, 61], [14, 52, 8, WP.green, WP.cream, 12, 65]];
+  boxes.forEach(([x, y, w, wrap, ribbon], i) => {
+    if (age < i * 0.16) return;
+    r(INK, x - 1, y - 2, w + 2, 1); r("#fff6dc", x, y - 1, w, 2); r("#4a2413", x + 1, y + 1, w - 2, 1); r(WP.gold, x + 2, y, 2); r("#ffffff", x + w - 3, y - 1, 2);
+    r(ribbon, x + (w >> 1), y + 3, 2, 1); r(wrap, x, y + 2, w, 1);
+  });
+  boxes.forEach(([x, y, w, wrap, ribbon, toX, toY], i) => {
+    const k = Math.min(1, (age - i * 0.16) / LID_FLIGHT);
+    if (k < 0) return;
+    const lx = x + (toX - x) * k, ly = y - 1 + (toY - y + 1) * k - Math.sin(k * Math.PI) * 26;
+    r(INK, lx - 1, ly - 1, w + 2, 5); r(wrap, lx, ly, w, 3); r(ribbon, lx + (w >> 1), ly, 2, 3); r(INK, lx + (w >> 1) - 2, ly - 3, 6, 3); r(ribbon, lx + (w >> 1) - 1, ly - 2, 4, 2);
+  });
+}
+
 // Hộp quà dưới cây thông lắc qua lắc lại: vẽ lại riêng phần chân hình, lệch một điểm ảnh.
-export function drawTreeLive(g, age) {
+// opened: số giây từ lúc mở nắp (âm vô cùng khi chưa mở, vô cùng khi đã mở sẵn).
+export function drawTreeLive(g, age, opened = -Infinity) {
   const { box: [l, t, r, b] } = ROOM_DECOR.tree, cut = 49, power = REDUCED_MOTION ? 0 : fade(age, 1.2);
   const dx = Math.round(Math.sin(age * 34) * power * 1.6);
   const w = r - l;
   g.drawImage(sprites.tree, 0, 0, w, cut, l, t, w, cut);
   g.drawImage(sprites.tree, 0, cut, w, b - t - cut, l + (dx || 0), t + cut, w, b - t - cut);
+  if (opened >= 0) drawOpenGifts(g, l, t, REDUCED_MOTION ? Infinity : opened);
 }
 export function drawPropShadow(g, kind) {
   const p = propAt(kind), [l, , r, b] = p.box;

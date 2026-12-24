@@ -131,7 +131,7 @@ export const ROOM_TOYS = {
   catBed:      { at: [259, 207], box: [260, 198, 298, 238], pt: [254, 223], stand: [252, 226], r: 18 },
   ...(WINTER ? {
     hearth: { box: ROOM_DECOR.hearth.box, pt: [112, 116], stand: [112, 121], r: 22 },
-    tree:   { box: ROOM_DECOR.tree.box,   pt: [94, 250],  stand: [100, 250], r: 22 }
+    tree:   { box: ROOM_DECOR.tree.box,   pt: [94, 250],  stand: [100, 237], r: 22 }
   } : {})
 };
 
