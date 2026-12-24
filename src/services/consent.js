@@ -4,7 +4,7 @@
 // v4: lưu thêm lịch sử hành động trong vườn (services/activity.js).
 // v5: lịch sử có thêm lá Tarot đã rút; thư gửi đi kèm hồ sơ khách.
 // v6: báo một câu trên nút OK (PRIVACY_COPY.setupNote); khách quen thấy câu đó một lần rồi mới lưu tiếp.
-export const CONSENT_VERSION = "v6";
+export const CONSENT_VERSION = "v7";
 
 const state = { analytics: false, guestToken: null, lastVisitCount: 0 };
 const listeners = new Set();

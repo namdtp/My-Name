@@ -1651,8 +1651,8 @@ export const THOUGHTS_COPY = {
 
 // Lời báo lượt ghé trên nút OK và trong thông báo cho khách quay lại.
 export const PRIVACY_COPY = {
-  setupNote: "Bấm OK để Nam biết sốp đã ghé nha.",
-  returningNote: "Nam biết sốp đã ghé lại nha.",
+  setupNote: "Bấm OK là Nam biết sốp đã ghé qua và tìm được gì nha.",
+  returningNote: "Nam biết sốp đã ghé lại và tìm được gì nha.",
   saveFailedToast: "Chưa lưu được hồ sơ và lượt ghé. Sốp bấm ảnh đại diện để thử lại nha."
 };
 
