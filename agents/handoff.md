@@ -11,7 +11,7 @@ Theo yêu cầu chủ dự án: chạm vào cây thông trong nhà Nam thì nắ
 - **Diễn biến** (`src/game/tree-gift.js`, trạng thái ở `roomState.gift`): mở nắp → Nam đi tới cạnh khách → ôm khoảng 3 giây → Nam lùi ra. Khách bước đi, ngồi xuống hoặc mở hộp thoại thì dừng ngay. Chạm lại thì được ôm thêm. Hộp giữ trạng thái mở tới khi tải lại trang.
 - **Câu chữ:** `TREE_GIFT_COPY` và `ROOM_TOY_LINES.tree` trong `content.js`; bong bóng thoại chứa tối đa 38 ký tự.
 - **Giảm chuyển động:** không pháo giấy, không tim bay, hai người đứng ôm với một trái tim đứng yên. Mùa thường không có cây thông nên không đổi.
-- **Lịch sử:** `garden:tree-gift` có phát nhưng **chưa lưu** (không có trong `activity-list.js`), vì câu báo trên nút OK vừa được rút gọn và không còn nói có lưu việc khách làm. Chờ chủ dự án quyết định. Chạm cây vẫn ghi `room-toy:tree` như trước.
+- **Lịch sử:** lưu `tree-gift` mỗi lần khách được Nam ôm (chủ dự án yêu cầu 2026-12-24); nhãn ở nhánh `feat/inbox`. Câu trên nút OK hiện không nói có lưu việc khách làm; đã đề nghị chủ dự án thêm lại ý đó, đang chờ trả lời.
 - **Kiểm thử:** `tests/santa.test.mjs` (khung giờ) và `tests/e2e/tree-gift-check.cjs`. Chưa ai nghe tiếng chuông bằng tai, chưa thử trên iPhone và Instagram thật.
 
 ## Bản trước — 2026-12-23 (Codex, lưu lại lượt ghé khi API khởi động chậm)

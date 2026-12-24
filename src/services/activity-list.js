@@ -19,6 +19,7 @@ export const ACTIVITY = {
   "fish-feed": null,
   "tv-channel": (e) => e.channel,
   "room-toy": (e) => e.toy,
+  "tree-gift": null,
   "book-read": null,
   "cheer": null,
   "sky-watch": (e) => (e.night ? "night" : "day"),
